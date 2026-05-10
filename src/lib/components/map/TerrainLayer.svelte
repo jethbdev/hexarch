@@ -1,0 +1,64 @@
+<script lang="ts">
+	import { getState } from '$lib/engine/state/gameState.svelte';
+	import { hexToScreen } from '$lib/engine/map/HexMath';
+	import type { HexTile, FogState } from '$lib/engine/state/types';
+	import HexTileComponent from './HexTile.svelte';
+
+	interface Props {
+		tiles: HexTile[];
+		hexRadius: number;
+		onHexClick: (q: number, r: number) => void;
+		onHexHover: (q: number, r: number) => void;
+	}
+
+	let { tiles, hexRadius, onHexClick, onHexHover }: Props = $props();
+
+	const gs = getState();
+
+	// ---------------------------------------------------------------------------
+	// Per-tile helpers
+	// ---------------------------------------------------------------------------
+
+	function getFogState(tile: HexTile): FogState {
+		const player = gs.turn.currentPlayer;
+		const key = `${tile.q},${tile.r}`;
+		if (gs.fog.visible[player].has(key))  return 'visible';
+		if (gs.fog.explored[player].has(key)) return 'gray';
+		return 'black';
+	}
+
+	function isSelected(tile: HexTile): boolean {
+		const s = gs.ui.selectedHex;
+		return s !== null && s.q === tile.q && s.r === tile.r;
+	}
+
+	function isHovered(tile: HexTile): boolean {
+		const h = gs.ui.hoveredHex;
+		return h !== null && h.q === tile.q && h.r === tile.r;
+	}
+</script>
+
+<defs>
+	<linearGradient id="hex-bevel" x1="0%" y1="0%" x2="30%" y2="100%">
+		<stop offset="0%"   stop-color="rgba(255,255,255,0.06)" />
+		<stop offset="100%" stop-color="rgba(0,0,0,0.3)" />
+	</linearGradient>
+	<filter id="hex-shadow" x="-20%" y="-20%" width="140%" height="140%">
+		<feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="rgba(0,0,0,0.7)" />
+	</filter>
+</defs>
+
+{#each tiles as tile (`${tile.q},${tile.r}`)}
+	{@const { x: cx, y: cy } = hexToScreen(tile.q, tile.r, hexRadius)}
+	<HexTileComponent
+		{tile}
+		{cx}
+		{cy}
+		{hexRadius}
+		fogState={getFogState(tile)}
+		selected={isSelected(tile)}
+		hovered={isHovered(tile)}
+		{onHexClick}
+		{onHexHover}
+	/>
+{/each}

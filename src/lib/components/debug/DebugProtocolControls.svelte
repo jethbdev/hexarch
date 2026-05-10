@@ -1,0 +1,113 @@
+<script lang="ts">
+	import { getState } from '$lib/engine/state/gameState.svelte';
+	import { gameEngine } from '$lib/engine/core/GameEngine';
+	import { PROTOCOL_IDS, PROTOCOL_NAMES } from '$lib/engine/state/constants';
+	import type { ProtocolId } from '$lib/engine/state/types';
+
+	const state = getState();
+	const protocols = PROTOCOL_IDS as ProtocolId[];
+
+	function selectProtocol(playerId: number, protocol: ProtocolId | null) {
+		if (protocol === null) {
+			// Clear protocol by setting it directly
+			state.players[playerId].protocol = null;
+		} else {
+			gameEngine.selectProtocol(playerId, protocol);
+		}
+	}
+
+	function forceSetup() {
+		gameEngine.startSetup();
+	}
+</script>
+
+<div class="debug-section">
+	<div class="debug-section-label">PROTOCOL</div>
+
+	{#each [0, 1] as pid (pid)}
+		<div class="proto-player-row">
+			<span class="proto-player-label">P{pid + 1} {pid === 0 ? 'BLU' : 'RED'}</span>
+			<select
+				class="proto-select"
+				value={state.players[pid]?.protocol ?? ''}
+				onchange={(e) => {
+					const val = (e.target as HTMLSelectElement).value;
+					selectProtocol(pid, val === '' ? null : (val as ProtocolId));
+				}}
+			>
+				<option value="">— none —</option>
+				{#each protocols as prot (prot)}
+					<option value={prot}>{PROTOCOL_NAMES[prot]}</option>
+				{/each}
+			</select>
+		</div>
+	{/each}
+
+	{#if state.turn.phase === 'protocol'}
+		<button class="debug-btn accent" onclick={forceSetup}> ▶ SETUP </button>
+	{:else if state.players[0].protocol && state.players[1].protocol}
+		<div class="proto-status ready">✓ BOTH SET</div>
+	{:else}
+		<div class="proto-status">—</div>
+	{/if}
+</div>
+
+<style>
+	.proto-player-row {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin-bottom: 4px;
+	}
+
+	.proto-player-label {
+		font-size: 9px;
+		letter-spacing: 0.1em;
+		color: var(--text-dim);
+		min-width: 48px;
+		text-transform: uppercase;
+	}
+
+	.proto-select {
+		flex: 1;
+		font-family: var(--font-mono);
+		font-size: 9px;
+		letter-spacing: 0.06em;
+		padding: 3px 6px;
+		background: rgba(10, 30, 48, 0.8);
+		border: 1px solid rgba(59, 130, 246, 0.2);
+		border-radius: 2px;
+		color: var(--text);
+		cursor: pointer;
+		transition: border-color 0.12s;
+	}
+
+	.proto-select:hover {
+		border-color: rgba(59, 130, 246, 0.45);
+	}
+
+	.proto-select:focus {
+		outline: none;
+		border-color: var(--primary);
+		box-shadow: 0 0 4px rgba(59, 130, 246, 0.2);
+	}
+
+	.proto-select option {
+		background: #0a1e30;
+		color: var(--text);
+	}
+
+	.proto-status {
+		font-family: var(--font-mono);
+		font-size: 9px;
+		letter-spacing: 0.1em;
+		color: var(--text-dim);
+		text-align: center;
+		margin-top: 4px;
+		padding: 3px 0;
+	}
+
+	.proto-status.ready {
+		color: rgba(34, 238, 136, 0.8);
+	}
+</style>

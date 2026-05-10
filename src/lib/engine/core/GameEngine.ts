@@ -17,12 +17,14 @@ import type {
 	UnitType,
 	UnitState,
 	GameCommand,
-	CommandResult
+	CommandResult,
+	ProtocolId
 } from '../state/types';
 import { getState, setState, resetState } from '../state/gameState.svelte';
 import {
 	startGame as loopStartGame,
 	startBattle as loopStartBattle,
+	startSetup as loopStartSetup,
 	endTurn as loopEndTurn,
 	endRound as loopEndRound,
 	checkVictory as loopCheckVictory,
@@ -39,6 +41,7 @@ import {
 	dispatchScan as cmdScan,
 	dispatchDefend as cmdDefend,
 	dispatchEndTurn as cmdEndTurn,
+	dispatchSelectProtocol as cmdSelectProtocol,
 	dispatchDeployUnit as cmdDeployUnit,
 	dispatchSetMapType as cmdSetMapType,
 	dispatchRerollMap as cmdRerollMap,
@@ -46,7 +49,11 @@ import {
 } from './CommandDispatcher';
 import { gameEventBus, type EventBus } from './EventBus';
 import { hexToScreen, screenToHex, hexKey } from '../map/HexMath';
-import { computeVisibleHexes, isHexVisibleTo, getFogState as getFogStateFor } from '../systems/VisionSystem';
+import {
+	computeVisibleHexes,
+	isHexVisibleTo,
+	getFogState as getFogStateFor
+} from '../systems/VisionSystem';
 import { getVisibleUnits, getVisibleMapTiles } from '../map/FogOfWar';
 import { getMovableHexes, canUnitMove } from '../units/UnitMovement';
 import { getAttackableHexes, canUnitAttack } from '../units/UnitCombat';
@@ -67,6 +74,11 @@ export class GameEngine {
 	/** Start a new game with the given match type. Resets all state. */
 	startGame(matchType: MatchType): void {
 		loopStartGame(matchType);
+	}
+
+	/** Transition from protocol phase to setup phase. Both players must have selected a protocol. */
+	startSetup(): boolean {
+		return loopStartSetup();
 	}
 
 	/** Start the battle phase (after setup/deployment). */
@@ -115,6 +127,15 @@ export class GameEngine {
 	/** End the current player's turn. */
 	endTurn(): CommandResult {
 		return cmdEndTurn();
+	}
+
+	// -----------------------------------------------------------------------
+	// Convenience Methods — Protocol Phase
+	// -----------------------------------------------------------------------
+
+	/** Select a command protocol for a player (protocol phase only). */
+	selectProtocol(playerId: number, protocol: ProtocolId): CommandResult {
+		return cmdSelectProtocol(playerId, protocol);
 	}
 
 	// -----------------------------------------------------------------------

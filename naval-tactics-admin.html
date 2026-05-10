@@ -1,0 +1,2296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Hex Naval Tactics — Admin Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg-deep:#020912;--bg-panel:#050e1c;--bg-card:#071525;--bg-raised:#0a1e30;
+  --primary:#3b82f6;--primary-light:#60a5fa;--primary-dim:#2563eb;
+  --primary-glow:rgba(59,130,246,0.15);
+  --red:#ff3355;--gold:#ffcc44;--green:#22ee88;--purple:#a855f7;--cyan:#06b6d4;--orange:#f97316;
+  --border-p:rgba(59,130,246,0.2);--border-dim:rgba(59,130,246,0.08);
+  --text:#e8f4ff;--text-muted:#6a9ab8;--text-dim:#3a6a88;
+  --font-ui:"Exo 2",sans-serif;--font-mono:"Share Tech Mono",monospace;--font-title:"Rajdhani",sans-serif;
+  --pshadow:0 0 0 1px rgba(59,130,246,0.07),0 8px 32px rgba(0,0,0,0.7),inset 0 1px 0 rgba(59,130,246,0.05);
+  --sidebar-w:210px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg-deep)}
+body{font-family:var(--font-ui);color:var(--text);
+  background-image:
+    radial-gradient(ellipse 1000px 600px at 15% 5%,rgba(0,70,160,0.08),transparent),
+    radial-gradient(ellipse 800px 500px at 85% 80%,rgba(200,30,60,0.05),transparent),
+    repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(59,130,246,0.013) 40px),
+    repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(59,130,246,0.013) 40px);}
+button{cursor:pointer;font-family:inherit;border:none;background:none;color:inherit;}
+input,select,textarea{font-family:inherit;}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(59,130,246,0.22);border-radius:2px}
+
+/* ── LAYOUT ─────────────────────────────── */
+#app{display:flex;height:100vh;overflow:hidden;}
+
+/* ── TOP BAR ──────────────────────────── */
+.topbar{
+  position:fixed;top:0;left:0;right:0;height:48px;z-index:200;
+  display:flex;align-items:center;padding:0 16px;gap:12px;
+  background:linear-gradient(180deg,rgba(2,8,18,0.98),rgba(5,14,28,0.95));
+  border-bottom:1px solid var(--border-dim);
+}
+.topbar::after{content:"";position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,51,85,0.6) 20%,rgba(59,130,246,0.4) 60%,transparent);pointer-events:none;}
+.tb-logo{display:flex;align-items:center;gap:9px;padding-right:14px;border-right:1px solid var(--border-dim);}
+.tb-logo-icon{width:30px;height:30px;background:linear-gradient(135deg,rgba(255,51,85,0.2),rgba(255,51,85,0.05));
+  border:1.5px solid rgba(255,51,85,0.45);border-radius:3px;display:grid;place-items:center;font-size:14px;}
+.tb-logo-text{font-family:var(--font-title);font-size:13px;font-weight:700;letter-spacing:0.18em;color:var(--text);}
+.tb-logo-sub{font-family:var(--font-mono);font-size:8px;color:var(--red);letter-spacing:0.2em;margin-top:1px;}
+.tb-spacer{flex:1;}
+.tb-meta{display:flex;align-items:center;gap:10px;}
+.tb-badge{padding:3px 10px;border:1px solid rgba(255,51,85,0.25);border-radius:2px;
+  background:rgba(255,51,85,0.06);font-family:var(--font-mono);font-size:9px;
+  color:var(--red);letter-spacing:0.1em;}
+.tb-admin{display:flex;align-items:center;gap:7px;}
+.tb-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,rgba(255,51,85,0.2),rgba(255,51,85,0.04));
+  border:1.5px solid rgba(255,51,85,0.4);display:grid;place-items:center;font-size:11px;font-weight:700;
+  font-family:var(--font-title);color:var(--red);}
+.tb-aname{font-family:var(--font-title);font-size:12px;font-weight:700;letter-spacing:0.1em;}
+.tb-arole{font-family:var(--font-mono);font-size:8px;color:var(--text-dim);margin-top:1px;}
+.tb-time{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);letter-spacing:0.1em;
+  padding:0 10px;border-left:1px solid var(--border-dim);}
+
+/* ── SIDEBAR ──────────────────────────── */
+.sidebar{
+  position:fixed;top:48px;left:0;bottom:0;width:var(--sidebar-w);z-index:100;
+  background:linear-gradient(180deg,rgba(5,14,28,0.98),rgba(3,10,20,0.98));
+  border-right:1px solid var(--border-dim);
+  display:flex;flex-direction:column;
+  padding-top:8px;
+}
+.sidebar::after{content:"";position:absolute;top:0;right:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(59,130,246,0.3) 30%,rgba(59,130,246,0.15) 70%,transparent);pointer-events:none;}
+
+.sb-section{font-family:var(--font-mono);font-size:8px;letter-spacing:0.2em;color:var(--text-dim);
+  text-transform:uppercase;padding:12px 14px 5px;display:flex;align-items:center;gap:8px;}
+.sb-section::after{content:"";flex:1;height:1px;background:var(--border-dim);}
+.sb-item{display:flex;align-items:center;gap:10px;padding:7px 14px;cursor:pointer;
+  transition:all 0.12s;border-left:2px solid transparent;position:relative;}
+.sb-item:hover{background:rgba(59,130,246,0.04);border-left-color:rgba(59,130,246,0.2);}
+.sb-item.active{background:rgba(59,130,246,0.08);border-left-color:var(--primary);}
+.sb-item.active::before{content:"";position:absolute;right:0;top:0;bottom:0;width:1px;background:rgba(59,130,246,0.3);}
+.sb-icon{font-size:14px;width:20px;text-align:center;opacity:0.7;flex-shrink:0;}
+.sb-item.active .sb-icon{opacity:1;}
+.sb-label{font-family:var(--font-title);font-size:12px;font-weight:600;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--text-muted);flex:1;}
+.sb-item.active .sb-label{color:var(--primary);}
+.sb-count{font-family:var(--font-mono);font-size:8px;background:rgba(59,130,246,0.12);
+  border:1px solid rgba(59,130,246,0.2);border-radius:10px;padding:1px 6px;color:var(--text-muted);}
+.sb-item.active .sb-count{background:rgba(59,130,246,0.2);color:var(--primary);}
+.sb-alert{background:rgba(255,51,85,0.15);border-color:rgba(255,51,85,0.3);color:var(--red);}
+
+.sb-footer{margin-top:auto;padding:10px 14px;border-top:1px solid var(--border-dim);}
+.sb-ver{font-family:var(--font-mono);font-size:8px;color:var(--text-dim);letter-spacing:0.12em;}
+
+/* ── MAIN CONTENT ─────────────────────── */
+.main{margin-left:var(--sidebar-w);margin-top:48px;height:calc(100vh - 48px);overflow-y:auto;
+  padding:16px;scrollbar-width:thin;scrollbar-color:rgba(59,130,246,0.2) transparent;}
+
+/* ── PAGE SYSTEM ─────────────────────── */
+.page{display:none;animation:pgIn 0.18s ease forwards;}
+.page.active{display:block;}
+@keyframes pgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ── PAGE HEADER ─────────────────────── */
+.phdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;
+  border-bottom:1px solid var(--border-dim);position:relative;}
+.phdr::after{content:"";position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,rgba(59,130,246,0.4),transparent);pointer-events:none;}
+.phdr-left{}
+.phdr-eyebrow{font-family:var(--font-mono);font-size:8px;color:var(--red);letter-spacing:0.25em;
+  text-transform:uppercase;margin-bottom:4px;display:flex;align-items:center;gap:6px;}
+.phdr-eyebrow::before{content:"";width:12px;height:1px;background:var(--red);}
+.phdr-title{font-family:var(--font-title);font-size:24px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;}
+.phdr-sub{font-family:var(--font-mono);font-size:9px;color:var(--text-dim);margin-top:3px;letter-spacing:0.1em;}
+.phdr-actions{display:flex;gap:7px;align-items:center;}
+
+/* ── PANEL ───────────────────────────── */
+.pnl{background:linear-gradient(160deg,#0a1e30 0%,#050e1c 60%,#030a14 100%);
+  border:1px solid var(--border-p);border-radius:4px;box-shadow:var(--pshadow);
+  position:relative;overflow:hidden;margin-bottom:12px;}
+.pnl::after{content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(59,130,246,0.45),transparent);pointer-events:none;}
+.pnl-hdr{display:flex;align-items:center;justify-content:space-between;
+  padding:11px 14px;border-bottom:1px solid var(--border-dim);}
+.pnl-title{font-family:var(--font-title);font-size:13px;font-weight:700;letter-spacing:0.18em;
+  text-transform:uppercase;color:var(--text);}
+.pnl-sub{font-family:var(--font-mono);font-size:8px;color:var(--text-dim);margin-top:1px;}
+.pnl-body{padding:14px;}
+
+/* ── GRID LAYOUTS ────────────────────── */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.grid-2-3{display:grid;grid-template-columns:2fr 3fr;gap:12px;}
+.grid-3-2{display:grid;grid-template-columns:3fr 2fr;gap:12px;}
+
+/* ── STAT CARDS ──────────────────────── */
+.stat-card{padding:14px 16px;background:linear-gradient(160deg,#0a1e30,#050e1c,#030a14);
+  border:1px solid var(--border-p);border-radius:4px;position:relative;overflow:hidden;}
+.stat-card::after{content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(59,130,246,0.45),transparent);pointer-events:none;}
+.stat-card.red{border-color:rgba(255,51,85,0.2);}
+.stat-card.red::after{background:linear-gradient(90deg,transparent,rgba(255,51,85,0.45),transparent);}
+.stat-card.gold{border-color:rgba(255,204,68,0.2);}
+.stat-card.gold::after{background:linear-gradient(90deg,transparent,rgba(255,204,68,0.45),transparent);}
+.stat-card.green{border-color:rgba(34,238,136,0.2);}
+.stat-card.green::after{background:linear-gradient(90deg,transparent,rgba(34,238,136,0.45),transparent);}
+.stat-card.purple{border-color:rgba(168,85,247,0.2);}
+.stat-card.purple::after{background:linear-gradient(90deg,transparent,rgba(168,85,247,0.45),transparent);}
+.sc-icon{font-size:18px;margin-bottom:8px;opacity:0.8;}
+.sc-val{font-family:var(--font-title);font-size:26px;font-weight:700;letter-spacing:0.05em;line-height:1;}
+.sc-val.blue{color:var(--primary);}
+.sc-val.red{color:var(--red);}
+.sc-val.gold{color:var(--gold);}
+.sc-val.green{color:var(--green);}
+.sc-val.purple{color:var(--purple);}
+.sc-label{font-family:var(--font-mono);font-size:8px;color:var(--text-dim);letter-spacing:0.15em;margin-top:4px;text-transform:uppercase;}
+.sc-delta{font-family:var(--font-mono);font-size:9px;color:var(--green);margin-top:2px;}
+.sc-delta.neg{color:var(--red);}
+
+/* ── BUTTONS ─────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:3px;
+  font-family:var(--font-title);font-size:11px;font-weight:700;letter-spacing:0.15em;
+  text-transform:uppercase;transition:all 0.14s;cursor:pointer;}
+.btn-primary{background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.35);color:var(--primary);}
+.btn-primary:hover{background:rgba(59,130,246,0.2);border-color:rgba(59,130,246,0.55);}
+.btn-danger{background:rgba(255,51,85,0.1);border:1px solid rgba(255,51,85,0.3);color:var(--red);}
+.btn-danger:hover{background:rgba(255,51,85,0.18);}
+.btn-success{background:rgba(34,238,136,0.08);border:1px solid rgba(34,238,136,0.25);color:var(--green);}
+.btn-success:hover{background:rgba(34,238,136,0.14);}
+.btn-gold{background:rgba(255,204,68,0.08);border:1px solid rgba(255,204,68,0.25);color:var(--gold);}
+.btn-gold:hover{background:rgba(255,204,68,0.14);}
+.btn-ghost{background:transparent;border:1px solid var(--border-p);color:var(--text-muted);}
+.btn-ghost:hover{border-color:rgba(59,130,246,0.35);color:var(--text);}
+.btn-sm{padding:4px 10px;font-size:9px;}
+.btn-xs{padding:2px 7px;font-size:8px;}
+
+/* ── TABLE ───────────────────────────── */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl thead th{padding:8px 12px;font-family:var(--font-mono);font-size:8px;letter-spacing:0.18em;
+  text-transform:uppercase;color:var(--text-dim);text-align:left;border-bottom:1px solid var(--border-dim);}
+.tbl tbody tr{border-bottom:1px solid rgba(59,130,246,0.04);transition:background 0.1s;}
+.tbl tbody tr:hover{background:rgba(59,130,246,0.03);}
+.tbl tbody td{padding:9px 12px;font-size:12px;}
+
+/* ── BADGES ──────────────────────────── */
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:2px;
+  font-family:var(--font-mono);font-size:7px;letter-spacing:0.1em;text-transform:uppercase;}
+.badge-blue{background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.25);color:var(--primary);}
+.badge-red{background:rgba(255,51,85,0.1);border:1px solid rgba(255,51,85,0.25);color:var(--red);}
+.badge-green{background:rgba(34,238,136,0.08);border:1px solid rgba(34,238,136,0.22);color:var(--green);}
+.badge-gold{background:rgba(255,204,68,0.08);border:1px solid rgba(255,204,68,0.22);color:var(--gold);}
+.badge-purple{background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.22);color:var(--purple);}
+.badge-dim{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--text-dim);}
+.badge-cyan{background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.22);color:var(--cyan);}
+
+/* ── FORM ELEMENTS ───────────────────── */
+.field{margin-bottom:14px;}
+.field-label{font-family:var(--font-mono);font-size:8px;letter-spacing:0.18em;color:var(--text-dim);
+  text-transform:uppercase;margin-bottom:5px;display:block;}
+.finput{width:100%;background:rgba(59,130,246,0.04);border:1px solid rgba(59,130,246,0.15);
+  border-radius:3px;padding:7px 10px;color:var(--text);font-family:var(--font-mono);font-size:11px;
+  transition:border 0.13s;outline:none;}
+.finput:focus{border-color:rgba(59,130,246,0.4);background:rgba(59,130,246,0.07);}
+.fselect{width:100%;background:rgba(59,130,246,0.04);border:1px solid rgba(59,130,246,0.15);
+  border-radius:3px;padding:7px 10px;color:var(--text);font-family:var(--font-mono);font-size:11px;
+  outline:none;cursor:pointer;appearance:none;}
+.fselect:focus{border-color:rgba(59,130,246,0.4);}
+.tog-sw{width:32px;height:17px;border-radius:9px;background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.1);position:relative;cursor:pointer;transition:all 0.2s;flex-shrink:0;}
+.tog-sw.on{background:rgba(59,130,246,0.25);border-color:rgba(59,130,246,0.5);}
+.tog-knob{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,0.3);
+  position:absolute;top:2px;left:2px;transition:all 0.2s;}
+.tog-sw.on .tog-knob{background:var(--primary);left:17px;box-shadow:0 0 6px rgba(59,130,246,0.5);}
+
+/* ── SEARCH BAR ──────────────────────── */
+.search-bar{display:flex;align-items:center;gap:0;background:rgba(59,130,246,0.04);
+  border:1px solid rgba(59,130,246,0.15);border-radius:3px;overflow:hidden;}
+.search-icon{padding:0 10px;font-size:12px;opacity:0.4;flex-shrink:0;}
+.search-input{flex:1;background:none;border:none;padding:7px 0;color:var(--text);
+  font-family:var(--font-mono);font-size:10px;outline:none;letter-spacing:0.05em;}
+.search-input::placeholder{color:var(--text-dim);}
+
+/* ── MINI CHART (SVG bars) ───────────── */
+.mini-bar-row{display:flex;align-items:flex-end;gap:3px;height:40px;}
+.mini-bar{flex:1;border-radius:2px 2px 0 0;min-height:3px;transition:height 0.4s;background:rgba(59,130,246,0.4);}
+.mini-bar:hover{background:var(--primary);}
+
+/* ── ACTIVITY FEED ───────────────────── */
+.activity-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(59,130,246,0.04);}
+.activity-item:last-child{border-bottom:none;}
+.act-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.act-dot.blue{background:var(--primary);box-shadow:0 0 5px var(--primary);}
+.act-dot.red{background:var(--red);box-shadow:0 0 5px var(--red);}
+.act-dot.green{background:var(--green);box-shadow:0 0 5px var(--green);}
+.act-dot.gold{background:var(--gold);box-shadow:0 0 5px var(--gold);}
+.act-dot.purple{background:var(--purple);box-shadow:0 0 5px var(--purple);}
+.act-text{font-size:11px;line-height:1.5;flex:1;}
+.act-time{font-family:var(--font-mono);font-size:8px;color:var(--text-dim);white-space:nowrap;padding-top:3px;}
+
+/* ── SECTION LABEL ───────────────────── */
+.slabel{font-family:var(--font-mono);font-size:8px;letter-spacing:0.22em;color:var(--text-dim);
+  text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.slabel::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--border-dim),transparent);}
+
+/* ── SKIN BUNDLE CARD ────────────────── */
+.bundle-card-admin{background:linear-gradient(160deg,rgba(59,130,246,0.04),rgba(0,0,0,0.3));
+  border:1px solid rgba(59,130,246,0.12);border-radius:3px;overflow:hidden;position:relative;
+  transition:all 0.14s;}
+.bundle-card-admin:hover{border-color:rgba(59,130,246,0.28);transform:translateY(-1px);}
+.bundle-card-admin.rarity-epic{border-color:rgba(168,85,247,0.15);}
+.bundle-card-admin.rarity-legendary{border-color:rgba(255,204,68,0.18);}
+.bc-banner{height:70px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.bc-banner::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(45deg,rgba(0,0,0,0.1) 0px,rgba(0,0,0,0.1) 1px,transparent 1px,transparent 8px);}
+.bc-title{font-family:var(--font-title);font-size:18px;font-weight:900;letter-spacing:0.2em;
+  opacity:0.9;text-shadow:0 0 20px currentColor;position:relative;z-index:1;}
+.bc-body{padding:10px;}
+.bc-name{font-family:var(--font-title);font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;}
+.bc-rar{font-family:var(--font-mono);font-size:8px;margin-top:2px;}
+.bc-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;}
+.bc-tag{font-family:var(--font-mono);font-size:7px;padding:2px 5px;background:rgba(59,130,246,0.08);
+  border:1px solid rgba(59,130,246,0.15);border-radius:2px;color:var(--text-dim);}
+.bc-footer{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;
+  border-top:1px solid var(--border-dim);margin-top:6px;}
+.bc-price{font-family:var(--font-title);font-size:13px;font-weight:700;color:var(--gold);}
+.bc-status{font-family:var(--font-mono);font-size:7px;padding:2px 6px;border-radius:2px;}
+
+/* ── LISTING CONFIG ──────────────────── */
+.listing-row{display:flex;align-items:center;gap:12px;padding:10px 14px;
+  border:1px solid var(--border-dim);border-radius:3px;background:rgba(59,130,246,0.02);
+  transition:all 0.12s;margin-bottom:7px;}
+.listing-row:hover{background:rgba(59,130,246,0.04);}
+.listing-row.active-listing{border-color:rgba(34,238,136,0.2);background:rgba(34,238,136,0.02);}
+.lr-thumb{width:40px;height:32px;border-radius:2px;display:grid;place-items:center;font-size:16px;flex-shrink:0;}
+.lr-info{flex:1;}
+.lr-name{font-family:var(--font-title);font-size:12px;font-weight:700;letter-spacing:0.08em;}
+.lr-meta{font-family:var(--font-mono);font-size:8px;color:var(--text-dim);margin-top:2px;}
+.lr-toggles{display:flex;align-items:center;gap:14px;flex-shrink:0;}
+.lr-tog-label{font-family:var(--font-mono);font-size:8px;color:var(--text-dim);letter-spacing:0.1em;}
+.lr-tog-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.lr-price{font-family:var(--font-title);font-size:12px;font-weight:700;color:var(--gold);
+  width:60px;text-align:right;}
+
+/* ── MATCH ROW ───────────────────────── */
+.match-row{display:flex;align-items:center;gap:0;padding:8px 14px;
+  border-bottom:1px solid rgba(59,130,246,0.04);transition:background 0.1s;}
+.match-row:hover{background:rgba(59,130,246,0.03);}
+.mr-id{font-family:var(--font-mono);font-size:9px;color:var(--text-dim);width:90px;flex-shrink:0;}
+.mr-players{flex:1;display:flex;align-items:center;gap:8px;}
+.mr-vs{font-family:var(--font-mono);font-size:8px;color:var(--text-dim);letter-spacing:0.1em;}
+.mr-pname{font-family:var(--font-title);font-size:11px;font-weight:700;letter-spacing:0.06em;}
+.mr-mode{width:80px;font-family:var(--font-mono);font-size:8px;color:var(--text-dim);text-transform:uppercase;flex-shrink:0;}
+.mr-dur{width:60px;font-family:var(--font-mono);font-size:9px;color:var(--text-muted);flex-shrink:0;}
+.mr-result{width:60px;font-family:var(--font-mono);font-size:8px;flex-shrink:0;}
+.mr-time{width:90px;font-family:var(--font-mono);font-size:8px;color:var(--text-dim);flex-shrink:0;}
+.mr-actions{width:80px;display:flex;gap:4px;justify-content:flex-end;flex-shrink:0;}
+
+/* ── USER ROW ────────────────────────── */
+.user-av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--font-title);font-size:12px;font-weight:700;flex-shrink:0;border:1.5px solid;}
+.u-name{font-family:var(--font-title);font-size:12px;font-weight:700;letter-spacing:0.06em;}
+.u-handle{font-family:var(--font-mono);font-size:8px;color:var(--text-dim);margin-top:1px;}
+
+/* ── TOOLTIP-LIKE LIVE INDICATOR ─────── */
+.live-dot{display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--font-mono);font-size:8px;color:var(--green);letter-spacing:0.1em;}
+.live-dot::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 6px var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:0.5}50%{opacity:1}}
+
+/* ── PROGRESS BAR ────────────────────── */
+.prog-bar{height:4px;background:rgba(59,130,246,0.08);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:2px;transition:width 0.5s;}
+
+/* ── TABS ─────────────────────────────── */
+.tabs{display:flex;gap:4px;margin-bottom:14px;}
+.tab{padding:5px 14px;border:1px solid var(--border-dim);border-radius:2px;
+  font-family:var(--font-mono);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--text-dim);transition:all 0.12s;background:transparent;cursor:pointer;}
+.tab:hover{border-color:rgba(59,130,246,0.3);color:var(--text-muted);}
+.tab.on{border-color:var(--primary);background:rgba(59,130,246,0.1);color:var(--primary);}
+
+/* ── AI PLAYER CARD ──────────────────── */
+.ai-card{background:linear-gradient(160deg,rgba(168,85,247,0.06),rgba(0,0,0,0.4));
+  border:1px solid rgba(168,85,247,0.18);border-radius:4px;overflow:hidden;position:relative;}
+.ai-card::after{content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(168,85,247,0.5),transparent);pointer-events:none;}
+.ai-card-header{padding:12px 14px;border-bottom:1px solid rgba(168,85,247,0.08);display:flex;align-items:center;gap:10px;}
+.ai-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;flex-shrink:0;
+  border:1.5px solid rgba(168,85,247,0.4);background:rgba(168,85,247,0.08);}
+.ai-name{font-family:var(--font-title);font-size:14px;font-weight:700;letter-spacing:0.1em;}
+.ai-model-tag{font-family:var(--font-mono);font-size:8px;color:var(--purple);margin-top:2px;letter-spacing:0.08em;}
+.ai-card-body{padding:12px 14px;}
+.ai-trait-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.ai-trait-label{font-family:var(--font-mono);font-size:8px;color:var(--text-dim);letter-spacing:0.1em;width:90px;flex-shrink:0;}
+.ai-trait-bar{flex:1;height:4px;background:rgba(168,85,247,0.08);border-radius:2px;overflow:hidden;}
+.ai-trait-fill{height:100%;border-radius:2px;}
+.ai-card-footer{padding:8px 14px;border-top:1px solid rgba(168,85,247,0.08);display:flex;gap:6px;align-items:center;}
+.ai-status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.ai-status-dot.active{background:var(--green);box-shadow:0 0 5px var(--green);animation:pulse 2s infinite;}
+.ai-status-dot.idle{background:var(--text-dim);}
+.ai-status-dot.in-match{background:var(--purple);box-shadow:0 0 5px var(--purple);animation:pulse 1.5s infinite;}
+.rng-inp{width:100%;accent-color:var(--purple);}
+
+/* ── THINKING ANIMATION ──────────────── */
+@keyframes thinking{0%{opacity:0.3}50%{opacity:1}100%{opacity:0.3}}
+.thinking-dot{display:inline-block;animation:thinking 1.2s infinite;}
+.thinking-dot:nth-child(2){animation-delay:0.2s;}
+.thinking-dot:nth-child(3){animation-delay:0.4s;}
+
+.notif{position:fixed;bottom:20px;right:20px;z-index:999;
+  background:linear-gradient(160deg,#0a1e30,#050e1c);
+  border:1px solid rgba(34,238,136,0.3);border-radius:4px;padding:12px 16px;
+  font-family:var(--font-mono);font-size:10px;color:var(--green);
+  box-shadow:0 0 20px rgba(34,238,136,0.1);display:none;
+  animation:slideIn 0.2s ease;}
+.notif.show{display:block;}
+@keyframes slideIn{from{transform:translateX(20px);opacity:0}to{transform:none;opacity:1}}
+.notif.err{border-color:rgba(255,51,85,0.3);color:var(--red);box-shadow:0 0 20px rgba(255,51,85,0.1);}
+
+/* ── ANALYTICS AREA ──────────────────── */
+.metric-row{display:flex;justify-content:space-between;align-items:center;
+  padding:7px 0;border-bottom:1px solid rgba(59,130,246,0.04);}
+.metric-row:last-child{border-bottom:none;}
+.metric-key{font-family:var(--font-mono);font-size:9px;color:var(--text-dim);letter-spacing:0.08em;}
+.metric-val{font-family:var(--font-title);font-size:14px;font-weight:700;}
+
+/* ── REVENUE CHART ───────────────────── */
+.rev-chart{display:flex;align-items:flex-end;gap:5px;height:80px;padding:0 4px;}
+.rev-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.rev-bar{width:100%;border-radius:2px 2px 0 0;transition:all 0.4s;min-height:4px;cursor:pointer;}
+.rev-bar:hover{filter:brightness(1.3);}
+.rev-bar-lbl{font-family:var(--font-mono);font-size:6px;color:var(--text-dim);letter-spacing:0.05em;white-space:nowrap;}
+
+/* ─── modal ─── */
+.modal-overlay{position:fixed;inset:0;background:rgba(2,9,18,0.85);z-index:500;display:none;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:linear-gradient(160deg,#0a1e30,#050e1c 60%,#030a14);
+  border:1px solid var(--border-p);border-radius:5px;width:420px;max-width:95vw;
+  position:relative;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,0.8);}
+.modal::after{content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(59,130,246,0.6),transparent);}
+.modal-hdr{padding:14px 16px;border-bottom:1px solid var(--border-dim);
+  display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-family:var(--font-title);font-size:15px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;}
+.modal-close{width:24px;height:24px;display:grid;place-items:center;border-radius:2px;
+  font-size:14px;color:var(--text-dim);transition:all 0.13s;cursor:pointer;}
+.modal-close:hover{background:rgba(255,51,85,0.1);color:var(--red);}
+.modal-body{padding:16px;}
+.modal-footer{padding:12px 16px;border-top:1px solid var(--border-dim);display:flex;gap:8px;justify-content:flex-end;}
+</style>
+</head>
+<body>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-hdr">
+      <div class="modal-title" id="modalTitle">Modal</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="tb-logo">
+      <div class="tb-logo-icon">⚓</div>
+      <div>
+        <div class="tb-logo-text">HNT ADMIN</div>
+        <div class="tb-logo-sub">COMMAND CENTER</div>
+      </div>
+    </div>
+    <div class="tb-spacer"></div>
+    <div class="tb-meta">
+      <div class="live-dot">LIVE</div>
+      <div class="tb-badge">SEASON 4 ACTIVE</div>
+      <div class="tb-admin">
+        <div class="tb-av">S</div>
+        <div>
+          <div class="tb-aname">SYS_ROOT</div>
+          <div class="tb-arole">SUPER ADMIN</div>
+        </div>
+      </div>
+      <div class="tb-time" id="clockDisplay">00:00:00 UTC</div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-section">Core</div>
+    <div class="sb-item active" onclick="nav('dashboard',this)">
+      <div class="sb-icon">▦</div>
+      <div class="sb-label">Dashboard</div>
+    </div>
+    <div class="sb-item" onclick="nav('users',this)">
+      <div class="sb-icon">👥</div>
+      <div class="sb-label">Users</div>
+      <div class="sb-count">14.2k</div>
+    </div>
+    <div class="sb-item" onclick="nav('matches',this)">
+      <div class="sb-icon">⚔</div>
+      <div class="sb-label">Matches</div>
+      <div class="sb-count" id="liveMatchCount">342</div>
+    </div>
+
+    <div class="sb-section">Shop</div>
+    <div class="sb-item" onclick="nav('skins',this)">
+      <div class="sb-icon">🎨</div>
+      <div class="sb-label">Skin Bundles</div>
+      <div class="sb-count">28</div>
+    </div>
+    <div class="sb-item" onclick="nav('listing',this)">
+      <div class="sb-icon">🛒</div>
+      <div class="sb-label">Shop Listing</div>
+    </div>
+
+    <div class="sb-section">Ops</div>
+    <div class="sb-item" onclick="nav('seasons',this)">
+      <div class="sb-icon">🏆</div>
+      <div class="sb-label">Seasons</div>
+    </div>
+    <div class="sb-item" onclick="nav('reports',this)">
+      <div class="sb-icon">⚠</div>
+      <div class="sb-label">Reports</div>
+      <div class="sb-count sb-alert" id="reportCount">7</div>
+    </div>
+    <div class="sb-item" onclick="nav('analytics',this)">
+      <div class="sb-icon">📊</div>
+      <div class="sb-label">Analytics</div>
+    </div>
+    <div class="sb-item" onclick="nav('aiplayers',this)">
+      <div class="sb-icon">🤖</div>
+      <div class="sb-label">AI Players</div>
+      <div class="sb-count" style="background:rgba(168,85,247,0.12);border-color:rgba(168,85,247,0.25);color:var(--purple);">4</div>
+    </div>
+
+    <div class="sb-footer">
+      <div class="sb-ver">HNT ADMIN v2.4.1 · BUILD 20250510</div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- ═══════════ DASHBOARD ═══════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="phdr">
+        <div class="phdr-left">
+          <div class="phdr-eyebrow">Control Panel</div>
+          <div class="phdr-title">Dashboard</div>
+          <div class="phdr-sub">Real-time overview · Season 4 "Iron Depths"</div>
+        </div>
+        <div class="phdr-actions">
+          <div class="live-dot">342 LIVE MATCHES</div>
+          <button class="btn btn-ghost btn-sm" onclick="refreshDash()">↻ REFRESH</button>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="grid-4" style="margin-bottom:12px;">
+        <div class="stat-card">
+          <div class="sc-icon">👥</div>
+          <div class="sc-val blue">14,283</div>
+          <div class="sc-label">Total Players</div>
+          <div class="sc-delta">↑ +128 today</div>
+        </div>
+        <div class="stat-card green">
+          <div class="sc-icon">⚔</div>
+          <div class="sc-val green" id="liveMatchStat">342</div>
+          <div class="sc-label">Live Matches</div>
+          <div class="sc-delta">↑ peak +18%</div>
+        </div>
+        <div class="stat-card gold">
+          <div class="sc-icon">💰</div>
+          <div class="sc-val gold">₡ 48,920</div>
+          <div class="sc-label">Credits Sold Today</div>
+          <div class="sc-delta">↑ +12.4%</div>
+        </div>
+        <div class="stat-card red">
+          <div class="sc-icon">⚠</div>
+          <div class="sc-val red" id="reportStat">7</div>
+          <div class="sc-label">Pending Reports</div>
+          <div class="sc-delta neg">↑ +3 new</div>
+        </div>
+      </div>
+
+      <div class="grid-2-3" style="margin-bottom:12px;">
+
+        <!-- Activity Feed -->
+        <div class="pnl">
+          <div class="pnl-hdr">
+            <div>
+              <div class="pnl-title">Activity Log</div>
+              <div class="pnl-sub">Last 15 minutes</div>
+            </div>
+            <div class="live-dot">LIVE</div>
+          </div>
+          <div class="pnl-body">
+            <div id="activityFeed"></div>
+          </div>
+        </div>
+
+        <!-- Revenue Chart + Server Status -->
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="pnl">
+            <div class="pnl-hdr">
+              <div>
+                <div class="pnl-title">Revenue — 7 Days</div>
+                <div class="pnl-sub">Credits transacted</div>
+              </div>
+              <div class="badge badge-gold">₡ 312,440 TOTAL</div>
+            </div>
+            <div class="pnl-body">
+              <div class="rev-chart" id="revChart"></div>
+            </div>
+          </div>
+
+          <div class="pnl">
+            <div class="pnl-hdr">
+              <div class="pnl-title">Server Health</div>
+            </div>
+            <div class="pnl-body">
+              <div id="serverHealth"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Season Progress -->
+      <div class="pnl">
+        <div class="pnl-hdr">
+          <div>
+            <div class="pnl-title">Season 4 — Iron Depths</div>
+            <div class="pnl-sub">Progress & distribution</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <span class="badge badge-green">ACTIVE</span>
+            <button class="btn btn-ghost btn-sm" onclick="nav('seasons',document.querySelector('[onclick*=seasons]'))">MANAGE →</button>
+          </div>
+        </div>
+        <div class="pnl-body">
+          <div class="grid-4" style="margin-bottom:14px;">
+            <div>
+              <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);margin-bottom:4px;letter-spacing:0.12em;">TIME REMAINING</div>
+              <div style="font-family:var(--font-title);font-size:18px;font-weight:700;color:var(--gold);">18d 04h 22m</div>
+            </div>
+            <div>
+              <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);margin-bottom:4px;letter-spacing:0.12em;">RANKED PLAYERS</div>
+              <div style="font-family:var(--font-title);font-size:18px;font-weight:700;color:var(--primary);">9,412</div>
+            </div>
+            <div>
+              <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);margin-bottom:4px;letter-spacing:0.12em;">MATCHES PLAYED</div>
+              <div style="font-family:var(--font-title);font-size:18px;font-weight:700;">84,201</div>
+            </div>
+            <div>
+              <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);margin-bottom:4px;letter-spacing:0.12em;">AVG MATCH DURATION</div>
+              <div style="font-family:var(--font-title);font-size:18px;font-weight:700;">22m 14s</div>
+            </div>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);margin-bottom:6px;letter-spacing:0.12em;">SEASON PROGRESS (62%)</div>
+          <div class="prog-bar">
+            <div class="prog-fill" style="width:62%;background:linear-gradient(90deg,var(--primary-dim),var(--primary-light));"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ USERS ═══════════ -->
+    <div class="page" id="page-users">
+      <div class="phdr">
+        <div class="phdr-left">
+          <div class="phdr-eyebrow">Player Management</div>
+          <div class="phdr-title">Users</div>
+          <div class="phdr-sub">14,283 registered · 1,240 online now</div>
+        </div>
+        <div class="phdr-actions">
+          <button class="btn btn-primary btn-sm" onclick="openModal('newUser')">+ ADD USER</button>
+        </div>
+      </div>
+
+      <div class="pnl" style="margin-bottom:12px;">
+        <div class="pnl-body" style="display:flex;align-items:center;gap:10px;padding:10px 14px;">
+          <div class="search-bar" style="flex:1;">
+            <div class="search-icon">🔍</div>
+            <input class="search-input" placeholder="Search username, ID, region..." oninput="filterUsers(this.value)"/>
+          </div>
+          <div class="tabs" style="margin:0;">
+            <button class="tab on" onclick="setUserTab('all',this)">All</button>
+            <button class="tab" onclick="setUserTab('online',this)">Online</button>
+            <button class="tab" onclick="setUserTab('banned',this)">Banned</button>
+            <button class="tab" onclick="setUserTab('vip',this)">VIP</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pnl">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Player</th>
+              <th>Rank / RR</th>
+              <th>Region</th>
+              <th>Status</th>
+              <th>Credits</th>
+              <th>Joined</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersTable"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;font-family:var(--font-mono);font-size:9px;color:var(--text-dim);">
+        <span>SHOWING 1–20 OF 14,283</span>
+        <div style="display:flex;gap:5px;">
+          <button class="btn btn-ghost btn-xs">← PREV</button>
+          <button class="btn btn-ghost btn-xs">NEXT →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ SKIN BUNDLES ═══════════ -->
+    <div class="page" id="page-skins">
+      <div class="phdr">
+        <div class="phdr-left">
+          <div class="phdr-eyebrow">Cosmetics</div>
+          <div class="phdr-title">Skin Bundles</div>
+          <div class="phdr-sub">28 bundles · 6 in shop · 3 limited</div>
+        </div>
+        <div class="phdr-actions">
+          <div class="tabs" style="margin:0;">
+            <button class="tab on" onclick="setSkinsTab('all',this)">All</button>
+            <button class="tab" onclick="setSkinsTab('in-shop',this)">In Shop</button>
+            <button class="tab" onclick="setSkinsTab('archived',this)">Archived</button>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('newBundle')">+ NEW BUNDLE</button>
+        </div>
+      </div>
+
+      <div id="bundlesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;"></div>
+    </div>
+
+    <!-- ═══════════ LISTING ═══════════ -->
+    <div class="page" id="page-listing">
+      <div class="phdr">
+        <div class="phdr-left">
+          <div class="phdr-eyebrow">Shop Management</div>
+          <div class="phdr-title">Shop Listing</div>
+          <div class="phdr-sub">Control which bundles appear in the player store</div>
+        </div>
+        <div class="phdr-actions">
+          <button class="btn btn-primary btn-sm" onclick="openAddListing()">+ ADD LISTING</button>
+        </div>
+      </div>
+
+      <!-- Summary bar -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:10px 14px;background:rgba(59,130,246,0.03);border:1px solid var(--border-dim);border-radius:3px;">
+        <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);letter-spacing:0.12em;">SHOP SLOTS</div>
+        <div style="flex:1;">
+          <div class="prog-bar" style="height:6px;">
+            <div class="prog-fill" id="slotBar" style="background:linear-gradient(90deg,var(--primary-dim),var(--primary-light));"></div>
+          </div>
+        </div>
+        <div style="font-family:var(--font-title);font-size:13px;font-weight:700;" id="slotLabel">0 / 8</div>
+        <div style="width:1px;height:20px;background:var(--border-dim);"></div>
+        <span class="badge badge-red" id="featCount">0 FEATURED</span>
+        <span class="badge badge-gold" id="limitedCount">0 LIMITED</span>
+      </div>
+
+      <!-- Active listings grid -->
+      <div class="slabel">Active Listings</div>
+      <div id="listingGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:20px;min-height:80px;"></div>
+
+      <!-- Publish bar -->
+      <div style="display:flex;justify-content:flex-end;padding:12px 0;border-top:1px solid var(--border-dim);">
+        <button class="btn btn-ghost btn-sm" onclick="showNotif('Changes discarded','err')" style="margin-right:8px;">DISCARD</button>
+        <button class="btn btn-success btn-sm" onclick="saveListings()">✓ PUBLISH TO SHOP</button>
+      </div>
+    </div>
+
+    <!-- ADD LISTING MODAL (custom, lives inside the page) -->
+    <div id="addListingOverlay" onclick="closeAddListing(event)"
+      style="position:fixed;inset:0;background:rgba(2,9,18,0.88);z-index:600;display:none;align-items:center;justify-content:center;">
+      <div style="background:linear-gradient(160deg,#0a1e30,#050e1c 60%,#030a14);border:1px solid var(--border-p);border-radius:5px;width:680px;max-width:96vw;max-height:90vh;display:flex;flex-direction:column;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,0.6),transparent);"></div>
+        <!-- Header -->
+        <div style="padding:14px 18px;border-bottom:1px solid var(--border-dim);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+          <div>
+            <div style="font-family:var(--font-title);font-size:16px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;">Add Shop Listing</div>
+            <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);margin-top:2px;letter-spacing:0.1em;">Select a bundle and configure its shop appearance</div>
+          </div>
+          <button onclick="closeAddListing()" style="width:26px;height:26px;display:grid;place-items:center;border-radius:2px;font-size:14px;color:var(--text-dim);cursor:pointer;transition:all 0.13s;" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text-dim)'">✕</button>
+        </div>
+        <!-- Body: two columns -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1;overflow:hidden;">
+          <!-- Left: bundle picker -->
+          <div style="border-right:1px solid var(--border-dim);display:flex;flex-direction:column;overflow:hidden;">
+            <div style="padding:10px 14px;border-bottom:1px solid var(--border-dim);flex-shrink:0;">
+              <div class="search-bar">
+                <div class="search-icon">🔍</div>
+                <input class="search-input" placeholder="Filter bundles…" oninput="filterAddBundles(this.value)"/>
+              </div>
+            </div>
+            <div id="addBundleList" style="overflow-y:auto;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start;"></div>
+          </div>
+          <!-- Right: config -->
+          <div style="padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:0;">
+            <div id="addConfigArea">
+              <div style="display:grid;place-items:center;height:100%;opacity:0.4;text-align:center;padding:40px 20px;">
+                <div>
+                  <div style="font-size:32px;margin-bottom:8px;">←</div>
+                  <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);letter-spacing:0.12em;">SELECT A BUNDLE<br>TO CONFIGURE</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Footer -->
+        <div style="padding:12px 18px;border-top:1px solid var(--border-dim);display:flex;gap:8px;justify-content:flex-end;flex-shrink:0;">
+          <button class="btn btn-ghost btn-sm" onclick="closeAddListing()">CANCEL</button>
+          <button class="btn btn-success btn-sm" id="addListingConfirm" onclick="confirmAddListing()" disabled style="opacity:0.4;">+ ADD TO SHOP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ MATCHES ═══════════ -->
+    <div class="page" id="page-matches">
+      <div class="phdr">
+        <div class="phdr-left">
+          <div class="phdr-eyebrow">Match Server</div>
+          <div class="phdr-title">Matches</div>
+          <div class="phdr-sub">342 live · 84,201 total this season</div>
+        </div>
+        <div class="phdr-actions">
+          <div class="live-dot">LIVE</div>
+          <div class="tabs" style="margin:0;">
+            <button class="tab on" onclick="setMatchTab('live',this)">Live</button>
+            <button class="tab" onclick="setMatchTab('recent',this)">Recent</button>
+            <button class="tab" onclick="setMatchTab('flagged',this)">Flagged</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pnl">
+        <div style="display:flex;padding:8px 14px;border-bottom:1px solid var(--border-dim);gap:6px;">
+          <div class="search-bar" style="flex:1;">
+            <div class="search-icon">🔍</div>
+            <input class="search-input" placeholder="Search match ID, player name..."/>
+          </div>
+          <button class="btn btn-ghost btn-sm">MODE ▾</button>
+          <button class="btn btn-ghost btn-sm">REGION ▾</button>
+        </div>
+
+        <!-- Table Header -->
+        <div style="display:flex;padding:8px 14px;border-bottom:1px solid var(--border-dim);">
+          <div style="font-family:var(--font-mono);font-size:7px;letter-spacing:0.18em;color:var(--text-dim);width:90px;">MATCH ID</div>
+          <div style="font-family:var(--font-mono);font-size:7px;letter-spacing:0.18em;color:var(--text-dim);flex:1;">PLAYERS</div>
+          <div style="font-family:var(--font-mono);font-size:7px;letter-spacing:0.18em;color:var(--text-dim);width:80px;">MODE</div>
+          <div style="font-family:var(--font-mono);font-size:7px;letter-spacing:0.18em;color:var(--text-dim);width:60px;">DUR</div>
+          <div style="font-family:var(--font-mono);font-size:7px;letter-spacing:0.18em;color:var(--text-dim);width:60px;">STATUS</div>
+          <div style="font-family:var(--font-mono);font-size:7px;letter-spacing:0.18em;color:var(--text-dim);width:90px;">STARTED</div>
+          <div style="font-family:var(--font-mono);font-size:7px;letter-spacing:0.18em;color:var(--text-dim);width:80px;text-align:right;">ACTIONS</div>
+        </div>
+        <div id="matchesList"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════ SEASONS ═══════════ -->
+    <div class="page" id="page-seasons">
+      <div class="phdr">
+        <div class="phdr-left">
+          <div class="phdr-eyebrow">Competitive</div>
+          <div class="phdr-title">Seasons</div>
+          <div class="phdr-sub">Manage competitive seasons, tiers & rank decay</div>
+        </div>
+        <div class="phdr-actions">
+          <button class="btn btn-primary btn-sm">+ PLAN SEASON 5</button>
+        </div>
+      </div>
+
+      <div class="pnl" style="margin-bottom:12px;">
+        <div class="pnl-hdr">
+          <div>
+            <div class="pnl-title">Season 4 — Iron Depths</div>
+            <div class="pnl-sub">Currently Active</div>
+          </div>
+          <span class="badge badge-green">ACTIVE</span>
+        </div>
+        <div class="pnl-body">
+          <div class="grid-3" style="margin-bottom:14px;">
+            <div class="field">
+              <label class="field-label">Season Name</label>
+              <input class="finput" value="Iron Depths"/>
+            </div>
+            <div class="field">
+              <label class="field-label">Start Date</label>
+              <input class="finput" value="2025-03-01"/>
+            </div>
+            <div class="field">
+              <label class="field-label">End Date</label>
+              <input class="finput" value="2025-05-28"/>
+            </div>
+          </div>
+          <div class="slabel">Rank Tiers</div>
+          <div id="rankTiers"></div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+            <button class="btn btn-danger btn-sm" onclick="showNotif('Season end broadcast queued','err')">📢 BROADCAST END</button>
+            <button class="btn btn-primary btn-sm" onclick="showNotif('Season config saved')">SAVE CONFIG</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pnl">
+        <div class="pnl-hdr"><div class="pnl-title">Season History</div></div>
+        <table class="tbl">
+          <thead>
+            <tr><th>Season</th><th>Name</th><th>Duration</th><th>Matches</th><th>Peak Players</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);">S4</td><td class="u-name">Iron Depths</td><td style="font-family:var(--font-mono);font-size:9px;">89d (running)</td><td style="font-family:var(--font-mono);font-size:9px;">84,201</td><td style="font-family:var(--font-title);font-size:12px;font-weight:700;color:var(--green);">11,240</td><td><span class="badge badge-green">ACTIVE</span></td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);">S3</td><td class="u-name">Crimson Tide</td><td style="font-family:var(--font-mono);font-size:9px;">90d</td><td style="font-family:var(--font-mono);font-size:9px;">210,441</td><td style="font-family:var(--font-title);font-size:12px;font-weight:700;">13,882</td><td><span class="badge badge-dim">ENDED</span></td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);">S2</td><td class="u-name">Storm Protocol</td><td style="font-family:var(--font-mono);font-size:9px;">90d</td><td style="font-family:var(--font-mono);font-size:9px;">188,220</td><td style="font-family:var(--font-title);font-size:12px;font-weight:700;">12,100</td><td><span class="badge badge-dim">ENDED</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════ REPORTS ═══════════ -->
+    <div class="page" id="page-reports">
+      <div class="phdr">
+        <div class="phdr-left">
+          <div class="phdr-eyebrow">Player Safety</div>
+          <div class="phdr-title">Reports</div>
+          <div class="phdr-sub">7 pending · 3 high priority</div>
+        </div>
+        <div class="phdr-actions">
+          <div class="tabs" style="margin:0;">
+            <button class="tab on" onclick="setTab(this,'rep-tab','rep-all')">Pending</button>
+            <button class="tab" onclick="setTab(this,'rep-tab','rep-resolved')">Resolved</button>
+          </div>
+        </div>
+      </div>
+      <div class="pnl">
+        <table class="tbl">
+          <thead><tr><th>Report ID</th><th>Type</th><th>Reported Player</th><th>Reported By</th><th>Match</th><th>Priority</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="reportsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════ AI PLAYERS ═══════════ -->
+    <div class="page" id="page-aiplayers">
+      <div class="phdr">
+        <div class="phdr-left">
+          <div class="phdr-eyebrow" style="color:var(--purple);">LLM Opponents</div>
+          <div class="phdr-title">AI Players</div>
+          <div class="phdr-sub">Configure LLM-powered opponents · Real decision-making, not scripted bots</div>
+        </div>
+        <div class="phdr-actions">
+          <button class="btn btn-sm" style="background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.3);color:var(--purple);" onclick="openAIModal('new')">+ CREATE AI PLAYER</button>
+        </div>
+      </div>
+
+      <!-- Global API Config -->
+      <div class="pnl" style="margin-bottom:12px;border-color:rgba(168,85,247,0.2);">
+        <div class="pnl-hdr" style="border-color:rgba(168,85,247,0.1);">
+          <div>
+            <div class="pnl-title" style="color:var(--purple);">Global LLM Configuration</div>
+            <div class="pnl-sub">Shared API settings applied to all AI players unless overridden</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div id="apiKeyStatus" class="badge badge-dim">NO KEY SET</div>
+            <button class="btn btn-sm" style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.25);color:var(--purple);" onclick="saveGlobalConfig()">SAVE CONFIG</button>
+          </div>
+        </div>
+        <div class="pnl-body">
+          <div class="grid-3">
+            <div class="field" style="grid-column:span 2;">
+              <label class="field-label">Anthropic API Key</label>
+              <div style="position:relative;">
+                <input class="finput" id="globalApiKey" type="password" placeholder="sk-ant-api03-..." oninput="checkApiKey(this.value)" style="padding-right:80px;"/>
+                <button onclick="toggleKeyVis()" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-family:var(--font-mono);font-size:8px;color:var(--text-dim);letter-spacing:0.1em;">SHOW</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Default Model</label>
+              <select class="fselect" id="globalModel">
+                <option value="claude-sonnet-4-20250514">Claude Sonnet 4 (Recommended)</option>
+                <option value="claude-opus-4-20250514">Claude Opus 4 (Strongest)</option>
+                <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5 (Fastest)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label class="field-label">Default Temperature <span id="tempVal" style="color:var(--purple);">0.7</span></label>
+              <input type="range" class="rng-inp" min="0" max="1" step="0.05" value="0.7" id="globalTemp"
+                oninput="document.getElementById('tempVal').textContent=parseFloat(this.value).toFixed(2)"
+                style="width:100%;accent-color:var(--purple);"/>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:7px;color:var(--text-dim);margin-top:3px;">
+                <span>DETERMINISTIC</span><span>CREATIVE</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Max Tokens per Move</label>
+              <select class="fselect" id="globalMaxTokens">
+                <option value="256">256 — Fast</option>
+                <option value="512" selected>512 — Balanced</option>
+                <option value="1024">1024 — Verbose</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label">Think-time Limit</label>
+              <select class="fselect">
+                <option>2 seconds</option>
+                <option selected>5 seconds</option>
+                <option>10 seconds</option>
+                <option>Unlimited</option>
+              </select>
+            </div>
+          </div>
+          <div style="padding:10px 12px;background:rgba(168,85,247,0.04);border:1px solid rgba(168,85,247,0.12);border-radius:3px;font-family:var(--font-mono);font-size:9px;color:var(--text-dim);line-height:1.7;">
+            🤖 Each AI player receives a <span style="color:var(--purple);">system prompt</span> describing the game state in JSON, then outputs a structured move decision. Temperature and personality together shape how predictable or creative the AI plays. Opus 4 is the strongest but slowest; Haiku 4.5 is ideal for fill-queue use.
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Player Cards -->
+      <div class="slabel" style="margin-bottom:10px;">Configured AI Players</div>
+      <div id="aiPlayersGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:20px;"></div>
+
+      <!-- Test Console -->
+      <div class="pnl" style="border-color:rgba(168,85,247,0.2);">
+        <div class="pnl-hdr" style="border-color:rgba(168,85,247,0.1);">
+          <div>
+            <div class="pnl-title" style="color:var(--purple);">🧪 Live Test Console</div>
+            <div class="pnl-sub">Send a mock game state and observe the AI's real decision</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div class="field" style="margin:0;display:flex;align-items:center;gap:8px;">
+              <label style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);white-space:nowrap;">TEST WITH</label>
+              <select class="fselect" id="testAiSelect" style="min-width:160px;"></select>
+            </div>
+          </div>
+        </div>
+        <div class="pnl-body">
+          <div class="grid-2">
+            <div>
+              <div class="slabel">Game State Input (JSON)</div>
+              <textarea class="finput" id="testGameState" rows="12" style="resize:vertical;font-size:10px;line-height:1.6;">{
+  "turn": 4,
+  "board_size": "9x9",
+  "my_units": [
+    {"type": "Destroyer", "pos": "E5", "hp": 3, "ap": 2},
+    {"type": "Frigate",   "pos": "C3", "hp": 2, "ap": 1}
+  ],
+  "enemy_units": [
+    {"type": "Cruiser",   "pos": "G7", "hp": 4, "ap": 3, "visible": true},
+    {"type": "Submarine", "pos": "??", "hp": "?", "visible": false}
+  ],
+  "objectives": ["Control hex F6"],
+  "credits_remaining": 2,
+  "weather": "Storm (-1 range all units)"
+}</textarea>
+              <div style="margin-top:8px;display:flex;gap:6px;">
+                <button class="btn btn-sm" style="background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.3);color:var(--purple);flex:1;" id="runTestBtn" onclick="runAITest()">▶ RUN TEST</button>
+                <button class="btn btn-ghost btn-sm" onclick="loadSampleState()">SAMPLE STATE</button>
+              </div>
+            </div>
+            <div>
+              <div class="slabel">AI Response</div>
+              <div id="testOutput" style="height:232px;background:rgba(0,0,0,0.3);border:1px solid rgba(168,85,247,0.12);border-radius:3px;padding:12px;overflow-y:auto;font-family:var(--font-mono);font-size:10px;line-height:1.7;color:var(--text-muted);">
+                <span style="color:var(--text-dim);">// Output will appear here after running a test...</span>
+              </div>
+              <div id="testMeta" style="margin-top:6px;display:flex;gap:12px;font-family:var(--font-mono);font-size:8px;color:var(--text-dim);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ANALYTICS ═══════════ -->
+    <div class="page" id="page-analytics">
+      <div class="phdr">
+        <div class="phdr-left">
+          <div class="phdr-eyebrow">Insights</div>
+          <div class="phdr-title">Analytics</div>
+          <div class="phdr-sub">Season 4 data · Updated 5 min ago</div>
+        </div>
+        <div class="phdr-actions">
+          <button class="btn btn-ghost btn-sm">EXPORT CSV</button>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:12px;">
+        <div class="stat-card">
+          <div class="sc-icon">⏱</div>
+          <div class="sc-val blue">22m 14s</div>
+          <div class="sc-label">Avg Match Duration</div>
+        </div>
+        <div class="stat-card gold">
+          <div class="sc-icon">🔄</div>
+          <div class="sc-val gold">61.4%</div>
+          <div class="sc-label">Avg Win Rate (Ranked)</div>
+        </div>
+        <div class="stat-card green">
+          <div class="sc-icon">💎</div>
+          <div class="sc-val green">₡ 312,440</div>
+          <div class="sc-label">Season Revenue</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="pnl">
+          <div class="pnl-hdr"><div class="pnl-title">Rank Distribution</div></div>
+          <div class="pnl-body" id="rankDist"></div>
+        </div>
+        <div class="pnl">
+          <div class="pnl-hdr"><div class="pnl-title">Top Selling Bundles</div></div>
+          <div class="pnl-body" id="topBundles"></div>
+        </div>
+      </div>
+
+      <div class="pnl" style="margin-top:12px;">
+        <div class="pnl-hdr">
+          <div class="pnl-title">Daily Active Players — Last 14 Days</div>
+        </div>
+        <div class="pnl-body">
+          <div class="rev-chart" id="dauChart" style="height:100px;"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+/* ══════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════ */
+const PAGES=['dashboard','users','matches','skins','listing','seasons','reports','analytics','aiplayers'];
+function nav(id,el){
+  PAGES.forEach(p=>{
+    const pg=document.getElementById('page-'+p);
+    if(pg) pg.classList.toggle('active',p===id);
+  });
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  if(el) el.classList.add('active');
+}
+
+/* ══════════════════════════════════════════
+   CLOCK
+══════════════════════════════════════════ */
+function updateClock(){
+  const now=new Date();
+  const h=String(now.getUTCHours()).padStart(2,'0');
+  const m=String(now.getUTCMinutes()).padStart(2,'0');
+  const s=String(now.getUTCSeconds()).padStart(2,'0');
+  document.getElementById('clockDisplay').textContent=`${h}:${m}:${s} UTC`;
+}
+setInterval(updateClock,1000);updateClock();
+
+/* ══════════════════════════════════════════
+   NOTIFICATION
+══════════════════════════════════════════ */
+function showNotif(msg,type=''){
+  const n=document.getElementById('notif');
+  n.textContent=type==='err'?'✕ '+msg:'✓ '+msg;
+  n.className='notif show'+(type==='err'?' err':'');
+  clearTimeout(n._t);
+  n._t=setTimeout(()=>n.classList.remove('show'),2800);
+}
+
+/* ══════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════ */
+function openModal(type){
+  const overlay=document.getElementById('modalOverlay');
+  const title=document.getElementById('modalTitle');
+  const body=document.getElementById('modalBody');
+  const footer=document.getElementById('modalFooter');
+  overlay.classList.add('open');
+
+  if(type==='newUser'){
+    title.textContent='Add New User';
+    body.innerHTML=`
+      <div class="field"><label class="field-label">Username</label><input class="finput" placeholder="ADM_Alpha"/></div>
+      <div class="field"><label class="field-label">Email</label><input class="finput" placeholder="player@fleet.io"/></div>
+      <div class="grid-2">
+        <div class="field"><label class="field-label">Region</label><select class="fselect"><option>APAC</option><option>NA</option><option>EU</option><option>SA</option></select></div>
+        <div class="field"><label class="field-label">Role</label><select class="fselect"><option>Player</option><option>Moderator</option><option>Admin</option></select></div>
+      </div>
+      <div class="field"><label class="field-label">Starting Credits</label><input class="finput" value="0"/></div>`;
+    footer.innerHTML=`<button class="btn btn-ghost btn-sm" onclick="closeModal()">CANCEL</button><button class="btn btn-primary btn-sm" onclick="closeModal();showNotif('User created')">CREATE USER</button>`;
+  }
+  if(type==='newBundle'){
+    title.textContent='New Skin Bundle';
+    body.innerHTML=`
+      <div class="field"><label class="field-label">Bundle Name</label><input class="finput" placeholder="e.g. Arctic Storm"/></div>
+      <div class="grid-2">
+        <div class="field"><label class="field-label">Rarity</label><select class="fselect"><option>Common</option><option>Rare</option><option>Epic</option><option>Legendary</option></select></div>
+        <div class="field"><label class="field-label">Price (₡)</label><input class="finput" value="1800"/></div>
+      </div>
+      <div class="field"><label class="field-label">Included Units (comma-separated)</label><input class="finput" placeholder="Destroyer, Frigate, Cruiser"/></div>
+      <div class="field"><label class="field-label">Banner Color</label><input class="finput" placeholder="#06b6d4"/></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--border-dim);margin-top:4px;">
+        <div>
+          <div style="font-family:var(--font-title);font-size:11px;font-weight:700;letter-spacing:0.1em;">Add to Shop on Create</div>
+          <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);">Immediately visible in player store</div>
+        </div>
+        <div class="tog-sw" onclick="this.classList.toggle('on')"><div class="tog-knob"></div></div>
+      </div>`;
+    footer.innerHTML=`<button class="btn btn-ghost btn-sm" onclick="closeModal()">CANCEL</button><button class="btn btn-primary btn-sm" onclick="closeModal();showNotif('Bundle created')">CREATE BUNDLE</button>`;
+  }
+  if(type==='banUser'){
+    title.textContent='Ban Player';
+    body.innerHTML=`
+      <div style="padding:10px;background:rgba(255,51,85,0.06);border:1px solid rgba(255,51,85,0.2);border-radius:3px;margin-bottom:14px;font-family:var(--font-mono);font-size:10px;color:var(--red);">
+        ⚠ This action will immediately revoke the player's access.
+      </div>
+      <div class="field"><label class="field-label">Reason</label><select class="fselect"><option>Cheating / Hacking</option><option>Toxicity</option><option>Exploiting</option><option>Fraud</option><option>Other</option></select></div>
+      <div class="field"><label class="field-label">Duration</label><select class="fselect"><option>24 Hours</option><option>7 Days</option><option>30 Days</option><option>Permanent</option></select></div>
+      <div class="field"><label class="field-label">Internal Note</label><textarea class="finput" rows="2" placeholder="Evidence / context..."></textarea></div>`;
+    footer.innerHTML=`<button class="btn btn-ghost btn-sm" onclick="closeModal()">CANCEL</button><button class="btn btn-danger btn-sm" onclick="closeModal();showNotif('Player banned','err')">BAN PLAYER</button>`;
+  }
+}
+function closeModal(e){
+  if(e&&e.target!==document.getElementById('modalOverlay')) return;
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+/* ══════════════════════════════════════════
+   TAB HELPERS
+══════════════════════════════════════════ */
+function setTab(el,group,show){
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+}
+function setUserTab(t,el){
+  el.closest('.tabs').querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  buildUsersTable(t);
+}
+function setSkinsTab(t,el){
+  el.closest('.tabs').querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+}
+function setMatchTab(t,el){
+  el.closest('.tabs').querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  buildMatchesList(t);
+}
+
+/* ══════════════════════════════════════════
+   DATA
+══════════════════════════════════════════ */
+const RANKS=['Ensign','Lieutenant','Commander','Captain','Commodore','Admiral','Fleet Admiral','Grand Admiral'];
+const REGIONS=['APAC','NA','EU','SA','ME'];
+const RARITY=['common','rare','epic','legendary'];
+const RARITY_COLORS={common:'var(--text-muted)',rare:'var(--primary)',epic:'var(--purple)',legendary:'var(--gold)'};
+
+const USERS=[
+  {id:'#U-0001',name:'ADM_Alpha',handle:'adm.alpha',rank:'Admiral',rr:1842,region:'APAC',status:'online',credits:4200,joined:'2024-11-02',banned:false},
+  {id:'#U-0002',name:'CrimsonTide',handle:'crimson.t',rank:'Fleet Admiral',rr:2310,region:'NA',status:'online',credits:8800,joined:'2024-09-15',banned:false},
+  {id:'#U-0003',name:'IronFleet',handle:'iron.fleet',rank:'Captain',rr:1120,region:'EU',status:'offline',credits:1200,joined:'2024-12-01',banned:false},
+  {id:'#U-0004',name:'TyphoonK',handle:'typhoon.k',rank:'Commodore',rr:1540,region:'APAC',status:'offline',credits:3300,joined:'2025-01-10',banned:false},
+  {id:'#U-0005',name:'SteelWave',handle:'steelwave',rank:'Grand Admiral',rr:2890,region:'NA',status:'online',credits:12400,joined:'2024-08-20',banned:false},
+  {id:'#U-0006',name:'NullSector',handle:'null.sec',rank:'Commander',rr:820,region:'EU',status:'banned',credits:0,joined:'2024-10-05',banned:true},
+  {id:'#U-0007',name:'DeepStrike',handle:'deep.str',rank:'Lieutenant',rr:340,region:'SA',status:'offline',credits:600,joined:'2025-02-14',banned:false},
+  {id:'#U-0008',name:'VoidMark',handle:'void.mark',rank:'Captain',rr:1230,region:'ME',status:'online',credits:2800,joined:'2024-11-28',banned:false},
+  {id:'#U-0009',name:'AquaFang',handle:'aqua.fng',rank:'Admiral',rr:1760,region:'APAC',status:'online',credits:5100,joined:'2024-10-18',banned:false},
+  {id:'#U-0010',name:'GhostAnchor',handle:'ghost.anc',rank:'Fleet Admiral',rr:2200,region:'NA',status:'offline',credits:9200,joined:'2024-09-01',banned:false},
+];
+
+const BUNDLES=[
+  {id:'BND-001',name:'Crimson Tide',rar:'legendary',price:2800,color:'#ff3355',emoji:'🔴',units:['Destroyer','Battleship','Carrier'],desc:'Born in blood and salt',inShop:true,featured:true,limited:false},
+  {id:'BND-002',name:'Arctic Storm',rar:'epic',price:1800,color:'#06b6d4',emoji:'❄',units:['Frigate','Destroyer'],desc:'Frozen fury from the north',inShop:true,featured:false,limited:true},
+  {id:'BND-003',name:'Iron Fleet',rar:'rare',price:1200,color:'#6b7280',emoji:'⚙',units:['Cruiser','Frigate'],desc:'Cold steel, colder resolve',inShop:true,featured:false,limited:false},
+  {id:'BND-004',name:'Neon Drift',rar:'epic',price:1600,color:'#a855f7',emoji:'💜',units:['Submarine','Destroyer'],desc:'Ultraviolet depths',inShop:false,featured:false,limited:false},
+  {id:'BND-005',name:'Solar Breach',rar:'legendary',price:3200,color:'#f97316',emoji:'☀',units:['Carrier','Battleship','Cruiser','Destroyer'],desc:'The sun bleeds orange',inShop:false,featured:false,limited:true},
+  {id:'BND-006',name:'Void Protocol',rar:'rare',price:1000,color:'#3b82f6',emoji:'🌀',units:['Submarine'],desc:'Silent and unseen',inShop:true,featured:false,limited:false},
+  {id:'BND-007',name:'Golden Wake',rar:'legendary',price:2400,color:'#ffcc44',emoji:'⭐',units:['Battleship','Carrier'],desc:'Prestige above all',inShop:false,featured:false,limited:false},
+  {id:'BND-008',name:'Camo Ops',rar:'common',price:600,color:'#22c55e',emoji:'🟢',units:['Frigate'],desc:'Blend into the tide',inShop:true,featured:false,limited:false},
+];
+
+const MATCHES_LIVE=[
+  {id:'MTH-8841',p1:'ADM_Alpha',p2:'CrimsonTide',mode:'Ranked',dur:'18:42',status:'live',started:'12m ago'},
+  {id:'MTH-8840',p1:'SteelWave',p2:'VoidMark',mode:'Ranked',dur:'09:15',status:'live',started:'21m ago'},
+  {id:'MTH-8839',p1:'AquaFang',p2:'TyphoonK',mode:'Casual',dur:'31:07',status:'live',started:'34m ago'},
+  {id:'MTH-8838',p1:'GhostAnchor',p2:'DeepStrike',mode:'Ranked',dur:'04:52',status:'live',started:'7m ago'},
+  {id:'MTH-8837',p1:'IronFleet',p2:'AquaFang',mode:'Casual',dur:'22:40',status:'live',started:'25m ago'},
+];
+const MATCHES_RECENT=[
+  {id:'MTH-8836',p1:'ADM_Alpha',p2:'NullSector',mode:'Ranked',dur:'24:18',status:'completed',started:'1h ago'},
+  {id:'MTH-8835',p1:'SteelWave',p2:'IronFleet',mode:'Ranked',dur:'19:44',status:'completed',started:'1h ago'},
+  {id:'MTH-8834',p1:'VoidMark',p2:'DeepStrike',mode:'Casual',dur:'28:02',status:'completed',started:'2h ago'},
+];
+const MATCHES_FLAGGED=[
+  {id:'MTH-8820',p1:'NullSector',p2:'AquaFang',mode:'Ranked',dur:'03:12',status:'flagged',started:'6h ago'},
+];
+
+const REPORTS=[
+  {id:'RPT-221',type:'Cheating',target:'NullSector',by:'ADM_Alpha',match:'MTH-8820',priority:'HIGH',date:'2h ago'},
+  {id:'RPT-220',type:'Toxicity',target:'TyphoonK',by:'IronFleet',match:'MTH-8815',priority:'MED',date:'4h ago'},
+  {id:'RPT-219',type:'Exploiting',target:'VoidMark',by:'CrimsonTide',match:'MTH-8810',priority:'HIGH',date:'5h ago'},
+  {id:'RPT-218',type:'Toxicity',target:'GhostAnchor',by:'DeepStrike',match:'MTH-8805',priority:'LOW',date:'8h ago'},
+  {id:'RPT-217',type:'Fraud',target:'NullSector',by:'SteelWave',match:'MTH-8800',priority:'HIGH',date:'12h ago'},
+  {id:'RPT-216',type:'Cheating',target:'Unknown',by:'AquaFang',match:'MTH-8795',priority:'MED',date:'14h ago'},
+  {id:'RPT-215',type:'Toxicity',target:'IronFleet',by:'VoidMark',match:'MTH-8790',priority:'LOW',date:'18h ago'},
+];
+
+const ACTIVITY=[
+  {dot:'green',text:'<b>ADM_Alpha</b> reached <b style="color:var(--gold)">Admiral</b> rank',time:'2m ago'},
+  {dot:'blue',text:'Bundle <b>Arctic Storm</b> purchased by <b>TyphoonK</b> (₡1800)',time:'4m ago'},
+  {dot:'red',text:'Report <b>#RPT-221</b> submitted against <b>NullSector</b>',time:'7m ago'},
+  {dot:'gold',text:'Shop rotation updated · 6 bundles active',time:'11m ago'},
+  {dot:'green',text:'<b>SteelWave</b> won a ranked match vs <b>IronFleet</b>',time:'13m ago'},
+  {dot:'purple',text:'New user <b>CoralStrike</b> registered from EU',time:'15m ago'},
+  {dot:'blue',text:'Match <b>#MTH-8841</b> started (Ranked · APAC)',time:'17m ago'},
+];
+
+const SERVERS=[
+  {name:'APAC-01',ping:18,load:62,status:'ok'},
+  {name:'NA-01',ping:44,load:78,status:'ok'},
+  {name:'EU-01',ping:31,load:55,status:'ok'},
+  {name:'SA-01',ping:88,load:41,status:'warn'},
+];
+
+/* ══════════════════════════════════════════
+   DASHBOARD BUILD
+══════════════════════════════════════════ */
+function buildActivity(){
+  document.getElementById('activityFeed').innerHTML=ACTIVITY.map(a=>`
+    <div class="activity-item">
+      <div class="act-dot ${a.dot}"></div>
+      <div class="act-text">${a.text}</div>
+      <div class="act-time">${a.time}</div>
+    </div>`).join('');
+}
+function buildRevChart(){
+  const vals=[38200,42100,35800,48900,52200,44100,51140];
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const max=Math.max(...vals);
+  document.getElementById('revChart').innerHTML=vals.map((v,i)=>`
+    <div class="rev-bar-wrap">
+      <div class="rev-bar" style="height:${Math.round(v/max*100)}%;background:${i===6?'var(--primary)':'rgba(59,130,246,0.3)'};" title="₡${v.toLocaleString()}"></div>
+      <div class="rev-bar-lbl">${days[i]}</div>
+    </div>`).join('');
+}
+function buildServerHealth(){
+  document.getElementById('serverHealth').innerHTML=SERVERS.map(s=>`
+    <div class="metric-row">
+      <div>
+        <div class="metric-key">${s.name}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);">LOAD</div>
+        <div class="prog-bar" style="width:80px;">
+          <div class="prog-fill" style="width:${s.load}%;background:${s.load>70?'var(--gold)':'var(--green)'}"></div>
+        </div>
+        <div style="font-family:var(--font-mono);font-size:9px;color:${s.status==='warn'?'var(--gold)':'var(--green)'};">${s.ping}ms</div>
+      </div>
+    </div>`).join('');
+}
+function refreshDash(){showNotif('Dashboard refreshed');}
+
+/* ══════════════════════════════════════════
+   USERS
+══════════════════════════════════════════ */
+let userFilter='all';
+function buildUsersTable(filter='all'){
+  userFilter=filter;
+  let data=USERS;
+  if(filter==='online') data=USERS.filter(u=>u.status==='online');
+  if(filter==='banned') data=USERS.filter(u=>u.banned);
+  if(filter==='vip') data=USERS.filter(u=>u.credits>5000);
+  const colors=['#3b82f6','#ff3355','#22ee88','#a855f7','#ffcc44','#06b6d4','#f97316','#60a5fa'];
+  document.getElementById('usersTable').innerHTML=data.map((u,i)=>`
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:9px;">
+          <div class="user-av" style="background:${colors[i%colors.length]}18;border-color:${colors[i%colors.length]}44;color:${colors[i%colors.length]};">${u.name[0]}</div>
+          <div>
+            <div class="u-name">${u.name}</div>
+            <div class="u-handle">${u.id} · @${u.handle}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div style="font-family:var(--font-title);font-size:11px;font-weight:700;">${u.rank}</div>
+        <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);">RR ${u.rr}</div>
+      </td>
+      <td><span class="badge badge-blue">${u.region}</span></td>
+      <td><span class="badge ${u.banned?'badge-red':u.status==='online'?'badge-green':'badge-dim'}">${u.banned?'BANNED':u.status.toUpperCase()}</span></td>
+      <td style="font-family:var(--font-title);font-size:12px;font-weight:700;color:var(--gold);">₡ ${u.credits.toLocaleString()}</td>
+      <td style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);">${u.joined}</td>
+      <td>
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-ghost btn-xs">VIEW</button>
+          ${u.banned?`<button class="btn btn-success btn-xs" onclick="showNotif('Player unbanned')">UNBAN</button>`:`<button class="btn btn-danger btn-xs" onclick="openModal('banUser')">BAN</button>`}
+        </div>
+      </td>
+    </tr>`).join('');
+}
+function filterUsers(q){
+  const rows=document.querySelectorAll('#usersTable tr');
+  rows.forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';});
+}
+
+/* ══════════════════════════════════════════
+   BUNDLES
+══════════════════════════════════════════ */
+function buildBundles(){
+  document.getElementById('bundlesGrid').innerHTML=BUNDLES.map(b=>`
+    <div class="bundle-card-admin rarity-${b.rar}">
+      <div class="bc-banner" style="background:linear-gradient(135deg,${b.color}15,${b.color}05);">
+        <div class="bc-title" style="color:${b.color};">${b.emoji}</div>
+      </div>
+      <div class="bc-body">
+        <div class="bc-name">${b.name}</div>
+        <div class="bc-rar" style="color:${RARITY_COLORS[b.rar]};">${b.rar.toUpperCase()}</div>
+        <div class="bc-tags">
+          ${b.units.map(u=>`<div class="bc-tag">${u}</div>`).join('')}
+        </div>
+        <div style="font-size:9px;color:var(--text-muted);margin-top:5px;font-style:italic;">${b.desc}</div>
+      </div>
+      <div class="bc-footer">
+        <div class="bc-price">₡ ${b.price.toLocaleString()}</div>
+        <div style="display:flex;gap:4px;">
+          ${b.inShop?`<span class="badge badge-green">IN SHOP</span>`:`<span class="badge badge-dim">VAULTED</span>`}
+          ${b.limited?`<span class="badge badge-red">LTD</span>`:''}
+        </div>
+      </div>
+      <div style="padding:8px 10px;border-top:1px solid var(--border-dim);display:flex;gap:5px;">
+        <button class="btn btn-ghost btn-xs" style="flex:1;" onclick="showNotif('Editing ${b.name}')">EDIT</button>
+        <button class="btn ${b.inShop?'btn-danger':'btn-success'} btn-xs" style="flex:1;"
+          onclick="toggleShop('${b.id}',this)">${b.inShop?'DELIST':'ADD TO SHOP'}</button>
+      </div>
+    </div>`).join('');
+}
+function toggleShop(id,btn){
+  const b=BUNDLES.find(x=>x.id===id);
+  b.inShop=!b.inShop;
+  showNotif(b.inShop?`${b.name} added to shop`:`${b.name} delisted`);
+  buildBundles();buildListings();
+}
+
+/* ══════════════════════════════════════════
+   LISTING (card grid)
+══════════════════════════════════════════ */
+// LISTINGS is separate from BUNDLES.inShop — it's its own array with extra config
+let LISTINGS = BUNDLES
+  .filter(b=>b.inShop)
+  .map(b=>({bundleId:b.id, discount:0, limited:b.limited, featured:b.featured}));
+
+const MAX_SLOTS = 8;
+
+function buildListings(){
+  const grid = document.getElementById('listingGrid');
+  if(!grid) return;
+
+  // summary bar
+  const slotBar   = document.getElementById('slotBar');
+  const slotLabel = document.getElementById('slotLabel');
+  const featCount = document.getElementById('featCount');
+  const limCount  = document.getElementById('limitedCount');
+  if(slotBar)   slotBar.style.width   = Math.round(LISTINGS.length/MAX_SLOTS*100)+'%';
+  if(slotLabel) slotLabel.textContent  = LISTINGS.length+' / '+MAX_SLOTS;
+  if(featCount) featCount.textContent  = LISTINGS.filter(l=>l.featured).length+' FEATURED';
+  if(limCount)  limCount.textContent   = LISTINGS.filter(l=>l.limited).length+' LIMITED';
+
+  if(LISTINGS.length===0){
+    grid.innerHTML=`<div style="grid-column:1/-1;font-family:var(--font-mono);font-size:9px;color:var(--text-dim);
+      padding:24px;text-align:center;border:1px dashed var(--border-dim);border-radius:3px;letter-spacing:0.12em;">
+      NO ACTIVE LISTINGS · CLICK "+ ADD LISTING" TO START</div>`;
+    return;
+  }
+
+  grid.innerHTML = LISTINGS.map((l,idx)=>{
+    const b = BUNDLES.find(x=>x.id===l.bundleId);
+    if(!b) return '';
+    const finalPrice = Math.round(b.price * (1 - l.discount/100));
+    return `
+    <div class="bundle-card-admin rarity-${b.rar}" style="position:relative;">
+      <!-- badges overlay -->
+      <div style="position:absolute;top:7px;left:7px;display:flex;flex-direction:column;gap:3px;z-index:2;">
+        ${l.featured ? `<span class="badge badge-gold">★ FEAT</span>`:''}
+        ${l.limited  ? `<span class="badge badge-red">⏱ LTD</span>`:''}
+        ${l.discount > 0 ? `<span class="badge badge-green">-${l.discount}%</span>`:''}
+      </div>
+      <!-- remove btn -->
+      <button onclick="removeListing('${l.bundleId}')"
+        style="position:absolute;top:7px;right:7px;z-index:2;width:20px;height:20px;border-radius:2px;
+        background:rgba(255,51,85,0.12);border:1px solid rgba(255,51,85,0.3);color:var(--red);
+        font-size:10px;display:grid;place-items:center;cursor:pointer;transition:all 0.12s;"
+        onmouseover="this.style.background='rgba(255,51,85,0.22)'"
+        onmouseout="this.style.background='rgba(255,51,85,0.12)'">✕</button>
+
+      <div class="bc-banner" style="background:linear-gradient(135deg,${b.color}18,${b.color}05);">
+        <div class="bc-title" style="color:${b.color};font-size:26px;">${b.emoji}</div>
+      </div>
+      <div class="bc-body">
+        <div class="bc-name">${b.name}</div>
+        <div class="bc-rar" style="color:${RARITY_COLORS[b.rar]};">${b.rar.toUpperCase()}</div>
+        <div class="bc-tags" style="margin-top:5px;">
+          ${b.units.map(u=>`<div class="bc-tag">${u}</div>`).join('')}
+        </div>
+      </div>
+      <!-- price row -->
+      <div style="padding:8px 10px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border-dim);">
+        <div>
+          ${l.discount>0
+            ? `<span style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);text-decoration:line-through;margin-right:5px;">₡${b.price.toLocaleString()}</span>`
+            : ''}
+          <span style="font-family:var(--font-title);font-size:14px;font-weight:700;color:var(--gold);">₡${finalPrice.toLocaleString()}</span>
+        </div>
+        <button class="btn btn-ghost btn-xs" onclick="openEditListing('${l.bundleId}')">EDIT</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function removeListing(bundleId){
+  LISTINGS = LISTINGS.filter(l=>l.bundleId!==bundleId);
+  buildListings();
+  showNotif('Listing removed');
+}
+
+function saveListings(){
+  showNotif('Shop updated · Changes live for all players');
+}
+
+/* ── ADD LISTING MODAL ── */
+let _selectedBundleId = null;
+
+function openAddListing(){
+  _selectedBundleId = null;
+  document.getElementById('addListingOverlay').style.display='flex';
+  document.getElementById('addListingConfirm').disabled=true;
+  document.getElementById('addListingConfirm').style.opacity='0.4';
+  buildAddBundleList('');
+  document.getElementById('addConfigArea').innerHTML=`
+    <div style="display:grid;place-items:center;height:200px;opacity:0.4;text-align:center;padding:20px;">
+      <div>
+        <div style="font-size:28px;margin-bottom:8px;">←</div>
+        <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);letter-spacing:0.12em;">SELECT A BUNDLE<br>TO CONFIGURE</div>
+      </div>
+    </div>`;
+}
+
+function closeAddListing(e){
+  if(e&&e.target!==document.getElementById('addListingOverlay')) return;
+  document.getElementById('addListingOverlay').style.display='none';
+}
+
+function filterAddBundles(q){
+  buildAddBundleList(q);
+}
+
+function buildAddBundleList(q=''){
+  const already = new Set(LISTINGS.map(l=>l.bundleId));
+  const available = BUNDLES.filter(b=>
+    !already.has(b.id) &&
+    (b.name.toLowerCase().includes(q.toLowerCase()) || b.rar.includes(q.toLowerCase()))
+  );
+  const el = document.getElementById('addBundleList');
+  if(!el) return;
+  if(available.length===0){
+    el.innerHTML=`<div style="grid-column:1/-1;font-family:var(--font-mono);font-size:9px;color:var(--text-dim);
+      padding:16px;text-align:center;letter-spacing:0.12em;">ALL BUNDLES LISTED</div>`;
+    return;
+  }
+  el.innerHTML = available.map(b=>`
+    <div onclick="selectAddBundle('${b.id}')" id="addpick-${b.id}"
+      style="border:1px solid ${_selectedBundleId===b.id?'rgba(59,130,246,0.5)':'var(--border-dim)'};
+      background:${_selectedBundleId===b.id?'rgba(59,130,246,0.08)':'rgba(59,130,246,0.02)'};
+      border-radius:3px;cursor:pointer;overflow:hidden;transition:all 0.12s;"
+      onmouseover="if('${b.id}'!==_selectedBundleId)this.style.borderColor='rgba(59,130,246,0.3)'"
+      onmouseout="if('${b.id}'!==_selectedBundleId)this.style.borderColor='var(--border-dim)'">
+      <div style="height:48px;background:linear-gradient(135deg,${b.color}18,${b.color}05);
+        display:flex;align-items:center;justify-content:center;font-size:20px;">${b.emoji}</div>
+      <div style="padding:6px 7px;">
+        <div style="font-family:var(--font-title);font-size:10px;font-weight:700;letter-spacing:0.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.name}</div>
+        <div style="font-family:var(--font-mono);font-size:7px;color:${RARITY_COLORS[b.rar]};">${b.rar.toUpperCase()}</div>
+        <div style="font-family:var(--font-title);font-size:11px;font-weight:700;color:var(--gold);margin-top:2px;">₡${b.price.toLocaleString()}</div>
+      </div>
+    </div>`).join('');
+}
+
+function selectAddBundle(id){
+  _selectedBundleId = id;
+  const b = BUNDLES.find(x=>x.id===id);
+  // re-render list to update highlight
+  const q = document.querySelector('#addListingOverlay .search-input')?.value||'';
+  buildAddBundleList(q);
+
+  // enable confirm
+  const btn = document.getElementById('addListingConfirm');
+  btn.disabled=false; btn.style.opacity='1';
+
+  // show config panel
+  document.getElementById('addConfigArea').innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border-dim);">
+      <div style="width:44px;height:44px;border-radius:3px;display:grid;place-items:center;font-size:22px;
+        background:${b.color}15;border:1px solid ${b.color}30;">${b.emoji}</div>
+      <div>
+        <div style="font-family:var(--font-title);font-size:14px;font-weight:700;letter-spacing:0.1em;">${b.name}</div>
+        <div style="font-family:var(--font-mono);font-size:8px;color:${RARITY_COLORS[b.rar]};">${b.rar.toUpperCase()} · ₡${b.price.toLocaleString()}</div>
+      </div>
+    </div>
+
+    <!-- Discount -->
+    <div class="field">
+      <label class="field-label">Discount &nbsp;<span id="discountPct" style="color:var(--green);">0%</span>
+        → Final price: <span id="finalPricePreview" style="color:var(--gold);">₡${b.price.toLocaleString()}</span>
+      </label>
+      <input type="range" style="width:100%;accent-color:var(--green);" min="0" max="75" step="5" value="0" id="discountSlider"
+        oninput="updateDiscountPreview(${b.price})"/>
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:7px;color:var(--text-dim);margin-top:3px;">
+        <span>NO DISCOUNT</span><span>-25%</span><span>-50%</span><span>-75%</span>
+      </div>
+    </div>
+
+    <!-- Toggles -->
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;
+        background:rgba(255,204,68,0.04);border:1px solid rgba(255,204,68,0.1);border-radius:3px;">
+        <div>
+          <div style="font-family:var(--font-title);font-size:12px;font-weight:700;letter-spacing:0.1em;color:var(--gold);">★ Featured</div>
+          <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);margin-top:2px;">Shown first, larger card in player shop</div>
+        </div>
+        <div class="tog-sw" id="tog-featured" onclick="this.classList.toggle('on')"><div class="tog-knob"></div></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;
+        background:rgba(255,51,85,0.04);border:1px solid rgba(255,51,85,0.1);border-radius:3px;">
+        <div>
+          <div style="font-family:var(--font-title);font-size:12px;font-weight:700;letter-spacing:0.1em;color:var(--red);">⏱ Limited Time</div>
+          <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);margin-top:2px;">Displays countdown timer, creates urgency</div>
+        </div>
+        <div class="tog-sw" id="tog-limited" onclick="this.classList.toggle('on')"><div class="tog-knob"></div></div>
+      </div>
+    </div>`;
+}
+
+function updateDiscountPreview(basePrice){
+  const pct = parseInt(document.getElementById('discountSlider')?.value||0);
+  const final = Math.round(basePrice*(1-pct/100));
+  const pctEl = document.getElementById('discountPct');
+  const fpEl  = document.getElementById('finalPricePreview');
+  if(pctEl) pctEl.textContent = pct>0 ? `-${pct}%` : '0%';
+  if(fpEl)  fpEl.textContent  = `₡${final.toLocaleString()}`;
+}
+
+function confirmAddListing(){
+  if(!_selectedBundleId) return;
+  if(LISTINGS.length>=MAX_SLOTS){ showNotif('Shop is full (8 slots max)','err'); return; }
+  const discount  = parseInt(document.getElementById('discountSlider')?.value||0);
+  const featured  = document.getElementById('tog-featured')?.classList.contains('on')||false;
+  const limited   = document.getElementById('tog-limited')?.classList.contains('on')||false;
+  LISTINGS.push({bundleId:_selectedBundleId, discount, featured, limited});
+  closeAddListing();
+  buildListings();
+  const b = BUNDLES.find(x=>x.id===_selectedBundleId);
+  showNotif(`${b?.name||'Bundle'} added to shop`);
+}
+
+function openEditListing(bundleId){
+  const l = LISTINGS.find(x=>x.bundleId===bundleId);
+  const b = BUNDLES.find(x=>x.id===bundleId);
+  if(!l||!b) return;
+  const overlay=document.getElementById('modalOverlay');
+  const title=document.getElementById('modalTitle');
+  const body=document.getElementById('modalBody');
+  const footer=document.getElementById('modalFooter');
+  overlay.classList.add('open');
+  title.textContent=`Edit Listing — ${b.name}`;
+  body.innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border-dim);">
+      <div style="width:40px;height:40px;border-radius:3px;display:grid;place-items:center;font-size:20px;
+        background:${b.color}15;border:1px solid ${b.color}30;">${b.emoji}</div>
+      <div>
+        <div style="font-family:var(--font-title);font-size:13px;font-weight:700;">${b.name}</div>
+        <div style="font-family:var(--font-mono);font-size:8px;color:${RARITY_COLORS[b.rar]};">${b.rar.toUpperCase()} · Base ₡${b.price.toLocaleString()}</div>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Discount &nbsp;<span id="editDiscPct" style="color:var(--green);">-${l.discount}%</span>
+        → <span id="editFinalPrice" style="color:var(--gold);">₡${Math.round(b.price*(1-l.discount/100)).toLocaleString()}</span>
+      </label>
+      <input type="range" style="width:100%;accent-color:var(--green);" min="0" max="75" step="5"
+        value="${l.discount}" id="editDiscSlider"
+        oninput="(function(){const p=parseInt(this.value);document.getElementById('editDiscPct').textContent=p>0?'-'+p+'%':'0%';document.getElementById('editFinalPrice').textContent='₡'+Math.round(${b.price}*(1-p/100)).toLocaleString();}).call(this)"/>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;
+        background:rgba(255,204,68,0.04);border:1px solid rgba(255,204,68,0.1);border-radius:3px;">
+        <div style="font-family:var(--font-title);font-size:12px;font-weight:700;color:var(--gold);">★ Featured</div>
+        <div class="tog-sw ${l.featured?'on':''}" id="editFeat" onclick="this.classList.toggle('on')"><div class="tog-knob"></div></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;
+        background:rgba(255,51,85,0.04);border:1px solid rgba(255,51,85,0.1);border-radius:3px;">
+        <div style="font-family:var(--font-title);font-size:12px;font-weight:700;color:var(--red);">⏱ Limited Time</div>
+        <div class="tog-sw ${l.limited?'on':''}" id="editLimited" onclick="this.classList.toggle('on')"><div class="tog-knob"></div></div>
+      </div>
+    </div>`;
+  footer.innerHTML=`
+    <button class="btn btn-danger btn-xs" style="margin-right:auto;" onclick="removeListing('${bundleId}');closeModal()">REMOVE LISTING</button>
+    <button class="btn btn-ghost btn-sm" onclick="closeModal()">CANCEL</button>
+    <button class="btn btn-success btn-sm" onclick="
+      LISTINGS.find(x=>x.bundleId==='${bundleId}').discount=parseInt(document.getElementById('editDiscSlider').value);
+      LISTINGS.find(x=>x.bundleId==='${bundleId}').featured=document.getElementById('editFeat').classList.contains('on');
+      LISTINGS.find(x=>x.bundleId==='${bundleId}').limited=document.getElementById('editLimited').classList.contains('on');
+      buildListings();closeModal();showNotif('Listing updated');
+    ">SAVE CHANGES</button>`;
+}
+
+/* ══════════════════════════════════════════
+   MATCHES
+══════════════════════════════════════════ */
+function buildMatchesList(tab='live'){
+  const data=tab==='live'?MATCHES_LIVE:tab==='recent'?MATCHES_RECENT:MATCHES_FLAGGED;
+  document.getElementById('matchesList').innerHTML=data.map(m=>`
+    <div class="match-row">
+      <div class="mr-id">${m.id}</div>
+      <div class="mr-players">
+        <div class="mr-pname">${m.p1}</div>
+        <div class="mr-vs">VS</div>
+        <div class="mr-pname">${m.p2}</div>
+      </div>
+      <div class="mr-mode"><span class="badge ${m.mode==='Ranked'?'badge-purple':'badge-dim'}">${m.mode}</span></div>
+      <div class="mr-dur" style="font-family:var(--font-mono);font-size:9px;">${m.dur}</div>
+      <div class="mr-result">
+        <span class="badge ${m.status==='live'?'badge-green':m.status==='flagged'?'badge-red':'badge-dim'}">
+          ${m.status==='live'?'● LIVE':m.status.toUpperCase()}
+        </span>
+      </div>
+      <div class="mr-time">${m.started}</div>
+      <div class="mr-actions">
+        <button class="btn btn-ghost btn-xs">VIEW</button>
+        ${m.status==='live'?`<button class="btn btn-danger btn-xs" onclick="showNotif('Match terminated','err')">END</button>`:''}
+      </div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════
+   REPORTS
+══════════════════════════════════════════ */
+function buildReports(){
+  document.getElementById('reportsTable').innerHTML=REPORTS.map(r=>`
+    <tr>
+      <td style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);">${r.id}</td>
+      <td><span class="badge ${r.type==='Cheating'||r.type==='Fraud'?'badge-red':'badge-gold'}">${r.type}</span></td>
+      <td class="u-name">${r.target}</td>
+      <td style="font-family:var(--font-mono);font-size:9px;color:var(--text-muted);">${r.by}</td>
+      <td style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);">${r.match}</td>
+      <td><span class="badge ${r.priority==='HIGH'?'badge-red':r.priority==='MED'?'badge-gold':'badge-dim'}">${r.priority}</span></td>
+      <td style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);">${r.date}</td>
+      <td>
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-ghost btn-xs">REVIEW</button>
+          <button class="btn btn-danger btn-xs" onclick="openModal('banUser')">BAN</button>
+          <button class="btn btn-ghost btn-xs" onclick="showNotif('Report dismissed')">✓</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+/* ══════════════════════════════════════════
+   SEASONS
+══════════════════════════════════════════ */
+function buildRankTiers(){
+  const tiers=[
+    {name:'Ensign',color:'var(--text-muted)',min:0,max:299,players:2100},
+    {name:'Lieutenant',color:'var(--primary)',min:300,max:699,players:3800},
+    {name:'Commander',color:'var(--cyan)',min:700,max:1099,players:2900},
+    {name:'Captain',color:'var(--green)',min:1100,max:1499,players:1800},
+    {name:'Commodore',color:'var(--purple)',min:1500,max:1899,players:950},
+    {name:'Admiral',color:'var(--gold)',min:1900,max:2299,players:420},
+    {name:'Fleet Admiral',color:'var(--red)',min:2300,max:2699,players:92},
+    {name:'Grand Admiral',color:'#ff9944',min:2700,max:9999,players:18},
+  ];
+  const el=document.getElementById('rankTiers');
+  if(!el) return;
+  el.innerHTML=tiers.map(t=>`
+    <div class="metric-row">
+      <div style="display:flex;align-items:center;gap:8px;width:160px;">
+        <div style="width:8px;height:8px;border-radius:50%;background:${t.color};box-shadow:0 0 5px ${t.color};"></div>
+        <div style="font-family:var(--font-title);font-size:12px;font-weight:700;color:${t.color};">${t.name}</div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);">${t.min} – ${t.max} RR</div>
+      <div style="font-family:var(--font-title);font-size:12px;font-weight:700;">${t.players.toLocaleString()}</div>
+      <div class="prog-bar" style="width:120px;">
+        <div class="prog-fill" style="width:${Math.round(t.players/3800*100)}%;background:${t.color};opacity:0.6;"></div>
+      </div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════
+   ANALYTICS
+══════════════════════════════════════════ */
+function buildAnalytics(){
+  // Rank Distribution
+  const rd=document.getElementById('rankDist');
+  if(rd){
+    const dist=[
+      {label:'Ensign',pct:22,color:'var(--text-muted)'},
+      {label:'Lieutenant',pct:40,color:'var(--primary)'},
+      {label:'Commander',pct:20,color:'var(--cyan)'},
+      {label:'Captain',pct:10,color:'var(--green)'},
+      {label:'Admiral+',pct:8,color:'var(--gold)'},
+    ];
+    rd.innerHTML=dist.map(d=>`
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <div style="font-family:var(--font-mono);font-size:9px;color:${d.color};">${d.label}</div>
+          <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);">${d.pct}%</div>
+        </div>
+        <div class="prog-bar">
+          <div class="prog-fill" style="width:${d.pct}%;background:${d.color};opacity:0.7;"></div>
+        </div>
+      </div>`).join('');
+  }
+
+  // Top Bundles
+  const tb=document.getElementById('topBundles');
+  if(tb){
+    const top=[
+      {name:'Crimson Tide',sales:428,revenue:1198400,color:'#ff3355',emoji:'🔴'},
+      {name:'Arctic Storm',sales:312,revenue:561600,color:'#06b6d4',emoji:'❄'},
+      {name:'Void Protocol',sales:280,revenue:280000,color:'#3b82f6',emoji:'🌀'},
+      {name:'Iron Fleet',sales:201,revenue:241200,color:'#6b7280',emoji:'⚙'},
+      {name:'Camo Ops',sales:156,revenue:93600,color:'#22c55e',emoji:'🟢'},
+    ];
+    tb.innerHTML=top.map((b,i)=>`
+      <div class="metric-row">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);width:16px;">#${i+1}</div>
+          <div style="font-size:14px;">${b.emoji}</div>
+          <div style="font-family:var(--font-title);font-size:12px;font-weight:700;">${b.name}</div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-title);font-size:12px;font-weight:700;color:var(--gold);text-align:right;">₡${(b.revenue/1000).toFixed(0)}k</div>
+          <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);text-align:right;">${b.sales} sold</div>
+        </div>
+      </div>`).join('');
+  }
+
+  // DAU Chart
+  const dau=document.getElementById('dauChart');
+  if(dau){
+    const vals=[9800,10200,9400,11200,11800,10600,9900,12100,11400,10800,11900,12400,11200,11240];
+    const days=['25','26','27','28','29','30','1','2','3','4','5','6','7','8'];
+    const max=Math.max(...vals);
+    dau.innerHTML=vals.map((v,i)=>`
+      <div class="rev-bar-wrap">
+        <div class="rev-bar" style="height:${Math.round(v/max*100)}%;background:${i===vals.length-1?'var(--primary)':'rgba(59,130,246,0.3)'};" title="${v.toLocaleString()} DAU"></div>
+        <div class="rev-bar-lbl">${days[i]}</div>
+      </div>`).join('');
+  }
+}
+
+/* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+buildActivity();
+buildRevChart();
+buildServerHealth();
+buildUsersTable();
+buildBundles();
+buildListings();
+buildMatchesList('live');
+buildReports();
+buildRankTiers();
+buildAnalytics();
+
+/* ══════════════════════════════════════════
+   AI PLAYERS
+══════════════════════════════════════════ */
+const AI_MODELS=[
+  {id:'claude-sonnet-4-20250514',label:'Claude Sonnet 4'},
+  {id:'claude-opus-4-20250514',label:'Claude Opus 4'},
+  {id:'claude-haiku-4-5-20251001',label:'Claude Haiku 4.5'},
+];
+
+const PLAYSTYLES=[
+  {id:'aggressive',label:'Aggressive',desc:'Prioritizes attacking, takes risks, pushes objectives hard'},
+  {id:'defensive',label:'Defensive',desc:'Turtles, waits for mistakes, protects assets'},
+  {id:'balanced',label:'Balanced',desc:'Adapts to the board state, versatile'},
+  {id:'flanker',label:'Flanker',desc:'Avoids direct confrontation, encircles and harasses'},
+  {id:'economic',label:'Economic',desc:'Hoards credits, overwhelms late-game'},
+];
+
+let AI_PLAYERS=[
+  {
+    id:'AIP-001',name:'IRON MERIDIAN',emoji:'⚙',model:'claude-sonnet-4-20250514',
+    playstyle:'aggressive',personality:'You are a relentless naval commander who believes offense is the best defense. Always seek to close the distance and destroy enemy units before they can regroup.',
+    temp:0.6,maxTokens:512,
+    traits:{aggression:90,creativity:55,patience:20,riskTolerance:85,adaptability:60},
+    rank:'Admiral',rr:1940,matchesPlayed:284,wins:162,status:'in-match',enabled:true
+  },
+  {
+    id:'AIP-002',name:'VOID SPECTER',emoji:'👁',model:'claude-opus-4-20250514',
+    playstyle:'flanker',personality:'You are a patient, calculating commander who believes in information asymmetry. Use submarines and indirect fire. Never commit until the enemy is overextended.',
+    temp:0.8,maxTokens:1024,
+    traits:{aggression:30,creativity:90,patience:85,riskTolerance:40,adaptability:95},
+    rank:'Fleet Admiral',rr:2280,matchesPlayed:201,wins:141,status:'idle',enabled:true
+  },
+  {
+    id:'AIP-003',name:'CORAL BASTION',emoji:'🛡',model:'claude-haiku-4-5-20251001',
+    playstyle:'defensive',personality:'You are a fortress commander. Hold key hexes, maximize defensive bonuses, and punish overextension. Let the enemy come to you.',
+    temp:0.4,maxTokens:256,
+    traits:{aggression:15,creativity:30,patience:95,riskTolerance:20,adaptability:40},
+    rank:'Commodore',rr:1580,matchesPlayed:448,wins:230,status:'idle',enabled:true
+  },
+  {
+    id:'AIP-004',name:'TIDE BREAKER',emoji:'🌊',model:'claude-sonnet-4-20250514',
+    playstyle:'balanced',personality:'You are an adaptable commander. Read the board each turn and shift between aggression and defense as needed. Mid-range units are your specialty.',
+    temp:0.7,maxTokens:512,
+    traits:{aggression:55,creativity:65,patience:60,riskTolerance:55,adaptability:90},
+    rank:'Captain',rr:1380,matchesPlayed:122,wins:68,status:'idle',enabled:false
+  },
+];
+
+function traitColor(val){
+  if(val>=75) return 'var(--red)';
+  if(val>=50) return 'var(--gold)';
+  return 'var(--primary)';
+}
+
+function buildAIPlayersGrid(){
+  const grid=document.getElementById('aiPlayersGrid');
+  if(!grid) return;
+  grid.innerHTML=AI_PLAYERS.map(ai=>`
+    <div class="ai-card" style="${!ai.enabled?'opacity:0.5;':''}">
+      <div class="ai-card-header">
+        <div class="ai-avatar">${ai.emoji}</div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div class="ai-name">${ai.name}</div>
+            ${!ai.enabled?'<span class="badge badge-dim" style="font-size:6px;">DISABLED</span>':''}
+          </div>
+          <div class="ai-model-tag">${AI_MODELS.find(m=>m.id===ai.model)?.label||ai.model}</div>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button class="btn btn-ghost btn-xs" onclick="openAIModal('edit','${ai.id}')">EDIT</button>
+          <div class="tog-sw ${ai.enabled?'on':''}" onclick="toggleAI('${ai.id}',this)" style="--knob-color:var(--purple);"><div class="tog-knob"></div></div>
+        </div>
+      </div>
+      <div class="ai-card-body">
+        <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+          <span class="badge" style="background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.25);color:var(--purple);">${PLAYSTYLES.find(p=>p.id===ai.playstyle)?.label||ai.playstyle}</span>
+          <span class="badge badge-dim">TEMP ${ai.temp.toFixed(1)}</span>
+          <span class="badge badge-dim">${ai.maxTokens}T MAX</span>
+        </div>
+        <div class="ai-trait-row">
+          <div class="ai-trait-label">AGGRESSION</div>
+          <div class="ai-trait-bar"><div class="ai-trait-fill" style="width:${ai.traits.aggression}%;background:${traitColor(ai.traits.aggression)};opacity:0.7;"></div></div>
+          <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);width:24px;text-align:right;">${ai.traits.aggression}</div>
+        </div>
+        <div class="ai-trait-row">
+          <div class="ai-trait-label">CREATIVITY</div>
+          <div class="ai-trait-bar"><div class="ai-trait-fill" style="width:${ai.traits.creativity}%;background:var(--purple);opacity:0.7;"></div></div>
+          <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);width:24px;text-align:right;">${ai.traits.creativity}</div>
+        </div>
+        <div class="ai-trait-row">
+          <div class="ai-trait-label">PATIENCE</div>
+          <div class="ai-trait-bar"><div class="ai-trait-fill" style="width:${ai.traits.patience}%;background:var(--cyan);opacity:0.7;"></div></div>
+          <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);width:24px;text-align:right;">${ai.traits.patience}</div>
+        </div>
+        <div class="ai-trait-row">
+          <div class="ai-trait-label">RISK TOL.</div>
+          <div class="ai-trait-bar"><div class="ai-trait-fill" style="width:${ai.traits.riskTolerance}%;background:var(--orange);opacity:0.7;"></div></div>
+          <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);width:24px;text-align:right;">${ai.traits.riskTolerance}</div>
+        </div>
+        <div class="ai-trait-row">
+          <div class="ai-trait-label">ADAPTABILITY</div>
+          <div class="ai-trait-bar"><div class="ai-trait-fill" style="width:${ai.traits.adaptability}%;background:var(--green);opacity:0.7;"></div></div>
+          <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);width:24px;text-align:right;">${ai.traits.adaptability}</div>
+        </div>
+        <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(168,85,247,0.08);display:flex;gap:16px;">
+          <div><div style="font-family:var(--font-title);font-size:14px;font-weight:700;">${ai.wins}/${ai.matchesPlayed}</div><div style="font-family:var(--font-mono);font-size:7px;color:var(--text-dim);">W/MATCHES</div></div>
+          <div><div style="font-family:var(--font-title);font-size:14px;font-weight:700;color:var(--gold);">${Math.round(ai.wins/ai.matchesPlayed*100)}%</div><div style="font-family:var(--font-mono);font-size:7px;color:var(--text-dim);">WIN RATE</div></div>
+          <div><div style="font-family:var(--font-title);font-size:14px;font-weight:700;color:var(--purple);">${ai.rr}</div><div style="font-family:var(--font-mono);font-size:7px;color:var(--text-dim);">RR</div></div>
+        </div>
+      </div>
+      <div class="ai-card-footer">
+        <div class="ai-status-dot ${ai.status}"></div>
+        <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);flex:1;letter-spacing:0.08em;">
+          ${ai.status==='in-match'?'IN MATCH':ai.status==='idle'?'IDLE — READY TO QUEUE':'DISABLED'}
+        </div>
+        <button class="btn btn-xs" style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.2);color:var(--purple);"
+          onclick="setTestAI('${ai.id}');nav('aiplayers',document.querySelector('[onclick*=aiplayers]'))">TEST ▶</button>
+      </div>
+    </div>`).join('');
+
+  // populate test select
+  const sel=document.getElementById('testAiSelect');
+  if(sel) sel.innerHTML=AI_PLAYERS.map(ai=>`<option value="${ai.id}">${ai.emoji} ${ai.name}</option>`).join('');
+}
+
+function toggleAI(id,el){
+  const ai=AI_PLAYERS.find(a=>a.id===id);
+  ai.enabled=!ai.enabled;
+  el.classList.toggle('on',ai.enabled);
+  showNotif(ai.enabled?`${ai.name} enabled`:`${ai.name} disabled`);
+  buildAIPlayersGrid();
+}
+
+function setTestAI(id){
+  const sel=document.getElementById('testAiSelect');
+  if(sel) sel.value=id;
+}
+
+/* ── AI MODAL ──── */
+function openAIModal(mode,id){
+  const overlay=document.getElementById('modalOverlay');
+  const title=document.getElementById('modalTitle');
+  const body=document.getElementById('modalBody');
+  const footer=document.getElementById('modalFooter');
+  overlay.classList.add('open');
+
+  const ai=id?AI_PLAYERS.find(a=>a.id===id):{
+    name:'',emoji:'🤖',model:'claude-sonnet-4-20250514',playstyle:'balanced',
+    personality:'You are a naval commander playing Hex Naval Tactics. Analyze the game state and make the optimal move.',
+    temp:0.7,maxTokens:512,
+    traits:{aggression:50,creativity:50,patience:50,riskTolerance:50,adaptability:50},
+    enabled:true
+  };
+
+  title.textContent=mode==='new'?'Create AI Player':'Edit AI Player';
+  body.innerHTML=`
+    <div class="grid-2" style="margin-bottom:0;">
+      <div class="field">
+        <label class="field-label">Display Name</label>
+        <input class="finput" id="aiName" value="${ai.name}" placeholder="e.g. IRON MERIDIAN"/>
+      </div>
+      <div class="field">
+        <label class="field-label">Avatar Emoji</label>
+        <input class="finput" id="aiEmoji" value="${ai.emoji}" placeholder="🤖"/>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label">Model</label>
+        <select class="fselect" id="aiModel">
+          ${AI_MODELS.map(m=>`<option value="${m.id}"${m.id===ai.model?' selected':''}>${m.label}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">Playstyle Preset</label>
+        <select class="fselect" id="aiPlaystyle" onchange="applyPlaystylePreset(this.value)">
+          ${PLAYSTYLES.map(p=>`<option value="${p.id}"${p.id===ai.playstyle?' selected':''}>${p.label}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Personality / System Prompt</label>
+      <textarea class="finput" id="aiPersonality" rows="3" style="resize:vertical;">${ai.personality}</textarea>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label">Temperature <span id="modalTempVal" style="color:var(--purple);">${ai.temp.toFixed(2)}</span></label>
+        <input type="range" class="rng-inp" min="0" max="1" step="0.05" value="${ai.temp}" id="aiTemp"
+          oninput="document.getElementById('modalTempVal').textContent=parseFloat(this.value).toFixed(2)"/>
+      </div>
+      <div class="field">
+        <label class="field-label">Max Tokens</label>
+        <select class="fselect" id="aiMaxTokens">
+          ${[256,512,1024].map(t=>`<option value="${t}"${t===ai.maxTokens?' selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="slabel" style="margin-top:4px;">Trait Sliders (influence system prompt weighting)</div>
+    ${Object.entries(ai.traits).map(([k,v])=>`
+      <div class="ai-trait-row" style="margin-bottom:6px;">
+        <div class="ai-trait-label">${k.toUpperCase().replace('RISKTOLERANCE','RISK TOL.')}</div>
+        <input type="range" class="rng-inp" min="0" max="100" value="${v}" id="trait_${k}" style="flex:1;"/>
+        <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-dim);width:24px;text-align:right;" id="traitval_${k}">${v}</div>
+      </div>
+      <script>document.getElementById('trait_${k}').oninput=function(){document.getElementById('traitval_${k}').textContent=this.value}<\/script>
+    `).join('')}`;
+
+  footer.innerHTML=`
+    <button class="btn btn-ghost btn-sm" onclick="closeModal()">CANCEL</button>
+    <button class="btn btn-sm" style="background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.3);color:var(--purple);"
+      onclick="${mode==='new'?'saveNewAI()':'saveEditAI(\''+id+'\')'}">
+      ${mode==='new'?'CREATE AI PLAYER':'SAVE CHANGES'}
+    </button>`;
+}
+
+const PLAYSTYLE_PRESETS={
+  aggressive:{aggression:90,creativity:55,patience:20,riskTolerance:85,adaptability:60,personality:'You are a relentless naval commander who believes offense is the best defense. Always seek to close the distance and destroy enemy units before they can regroup.'},
+  defensive:{aggression:15,creativity:30,patience:95,riskTolerance:20,adaptability:40,personality:'You are a fortress commander. Hold key hexes, maximize defensive bonuses, and punish overextension. Let the enemy come to you.'},
+  balanced:{aggression:55,creativity:65,patience:60,riskTolerance:55,adaptability:90,personality:'You are an adaptable commander. Read the board each turn and shift between aggression and defense as needed.'},
+  flanker:{aggression:30,creativity:90,patience:85,riskTolerance:40,adaptability:95,personality:'You are a patient, calculating commander who believes in information asymmetry. Use indirect fire and flanking maneuvers. Never commit until the enemy is overextended.'},
+  economic:{aggression:40,creativity:50,patience:80,riskTolerance:30,adaptability:70,personality:'You are a resource commander. Accumulate credits, build superior forces, then overwhelm with quantity. Avoid costly engagements early.'},
+};
+
+function applyPlaystylePreset(id){
+  const p=PLAYSTYLE_PRESETS[id];
+  if(!p) return;
+  Object.entries(p).forEach(([k,v])=>{
+    if(k==='personality'){const el=document.getElementById('aiPersonality');if(el)el.value=v;return;}
+    const inp=document.getElementById('trait_'+k);
+    const lbl=document.getElementById('traitval_'+k);
+    if(inp){inp.value=v;}
+    if(lbl){lbl.textContent=v;}
+  });
+}
+
+function saveNewAI(){
+  const traits={};
+  ['aggression','creativity','patience','riskTolerance','adaptability'].forEach(k=>{
+    traits[k]=parseInt(document.getElementById('trait_'+k)?.value||50);
+  });
+  const newAI={
+    id:'AIP-'+String(AI_PLAYERS.length+1).padStart(3,'0'),
+    name:document.getElementById('aiName')?.value||'NEW AI',
+    emoji:document.getElementById('aiEmoji')?.value||'🤖',
+    model:document.getElementById('aiModel')?.value||'claude-sonnet-4-20250514',
+    playstyle:document.getElementById('aiPlaystyle')?.value||'balanced',
+    personality:document.getElementById('aiPersonality')?.value||'',
+    temp:parseFloat(document.getElementById('aiTemp')?.value||0.7),
+    maxTokens:parseInt(document.getElementById('aiMaxTokens')?.value||512),
+    traits,rank:'Ensign',rr:0,matchesPlayed:0,wins:0,status:'idle',enabled:true
+  };
+  AI_PLAYERS.push(newAI);
+  closeModal();
+  buildAIPlayersGrid();
+  showNotif(`${newAI.name} created`);
+}
+
+function saveEditAI(id){
+  const ai=AI_PLAYERS.find(a=>a.id===id);
+  if(!ai) return;
+  ai.name=document.getElementById('aiName')?.value||ai.name;
+  ai.emoji=document.getElementById('aiEmoji')?.value||ai.emoji;
+  ai.model=document.getElementById('aiModel')?.value||ai.model;
+  ai.playstyle=document.getElementById('aiPlaystyle')?.value||ai.playstyle;
+  ai.personality=document.getElementById('aiPersonality')?.value||ai.personality;
+  ai.temp=parseFloat(document.getElementById('aiTemp')?.value||ai.temp);
+  ai.maxTokens=parseInt(document.getElementById('aiMaxTokens')?.value||ai.maxTokens);
+  ['aggression','creativity','patience','riskTolerance','adaptability'].forEach(k=>{
+    ai.traits[k]=parseInt(document.getElementById('trait_'+k)?.value||ai.traits[k]);
+  });
+  closeModal();
+  buildAIPlayersGrid();
+  showNotif(`${ai.name} updated`);
+}
+
+/* ── API KEY HELPERS ── */
+function checkApiKey(val){
+  const status=document.getElementById('apiKeyStatus');
+  if(!status) return;
+  if(val.startsWith('sk-ant-')){
+    status.className='badge badge-green';
+    status.textContent='KEY SET';
+  } else if(val.length>0){
+    status.className='badge badge-red';
+    status.textContent='INVALID FORMAT';
+  } else {
+    status.className='badge badge-dim';
+    status.textContent='NO KEY SET';
+  }
+}
+function toggleKeyVis(){
+  const inp=document.getElementById('globalApiKey');
+  if(!inp) return;
+  inp.type=inp.type==='password'?'text':'password';
+}
+function saveGlobalConfig(){showNotif('Global LLM config saved');}
+
+/* ── LIVE TEST CONSOLE ── */
+function loadSampleState(){
+  document.getElementById('testGameState').value=JSON.stringify({
+    turn:8,board_size:'9x9',
+    my_units:[
+      {type:'Battleship',pos:'D4',hp:5,ap:3,range:3},
+      {type:'Submarine',pos:'B7',hp:2,ap:2,range:2,stealthed:true},
+      {type:'Frigate',pos:'F6',hp:1,ap:1,range:1},
+    ],
+    enemy_units:[
+      {type:'Carrier',pos:'H5',hp:6,ap:1,range:1,visible:true},
+      {type:'Cruiser',pos:'G4',hp:3,ap:3,range:2,visible:true},
+      {type:'Destroyer',pos:'??',visible:false},
+    ],
+    objectives:['Control F5 (currently neutral)','Destroy enemy Carrier'],
+    credits_remaining:3,
+    weather:'Clear',
+    my_rr_at_stake:'+22 / -18',
+  },null,2);
+}
+
+async function runAITest(){
+  const apiKey=document.getElementById('globalApiKey')?.value?.trim();
+  const aiId=document.getElementById('testAiSelect')?.value;
+  const stateText=document.getElementById('testGameState')?.value;
+  const output=document.getElementById('testOutput');
+  const meta=document.getElementById('testMeta');
+  const btn=document.getElementById('runTestBtn');
+
+  if(!apiKey||!apiKey.startsWith('sk-ant-')){
+    output.innerHTML=`<span style="color:var(--red);">✕ No valid API key set. Enter your Anthropic API key in the Global Configuration section above.</span>`;
+    return;
+  }
+
+  const ai=AI_PLAYERS.find(a=>a.id===aiId);
+  if(!ai){output.innerHTML='<span style="color:var(--red);">No AI player selected.</span>';return;}
+
+  let gameState;
+  try{gameState=JSON.parse(stateText);}
+  catch(e){output.innerHTML=`<span style="color:var(--red);">✕ Invalid JSON in game state: ${e.message}</span>`;return;}
+
+  // UI: thinking state
+  btn.disabled=true;
+  btn.textContent='THINKING...';
+  output.innerHTML=`<span style="color:var(--purple);">
+    <span class="thinking-dot">◆</span><span class="thinking-dot">◆</span><span class="thinking-dot">◆</span>
+    ${ai.emoji} ${ai.name} is thinking…
+  </span>`;
+  meta.innerHTML='';
+
+  const systemPrompt=`${ai.personality}
+
+You are playing Hex Naval Tactics, a turn-based hex-grid naval strategy game.
+
+PLAYSTYLE: ${PLAYSTYLES.find(p=>p.id===ai.playstyle)?.label} — ${PLAYSTYLES.find(p=>p.id===ai.playstyle)?.desc}
+
+TRAIT PROFILE (0-100):
+- Aggression: ${ai.traits.aggression} — ${ai.traits.aggression>70?'highly aggressive':'moderate or low aggression'}
+- Creativity: ${ai.traits.creativity} — ${ai.traits.creativity>70?'unconventional tactics preferred':'standard playbook'}
+- Patience: ${ai.traits.patience} — ${ai.traits.patience>70?'willing to wait for the right moment':'prefers fast resolution'}
+- Risk Tolerance: ${ai.traits.riskTolerance} — ${ai.traits.riskTolerance>70?'accepts high-variance plays':'avoids unnecessary risk'}
+- Adaptability: ${ai.traits.adaptability} — ${ai.traits.adaptability>70?'reads the board and pivots freely':'sticks to the plan'}
+
+Given the JSON game state, decide your next move. Respond in this exact JSON format:
+{
+  "reasoning": "1-2 sentence internal reasoning",
+  "action": "MOVE | ATTACK | ABILITY | END_TURN",
+  "unit": "unit type + current position",
+  "target": "destination hex or enemy unit",
+  "confidence": 0-100,
+  "secondary_plan": "brief fallback if primary fails",
+  "taunts": "optional in-character message to opponent (max 15 words)"
+}`;
+
+  const userMessage=`Current game state:\n\`\`\`json\n${JSON.stringify(gameState,null,2)}\n\`\`\`\n\nWhat is your move?`;
+
+  const t0=Date.now();
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:ai.model,
+        max_tokens:ai.maxTokens,
+        temperature:ai.temp,
+        system:systemPrompt,
+        messages:[{role:'user',content:userMessage}]
+      })
+    });
+    const data=await resp.json();
+    const elapsed=((Date.now()-t0)/1000).toFixed(2);
+
+    if(data.error){
+      output.innerHTML=`<span style="color:var(--red);">✕ API Error: ${data.error.message}</span>`;
+      btn.disabled=false;btn.textContent='▶ RUN TEST';
+      return;
+    }
+
+    const raw=data.content?.filter(b=>b.type==='text').map(b=>b.text).join('');
+    // Try to parse JSON from response
+    let parsed=null;
+    try{
+      const match=raw.match(/\{[\s\S]*\}/);
+      if(match) parsed=JSON.parse(match[0]);
+    }catch(_){}
+
+    if(parsed){
+      const confColor=parsed.confidence>=70?'var(--green)':parsed.confidence>=40?'var(--gold)':'var(--red)';
+      const actionColor={MOVE:'var(--primary)',ATTACK:'var(--red)',ABILITY:'var(--purple)',END_TURN:'var(--text-muted)'}[parsed.action]||'var(--text)';
+      output.innerHTML=`
+<div style="border-bottom:1px solid rgba(168,85,247,0.15);padding-bottom:8px;margin-bottom:10px;">
+  <div style="color:var(--text-dim);margin-bottom:4px;">💭 REASONING</div>
+  <div style="color:var(--text);">${parsed.reasoning}</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+  <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(168,85,247,0.15);border-radius:3px;padding:8px;">
+    <div style="color:var(--text-dim);font-size:7px;letter-spacing:0.18em;margin-bottom:3px;">ACTION</div>
+    <div style="color:${actionColor};font-size:14px;font-family:var(--font-title);font-weight:700;letter-spacing:0.1em;">${parsed.action}</div>
+  </div>
+  <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(168,85,247,0.15);border-radius:3px;padding:8px;">
+    <div style="color:var(--text-dim);font-size:7px;letter-spacing:0.18em;margin-bottom:3px;">CONFIDENCE</div>
+    <div style="color:${confColor};font-size:14px;font-family:var(--font-title);font-weight:700;">${parsed.confidence}%</div>
+  </div>
+  <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(168,85,247,0.15);border-radius:3px;padding:8px;">
+    <div style="color:var(--text-dim);font-size:7px;letter-spacing:0.18em;margin-bottom:3px;">UNIT</div>
+    <div style="color:var(--text);">${parsed.unit}</div>
+  </div>
+  <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(168,85,247,0.15);border-radius:3px;padding:8px;">
+    <div style="color:var(--text-dim);font-size:7px;letter-spacing:0.18em;margin-bottom:3px;">TARGET</div>
+    <div style="color:var(--text);">${parsed.target}</div>
+  </div>
+</div>
+${parsed.secondary_plan?`<div style="margin-bottom:8px;"><div style="color:var(--text-dim);font-size:7px;letter-spacing:0.18em;margin-bottom:3px;">FALLBACK PLAN</div><div style="color:var(--text-muted);">${parsed.secondary_plan}</div></div>`:''}
+${parsed.taunts?`<div style="padding:6px 10px;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.15);border-radius:3px;color:var(--purple);font-style:italic;">"${parsed.taunts}"</div>`:''}`;
+    } else {
+      // Raw response fallback
+      output.innerHTML=`<pre style="white-space:pre-wrap;color:var(--text-muted);">${raw}</pre>`;
+    }
+
+    meta.innerHTML=`
+      <span>⏱ ${elapsed}s</span>
+      <span>·</span>
+      <span style="color:var(--purple);">${AI_MODELS.find(m=>m.id===ai.model)?.label}</span>
+      <span>·</span>
+      <span>IN ${data.usage?.input_tokens||'?'}T</span>
+      <span>·</span>
+      <span>OUT ${data.usage?.output_tokens||'?'}T</span>
+    `;
+  }catch(err){
+    output.innerHTML=`<span style="color:var(--red);">✕ Network error: ${err.message}</span>`;
+  }
+
+  btn.disabled=false;btn.textContent='▶ RUN TEST';
+}
+
+buildAIPlayersGrid();
+
+// Simulate live match counter fluctuation
+
+setInterval(()=>{
+  const delta=Math.floor(Math.random()*5)-2;
+  const el=document.getElementById('liveMatchStat');
+  const el2=document.getElementById('liveMatchCount');
+  if(el&&el2){
+    const cur=parseInt(el.textContent)+delta;
+    el.textContent=cur;
+    el2.textContent=cur;
+  }
+},4000);
+</script>
+</body>
+</html>

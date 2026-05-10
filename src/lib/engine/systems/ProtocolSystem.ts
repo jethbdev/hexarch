@@ -35,7 +35,7 @@ import {
 	VANGUARD_BONUS_MULTIPLIER,
 	OVERWATCH_TOTAL_REDUCTION,
 	DEFEND_DAMAGE_REDUCTION,
-	LOGISTICS_BONUS_MOVE_TYPES,
+	LOGISTICS_BONUS_MOVE_TYPES
 } from '../state/constants';
 
 // ---------------------------------------------------------------------------
@@ -189,7 +189,11 @@ export function isVanguardBonus(state: GameState, playerId: number): boolean {
  * Land Hacker to make 1 bonus move after performing a Scan action.
  * The unit must be of a valid type and the player must have the protocol.
  */
-export function isLogisticsMoveAllowed(state: GameState, playerId: number, unitType: string): boolean {
+export function isLogisticsMoveAllowed(
+	state: GameState,
+	playerId: number,
+	unitType: string
+): boolean {
 	if (!hasProtocol(state, playerId, 'logistics')) return false;
 	const logisticsTypes = LOGISTICS_BONUS_MOVE_TYPES as readonly string[];
 	return logisticsTypes.includes(unitType);
@@ -223,7 +227,7 @@ export function markProtocolUsed(state: GameState, playerId: number): GameState 
 		if (p.id === playerId) {
 			return {
 				...p,
-				protocolUsedThisRound: true,
+				protocolUsedThisRound: true
 			};
 		}
 		return p;
@@ -231,7 +235,7 @@ export function markProtocolUsed(state: GameState, playerId: number): GameState 
 
 	return {
 		...state,
-		players,
+		players
 	};
 }
 
@@ -244,11 +248,51 @@ export function markProtocolUsed(state: GameState, playerId: number): GameState 
 export function resetProtocolUsage(state: GameState): GameState {
 	const players = state.players.map((p) => ({
 		...p,
-		protocolUsedThisRound: false,
+		protocolUsedThisRound: false
 	}));
 
 	return {
 		...state,
-		players,
+		players
+	};
+}
+
+// ---------------------------------------------------------------------------
+// Protocol Selection
+// ---------------------------------------------------------------------------
+
+/**
+ * Set a player's command protocol.
+ *
+ * Used during the 'protocol' phase so each player can choose their
+ * protocol before the setup phase begins. Validates the playerId,
+ * sets the protocol on the matching player, and resets the
+ * protocolUsedThisRound flag to false.
+ * Returns a new GameState without mutating the input.
+ */
+export function selectProtocol(
+	state: GameState,
+	playerId: number,
+	protocol: ProtocolId
+): GameState {
+	// Validate playerId
+	if (playerId < 0 || playerId >= state.players.length) {
+		return state;
+	}
+
+	const players = state.players.map((p) => {
+		if (p.id === playerId) {
+			return {
+				...p,
+				protocol,
+				protocolUsedThisRound: false
+			};
+		}
+		return p;
+	});
+
+	return {
+		...state,
+		players
 	};
 }

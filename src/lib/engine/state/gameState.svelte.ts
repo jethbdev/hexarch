@@ -59,7 +59,7 @@ function createInitialState(matchType: MatchType): GameState {
 			currentPlayer: 0,
 			ap: AP_PER_TURN,
 			round: 1,
-			phase: 'setup',
+			phase: 'protocol',
 			firstMoveUsed: false,
 			firstOffensiveUsed: false,
 			firstReactionUsed: false

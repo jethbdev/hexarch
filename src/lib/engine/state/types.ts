@@ -19,7 +19,7 @@ export interface HexCoord {
 // Enums / Unions
 // ---------------------------------------------------------------------------
 
-export type GamePhase = 'setup' | 'planning' | 'battle' | 'end';
+export type GamePhase = 'protocol' | 'setup' | 'planning' | 'battle' | 'end';
 
 export type MatchType = 'sea' | 'land';
 
@@ -275,6 +275,7 @@ export interface GameState {
 // ---------------------------------------------------------------------------
 
 export type GameCommand =
+	| { type: 'SELECT_PROTOCOL'; playerId: number; protocol: ProtocolId }
 	| { type: 'MOVE_UNIT'; unitId: string; targetHex: HexCoord }
 	| { type: 'ATTACK'; attackerId: string; targetId: string }
 	| { type: 'USE_ABILITY'; unitId: string; abilityTarget?: HexCoord | string }

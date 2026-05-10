@@ -29,11 +29,34 @@ export function startGame(matchType: MatchType): void {
 	resetState(matchType);
 
 	setState((s) => {
-		s.turn.phase = 'setup';
+		s.turn.phase = 'protocol';
 		s.matchResult = null;
 	});
 
+	gameEventBus.emit('game:phase', { phase: 'protocol' });
+}
+
+/** Transition from protocol phase to setup phase.
+ *
+ * Validates that both players have selected a protocol before
+ * allowing the transition. Returns true if the transition succeeds,
+ * false if not all players have a protocol selected.
+ */
+export function startSetup(): boolean {
+	const state = getState();
+
+	// Both players must have selected a protocol
+	const allHaveProtocol = state.players.every((p) => p.protocol !== null);
+	if (!allHaveProtocol) {
+		return false;
+	}
+
+	setState((s) => {
+		s.turn.phase = 'setup';
+	});
+
 	gameEventBus.emit('game:phase', { phase: 'setup' });
+	return true;
 }
 
 /** Start the battle phase (after setup/deployment). Initializes visibility. */
@@ -75,7 +98,7 @@ export function endTurn(): void {
 				...s.turn,
 				currentPlayer: 1,
 				ap: AP_PER_TURN,
-				firstMoveUsed: false,
+				firstMoveUsed: false
 				// firstOffensiveUsed and firstReactionUsed persist within the round
 			};
 		});
@@ -137,7 +160,7 @@ export function endRound(): void {
 			round: finishedRound + 1,
 			firstMoveUsed: false,
 			firstOffensiveUsed: false,
-			firstReactionUsed: false,
+			firstReactionUsed: false
 		};
 	});
 

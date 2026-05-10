@@ -15,7 +15,8 @@ import type {
 	GameState,
 	HexCoord,
 	UnitType,
-	MatchType
+	MatchType,
+	ProtocolId
 } from '../state/types';
 import { MAX_UNITS_PER_PLAYER, MATCH_UNIT_TYPES } from '../state/constants';
 import { getState, setState } from '../state/gameState.svelte';
@@ -29,6 +30,7 @@ import { executeEndTurnCommand } from '../commands/EndTurnCommand';
 import { createUnit } from '../units/UnitFactory';
 import { generateMap } from '../map/MapGenerator';
 import { computeAllVisibility } from '../systems/VisionSystem';
+import { selectProtocol } from '../systems/ProtocolSystem';
 import { updateFogOfWar } from '../map/FogOfWar';
 import { isPlacementAllowed, getOccupyingUnit } from '../map/TerrainSystem';
 import { hexKey } from '../map/HexMath';
@@ -51,6 +53,8 @@ function refreshFogOfWar(): void {
 /** Dispatch a game command. Returns the result of the command. */
 export function dispatch(command: GameCommand): CommandResult {
 	switch (command.type) {
+		case 'SELECT_PROTOCOL':
+			return dispatchSelectProtocol(command.playerId, command.protocol);
 		case 'MOVE_UNIT':
 			return dispatchMove(command.unitId, command.targetHex);
 		case 'ATTACK':
@@ -138,6 +142,44 @@ export function dispatchEndTurn(): CommandResult {
 	// executeEndTurnCommand already handles fog of war internally
 	const result = executeEndTurnCommand(state);
 	return result;
+}
+
+// ---------------------------------------------------------------------------
+// Protocol Phase Commands
+// ---------------------------------------------------------------------------
+
+/** Dispatch a SELECT_PROTOCOL command (protocol phase only). */
+export function dispatchSelectProtocol(playerId: number, protocol: ProtocolId): CommandResult {
+	const state = getState();
+
+	// Validate: must be in protocol phase
+	if (state.turn.phase !== 'protocol') {
+		gameEventBus.emit('command:rejected', {
+			command: { type: 'SELECT_PROTOCOL', playerId, protocol },
+			reason: 'Protocol can only be selected during protocol phase'
+		});
+		return { success: false, reason: 'Protocol can only be selected during protocol phase' };
+	}
+
+	// Validate: player ID must be valid
+	if (playerId < 0 || playerId >= state.players.length) {
+		gameEventBus.emit('command:rejected', {
+			command: { type: 'SELECT_PROTOCOL', playerId, protocol },
+			reason: 'Invalid player ID'
+		});
+		return { success: false, reason: 'Invalid player ID' };
+	}
+
+	// Apply protocol selection
+	const newState = selectProtocol(state, playerId, protocol);
+	setState((s) => {
+		s.players = newState.players;
+	});
+
+	// Emit protocol:activated event
+	gameEventBus.emit('protocol:activated', { playerId, protocol });
+
+	return { success: true };
 }
 
 // ---------------------------------------------------------------------------

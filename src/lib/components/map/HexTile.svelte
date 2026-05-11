@@ -77,7 +77,13 @@
 	role="button"
 	tabindex="0"
 	aria-label="Hex {tile.q},{tile.r}"
+	// Use onclick for standard mouse selection.
 	onclick={() => onHexClick(tile.q, tile.r)}
+	// Use pointerdown for touch/stylus (avoid double-triggering on mouse).
+	onpointerdown={(e) => {
+		if (e.pointerType === 'mouse') return;
+		onHexClick(tile.q, tile.r);
+	}}
 	onmouseenter={() => onHexHover(tile.q, tile.r)}
 	onkeydown={(e) => e.key === 'Enter' && onHexClick(tile.q, tile.r)}
 />
@@ -112,6 +118,7 @@
 <style>
 	.hex-tile {
 		cursor: pointer;
+		pointer-events: all;
 		transition:
 			filter 0.15s,
 			fill 0.15s;

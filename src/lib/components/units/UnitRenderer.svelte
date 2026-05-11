@@ -18,8 +18,9 @@
 	const gs = getState();
 
 	const isSelected = $derived(gs.ui.selectedUnit === unit.id);
-	/** Setup deploy layer sits under units; wrappers must not steal drag/drop from the SVG hit rect. */
-	const setupPassThrough = $derived(gs.turn.phase === 'setup');
+	/** In battle we want hex tiles to receive clicks for selection/targeting. */
+	const battlePassThrough = $derived(gs.turn.phase !== 'setup');
+	const setupDraggable = $derived(gs.turn.phase === 'setup' && unit.playerId === gs.turn.currentPlayer);
 	const SkinComponent = $derived(resolveSkin(unit.type, unit.faction, unit.skin));
 	const size = $derived(skinSize);
 
@@ -27,6 +28,26 @@
 	const hpColor = $derived(
 		hpPct > 60 ? '#22ee88' : hpPct > 30 ? '#f5a623' : '#ff3355',
 	);
+
+	let isDragging = $state(false);
+
+	function handleDragStart(e: DragEvent) {
+		if (!setupDraggable || !e.dataTransfer) return;
+
+		isDragging = true;
+
+		const el = e.currentTarget as HTMLElement;
+		const w = el.offsetWidth;
+		const h = el.offsetHeight;
+		e.dataTransfer.effectAllowed = 'move';
+		// `DeploymentZoneOverlay` reads `text/plain` and expects `unit:<unitType>`.
+		e.dataTransfer.setData('text/plain', `unit:${unit.type}`);
+		e.dataTransfer.setDragImage(el, Math.floor(w / 2), Math.floor(h / 2));
+	}
+
+	function handleDragEnd() {
+		isDragging = false;
+	}
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -34,10 +55,17 @@
 <div
 	class="unit-wrapper"
 	class:selected={isSelected}
-	class:setup-pass-through={setupPassThrough}
+	class:battle-pass-through={battlePassThrough}
+	class:setup-draggable={setupDraggable}
+	class:dragging={isDragging}
 	style:left="{centerX}px"
 	style:top="{centerY}px"
 	style:z-index={isSelected ? 10 : 1}
+	style:width="{size}px"
+	style:height="{size}px"
+	draggable={setupDraggable}
+	ondragstart={handleDragStart}
+	ondragend={handleDragEnd}
 >
 	<!-- Health bar -->
 	<div class="hp-bar" style:width="{size}px">
@@ -90,9 +118,22 @@
 		filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.7));
 	}
 
-	.unit-wrapper.setup-pass-through {
+	.unit-wrapper.battle-pass-through {
 		pointer-events: none;
 		cursor: default;
+	}
+
+	.unit-wrapper.setup-draggable {
+		cursor: grab;
+	}
+	.unit-wrapper.setup-draggable:active {
+		cursor: grabbing;
+	}
+
+	.unit-wrapper.dragging {
+		cursor: grabbing;
+		opacity: 0.82;
+		filter: drop-shadow(0 0 14px rgba(59, 130, 246, 0.28));
 	}
 
 	.hp-bar {

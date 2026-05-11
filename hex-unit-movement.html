@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Hex Unit Movement Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg-deep:#020912; --bg-panel:#050e1c; --bg-card:#071525; --bg-raised:#0a1e30;
+    --cyan:#00e5ff; --cyan-dim:#00a8c8; --red:#ff3355; --gold:#ffcc44; --green:#22ee88;
+    --border:rgba(0,229,255,0.14); --border-dim:rgba(0,229,255,0.07);
+    --text-dim:#3a6a88;
+    --font-ui:'Exo 2',sans-serif; --font-mono:'Share Tech Mono',monospace; --font-title:'Rajdhani',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;overflow:hidden;}
+  body{
+    background:var(--bg-deep);font-family:var(--font-mono);color:var(--cyan);
+    background-image:
+      radial-gradient(ellipse 800px 400px at 30% 20%,rgba(0,100,200,0.06),transparent),
+      radial-gradient(ellipse 600px 300px at 70% 60%,rgba(0,50,150,0.04),transparent),
+      repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(0,229,255,0.012) 40px),
+      repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(0,229,255,0.012) 40px);
+  }
+  #app{display:grid;grid-template-rows:auto 1fr auto;height:100vh;}
+
+  /* HEADER */
+  #header{
+    padding:10px 18px 9px;
+    border-bottom:1px solid var(--border-dim);
+    display:flex;align-items:center;justify-content:space-between;
+    background:linear-gradient(180deg,rgba(0,229,255,0.04),transparent);
+    position:relative;
+  }
+  #header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(0,229,255,0.4),transparent);}
+  #title{
+    font-family:var(--font-title);font-size:14px;font-weight:700;letter-spacing:5px;
+    text-transform:uppercase;text-shadow:0 0 20px rgba(0,229,255,0.4);opacity:0.8;
+  }
+  #hud{display:flex;gap:20px;font-size:10px;letter-spacing:2px;color:rgba(0,229,255,0.5);}
+  #hud span{display:flex;align-items:center;gap:5px;}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--green);
+    box-shadow:0 0 6px var(--green);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.35}}
+
+  /* CANVAS */
+  #canvas-wrap{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+  canvas{display:block;}
+
+  /* FOOTER */
+  #footer{
+    padding:9px 18px;border-top:1px solid var(--border-dim);
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    background:linear-gradient(0deg,rgba(0,229,255,0.03),transparent);
+    position:relative;
+  }
+  #footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(0,229,255,0.25),transparent);}
+  .lbl{font-size:9px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;}
+  .sep{width:1px;height:20px;background:var(--border);margin:0 2px;}
+
+  .dir-btn{
+    background:linear-gradient(160deg,var(--bg-card),var(--bg-panel));
+    border:1px solid var(--border);border-radius:3px;
+    color:var(--cyan);font-family:var(--font-mono);font-size:9px;
+    letter-spacing:2px;padding:5px 11px;cursor:pointer;text-transform:uppercase;
+    transition:all 0.15s;position:relative;overflow:hidden;
+  }
+  .dir-btn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(0,229,255,0.35),transparent);}
+  .dir-btn:hover{
+    background:linear-gradient(160deg,var(--bg-raised),var(--bg-card));
+    border-color:rgba(0,229,255,0.45);
+    box-shadow:0 0 12px rgba(0,229,255,0.12);
+  }
+  .dir-btn:active{transform:scale(0.95);}
+  .dir-btn.active{
+    background:linear-gradient(160deg,rgba(0,229,255,0.14),rgba(0,229,255,0.04));
+    border-color:rgba(0,229,255,0.65);
+    box-shadow:0 0 18px rgba(0,229,255,0.22);
+    color:#fff;
+  }
+  .auto-btn{border-color:rgba(34,238,136,0.3);color:var(--green);}
+  .auto-btn:hover{border-color:rgba(34,238,136,0.55);box-shadow:0 0 12px rgba(34,238,136,0.12);}
+  .auto-btn.active{
+    background:linear-gradient(160deg,rgba(34,238,136,0.12),rgba(34,238,136,0.04));
+    border-color:rgba(34,238,136,0.65);box-shadow:0 0 18px rgba(34,238,136,0.2);color:#fff;
+  }
+  #move-info{margin-left:auto;font-size:10px;color:rgba(0,229,255,0.45);letter-spacing:1px;}
+  #move-info strong{color:var(--cyan);}
+  #dir-announce{
+    font-size:10px;letter-spacing:3px;color:rgba(34,238,136,0.7);
+    text-transform:uppercase;min-width:80px;
+    transition:opacity 0.3s;
+  }
+
+  /* LEGEND */
+  #legend{
+    position:absolute;top:14px;right:14px;
+    background:linear-gradient(160deg,rgba(5,14,28,0.9),rgba(2,9,18,0.9));
+    border:1px solid var(--border-dim);border-radius:3px;
+    padding:8px 10px;font-size:8px;letter-spacing:2px;
+    display:flex;flex-direction:column;gap:5px;
+  }
+  #legend::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(0,229,255,0.3),transparent);}
+  .leg-item{display:flex;align-items:center;gap:6px;color:rgba(0,229,255,0.45);}
+  .leg-swatch{width:10px;height:10px;border-radius:1px;border:1px solid;}
+
+  /* TOOLTIP: direction angle label */
+  #dir-toast{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    pointer-events:none;
+    font-family:var(--font-title);font-size:36px;font-weight:700;letter-spacing:8px;
+    color:rgba(0,229,255,0.08);text-transform:uppercase;
+    transition:opacity 0.4s;user-select:none;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div id="title">Hex Naval Movement</div>
+    <div id="hud">
+      <span><div class="dot"></div>DESTROYER ONLINE</span>
+      <span>HEX GRID 9×6</span>
+      <span>NAVAL MAP</span>
+    </div>
+  </div>
+
+  <div id="canvas-wrap">
+    <canvas id="hexCanvas"></canvas>
+    <div id="dir-toast"></div>
+    <div id="legend">
+      <div class="leg-item"><div class="leg-swatch" style="background:rgba(2,10,28,0.95);border-color:rgba(0,50,120,0.5)"></div>DEEP SEA</div>
+      <div class="leg-item"><div class="leg-swatch" style="background:rgba(4,18,44,0.92);border-color:rgba(0,80,160,0.45)"></div>OCEAN</div>
+      <div class="leg-item"><div class="leg-swatch" style="background:rgba(6,30,60,0.88);border-color:rgba(0,140,210,0.4)"></div>SHALLOWS</div>
+      <div class="leg-item"><div class="leg-swatch" style="background:rgba(5,22,38,0.92);border-color:rgba(0,180,140,0.38)"></div>REEF</div>
+    </div>
+  </div>
+
+  <div id="footer">
+    <span class="lbl">MOVE</span>
+    <button class="dir-btn" data-dir="0">NE ↗</button>
+    <button class="dir-btn" data-dir="1">E →</button>
+    <button class="dir-btn" data-dir="2">SE ↘</button>
+    <button class="dir-btn" data-dir="3">SW ↙</button>
+    <button class="dir-btn" data-dir="4">W ←</button>
+    <button class="dir-btn" data-dir="5">NW ↖</button>
+    <div class="sep"></div>
+    <button class="dir-btn auto-btn" id="autoBtn">▶ AUTO DEMO</button>
+    <div id="dir-announce" style="opacity:0"></div>
+    <div id="move-info">POS: <strong id="posInfo">1, 0</strong></div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('hexCanvas');
+const ctx = canvas.getContext('2d');
+
+const HEX_R = 44;
+
+// Axial hex directions (pointy-top):
+// 0=NE, 1=E, 2=SE, 3=SW, 4=W, 5=NW
+const AXIAL_DIRS = [
+  [1,-1],[1,0],[0,1],[-1,1],[-1,0],[0,-1]
+];
+const DIR_NAMES = ['NE','E','SE','SW','W','NW'];
+
+// Pointy-top hex: pixel center from axial (q,r)
+function hexToPixel(q, r) {
+  const x = HEX_R * Math.sqrt(3) * (q + r / 2);
+  const y = HEX_R * 1.5 * r;
+  return [x, y];
+}
+
+function hexCorners(cx, cy, radius) {
+  const R = radius || HEX_R;
+  const pts = [];
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI / 180 * (60 * i - 30);
+    pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]);
+  }
+  return pts;
+}
+
+// Terrain — all sea/ocean themed for naval map
+const TERRAINS = ['ocean','ocean','ocean','shallows','shallows','shallows','reef','reef','deepsea'];
+const TERRAIN_COLORS = {
+  ocean:    { fill:'rgba(4,18,44,0.92)',   stroke:'rgba(0,80,160,0.45)',  inner:'rgba(0,80,160,0.10)' },
+  shallows: { fill:'rgba(6,30,60,0.88)',   stroke:'rgba(0,140,210,0.40)', inner:'rgba(0,150,200,0.08)' },
+  reef:     { fill:'rgba(5,22,38,0.92)',   stroke:'rgba(0,180,140,0.38)', inner:'rgba(0,160,120,0.08)' },
+  deepsea:  { fill:'rgba(2,10,28,0.95)',   stroke:'rgba(0,50,120,0.45)',  inner:'rgba(0,40,100,0.08)' },
+};
+
+// Build grid of axial hexes
+const GRID = [];
+const terrainMap = {};
+for (let r = -2; r <= 3; r++) {
+  for (let q = -4; q <= 4; q++) {
+    const key = `${q},${r}`;
+    terrainMap[key] = TERRAINS[Math.abs(q*3 + r*7 + q*r*2 + 11) % TERRAINS.length];
+    GRID.push({q, r});
+  }
+}
+
+// Unit
+let unit = {q:1, r:0};
+let trail = [];
+let animState = null;
+let offsetX = 0, offsetY = 0;
+let autoActive = false;
+let autoInterval = null;
+let autoIdx = 0;
+// Pulse timing
+let pulseTick = 0;
+
+const ANIM_MS = 550;
+
+function resize() {
+  const wrap = document.getElementById('canvas-wrap');
+  canvas.width = wrap.clientWidth;
+  canvas.height = wrap.clientHeight;
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  GRID.forEach(({q,r}) => {
+    const [px,py] = hexToPixel(q,r);
+    minX=Math.min(minX,px-HEX_R); maxX=Math.max(maxX,px+HEX_R);
+    minY=Math.min(minY,py-HEX_R); maxY=Math.max(maxY,py+HEX_R);
+  });
+  offsetX = canvas.width/2 - (minX+maxX)/2;
+  offsetY = canvas.height/2 - (minY+maxY)/2;
+}
+
+function getCenter(q,r) {
+  const [px,py] = hexToPixel(q,r);
+  return [px+offsetX, py+offsetY];
+}
+
+function isValid(q,r) {
+  return terrainMap[`${q},${r}`] !== undefined;
+}
+
+function easeInOut(t) {
+  return t<0.5 ? 2*t*t : -1+(4-2*t)*t;
+}
+
+function drawHex(q,r, unitHex, isNeighbor) {
+  const [cx,cy] = getCenter(q,r);
+  const pts = hexCorners(cx,cy);
+  const terrain = terrainMap[`${q},${r}`] || 'ocean';
+  const tc = TERRAIN_COLORS[terrain];
+  const isUnit = q===unitHex.q && r===unitHex.r;
+
+  // Base fill
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<6;i++) ctx.lineTo(pts[i][0],pts[i][1]);
+  ctx.closePath();
+  ctx.fillStyle = tc.fill;
+  ctx.fill();
+
+  // Neighbor highlight
+  if(isNeighbor && !isUnit) {
+    ctx.fillStyle='rgba(0,229,255,0.07)';
+    ctx.fill();
+  }
+
+  // Unit hex highlight
+  if(isUnit) {
+    ctx.fillStyle='rgba(0,229,255,0.18)';
+    ctx.fill();
+  }
+
+  // Stroke
+  ctx.strokeStyle = tc.stroke;
+  ctx.lineWidth = 0.9;
+  ctx.stroke();
+
+  // Inner subtle ring
+  const inner = hexCorners(cx,cy,HEX_R*0.87);
+  ctx.beginPath();
+  ctx.moveTo(inner[0][0],inner[0][1]);
+  for(let i=1;i<6;i++) ctx.lineTo(inner[i][0],inner[i][1]);
+  ctx.closePath();
+  ctx.strokeStyle = tc.inner;
+  ctx.lineWidth = 0.4;
+  ctx.stroke();
+
+  // Terrain details
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<6;i++) ctx.lineTo(pts[i][0],pts[i][1]);
+  ctx.closePath();
+  ctx.clip();
+
+  if(terrain==='deepsea') {
+    // Deep sea — subtle depth ripples
+    ctx.strokeStyle='rgba(0,40,120,0.25)';ctx.lineWidth=0.4;
+    ctx.setLineDash([2,10]);
+    ctx.beginPath();ctx.arc(cx,cy,12,0,Math.PI*2);ctx.stroke();
+    ctx.setLineDash([]);
+  } else if(terrain==='reef') {
+    // Reef — teal dotted pattern
+    ctx.fillStyle='rgba(0,180,140,0.18)';
+    [[-8,4],[4,4],[0,-6],[8,-2],[-4,-2]].forEach(([rx,ry]) => {
+      ctx.beginPath();ctx.arc(cx+rx,cy+ry,2.5,0,Math.PI*2);ctx.fill();
+    });
+  } else if(terrain==='shallows') {
+    // Shallows — horizontal wave lines
+    ctx.strokeStyle='rgba(0,150,200,0.22)';ctx.lineWidth=0.5;
+    ctx.setLineDash([6,8]);
+    for(let row=-1;row<=1;row++){
+      ctx.beginPath();ctx.moveTo(cx-18,cy+row*9);ctx.lineTo(cx+18,cy+row*9);ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  } else {
+    // Ocean — single faint dashed wave
+    ctx.strokeStyle='rgba(0,80,160,0.18)';ctx.lineWidth=0.4;
+    ctx.setLineDash([4,12]);
+    ctx.beginPath();ctx.moveTo(cx-16,cy);ctx.lineTo(cx+16,cy);ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+
+  // Coord label
+  ctx.fillStyle='rgba(0,229,255,0.18)';
+  ctx.font='7px Share Tech Mono,monospace';
+  ctx.textAlign='center';
+  ctx.fillText(`${q},${r}`,cx,cy+HEX_R*0.56);
+}
+
+function drawTrail() {
+  trail.forEach((t,i) => {
+    const [cx,cy] = getCenter(t.q,t.r);
+    const alpha = (i+1)/trail.length*0.3;
+    const R = HEX_R*(0.5+0.5*((i+1)/trail.length));
+    const pts = hexCorners(cx,cy,R);
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0],pts[0][1]);
+    for(let j=1;j<6;j++) ctx.lineTo(pts[j][0],pts[j][1]);
+    ctx.closePath();
+    ctx.fillStyle=`rgba(0,229,255,${alpha})`;
+    ctx.fill();
+  });
+}
+
+function drawMovePath(fromQ,fromR,toQ,toR,progress) {
+  const [fx,fy] = getCenter(fromQ,fromR);
+  const [tx,ty] = getCenter(toQ,toR);
+  const curX = fx+(tx-fx)*progress;
+  const curY = fy+(ty-fy)*progress;
+  // Dashed path line
+  ctx.save();
+  ctx.strokeStyle='rgba(0,229,255,0.22)';
+  ctx.lineWidth=1;
+  ctx.setLineDash([4,5]);
+  ctx.beginPath();
+  ctx.moveTo(fx,fy);ctx.lineTo(tx,ty);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Arrow head at current position
+  const angle = Math.atan2(ty-fy,tx-fx);
+  ctx.translate(curX,curY);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(8,0);ctx.lineTo(2,-4);ctx.lineTo(2,4);ctx.closePath();
+  ctx.fillStyle='rgba(0,229,255,0.6)';ctx.fill();
+  ctx.restore();
+}
+
+function drawRangeLines(q,r) {
+  const [cx,cy] = getCenter(q,r);
+  AXIAL_DIRS.forEach(([dq,dr]) => {
+    const nq=q+dq,nr=r+dr;
+    if(!isValid(nq,nr)) return;
+    const [nx,ny] = getCenter(nq,nr);
+    ctx.save();
+    ctx.strokeStyle='rgba(0,229,255,0.09)';
+    ctx.lineWidth=0.6;
+    ctx.setLineDash([2,7]);
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(nx,ny);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  });
+}
+
+function drawNeighborArrows(q,r) {
+  const [cx,cy] = getCenter(q,r);
+  AXIAL_DIRS.forEach(([dq,dr],d) => {
+    const nq=q+dq,nr=r+dr;
+    if(!isValid(nq,nr)) return;
+    const [nx,ny] = getCenter(nq,nr);
+    const angle = Math.atan2(ny-cy,nx-cx);
+    const tipX = cx+Math.cos(angle)*21;
+    const tipY = cy+Math.sin(angle)*21;
+    ctx.save();
+    ctx.translate(tipX,tipY);ctx.rotate(angle);
+    ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(0,-3.5);ctx.lineTo(0,3.5);ctx.closePath();
+    ctx.fillStyle='rgba(0,229,255,0.28)';ctx.fill();
+    ctx.restore();
+    // Direction label near neighbor
+    const midX = cx+(nx-cx)*0.55;
+    const midY = cy+(ny-cy)*0.55;
+    ctx.fillStyle='rgba(0,229,255,0.38)';
+    ctx.font='bold 8px Share Tech Mono,monospace';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(DIR_NAMES[d],midX,midY);
+    ctx.textBaseline='alphabetic';
+  });
+}
+
+// Draws the ship from the spritesheet SVG — pointing right (East) at scale 1.
+// facingAngle rotates the whole unit. The ship's natural bow points right (+X).
+function drawUnit(ux, uy, pulse, facingAngle, isFlipped) {
+  const gAlpha = 0.18 + Math.sin(pulse) * 0.06;
+  const S = 0.72; // scale: spritesheet viewBox is -70..70 wide; scale to fit hex
+
+  // Outer glow halo
+  const g = ctx.createRadialGradient(ux, uy, 4, ux, uy, 40);
+  g.addColorStop(0, `rgba(0,229,255,${gAlpha * 1.6})`);
+  g.addColorStop(1, 'rgba(0,229,255,0)');
+  ctx.beginPath(); ctx.arc(ux, uy, 40, 0, Math.PI*2);
+  ctx.fillStyle = g; ctx.fill();
+
+  // Outer ring dashed
+  ctx.beginPath(); ctx.arc(ux, uy, 30, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(0,229,255,0.38)'; ctx.lineWidth = 1;
+  ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+
+  // Ship sprite points East (right).
+  // Flip first (instant mirror at move start), then tilt by facingAngle.
+  ctx.save();
+  ctx.translate(ux, uy);
+  if (isFlipped) ctx.scale(-1, 1);
+  ctx.rotate(facingAngle);
+  ctx.scale(S, S);
+
+  // ── WAKE / WATER SHADOW (underneath everything) ──
+  ctx.beginPath(); ctx.ellipse(0, 20, 46, 8, 0, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(0,20,60,0.45)'; ctx.fill();
+
+  // ── HULL — three layered polygons from spritesheet ──
+  // Bottom hull stripe
+  function poly(pts, fill, stroke, sw) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    if (fill)  { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = sw||0.6; ctx.stroke(); }
+  }
+
+  // Main hull upper band
+  poly([[-50,-7],[34,-7],[50,0],[34,7],[-50,7]], '#0a1e30', '#060f1e', 0.7);
+  // Hull mid band
+  poly([[-50,7],[34,7],[50,13],[34,19],[-50,19]], '#081828', '#060f1e', 0.6);
+  // Bow cap
+  poly([[34,7],[50,0],[53,6],[50,13],[34,19]], '#050e1c', null);
+  // Stern cap
+  poly([[-50,-7],[-50,7],[-50,19],[-53,17],[-53,5],[-53,-9]], '#050e1c', null);
+  // Lower hull / waterline
+  poly([[-50,19],[34,19],[50,25],[34,27],[-50,27]], '#071525', null);
+
+  // ── DECK CENTER STRIP ──
+  poly([[-36,-4],[36,-4],[46,0],[36,4],[-36,4]], '#102c44', null);
+
+  // ── AFT SUPERSTRUCTURE (left side, -32 to -14) ──
+  poly([[-32,-4],[-14,-4],[-14,-16],[-32,-16]], '#153450', '#0e2840', 0.5);
+  // window strip
+  ctx.fillStyle = '#040c1a'; ctx.strokeStyle = 'rgba(0,229,255,0.85)'; ctx.lineWidth = 0.4;
+  ctx.beginPath(); ctx.roundRect(-30, -13, 14, 3, 0.5); ctx.fill(); ctx.stroke();
+  // window dots
+  [[-26,-11.5],[-22,-11.5]].forEach(([wx,wy]) => {
+    ctx.beginPath(); ctx.arc(wx, wy, 0.9, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(0,229,255,0.7)'; ctx.fill();
+  });
+  // radar dish
+  ctx.strokeStyle = 'rgba(0,229,255,0.7)'; ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.ellipse(-23, -17, 5, 3, 0, 0, Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = '#2a6a88'; ctx.lineWidth = 0.7;
+  ctx.beginPath(); ctx.moveTo(-23, -14); ctx.lineTo(-23, -8); ctx.stroke();
+
+  // ── BRIDGE / MAIN SUPERSTRUCTURE (-12 to +10) ──
+  poly([[-12,-4],[10,-4],[10,-18],[-12,-18]], '#183858', '#0e2840', 0.4);
+  // bridge windows
+  ctx.fillStyle = '#040c1a'; ctx.strokeStyle = 'rgba(0,229,255,0.9)'; ctx.lineWidth = 0.4;
+  ctx.beginPath(); ctx.roundRect(-11, -15, 20, 3.5, 0.5); ctx.fill(); ctx.stroke();
+  [[-7,-13.3],[-3,-13.3],[1,-13.3],[5,-13.3]].forEach(([wx,wy]) => {
+    ctx.beginPath(); ctx.arc(wx, wy, 1, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(0,229,255,0.8)'; ctx.fill();
+  });
+
+  // ── MAST & ANTENNA ──
+  ctx.strokeStyle = '#2a6a88'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(0, -44); ctx.stroke();
+  // antenna spread
+  ctx.strokeStyle = 'rgba(0,229,255,0.7)'; ctx.lineWidth = 0.7;
+  ctx.beginPath(); ctx.moveTo(0,-44); ctx.lineTo(-10,-40); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,-44); ctx.lineTo(10,-40); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, -44, 1.5, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(0,229,255,0.9)'; ctx.fill();
+
+  // ── FORE TURRET MOUNT ──
+  ctx.fillStyle = '#0d2438'; ctx.strokeStyle = 'rgba(0,229,255,0.65)'; ctx.lineWidth = 0.4;
+  ctx.beginPath(); ctx.ellipse(27, -1.5, 7, 4.5, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  poly([[20,-4],[34,-4],[34,-13],[20,-13]], '#153450', '#0e2840', 0.4);
+
+  // ── GUN BARRELS (fore) ──
+  // shadow
+  ctx.strokeStyle = '#020912'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(32,-7); ctx.lineTo(57,-7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(32,-4); ctx.lineTo(55,-4); ctx.stroke();
+  // barrel highlight
+  ctx.strokeStyle = '#102c44'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(32,-7); ctx.lineTo(57,-7); ctx.stroke();
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(32,-4); ctx.lineTo(55,-4); ctx.stroke();
+  ctx.lineCap = 'butt';
+
+  // ── WATERLINE STRIPE ──
+  ctx.strokeStyle = 'rgba(0,229,255,0.35)'; ctx.lineWidth = 0.6;
+  ctx.beginPath(); ctx.moveTo(-50,19); ctx.lineTo(50,19); ctx.stroke();
+
+  // ── BOW & STERN SENSOR DOTS ──
+  ctx.beginPath(); ctx.arc(48, 8, 1.4, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(0,229,255,0.9)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(-48, 13, 1.2, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(0,229,255,0.65)'; ctx.fill();
+
+  // ── CORE GLOW (center of ship) ──
+  ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI*2);
+  ctx.fillStyle = `rgba(0,229,255,${0.55 + Math.sin(pulse)*0.2})`; ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, 1.2, 0, Math.PI*2);
+  ctx.fillStyle = '#fff'; ctx.fill();
+
+  ctx.restore();
+}
+
+let lastTime = 0;
+let facingAngle = 0;  // tilt in radians; always stays in (-90°, +90°). 0 = East.
+let flipped = false;  // true when ship is mirrored (facing left hemisphere: SW/W/NW)
+
+function draw(ts) {
+  requestAnimationFrame(draw);
+  const dt = Math.min(ts - lastTime, 80); lastTime = ts; // cap dt so first frame isn't huge
+  pulseTick += dt * 0.004;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // ── FACING ANGLE UPDATE ──
+  if (animState) {
+    animState.t = Math.min(1, animState.t + dt / ANIM_MS);
+
+    // Target tilt: the move angle reflected into (-90°,+90°) based on flip state.
+    // flipped is set instantly in moveUnit, so tiltTarget is always in right hemisphere.
+    const target = animState.tiltTarget;
+    let da = target - facingAngle;
+    while (da >  Math.PI) da -= Math.PI * 2;
+    while (da < -Math.PI) da += Math.PI * 2;
+    facingAngle += da * Math.min(1, dt * 0.018);
+
+    if (animState.t >= 1) {
+      unit.q = animState.tq; unit.r = animState.tr;
+      trail.push({q:animState.fq, r:animState.fr});
+      if (trail.length > 5) trail.shift();
+      facingAngle = target;
+      animState = null;
+      document.getElementById('posInfo').textContent = `${unit.q}, ${unit.r}`;
+    }
+  } else {
+    // Idle: smoothly return tilt to 0° (pointing straight East or West if flipped).
+    facingAngle += (0 - facingAngle) * Math.min(1, dt * 0.012);
+    if (Math.abs(facingAngle) < 0.003) {
+      facingAngle = 0;
+      flipped = false; // un-flip once fully settled back to East
+    }
+  }
+
+  const prog = animState ? easeInOut(animState.t) : 1;
+  const unitHex = animState ? {q:animState.tq, r:animState.tr} : unit;
+  const [bx,by] = animState
+    ? (() => { const [sx,sy]=getCenter(animState.fq,animState.fr); const [ex,ey]=getCenter(animState.tq,animState.tr); return [sx+(ex-sx)*prog, sy+(ey-sy)*prog]; })()
+    : getCenter(unit.q,unit.r);
+
+  // Draw all hexes
+  const neighbors = new Set(AXIAL_DIRS.map(([dq,dr]) => `${unit.q+dq},${unit.r+dr}`));
+  GRID.forEach(({q,r}) => {
+    drawHex(q, r, unitHex, neighbors.has(`${q},${r}`));
+  });
+
+  // Trail
+  drawTrail();
+
+  // Range lines from unit
+  if(!animState) drawRangeLines(unit.q, unit.r);
+
+  // Move path during animation
+  if(animState) drawMovePath(animState.fq,animState.fr,animState.tq,animState.tr,prog);
+
+  // Neighbor direction labels when not animating
+  if(!animState) drawNeighborArrows(unit.q, unit.r);
+
+  // Unit — pass facing angle
+  drawUnit(bx, by, pulseTick, facingAngle, flipped);
+}
+
+function moveUnit(dir) {
+  if(animState) return;
+  const [dq,dr] = AXIAL_DIRS[dir];
+  const nq = unit.q+dq, nr = unit.r+dr;
+  if(!isValid(nq,nr)) return;
+
+  const [sx,sy] = getCenter(unit.q,unit.r);
+  const [ex,ey] = getCenter(nq,nr);
+  const moveAngle = Math.atan2(ey - sy, ex - sx);
+
+  // Flip instantly before animation: SW/W/NW are left-facing.
+  const goingLeft = Math.cos(moveAngle) < 0;
+  if (goingLeft !== flipped) {
+    flipped = goingLeft;
+    // Also mirror current tilt so there's no jump
+    facingAngle = -facingAngle;
+  }
+
+  // tiltTarget: reflect moveAngle into right hemisphere if flipped,
+  // so facingAngle stays in (-90°,+90°) at all times.
+  const tiltTarget = goingLeft ? Math.atan2(Math.sin(moveAngle), -Math.cos(moveAngle)) : moveAngle;
+
+  animState = {fq:unit.q,fr:unit.r,tq:nq,tr:nr,sx,sy,ex,ey,t:0,dir,moveAngle,tiltTarget};
+
+  // Button highlight
+  document.querySelectorAll('.dir-btn[data-dir]').forEach(b=>b.classList.remove('active'));
+  const btn = document.querySelector(`.dir-btn[data-dir="${dir}"]`);
+  if(btn){btn.classList.add('active');setTimeout(()=>btn.classList.remove('active'),ANIM_MS);}
+
+  // Announce
+  const ann = document.getElementById('dir-announce');
+  ann.textContent = `→ ${DIR_NAMES[dir]}`;
+  ann.style.opacity = '1';
+  setTimeout(()=>ann.style.opacity='0', 800);
+
+  // Toast
+  const toast = document.getElementById('dir-toast');
+  toast.textContent = DIR_NAMES[dir];
+  toast.style.opacity='1';
+  setTimeout(()=>toast.style.opacity='0',400);
+}
+
+// Auto demo — cycles all 6 directions
+document.getElementById('autoBtn').addEventListener('click', () => {
+  autoActive = !autoActive;
+  const btn = document.getElementById('autoBtn');
+  btn.classList.toggle('active', autoActive);
+  btn.textContent = autoActive ? '⏹ STOP DEMO' : '▶ AUTO DEMO';
+  if(autoActive) {
+    autoInterval = setInterval(() => {
+      if(animState) return;
+      let tried = 0;
+      while(tried < 6) {
+        const dir = autoIdx % 6;
+        autoIdx++;
+        const [dq,dr] = AXIAL_DIRS[dir];
+        if(isValid(unit.q+dq, unit.r+dr)) { moveUnit(dir); break; }
+        tried++;
+      }
+    }, ANIM_MS + 200);
+  } else {
+    clearInterval(autoInterval);
+  }
+});
+
+// Manual buttons
+document.querySelectorAll('.dir-btn[data-dir]').forEach(btn => {
+  btn.addEventListener('click', () => moveUnit(parseInt(btn.getAttribute('data-dir'))));
+});
+
+// Keyboard: Q=NW, E=NE, D=E, C=SE, Z=SW, A=W
+document.addEventListener('keydown', e => {
+  const map = {q:5,e:0,d:1,c:2,z:3,a:4};
+  if(map[e.key] !== undefined) { e.preventDefault(); moveUnit(map[e.key]); }
+});
+
+resize();
+window.addEventListener('resize', resize);
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

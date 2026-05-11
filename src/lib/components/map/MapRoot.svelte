@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getState, setCamera } from '$lib/engine/state/gameState.svelte';
+	import { getState, setCamera, setState } from '$lib/engine/state/gameState.svelte';
 	import { hexToScreen } from '$lib/engine/map/HexMath';
 	import { dispatch } from '$lib/engine/core/CommandDispatcher';
 	import {
@@ -88,26 +88,44 @@
 
 		// Pending action: MOVE
 		if (pendingAction?.type === 'move' && movableHexes.has(key)) {
-			dispatch({ type: 'MOVE_UNIT', unitId: pendingAction.unitId, targetHex: { q, r } });
-			clearPendingAction();
-			return;
+			const res = dispatch({
+				type: 'MOVE_UNIT',
+				unitId: pendingAction.unitId,
+				targetHex: { q, r }
+			});
+			if (res.success) {
+				clearPendingAction();
+				return;
+			}
 		}
 
 		// Pending action: ATTACK
 		if (pendingAction?.type === 'attack') {
 			const targetUnit = gs.units.find((u) => u.hex.q === q && u.hex.r === r);
 			if (targetUnit && attackableHexes.has(key)) {
-				dispatch({ type: 'ATTACK', attackerId: pendingAction.unitId, targetId: targetUnit.id });
-				clearPendingAction();
-				return;
+				const res = dispatch({
+					type: 'ATTACK',
+					attackerId: pendingAction.unitId,
+					targetId: targetUnit.id
+				});
+				if (res.success) {
+					clearPendingAction();
+					return;
+				}
 			}
 		}
 
 		// Pending action: ABILITY
 		if (pendingAction?.type === 'ability') {
-			dispatch({ type: 'USE_ABILITY', unitId: pendingAction.unitId, abilityTarget: { q, r } });
-			clearPendingAction();
-			return;
+			const res = dispatch({
+				type: 'USE_ABILITY',
+				unitId: pendingAction.unitId,
+				abilityTarget: { q, r }
+			});
+			if (res.success) {
+				clearPendingAction();
+				return;
+			}
 		}
 
 		// Legacy: direct move/attack without pending action
@@ -124,22 +142,26 @@
 		}
 
 		// Default: select/deselect
-		if (unitOnHex && unitOnHex.playerId === gs.turn.currentPlayer) {
+		if (unitOnHex) {
 			gs.ui.selectedUnit = unitOnHex.id;
 			gs.ui.selectedHex = { q, r };
 		} else {
 			gs.ui.selectedUnit = null;
 			gs.ui.selectedHex = { q, r };
 		}
-		gs.ui.pendingAction = null;
-		gs.ui.movableHexes = new Set();
-		gs.ui.attackableHexes = new Set();
+		setState((s) => {
+			s.ui.pendingAction = null;
+			s.ui.movableHexes = new Set();
+			s.ui.attackableHexes = new Set();
+		});
 	}
 
 	function clearPendingAction() {
-		gs.ui.pendingAction = null;
-		gs.ui.movableHexes = new Set();
-		gs.ui.attackableHexes = new Set();
+		setState((s) => {
+			s.ui.pendingAction = null;
+			s.ui.movableHexes = new Set();
+			s.ui.attackableHexes = new Set();
+		});
 	}
 
 	function handleDeployDrop(
@@ -372,7 +394,7 @@
 	<!-- Unit DOM layer (z-index 4) -->
 	<div
 		class="layer unit-dom-layer"
-		style:pointer-events="none"
+		style:pointer-events={gs.turn.phase === 'setup' ? 'auto' : 'none'}
 		style={`left: ${domOriginX}px; top: ${domOriginY}px; width: ${vb.vw * scaleX}px; height: ${vb.vh * scaleY}px;`}
 	>
 		<UnitLayer

@@ -1,10 +1,23 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
+
 	let activeTab: 'signin' | 'signup' = $state('signin');
 	let email = $state('');
 	let password = $state('');
 	let callsign = $state('');
 	let confirmPassword = $state('');
 	let termsAccepted = $state(false);
+	let errorMsg = $state('');
+
+	interface Props {
+		data: { redirectParam: string | null };
+		form?: any;
+	}
+	let { data, form }: Props = $props();
+
+	$effect(() => {
+		if (form?.error) errorMsg = form.error;
+	});
 
 	let passwordStrength = $derived.by(() => {
 		const val = password;
@@ -18,6 +31,7 @@
 
 	function switchTab(tab: 'signin' | 'signup') {
 		activeTab = tab;
+		errorMsg = '';
 	}
 </script>
 
@@ -43,19 +57,22 @@
 
 		{#if activeTab === 'signin'}
 			<!-- SIGN IN FORM -->
+			<form method="POST" action="?/signin" use:enhance>
+			<input type="hidden" name="redirect" value={data.redirectParam ?? ''} />
 			<div class="auth-headline">WELCOME BACK,<br />COMMANDER</div>
 			<div class="auth-subline">AUTHENTICATE TO ACCESS THE COMMAND NETWORK</div>
 
 			<div class="auth-field">
-				<label class="auth-label" for="signin-callsign">CALLSIGN OR EMAIL</label>
+				<label class="auth-label" for="signin-callsign">EMAIL</label>
 				<div class="auth-input-wrap">
 					<span class="auth-input-icon">◈</span>
 					<input
 						id="signin-callsign"
 						class="auth-input"
-						type="text"
-						placeholder="ADM_Alpha or fleet@navy.io"
-						bind:value={callsign}
+						type="email"
+						name="email"
+						placeholder="fleet@navy.io"
+						bind:value={email}
 					/>
 				</div>
 			</div>
@@ -68,6 +85,7 @@
 						id="signin-password"
 						class="auth-input"
 						type="password"
+						name="password"
 						placeholder="••••••••••••"
 						bind:value={password}
 					/>
@@ -76,14 +94,20 @@
 
 			<button class="auth-forgot" type="button">FORGOT PASSWORD?</button>
 
-			<button class="auth-submit">⊳ ACCESS COMMAND BRIDGE</button>
+			{#if errorMsg}
+			<div class="auth-error">{errorMsg}</div>
+		{/if}
+		<button class="auth-submit" type="submit">⊳ ACCESS COMMAND BRIDGE</button>
 
 			<div class="auth-divider">
 				<span class="auth-divider-txt">OR CONTINUE AS</span>
 			</div>
-			<button class="auth-guest-btn">GUEST COMMANDER · LIMITED ACCESS</button>
+			<button class="auth-guest-btn" type="button">GUEST COMMANDER · LIMITED ACCESS</button>
+			</form>
 		{:else}
 			<!-- SIGN UP FORM -->
+			<form method="POST" action="?/signup" use:enhance>
+			<input type="hidden" name="redirect" value={data.redirectParam ?? ''} />
 			<div class="auth-headline">JOIN THE<br />FLEET</div>
 			<div class="auth-subline">REGISTER YOUR COMMAND IDENTITY</div>
 
@@ -96,6 +120,7 @@
 						class="auth-input"
 						type="text"
 						placeholder="e.g. ADM_Alpha"
+						name="callsign"
 						bind:value={callsign}
 					/>
 				</div>
@@ -110,6 +135,7 @@
 						class="auth-input"
 						type="email"
 						placeholder="fleet@navy.io"
+						name="email"
 						bind:value={email}
 					/>
 				</div>
@@ -123,6 +149,7 @@
 						id="signup-password"
 						class="auth-input"
 						type="password"
+						name="password"
 						placeholder="••••••••••••"
 						bind:value={password}
 					/>
@@ -172,14 +199,18 @@
 				</label>
 			</div>
 
-			<button class="auth-submit">⊳ ENLIST AS COMMANDER</button>
+			{#if errorMsg}
+				<div class="auth-error">{errorMsg}</div>
+			{/if}
+			<button class="auth-submit" type="submit">⊳ ENLIST AS COMMANDER</button>
 
 			<div class="auth-divider">
 				<span class="auth-divider-txt">ALREADY ENLISTED?</span>
 			</div>
-			<button class="auth-guest-btn" onclick={() => switchTab('signin')}
+			<button class="auth-guest-btn" type="button" onclick={() => switchTab('signin')}
 				>SIGN IN TO EXISTING ACCOUNT</button
 			>
+			</form>
 		{/if}
 	</div>
 

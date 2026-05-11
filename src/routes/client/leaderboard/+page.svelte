@@ -2,32 +2,38 @@
 	import { Divider } from '$lib/components/primitives';
 	import LeaderboardRow from '$lib/components/client/LeaderboardRow.svelte';
 	import PageHeader from '$lib/components/client/PageHeader.svelte';
-	import { LB, PLAYER } from '$lib/data/player';
+	import { formatInt } from '$lib/format';
 
-	const top3 = LB.filter((e) => e.rank <= 3 && !e.you).sort((a, b) => a.rank - b.rank);
-	const rest = LB.filter((e) => e.rank > 3 && !e.you);
-	const you = LB.find((e) => e.you) ?? {
-		rank: PLAYER.globalRank,
-		name: PLAYER.name + ' (You)',
-		wins: 42,
-		rate: '61%',
-		pts: PLAYER.seasonPoints,
+	let { data }: { data: any } = $props();
+	const lb = $derived(data?.leaderboard ?? []);
+	const profile = $derived(data?.profile);
+	const myUserId = $derived(data?.userId);
+
+	const top3 = $derived(lb.filter((e: any) => e.rank <= 3 && e.userId !== myUserId).sort((a: any, b: any) => a.rank - b.rank));
+	const rest = $derived(lb.filter((e: any) => e.rank > 3 && e.userId !== myUserId));
+	const you = $derived(lb.find((e: any) => e.userId === myUserId) ?? {
+		rank: 0,
+		name: profile?.callsign ?? 'You',
+		wins: profile?.wins ?? 0,
+		rate: profile?.totalMatches ? `${Math.round((profile.wins / profile.totalMatches) * 100)}%` : '0%',
+		pts: profile?.rr ?? 0,
 		you: true
-	};
+	});
 
-	const podiumOrder = [top3[1], top3[0], top3[2]];
+	const podiumOrder = $derived([top3[1], top3[0], top3[2]]);
 	const podiumClasses = ['p2', 'p1', 'p3'];
 	const podiumColors = ['#c0c0c0', 'var(--gold)', '#cd7f32'];
 	const podiumHeights = ['44px', '60px', '32px'];
 
-	const distanceTop5 = LB.filter((e) => !e.you && e.rank <= 5).map((e) => ({
+	const myRR = $derived(profile?.rr ?? 0);
+	const distanceTop5 = $derived(lb.filter((e: any) => e.userId !== myUserId && e.rank <= 5).map((e: any) => ({
 		...e,
-		diff: e.pts - PLAYER.seasonPoints
-	}));
+		diff: e.rr - myRR
+	})));
 </script>
 
 <div class="page">
-	<PageHeader title="LEADERBOARD" sub="SEASON {PLAYER.season} · {PLAYER.seasonName}" />
+	<PageHeader title="LEADERBOARD" sub="SEASON LEADERBOARD" />
 	<div class="ibody">
 		<div class="lb-layout">
 			<div class="lb-main">
@@ -39,7 +45,7 @@
 									{entry.name.charAt(0)}
 								</div>
 								<div class="pod-name">{entry.name}</div>
-								<div class="pod-pts">{entry.pts.toLocaleString()}</div>
+								<div class="pod-pts">{formatInt(entry.rr ?? entry.pts ?? 0)}</div>
 								<div class="pod-block {podiumClasses[i]}" style="height: {podiumHeights[i]}">
 									<div class="pod-rank-num" style="color: {podiumColors[i]}">
 										{#if entry.rank === 1}
@@ -67,17 +73,17 @@
 							rank={entry.rank}
 							name={entry.name}
 							wins={entry.wins}
-							rate={entry.rate}
-							pts={entry.pts}
+							rate={entry.losses ? `${Math.round((entry.wins / (entry.wins + entry.losses)) * 100)}%` : '0%'}
+							pts={entry.rr ?? entry.pts ?? 0}
 						/>
 					{/each}
 					<Divider label="RANK GAP" />
 					<LeaderboardRow
 						rank={you.rank}
-						name={you.name}
+						name={you.name + ' (You)'}
 						wins={you.wins}
-						rate={you.rate}
-						pts={you.pts}
+						rate={you.rate ?? '0%'}
+						pts={you.rr ?? you.pts ?? 0}
 						you={true}
 					/>
 				</div>
@@ -87,11 +93,11 @@
 				<div class="lb-sidebar-card">
 					<div class="slabel">YOUR STANDING</div>
 					<div class="my-rank-display">
-						<div class="mrd-pos">#{PLAYER.globalRank}</div>
+						<div class="mrd-pos">#{you.rank || '—'}</div>
 						<div class="mrd-label">GLOBAL RANK</div>
 						<div style="height: 6px"></div>
-						<div class="mrd-pts">{PLAYER.seasonPoints.toLocaleString()}</div>
-						<div class="mrd-ptslabel">SEASON POINTS</div>
+						<div class="mrd-pts">{formatInt(myRR)}</div>
+						<div class="mrd-ptslabel">RATING</div>
 					</div>
 				</div>
 
@@ -99,19 +105,19 @@
 					<div class="slabel">SEASON STATS</div>
 					<div class="mini-stat-grid">
 						<div class="mstat">
-							<div class="mstat-val">42</div>
+							<div class="mstat-val">{profile?.wins ?? 0}</div>
 							<div class="mstat-key">WINS</div>
 						</div>
 						<div class="mstat">
-							<div class="mstat-val red">27</div>
+							<div class="mstat-val red">{profile?.losses ?? 0}</div>
 							<div class="mstat-key">LOSSES</div>
 						</div>
 						<div class="mstat">
-							<div class="mstat-val green">61%</div>
+							<div class="mstat-val green">{profile?.totalMatches ? `${Math.round((profile.wins / profile.totalMatches) * 100)}%` : '0%'}</div>
 							<div class="mstat-key">WIN RATE</div>
 						</div>
 						<div class="mstat">
-							<div class="mstat-val purple">ADMIRAL</div>
+							<div class="mstat-val purple">{profile?.rankTier?.name ?? 'Ensign'}</div>
 							<div class="mstat-key">RANK TIER</div>
 						</div>
 					</div>
@@ -124,7 +130,7 @@
 							<div>
 								<div class="dist-name">#{entry.rank} {entry.name}</div>
 							</div>
-							<div class="dist-gap">−{entry.diff.toLocaleString()} pts</div>
+							<div class="dist-gap">−{formatInt(entry.diff)} pts</div>
 						</div>
 					{/each}
 				</div>

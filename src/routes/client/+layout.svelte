@@ -1,24 +1,25 @@
 <script lang="ts">
   import { page } from '$app/stores';
   import TopNav from '$lib/components/client/TopNav.svelte';
-  import { PLAYER } from '$lib/data/player';
+  import { signOut } from '$lib/auth-client';
   import type { Snippet } from 'svelte';
 
-  interface Props { children?: Snippet; }
-  let { children }: Props = $props();
+  interface Props { children?: Snippet; data: any; }
+  let { children, data }: Props = $props();
+  const nav = $derived(data?.nav);
 </script>
 
 <div class="client-layout">
   <TopNav
-    playerName={PLAYER.name}
-    playerLevel={PLAYER.level}
-    playerRank={PLAYER.rank}
-    xpCurrent={PLAYER.xpCurrent}
-    xpMax={PLAYER.xpMax}
-    credits={PLAYER.credits}
-    inboxUnread={PLAYER.inboxUnread}
+    playerName={nav?.callsign ?? 'Commander'}
+    playerLevel={nav?.level ?? 1}
+    playerRank={nav?.rank ?? 'Ensign'}
+    xpCurrent={nav?.xpCurrent ?? 0}
+    xpMax={nav?.xpMax ?? 5000}
+    credits={nav?.credits ?? 0}
+    inboxUnread={nav?.inboxUnread ?? 0}
     activePath={$page.url.pathname}
-    onSignOut={() => console.log('sign out')}
+    onSignOut={() => signOut()}
   />
   <main class="client-main">
     {@render children?.()}

@@ -3,6 +3,11 @@
 	import AdminPanel from '$lib/components/admin/AdminPanel.svelte';
 	import StatCard from '$lib/components/admin/StatCard.svelte';
 	import { Button, ProgressBar } from '$lib/components/primitives';
+	import { formatInt } from '$lib/format';
+
+	let { data }: { data: any } = $props();
+	const stats = $derived(data?.stats);
+	const activeSeason = $derived(data?.activeSeason);
 
 	const RANK_DIST = [
 		{ label: 'Ensign', pct: 22, color: 'var(--text-muted)' },
@@ -31,15 +36,15 @@
 	<title>Analytics — HNT Admin</title>
 </svelte:head>
 
-<AdminPageHeader eyebrow="INSIGHTS" title="Analytics" sub="Season 4 data · Updated 5 min ago">
+<AdminPageHeader eyebrow="INSIGHTS" title="Analytics" sub="Season {activeSeason?.number ?? '?'} data">
 	<Button variant="ghost" size="sm">EXPORT CSV</Button>
 </AdminPageHeader>
 
 <!-- Stat Cards -->
 <div class="grid-3" style="margin-bottom:12px;">
-	<StatCard icon="⏱" value="22m 14s" label="Avg Match Duration" variant="default" />
-	<StatCard icon="🔄" value="61.4%" label="Avg Win Rate Ranked" variant="gold" />
-	<StatCard icon="💎" value="₡ 312,440" label="Season Revenue" variant="green" />
+	<StatCard icon="👥" value={String(stats?.totalUsers ?? 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} label="Total Players" variant="default" />
+	<StatCard icon="⚔" value={formatInt(stats?.totalMatches ?? 0)} label="Total Matches" variant="gold" />
+	<StatCard icon="⚠" value={String(stats?.pendingReports ?? 0)} label="Pending Reports" variant="green" />
 </div>
 
 <!-- Rank Distribution + Top Bundles -->
@@ -82,7 +87,7 @@
 					class="dau-bar"
 					style:height="{Math.round((val / DAU_MAX) * 100)}%"
 					style:background={i === DAU.length - 1 ? 'var(--primary)' : 'rgba(59,130,246,0.3)'}
-					title="{val.toLocaleString()} DAU"
+					title="{formatInt(val)} DAU"
 				></div>
 				<div class="dau-bar-lbl">{DAU_DAYS[i]}</div>
 			</div>

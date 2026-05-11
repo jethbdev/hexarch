@@ -2,24 +2,26 @@
 	import PageHeader from '$lib/components/client/PageHeader.svelte';
 	import FilterTabs from '$lib/components/client/FilterTabs.svelte';
 	import FleetCard from '$lib/components/client/FleetCard.svelte';
-	import { UNITS } from '$lib/data/player';
+
+	let { data }: { data: any } = $props();
+	const units = $derived(data?.units ?? []);
 
 	let activeFilter = $state<string>('all');
 
 	const tabs = [
 		{ key: 'all', label: 'ALL' },
-		{ key: 'sea', label: 'SEA' },
-		{ key: 'land', label: 'LAND' },
-		{ key: 'amphibious', label: 'AMPHIBIOUS' }
+		{ key: 'SEA', label: 'SEA' },
+		{ key: 'LAND', label: 'LAND' },
+		{ key: 'AMPHIBIOUS', label: 'AMPHIBIOUS' }
 	];
 
 	const filteredUnits = $derived(
 		activeFilter === 'all'
-			? UNITS
-			: UNITS.filter((u) => u.cat === activeFilter)
+			? units
+			: units.filter((u: any) => u.category === activeFilter)
 	);
 
-	const totalCount = $derived(UNITS.length);
+	const totalCount = $derived(units.length);
 </script>
 
 <div class="fleet-page">

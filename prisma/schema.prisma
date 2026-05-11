@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -12,43 +7,59 @@ datasource db {
   provider = "sqlite"
 }
 
-model User {
-  id            String    @id
-  name          String
-  email         String
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
+// ─────────────────────────────────────────────
+// BetterAuth core tables
+// ─────────────────────────────────────────────
 
-  @@unique([email])
-  @@map("user")
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // BetterAuth relations
+  sessions Session[]
+  accounts Account[]
+
+  // App relations
+  profile          PlayerProfile?
+  sentMessages     InboxMessage[] @relation("SentMessages")
+  receivedMessages InboxMessage[] @relation("ReceivedMessages")
+  matchPlayers     MatchPlayer[]
+  reports          Report[]       @relation("ReportedBy")
+  reportedIn       Report[]       @relation("ReportedPlayer")
+  resolvedReports  Report[]       @relation("ResolvedBy")
+  ownedSkins       OwnedSkin[]
+  equippedSkins    EquippedSkin[]
+
+  // Admin plugin
+  role       String    @default("user") // "user" | "admin"
+  banned     Boolean   @default(false)
+  banReason  String?
+  banExpires DateTime?
 }
 
 model Session {
-  id        String   @id
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
   expiresAt DateTime
-  token     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
   ipAddress String?
   userAgent String?
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  @@unique([token])
-  @@index([userId])
-  @@map("session")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Account {
-  id                    String    @id
+  id                    String    @id @default(cuid())
+  userId                String
   accountId             String
   providerId            String
-  userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?
   refreshToken          String?
   idToken               String?
@@ -59,18 +70,345 @@ model Account {
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 
-  @@index([userId])
-  @@map("account")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
 }
 
 model Verification {
-  id         String   @id
+  id         String   @id @default(cuid())
   identifier String
   value      String
   expiresAt  DateTime
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+}
 
-  @@index([identifier])
-  @@map("verification")
+// ─────────────────────────────────────────────
+// Player profile & progression
+// ─────────────────────────────────────────────
+
+model PlayerProfile {
+  id           String    @id @default(cuid())
+  userId       String    @unique
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  callsign     String    @unique
+  region       String    @default("APAC")
+  level        Int       @default(1)
+  xpCurrent    Int       @default(0)
+  xpToNext     Int       @default(5000)
+  credits      Int       @default(1000)
+  rankTierId   String?
+  rankTier     RankTier? @relation(fields: [rankTierId], references: [id])
+  rr           Int       @default(0)
+  wins         Int       @default(0)
+  losses       Int       @default(0)
+  totalMatches Int       @default(0)
+  winStreak    Int       @default(0)
+  avgTurns     Float     @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+// ─────────────────────────────────────────────
+// Game content: units & skins
+// ─────────────────────────────────────────────
+
+model Unit {
+  id              String       @id @default(cuid())
+  slug            String       @unique
+  name            String
+  role            String
+  category        UnitCategory
+  icon            String
+  atkStat         Int
+  defStat         Int
+  spdStat         Int
+  movRange        Int          @default(3)
+  atkRange        Int          @default(2)
+  damage          Int          @default(2)
+  abilityCooldown Int          @default(3)
+  abilityName     String       @default("Strike")
+  createdAt       DateTime     @default(now())
+
+  skins      Skin[]
+  equippedBy EquippedSkin[]
+}
+
+enum UnitCategory {
+  SEA
+  LAND
+  AMPHIBIOUS
+}
+
+model Skin {
+  id        String     @id @default(cuid())
+  unitId    String
+  unit      Unit       @relation(fields: [unitId], references: [id])
+  name      String
+  rarity    SkinRarity @default(COMMON)
+  icon      String
+  colorHex  String?
+  createdAt DateTime   @default(now())
+
+  bundleSkins BundleSkin[]
+  ownedBy     OwnedSkin[]
+  equippedBy  EquippedSkin[]
+}
+
+enum SkinRarity {
+  COMMON
+  RARE
+  EPIC
+  LEGENDARY
+}
+
+model Bundle {
+  id          String     @id @default(cuid())
+  name        String
+  description String
+  rarity      SkinRarity @default(COMMON)
+  basePrice   Int
+  colorHex    String
+  bgGradient  String
+  emoji       String
+  archived    Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  bundleSkins BundleSkin[]
+  listings    ShopListing[]
+}
+
+model BundleSkin {
+  bundleId String
+  skinId   String
+  bundle   Bundle @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+  skin     Skin   @relation(fields: [skinId], references: [id], onDelete: Cascade)
+
+  @@id([bundleId, skinId])
+}
+
+model ShopListing {
+  id            String    @id @default(cuid())
+  bundleId      String
+  bundle        Bundle    @relation(fields: [bundleId], references: [id])
+  discount      Int       @default(0)
+  featured      Boolean   @default(false)
+  limited       Boolean   @default(false)
+  limitedEndsAt DateTime?
+  active        Boolean   @default(true)
+  sortOrder     Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model OwnedSkin {
+  id         String   @id @default(cuid())
+  userId     String
+  skinId     String
+  acquiredAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skin Skin @relation(fields: [skinId], references: [id])
+
+  @@unique([userId, skinId])
+}
+
+model EquippedSkin {
+  id     String @id @default(cuid())
+  userId String
+  unitId String
+  skinId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unit Unit @relation(fields: [unitId], references: [id])
+  skin Skin @relation(fields: [skinId], references: [id])
+
+  @@unique([userId, unitId])
+}
+
+// ─────────────────────────────────────────────
+// Competitive play
+// ─────────────────────────────────────────────
+
+model Season {
+  id        String   @id @default(cuid())
+  number    Int      @unique
+  name      String
+  startDate DateTime
+  endDate   DateTime
+  active    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  rankTiers RankTier[]
+  matches   Match[]
+}
+
+model RankTier {
+  id        String @id @default(cuid())
+  seasonId  String
+  season    Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  name      String
+  minRR     Int
+  maxRR     Int
+  colorHex  String
+  sortOrder Int    @default(0)
+
+  profiles PlayerProfile[]
+
+  @@unique([seasonId, name])
+}
+
+model Match {
+  id          String      @id @default(cuid())
+  seasonId    String?
+  season      Season?     @relation(fields: [seasonId], references: [id])
+  mode        MatchMode   @default(RANKED)
+  mapName     String      @default("Tempest Shallows")
+  status      MatchStatus @default(IN_PROGRESS)
+  totalTurns  Int?
+  durationSec Int?
+  startedAt   DateTime    @default(now())
+  endedAt     DateTime?
+  createdAt   DateTime    @default(now())
+
+  players MatchPlayer[]
+  reports Report[]
+}
+
+enum MatchMode {
+  RANKED
+  CASUAL
+  CUSTOM
+}
+
+enum MatchStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+  FLAGGED
+}
+
+model MatchPlayer {
+  id       String       @id @default(cuid())
+  matchId  String
+  userId   String
+  match    Match        @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user     User         @relation(fields: [userId], references: [id])
+  side     String
+  result   MatchResult?
+  rrDelta  Int          @default(0)
+  rrBefore Int          @default(0)
+  rrAfter  Int          @default(0)
+
+  @@unique([matchId, userId])
+}
+
+enum MatchResult {
+  WIN
+  LOSS
+  DRAW
+}
+
+// ─────────────────────────────────────────────
+// Social & moderation
+// ─────────────────────────────────────────────
+
+model InboxMessage {
+  id         String          @id @default(cuid())
+  toUserId   String
+  fromUserId String?
+  category   MessageCategory @default(SYSTEM)
+  subject    String
+  body       String
+  read       Boolean         @default(false)
+  actions    Json?
+  createdAt  DateTime        @default(now())
+
+  toUser   User  @relation("ReceivedMessages", fields: [toUserId], references: [id], onDelete: Cascade)
+  fromUser User? @relation("SentMessages", fields: [fromUserId], references: [id])
+}
+
+enum MessageCategory {
+  SYSTEM
+  SHOP
+  SOCIAL
+  TOURNAMENT
+}
+
+model Report {
+  id             String         @id @default(cuid())
+  reportedById   String
+  reportedUserId String
+  matchId        String?
+  type           ReportType
+  priority       ReportPriority @default(LOW)
+  status         ReportStatus   @default(PENDING)
+  note           String?
+  resolvedById   String?
+  resolvedAt     DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  reportedBy   User   @relation("ReportedBy", fields: [reportedById], references: [id])
+  reportedUser User   @relation("ReportedPlayer", fields: [reportedUserId], references: [id])
+  match        Match? @relation(fields: [matchId], references: [id])
+  resolvedBy   User?  @relation("ResolvedBy", fields: [resolvedById], references: [id])
+}
+
+enum ReportType {
+  CHEATING
+  TOXICITY
+  EXPLOITING
+  FRAUD
+  OTHER
+}
+
+enum ReportPriority {
+  LOW
+  MED
+  HIGH
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWING
+  RESOLVED
+  DISMISSED
+}
+
+// ─────────────────────────────────────────────
+// AI Players
+// ─────────────────────────────────────────────
+
+model AIPlayer {
+  id                 String   @id @default(cuid())
+  name               String
+  emoji              String   @default("🤖")
+  model              String   @default("claude-sonnet-4-20250514")
+  playstyle          String   @default("balanced")
+  personality        String
+  temperature        Float    @default(0.7)
+  maxTokens          Int      @default(512)
+  traitAggression    Int      @default(50)
+  traitCreativity    Int      @default(50)
+  traitPatience      Int      @default(50)
+  traitRiskTolerance Int      @default(50)
+  traitAdaptability  Int      @default(50)
+  rankName           String   @default("Ensign")
+  rr                 Int      @default(0)
+  matchesPlayed      Int      @default(0)
+  wins               Int      @default(0)
+  status             AIStatus @default(IDLE)
+  enabled            Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+enum AIStatus {
+  IDLE
+  IN_MATCH
+  DISABLED
 }

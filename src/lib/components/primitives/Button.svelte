@@ -5,6 +5,7 @@
 		disabled?: boolean;
 		loading?: boolean;
 		type?: 'button' | 'submit' | 'reset';
+		form?: string;
 		onclick?: () => void;
 		children?: import('svelte').Snippet;
 	}
@@ -14,6 +15,7 @@
 		disabled = false,
 		loading = false,
 		type = 'button',
+		form,
 		onclick,
 		children
 	}: Props = $props();
@@ -21,6 +23,7 @@
 
 <button
 	{type}
+	{form}
 	class="btn btn-{variant} btn-{size}"
 	class:loading
 	disabled={disabled || loading}

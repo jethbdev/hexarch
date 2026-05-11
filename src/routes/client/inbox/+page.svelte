@@ -1,24 +1,40 @@
 <script lang="ts">
-	import { MESSAGES } from '$lib/data/player';
 	import PageHeader from '$lib/components/client/PageHeader.svelte';
 	import InboxItem from '$lib/components/client/InboxItem.svelte';
 	import MessageReader from '$lib/components/client/MessageReader.svelte';
+	import { formatDate } from '$lib/format';
+
+	let { data }: { data: any } = $props();
 
 	let activeFilter: 'all' | 'system' | 'social' = $state('all');
-	let activeMsgId: number | null = $state(MESSAGES[0]?.id ?? null);
 
-	let messages = $state(MESSAGES.map((m) => ({ ...m })));
+	let messages = $state<any[]>([]);
+	$effect(() => {
+		messages = (data?.messages ?? []).map((m: any) => ({
+			...m,
+			cat: m.category?.toLowerCase() ?? 'system',
+			unread: !m.read,
+			sender: m.fromLabel ?? 'System',
+			time: formatDate(m.createdAt),
+			actions: [],
+		}));
+	});
+
+	let activeMsgId: string | null = $state(null);
+	$effect(() => {
+		if (!activeMsgId && messages.length > 0) activeMsgId = messages[0]?.id ?? null;
+	});
 
 	let filteredMessages = $derived(
 		activeFilter === 'all' ? messages : messages.filter((m) => m.cat === activeFilter)
 	);
 
 	const unreadCount = $derived(messages.filter((m) => m.unread).length);
-	const totalCount = $derived(MESSAGES.length);
+	const totalCount = $derived(messages.length);
 
 	let activeMsg = $derived(messages.find((m) => m.id === activeMsgId) ?? null);
 
-	function selectMessage(id: number) {
+	function selectMessage(id: string) {
 		activeMsgId = id;
 		const msg = messages.find((m) => m.id === id);
 		if (msg && msg.unread) {

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { formatInt } from '$lib/format';
+
 	interface Props {
 		rank: number;
 		name: string;
@@ -16,7 +18,7 @@
 	<span class="lb-name">{name}</span>
 	<span class="lb-wins">{wins}W</span>
 	<span class="lb-rate">{rate}</span>
-	<span class="lb-pts">{pts.toLocaleString()}</span>
+	<span class="lb-pts">{formatInt(pts)}</span>
 </div>
 
 <style>

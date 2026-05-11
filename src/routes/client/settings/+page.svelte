@@ -1,6 +1,10 @@
 <script lang="ts">
-	import { SETTINGS_NAV, SETTINGS_CONTENT, PLAYER } from '$lib/data/player';
+	import { SETTINGS_NAV, SETTINGS_CONTENT } from '$lib/data/player';
 	import PageHeader from '$lib/components/client/PageHeader.svelte';
+
+	let { data }: { data: any } = $props();
+	const profile = $derived(data?.profile);
+	const user = $derived(data?.user);
 
 	// Flatten nav items into a single list for easy lookup
 	const allNavItems = SETTINGS_NAV.flatMap((s) => s.items);
@@ -56,25 +60,25 @@
 				{#if activeSection === 'Profile'}
 					<!-- Profile hero card -->
 					<div class="profile-hero">
-						<div class="ph-avatar">{PLAYER.initial}</div>
+						<div class="ph-avatar">{(profile?.callsign ?? 'U').charAt(0)}</div>
 						<div class="ph-info">
-							<div class="ph-name">{PLAYER.name}</div>
-							<div class="ph-rank">{PLAYER.rank}</div>
+							<div class="ph-name">{profile?.callsign ?? 'Commander'}</div>
+							<div class="ph-rank">{profile?.rankTier?.name ?? 'Ensign'}</div>
 							<div class="ph-stats">
 								<div class="ph-stat">
-									<div class="ph-stat-val">{PLAYER.globalRank}</div>
-									<div class="ph-stat-key">RANK</div>
-								</div>
-								<div class="ph-stat">
-									<div class="ph-stat-val">{PLAYER.rr}</div>
+									<div class="ph-stat-val">#{profile?.rr ?? 0}</div>
 									<div class="ph-stat-key">RR</div>
 								</div>
 								<div class="ph-stat">
-									<div class="ph-stat-val">{PLAYER.seasonPoints.toLocaleString()}</div>
-									<div class="ph-stat-key">POINTS</div>
+									<div class="ph-stat-val">{profile?.rr ?? 0}</div>
+									<div class="ph-stat-key">RATING</div>
 								</div>
 								<div class="ph-stat">
-									<div class="ph-stat-val">{PLAYER.level}</div>
+									<div class="ph-stat-val">{profile?.wins ?? 0}</div>
+									<div class="ph-stat-key">WINS</div>
+								</div>
+								<div class="ph-stat">
+									<div class="ph-stat-val">{profile?.level ?? 1}</div>
 									<div class="ph-stat-key">LEVEL</div>
 								</div>
 							</div>
@@ -84,15 +88,15 @@
 					<div class="s-sec-title" style="margin-top: 20px;">ACCOUNT</div>
 					<div class="s-row">
 						<div class="s-label">Username</div>
-						<span class="s-readonly">{PLAYER.name}</span>
+						<span class="s-readonly">{profile?.callsign ?? 'Commander'}</span>
 					</div>
 					<div class="s-row">
 						<div class="s-label">Email</div>
-						<span class="s-readonly">alpha@hex.navy</span>
+						<span class="s-readonly">{user?.email ?? ''}</span>
 					</div>
 					<div class="s-row">
 						<div class="s-label">Region</div>
-						<span class="s-readonly">APAC</span>
+						<span class="s-readonly">{profile?.region ?? 'APAC'}</span>
 					</div>
 				{:else}
 					{#each sectionData.rows as row (row.key ?? row.label)}

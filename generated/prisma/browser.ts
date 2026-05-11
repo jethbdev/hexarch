@@ -17,4 +17,98 @@ import * as Prisma from './internal/prismaNamespaceBrowser.ts'
 export { Prisma }
 export * as $Enums from './enums.ts'
 export * from './enums.ts';
-
+/**
+ * Model User
+ * 
+ */
+export type User = Prisma.UserModel
+/**
+ * Model Session
+ * 
+ */
+export type Session = Prisma.SessionModel
+/**
+ * Model Account
+ * 
+ */
+export type Account = Prisma.AccountModel
+/**
+ * Model Verification
+ * 
+ */
+export type Verification = Prisma.VerificationModel
+/**
+ * Model PlayerProfile
+ * 
+ */
+export type PlayerProfile = Prisma.PlayerProfileModel
+/**
+ * Model Unit
+ * 
+ */
+export type Unit = Prisma.UnitModel
+/**
+ * Model Skin
+ * 
+ */
+export type Skin = Prisma.SkinModel
+/**
+ * Model Bundle
+ * 
+ */
+export type Bundle = Prisma.BundleModel
+/**
+ * Model BundleSkin
+ * 
+ */
+export type BundleSkin = Prisma.BundleSkinModel
+/**
+ * Model ShopListing
+ * 
+ */
+export type ShopListing = Prisma.ShopListingModel
+/**
+ * Model OwnedSkin
+ * 
+ */
+export type OwnedSkin = Prisma.OwnedSkinModel
+/**
+ * Model EquippedSkin
+ * 
+ */
+export type EquippedSkin = Prisma.EquippedSkinModel
+/**
+ * Model Season
+ * 
+ */
+export type Season = Prisma.SeasonModel
+/**
+ * Model RankTier
+ * 
+ */
+export type RankTier = Prisma.RankTierModel
+/**
+ * Model Match
+ * 
+ */
+export type Match = Prisma.MatchModel
+/**
+ * Model MatchPlayer
+ * 
+ */
+export type MatchPlayer = Prisma.MatchPlayerModel
+/**
+ * Model InboxMessage
+ * 
+ */
+export type InboxMessage = Prisma.InboxMessageModel
+/**
+ * Model Report
+ * 
+ */
+export type Report = Prisma.ReportModel
+/**
+ * Model AIPlayer
+ * 
+ */
+export type AIPlayer = Prisma.AIPlayerModel

@@ -3,108 +3,28 @@
 	import AdminPanel from '$lib/components/admin/AdminPanel.svelte';
 	import AdminModal from '$lib/components/admin/AdminModal.svelte';
 	import { Button, Badge } from '$lib/components/primitives';
+	import { enhance } from '$app/forms';
+	import { formatInt } from '$lib/format';
 	import { getContext } from 'svelte';
 
 	const showNotif = getContext<(msg: string, type?: 'success' | 'error') => void>('showNotif');
 
-	const USERS = [
-		{
-			id: '#U-0001',
-			name: 'ADM_Alpha',
-			handle: 'adm.alpha',
-			rank: 'Admiral',
-			rr: 1842,
-			region: 'APAC',
-			status: 'online',
-			credits: 4200,
-			joined: '2024-11-02',
-			banned: false
-		},
-		{
-			id: '#U-0002',
-			name: 'CrimsonTide',
-			handle: 'crimson.t',
-			rank: 'Fleet Admiral',
-			rr: 2310,
-			region: 'NA',
-			status: 'online',
-			credits: 8800,
-			joined: '2024-09-15',
-			banned: false
-		},
-		{
-			id: '#U-0003',
-			name: 'IronFleet',
-			handle: 'iron.fleet',
-			rank: 'Captain',
-			rr: 1120,
-			region: 'EU',
-			status: 'offline',
-			credits: 1200,
-			joined: '2024-12-01',
-			banned: false
-		},
-		{
-			id: '#U-0004',
-			name: 'TyphoonK',
-			handle: 'typhoon.k',
-			rank: 'Commodore',
-			rr: 1540,
-			region: 'APAC',
-			status: 'offline',
-			credits: 3300,
-			joined: '2025-01-10',
-			banned: false
-		},
-		{
-			id: '#U-0005',
-			name: 'SteelWave',
-			handle: 'steelwave',
-			rank: 'Grand Admiral',
-			rr: 2890,
-			region: 'NA',
-			status: 'online',
-			credits: 12400,
-			joined: '2024-08-20',
-			banned: false
-		},
-		{
-			id: '#U-0006',
-			name: 'NullSector',
-			handle: 'null.sec',
-			rank: 'Commander',
-			rr: 820,
-			region: 'EU',
-			status: 'banned',
-			credits: 0,
-			joined: '2024-10-05',
-			banned: true
-		},
-		{
-			id: '#U-0007',
-			name: 'DeepStrike',
-			handle: 'deep.str',
-			rank: 'Lieutenant',
-			rr: 340,
-			region: 'SA',
-			status: 'offline',
-			credits: 600,
-			joined: '2025-02-14',
-			banned: false
-		},
-		{
-			id: '#U-0008',
-			name: 'VoidMark',
-			handle: 'void.mark',
-			rank: 'Captain',
-			rr: 1230,
-			region: 'ME',
-			status: 'online',
-			credits: 2800,
-			joined: '2024-11-28',
-			banned: false
-		}
-	];
+	let { data }: { data: any } = $props();
+
+	const USERS = $derived(
+		(data?.users ?? []).map((u: any, i: number) => ({
+			id: u.id,
+			name: u.name ?? u.email?.split('@')[0] ?? 'Unknown',
+			handle: u.email?.split('@')[0] ?? '',
+			rank: u.profile?.rankTier?.name ?? 'Ensign',
+			rr: u.profile?.rr ?? 0,
+			region: u.profile?.region ?? '',
+			status: u.banned ? 'banned' : 'offline',
+			credits: u.profile?.credits ?? 0,
+			joined: u.createdAt ? new Date(u.createdAt).toISOString().slice(0, 10) : '',
+			banned: u.banned ?? false
+		}))
+	);
 
 	const AVATAR_COLORS = [
 		'#3b82f6',
@@ -124,6 +44,7 @@
 	let showAddModal = $state(false);
 	let showBanModal = $state(false);
 	let banTarget = $state('');
+	let banTargetId = $state('');
 
 	// Add user form state
 	let newUsername = $state('');
@@ -134,18 +55,18 @@
 
 	// Ban form state
 	let banReason = $state('Cheating / Hacking');
-	let banDuration = $state('24 Hours');
+	let banDuration = $state('24h');
 	let banNote = $state('');
 
 	const filteredUsers = $derived(() => {
 		let result = USERS;
-		if (activeTab === 'online') result = USERS.filter((u) => u.status === 'online');
-		if (activeTab === 'banned') result = USERS.filter((u) => u.banned);
-		if (activeTab === 'vip') result = USERS.filter((u) => u.credits > 5000);
+		if (activeTab === 'online') result = USERS.filter((u: any) => u.status === 'online');
+		if (activeTab === 'banned') result = USERS.filter((u: any) => u.banned);
+		if (activeTab === 'vip') result = USERS.filter((u: any) => u.credits > 5000);
 		if (searchQuery) {
 			const q = searchQuery.toLowerCase();
 			result = result.filter(
-				(u) =>
+				(u: any) =>
 					u.name.toLowerCase().includes(q) ||
 					u.id.toLowerCase().includes(q) ||
 					u.handle.toLowerCase().includes(q) ||
@@ -159,31 +80,13 @@
 		activeTab = tab;
 	}
 
-	function openBanModal(name: string) {
+	function openBanModal(name: string, id: string) {
 		banTarget = name;
+		banTargetId = id;
 		banReason = 'Cheating / Hacking';
-		banDuration = '24 Hours';
+		banDuration = '24h';
 		banNote = '';
 		showBanModal = true;
-	}
-
-	function handleAddUser() {
-		showAddModal = false;
-		newUsername = '';
-		newEmail = '';
-		newRegion = 'APAC';
-		newRole = 'Player';
-		newCredits = '0';
-		showNotif?.('User created');
-	}
-
-	function handleBanPlayer() {
-		showBanModal = false;
-		showNotif?.('Player banned', 'error');
-	}
-
-	function handleUnban(name: string) {
-		showNotif?.(`${name} unbanned`);
 	}
 </script>
 
@@ -273,17 +176,29 @@
 							<Badge variant="dim">OFFLINE</Badge>
 						{/if}
 					</td>
-					<td class="credits-cell">₡ {user.credits.toLocaleString()}</td>
+					<td class="credits-cell">₡ {formatInt(user.credits)}</td>
 					<td class="joined-cell">{user.joined}</td>
 					<td>
 						<div class="actions-cell">
 							<Button variant="ghost" size="sm">VIEW</Button>
 							{#if user.banned}
-								<Button variant="success" size="sm" onclick={() => handleUnban(user.name)}
-									>UNBAN</Button
+								<form
+									method="POST"
+									action="?/unban"
+									use:enhance={() => {
+										return ({ result }) => {
+											if (result.type === 'success') {
+												showNotif?.(`${user.name} unbanned`);
+											}
+										};
+									}}
+									style="display: inline"
 								>
+									<input type="hidden" name="userId" value={user.id} />
+									<Button variant="success" size="sm" type="submit">UNBAN</Button>
+								</form>
 							{:else}
-								<Button variant="danger" size="sm" onclick={() => openBanModal(user.name)}
+								<Button variant="danger" size="sm" onclick={() => openBanModal(user.name, user.id)}
 									>BAN</Button
 								>
 							{/if}
@@ -306,76 +221,115 @@
 
 <!-- Add User Modal -->
 <AdminModal open={showAddModal} title="Add New User" onclose={() => (showAddModal = false)}>
-	<div class="field">
-		<label class="field-label">Username</label>
-		<input class="finput" placeholder="ADM_Alpha" bind:value={newUsername} />
-	</div>
-	<div class="field">
-		<label class="field-label">Email</label>
-		<input class="finput" placeholder="player@fleet.io" bind:value={newEmail} />
-	</div>
-	<div class="grid-2">
+	<form
+		id="add-user-form"
+		method="POST"
+		action="?/create"
+		use:enhance={() => {
+			return ({ result }) => {
+				if (result.type === 'success') {
+					showAddModal = false;
+					newUsername = '';
+					newEmail = '';
+					newRegion = 'APAC';
+					newRole = 'Player';
+					newCredits = '0';
+					showNotif?.('User created');
+				}
+			};
+		}}
+	>
 		<div class="field">
-			<label class="field-label">Region</label>
-			<select class="fselect" bind:value={newRegion}>
-				<option>APAC</option>
-				<option>NA</option>
-				<option>EU</option>
-				<option>SA</option>
-				<option>ME</option>
-			</select>
+			<label class="field-label">Username</label>
+			<input class="finput" name="name" placeholder="ADM_Alpha" bind:value={newUsername} />
 		</div>
 		<div class="field">
-			<label class="field-label">Role</label>
-			<select class="fselect" bind:value={newRole}>
-				<option>Player</option>
-				<option>Moderator</option>
-				<option>Admin</option>
-			</select>
+			<label class="field-label">Email</label>
+			<input class="finput" name="email" placeholder="player@fleet.io" bind:value={newEmail} />
 		</div>
-	</div>
-	<div class="field">
-		<label class="field-label">Starting Credits</label>
-		<input class="finput" bind:value={newCredits} />
-	</div>
+		<div class="grid-2">
+			<div class="field">
+				<label class="field-label">Region</label>
+				<select class="fselect" name="region" bind:value={newRegion}>
+					<option value="APAC">APAC</option>
+					<option value="NA">NA</option>
+					<option value="EU">EU</option>
+					<option value="SA">SA</option>
+					<option value="ME">ME</option>
+				</select>
+			</div>
+			<div class="field">
+				<label class="field-label">Role</label>
+				<select class="fselect" bind:value={newRole}>
+					<option>Player</option>
+					<option>Moderator</option>
+					<option>Admin</option>
+				</select>
+			</div>
+		</div>
+		<div class="field">
+			<label class="field-label">Starting Credits</label>
+			<input class="finput" bind:value={newCredits} />
+		</div>
+	</form>
 	{#snippet footer()}
 		<Button variant="ghost" size="sm" onclick={() => (showAddModal = false)}>CANCEL</Button>
-		<Button variant="primary" size="sm" onclick={handleAddUser}>CREATE USER</Button>
+		<Button variant="primary" size="sm" type="submit" form="add-user-form">CREATE USER</Button>
 	{/snippet}
 </AdminModal>
 
 <!-- Ban Player Modal -->
 <AdminModal open={showBanModal} title="Ban Player" onclose={() => (showBanModal = false)}>
-	<div class="ban-warning">
-		⚠ This action will immediately revoke <strong>{banTarget}</strong>'s access.
-	</div>
-	<div class="field">
-		<label class="field-label">Reason</label>
-		<select class="fselect" bind:value={banReason}>
-			<option>Cheating / Hacking</option>
-			<option>Toxicity</option>
-			<option>Exploiting</option>
-			<option>Fraud</option>
-			<option>Other</option>
-		</select>
-	</div>
-	<div class="field">
-		<label class="field-label">Duration</label>
-		<select class="fselect" bind:value={banDuration}>
-			<option>24 Hours</option>
-			<option>7 Days</option>
-			<option>30 Days</option>
-			<option>Permanent</option>
-		</select>
-	</div>
-	<div class="field">
-		<label class="field-label">Internal Note</label>
-		<textarea class="finput" rows="3" placeholder="Evidence / context..." bind:value={banNote}
-		></textarea>
-	</div>
+	<form
+		id="ban-form"
+		method="POST"
+		action="?/ban"
+		use:enhance={() => {
+			return ({ result }) => {
+				if (result.type === 'success') {
+					showBanModal = false;
+					showNotif?.('Player banned', 'error');
+				}
+			};
+		}}
+	>
+		<input type="hidden" name="userId" value={banTargetId} />
+		<div class="ban-warning">
+			⚠ This action will immediately revoke <strong>{banTarget}</strong>'s access.
+		</div>
+		<div class="field">
+			<label class="field-label">Reason</label>
+			<select class="fselect" name="reason" bind:value={banReason}>
+				<option value="Cheating / Hacking">Cheating / Hacking</option>
+				<option value="Toxicity">Toxicity</option>
+				<option value="Exploiting">Exploiting</option>
+				<option value="Fraud">Fraud</option>
+				<option value="Other">Other</option>
+			</select>
+		</div>
+		<div class="field">
+			<label class="field-label">Duration</label>
+			<select class="fselect" name="duration" bind:value={banDuration}>
+				<option value="24h">24 Hours</option>
+				<option value="7d">7 Days</option>
+				<option value="30d">30 Days</option>
+				<option value="permanent">Permanent</option>
+			</select>
+		</div>
+		<div class="field">
+			<label class="field-label">Internal Note</label>
+			<textarea
+				class="finput"
+				name="note"
+				rows="3"
+				placeholder="Evidence / context..."
+				bind:value={banNote}
+			></textarea>
+		</div>
+	</form>
 	{#snippet footer()}
 		<Button variant="ghost" size="sm" onclick={() => (showBanModal = false)}>CANCEL</Button>
-		<Button variant="danger" size="sm" onclick={handleBanPlayer}>BAN PLAYER</Button>
+		<Button variant="danger" size="sm" type="submit" form="ban-form">BAN PLAYER</Button>
 	{/snippet}
 </AdminModal>
 

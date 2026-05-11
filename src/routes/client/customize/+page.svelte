@@ -1,15 +1,36 @@
 <script lang="ts">
-	import { UNITS, SKINS } from '$lib/data/player';
+	import { enhance } from '$app/forms';
 	import { UNIT_SKIN_MAP } from '$lib/data/unit-skins';
 	import { Button } from '$lib/components/primitives';
 	import PageHeader from '$lib/components/client/PageHeader.svelte';
 	import SkinCard from '$lib/components/client/SkinCard.svelte';
 
-	let activeUnitId = $state<string>(UNITS.find((u) => u.id in SKINS)?.id ?? '');
+	let { data }: { data: any } = $props();
+	const units = $derived(data?.units ?? []);
+	const allSkins = $derived(data?.skins ?? []);
+	const ownedIds = $derived(new Set((data?.owned ?? []).map((o: any) => o.skinId)));
+	const equippedMap = $derived(
+		Object.fromEntries((data?.equipped ?? []).map((e: any) => [e.unitId, e.skinId]))
+	);
 
-	const unitsWithSkins = $derived(UNITS.filter((u) => SKINS[u.id]));
-	const activeUnit = $derived(UNITS.find((u) => u.id === activeUnitId) ?? unitsWithSkins[0]);
-	const activeSkins = $derived(SKINS[activeUnitId] ?? []);
+	// Group skins by unitId
+	const skinsByUnit = $derived(() => {
+		const map: Record<string, any[]> = {};
+		for (const s of allSkins) {
+			(map[s.unitId] ??= []).push(s);
+		}
+		return map;
+	});
+
+	const unitsWithSkins = $derived(units.filter((u: any) => skinsByUnit()[u.id]?.length > 0));
+
+	let activeUnitId = $state<string>('');
+	$effect(() => {
+		if (!activeUnitId && unitsWithSkins.length > 0) activeUnitId = unitsWithSkins[0].id;
+	});
+
+	const activeUnit = $derived(units.find((u: any) => u.id === activeUnitId) ?? unitsWithSkins[0]);
+	const activeSkins = $derived(skinsByUnit()[activeUnitId] ?? []);
 
 	let activeSkinIdx = $state<number>(0);
 	const activeSkin = $derived(activeSkins[activeSkinIdx] ?? activeSkins[0]);
@@ -38,8 +59,8 @@
 					onclick={() => selectUnit(unit.id)}
 				>
 					<span class="csb-ico">
-						{#if UNIT_SKIN_MAP[unit.id]}
-							<svelte:component this={UNIT_SKIN_MAP[unit.id]} size={22} />
+						{#if UNIT_SKIN_MAP[unit.slug]}
+							<svelte:component this={UNIT_SKIN_MAP[unit.slug]} size={22} />
 						{/if}
 					</span>
 					<span class="csb-lbl">{unit.name}</span>
@@ -65,8 +86,8 @@
 			<div class="det-uname">{activeUnit.name.toUpperCase()}</div>
 
 			<div class="det-prev">
-				{#if UNIT_SKIN_MAP[activeUnit.id]}
-					<svelte:component this={UNIT_SKIN_MAP[activeUnit.id]} size={100} />
+				{#if UNIT_SKIN_MAP[activeUnit?.slug]}
+					<svelte:component this={UNIT_SKIN_MAP[activeUnit?.slug]} size={100} />
 				{/if}
 			</div>
 
@@ -75,9 +96,13 @@
 				{activeSkin?.rarity?.toUpperCase() ?? 'COMMON'}
 			</div>
 
-			<Button variant="primary" size="md" onclick={() => console.log('equip', activeSkin?.name)}>
-				EQUIP
-			</Button>
+			<form method="POST" action="?/equip" use:enhance>
+				<input type="hidden" name="unitId" value={activeUnit?.id ?? ''} />
+				<input type="hidden" name="skinId" value={activeSkin?.id ?? ''} />
+				<Button variant="primary" size="md" type="submit">
+					EQUIP
+				</Button>
+			</form>
 
 			<div class="slabel">LOAD PRESET</div>
 			<div class="preset-grid">

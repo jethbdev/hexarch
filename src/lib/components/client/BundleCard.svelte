@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { Button, Badge } from '$lib/components/primitives';
+	import { formatInt } from '$lib/format';
 	import type { Bundle } from '$lib/data/player';
 
 	interface Props {
@@ -38,8 +39,8 @@
 		</div>
 		<div class="bprice-row">
 			<div class="bprice">
-				<span class="bold-price">{bundle.price.toLocaleString()}</span>
-				<span class="bnew-price">{bundle.sale.toLocaleString()} cr</span>
+				<span class="bold-price">{formatInt(bundle.price)}</span>
+				<span class="bnew-price">{formatInt(bundle.sale)} cr</span>
 				<Badge variant="green">{bundle.disc}</Badge>
 			</div>
 			<Button variant="ghost" size="sm" onclick={handleNavigate}>VIEW</Button>

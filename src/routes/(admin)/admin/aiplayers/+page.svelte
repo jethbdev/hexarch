@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { getContext } from 'svelte';
 	import AdminPageHeader from '$lib/components/admin/AdminPageHeader.svelte';
 	import AdminPanel from '$lib/components/admin/AdminPanel.svelte';
@@ -6,6 +7,8 @@
 	import { Button, Badge, StatusDot } from '$lib/components/primitives';
 
 	const showNotif = getContext<(msg: string, type?: 'success' | 'error') => void>('showNotif');
+
+	let { data }: { data: any } = $props();
 
 	// ── DATA ──────────────────────────────────────────
 	const AI_MODELS = [
@@ -112,80 +115,32 @@
 		enabled: boolean;
 	}
 
-	let aiPlayers = $state<AIPlayer[]>([
-		{
-			id: 'AIP-001',
-			name: 'IRON MERIDIAN',
-			emoji: '⚙',
-			model: 'claude-sonnet-4-20250514',
-			playstyle: 'aggressive',
-			personality:
-				'You are a relentless naval commander who believes offense is the best defense. Always seek to close the distance and destroy enemy units before they can regroup.',
-			temp: 0.6,
-			maxTokens: 512,
-			traits: { aggression: 90, creativity: 55, patience: 20, riskTolerance: 85, adaptability: 60 },
-			rank: 'Admiral',
-			rr: 1940,
-			matchesPlayed: 284,
-			wins: 162,
-			status: 'in-match',
-			enabled: true
-		},
-		{
-			id: 'AIP-002',
-			name: 'VOID SPECTER',
-			emoji: '👁',
-			model: 'claude-opus-4-20250514',
-			playstyle: 'flanker',
-			personality:
-				'You are a patient, calculating commander who believes in information asymmetry. Use submarines and indirect fire. Never commit until the enemy is overextended.',
-			temp: 0.8,
-			maxTokens: 1024,
-			traits: { aggression: 30, creativity: 90, patience: 85, riskTolerance: 40, adaptability: 95 },
-			rank: 'Fleet Admiral',
-			rr: 2280,
-			matchesPlayed: 201,
-			wins: 141,
-			status: 'idle',
-			enabled: true
-		},
-		{
-			id: 'AIP-003',
-			name: 'CORAL BASTION',
-			emoji: '🛡',
-			model: 'claude-haiku-4-5-20251001',
-			playstyle: 'defensive',
-			personality:
-				'You are a fortress commander. Hold key hexes, maximize defensive bonuses, and punish overextension. Let the enemy come to you.',
-			temp: 0.4,
-			maxTokens: 256,
-			traits: { aggression: 15, creativity: 30, patience: 95, riskTolerance: 20, adaptability: 40 },
-			rank: 'Commodore',
-			rr: 1580,
-			matchesPlayed: 448,
-			wins: 230,
-			status: 'idle',
-			enabled: true
-		},
-		{
-			id: 'AIP-004',
-			name: 'TIDE BREAKER',
-			emoji: '🌊',
-			model: 'claude-sonnet-4-20250514',
-			playstyle: 'balanced',
-			personality:
-				'You are an adaptable commander. Read the board each turn and shift between aggression and defense as needed. Mid-range units are your specialty.',
-			temp: 0.7,
-			maxTokens: 512,
-			traits: { aggression: 55, creativity: 65, patience: 60, riskTolerance: 55, adaptability: 90 },
-			rank: 'Captain',
-			rr: 1380,
-			matchesPlayed: 122,
-			wins: 68,
-			status: 'idle',
-			enabled: false
-		}
-	]);
+	let aiPlayers = $state<AIPlayer[]>([]);
+	$effect(() => {
+		aiPlayers = (data?.aiPlayers ?? []).map((a: any) => ({
+			id: a.id,
+			name: a.name,
+			emoji: a.emoji ?? '🤖',
+			model: a.modelId ?? 'claude-sonnet-4-20250514',
+			playstyle: a.playstyle ?? 'balanced',
+			personality: a.personality ?? '',
+			temp: a.temperature ?? 0.7,
+			maxTokens: a.maxTokens ?? 512,
+			traits: {
+				aggression: a.aggression ?? 50,
+				creativity: a.creativity ?? 50,
+				patience: a.patience ?? 50,
+				riskTolerance: a.riskTolerance ?? 50,
+				adaptability: a.adaptability ?? 50
+			},
+			rank: a.rankTier?.name ?? 'Ensign',
+			rr: a.rr ?? 0,
+			matchesPlayed: a.matchesPlayed ?? 0,
+			wins: a.wins ?? 0,
+			status: a.enabled ? 'idle' : 'disabled',
+			enabled: a.enabled ?? false
+		}));
+	});
 
 	// ── GLOBAL CONFIG STATE ────────────────────────────
 	let globalApiKey = $state('');

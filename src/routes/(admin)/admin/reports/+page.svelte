@@ -1,106 +1,46 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import AdminPageHeader from '$lib/components/admin/AdminPageHeader.svelte';
 	import AdminPanel from '$lib/components/admin/AdminPanel.svelte';
 	import AdminModal from '$lib/components/admin/AdminModal.svelte';
 	import { Button, Badge } from '$lib/components/primitives';
-	import { getContext } from 'svelte';
+	import { formatDate } from '$lib/format';
+	let { data }: { data: any } = $props();
 
-	const showNotif = getContext<(msg: string, type?: 'success' | 'error') => void>('showNotif');
+	const pendingReports = $derived(
+		(data?.pending ?? []).map((r: any) => ({
+			id: r.id,
+			type: r.reason ?? 'Other',
+			target: r.reportedUser?.name ?? 'Unknown',
+			targetId: r.reportedUserId,
+			by: r.reportedBy?.name ?? 'Unknown',
+			match: r.matchId ? r.match?.id?.slice(0, 8) : '—',
+			priority: r.reason === 'CHEATING' ? 'HIGH' : r.reason === 'TOXICITY' ? 'MED' : 'LOW',
+			date: formatDate(r.createdAt)
+		}))
+	);
 
-	const REPORTS = [
-		{
-			id: 'RPT-221',
-			type: 'Cheating',
-			target: 'NullSector',
-			by: 'ADM_Alpha',
-			match: 'MTH-8820',
-			priority: 'HIGH',
-			date: '2h ago'
-		},
-		{
-			id: 'RPT-220',
-			type: 'Toxicity',
-			target: 'TyphoonK',
-			by: 'IronFleet',
-			match: 'MTH-8815',
-			priority: 'MED',
-			date: '4h ago'
-		},
-		{
-			id: 'RPT-219',
-			type: 'Exploiting',
-			target: 'VoidMark',
-			by: 'CrimsonTide',
-			match: 'MTH-8810',
-			priority: 'HIGH',
-			date: '5h ago'
-		},
-		{
-			id: 'RPT-218',
-			type: 'Toxicity',
-			target: 'GhostAnchor',
-			by: 'DeepStrike',
-			match: 'MTH-8805',
-			priority: 'LOW',
-			date: '8h ago'
-		},
-		{
-			id: 'RPT-217',
-			type: 'Fraud',
-			target: 'NullSector',
-			by: 'SteelWave',
-			match: 'MTH-8800',
-			priority: 'HIGH',
-			date: '12h ago'
-		},
-		{
-			id: 'RPT-216',
-			type: 'Cheating',
-			target: 'Unknown',
-			by: 'AquaFang',
-			match: 'MTH-8795',
-			priority: 'MED',
-			date: '14h ago'
-		},
-		{
-			id: 'RPT-215',
-			type: 'Toxicity',
-			target: 'IronFleet',
-			by: 'VoidMark',
-			match: 'MTH-8790',
-			priority: 'LOW',
-			date: '18h ago'
-		}
-	];
-
-	const RESOLVED_REPORTS = [
-		{
-			id: 'RPT-210',
-			type: 'Cheating',
-			target: 'PhantomX',
-			by: 'SteelWave',
-			match: 'MTH-8750',
-			priority: 'HIGH',
-			date: '3d ago'
-		},
-		{
-			id: 'RPT-208',
-			type: 'Toxicity',
-			target: 'RogueWave',
-			by: 'IronFleet',
-			match: 'MTH-8720',
-			priority: 'MED',
-			date: '5d ago'
-		}
-	];
+	const resolvedReports = $derived(
+		(data?.resolved ?? []).map((r: any) => ({
+			id: r.id,
+			type: r.reason ?? 'Other',
+			target: r.reportedUser?.name ?? 'Unknown',
+			targetId: r.reportedUserId,
+			by: r.reportedBy?.name ?? 'Unknown',
+			match: r.matchId ? r.match?.id?.slice(0, 8) : '—',
+			priority: r.reason === 'CHEATING' ? 'HIGH' : r.reason === 'TOXICITY' ? 'MED' : 'LOW',
+			date: formatDate(r.resolvedAt ?? r.createdAt)
+		}))
+	);
 
 	type ReportTab = 'pending' | 'resolved';
 
 	let activeTab = $state<ReportTab>('pending');
 	let showBanModal = $state(false);
 	let banTarget = $state('');
-	let banReason = $state('Cheating / Hacking');
-	let banDuration = $state('24 Hours');
+	let banTargetId = $state('');
+	let banReason = $state('CHEATING');
+	let banDuration = $state('24h');
 	let banNote = $state('');
 
 	function getTypeVariant(type: string): 'red' | 'gold' | 'dim' {
@@ -116,32 +56,20 @@
 	}
 
 	const currentReports = $derived(() => {
-		return activeTab === 'pending' ? REPORTS : RESOLVED_REPORTS;
+		return activeTab === 'pending' ? pendingReports : resolvedReports;
 	});
 
 	function setTab(tab: ReportTab) {
 		activeTab = tab;
 	}
 
-	function openBanModal(name: string) {
+	function openBanModal(name: string, id: string) {
 		banTarget = name;
-		banReason = 'Cheating / Hacking';
-		banDuration = '24 Hours';
+		banTargetId = id;
+		banReason = 'CHEATING';
+		banDuration = '24h';
 		banNote = '';
 		showBanModal = true;
-	}
-
-	function handleBan() {
-		showBanModal = false;
-		showNotif?.('Player banned', 'error');
-	}
-
-	function handleDismiss(id: string) {
-		showNotif?.(`Report ${id} dismissed`);
-	}
-
-	function handleReview(id: string) {
-		showNotif?.(`Reviewing ${id}`);
 	}
 </script>
 
@@ -149,7 +77,7 @@
 	<title>Reports — HNT Admin</title>
 </svelte:head>
 
-<AdminPageHeader eyebrow="PLAYER SAFETY" title="Reports" sub="7 pending · 3 high priority">
+<AdminPageHeader eyebrow="PLAYER SAFETY" title="Reports" sub="{pendingReports.length} pending">
 	<div class="tabs">
 		<button class="tab" class:tab-on={activeTab === 'pending'} onclick={() => setTab('pending')}
 			>Pending</button
@@ -193,13 +121,21 @@
 					<td class="dim-cell">{report.date}</td>
 					<td>
 						<div class="actions-cell">
-							<Button variant="ghost" size="sm" onclick={() => handleReview(report.id)}
-								>REVIEW</Button
+							<form method="POST" action="?/resolve" use:enhance>
+								<input type="hidden" name="reportId" value={report.id} />
+								<input type="hidden" name="status" value="RESOLVED" />
+								<Button variant="ghost" size="sm" type="submit">REVIEW</Button>
+							</form>
+							<Button
+								variant="danger"
+								size="sm"
+								onclick={() => openBanModal(report.target, report.targetId)}>BAN</Button
 							>
-							<Button variant="danger" size="sm" onclick={() => openBanModal(report.target)}
-								>BAN</Button
-							>
-							<Button variant="ghost" size="sm" onclick={() => handleDismiss(report.id)}>✓</Button>
+							<form method="POST" action="?/resolve" use:enhance>
+								<input type="hidden" name="reportId" value={report.id} />
+								<input type="hidden" name="status" value="DISMISSED" />
+								<Button variant="ghost" size="sm" type="submit">✓</Button>
+							</form>
 						</div>
 					</td>
 				</tr>
@@ -214,36 +150,39 @@
 
 <!-- Ban Player Modal -->
 <AdminModal open={showBanModal} title="Ban Player" onclose={() => (showBanModal = false)}>
-	<div class="ban-warning">
-		⚠ This action will immediately revoke <strong>{banTarget}</strong>'s access.
-	</div>
-	<div class="field">
-		<label class="field-label">Reason</label>
-		<select class="fselect" bind:value={banReason}>
-			<option>Cheating / Hacking</option>
-			<option>Toxicity</option>
-			<option>Exploiting</option>
-			<option>Fraud</option>
-			<option>Other</option>
-		</select>
-	</div>
-	<div class="field">
-		<label class="field-label">Duration</label>
-		<select class="fselect" bind:value={banDuration}>
-			<option>24 Hours</option>
-			<option>7 Days</option>
-			<option>30 Days</option>
-			<option>Permanent</option>
-		</select>
-	</div>
-	<div class="field">
-		<label class="field-label">Internal Note</label>
-		<textarea class="finput" rows="3" placeholder="Evidence / context..." bind:value={banNote}
-		></textarea>
-	</div>
+	<form id="ban-form" method="POST" action="?/ban" use:enhance>
+		<input type="hidden" name="userId" value={banTargetId} />
+		<div class="ban-warning">
+			⚠ This action will immediately revoke <strong>{banTarget}</strong>'s access.
+		</div>
+		<div class="field">
+			<label class="field-label">Reason</label>
+			<select class="fselect" name="reason" bind:value={banReason}>
+				<option value="CHEATING">Cheating / Hacking</option>
+				<option value="TOXICITY">Toxicity</option>
+				<option value="EXPLOITING">Exploiting</option>
+				<option value="FRAUD">Fraud</option>
+				<option value="OTHER">Other</option>
+			</select>
+		</div>
+		<div class="field">
+			<label class="field-label">Duration</label>
+			<select class="fselect" name="duration" bind:value={banDuration}>
+				<option value="24h">24 Hours</option>
+				<option value="7d">7 Days</option>
+				<option value="30d">30 Days</option>
+				<option value="permanent">Permanent</option>
+			</select>
+		</div>
+		<div class="field">
+			<label class="field-label">Internal Note</label>
+			<textarea class="finput" rows="3" placeholder="Evidence / context..." bind:value={banNote}
+			></textarea>
+		</div>
+	</form>
 	{#snippet footer()}
 		<Button variant="ghost" size="sm" onclick={() => (showBanModal = false)}>CANCEL</Button>
-		<Button variant="danger" size="sm" onclick={handleBan}>BAN PLAYER</Button>
+		<Button variant="danger" size="sm" type="submit" form="ban-form">BAN PLAYER</Button>
 	{/snippet}
 </AdminModal>
 

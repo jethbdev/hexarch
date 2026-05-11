@@ -1,34 +1,33 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import AdminPageHeader from '$lib/components/admin/AdminPageHeader.svelte';
 	import AdminPanel from '$lib/components/admin/AdminPanel.svelte';
 	import { Button, Badge, ProgressBar, Divider } from '$lib/components/primitives';
+	import { formatInt } from '$lib/format';
 	import { getContext } from 'svelte';
 
 	const showNotif = getContext<(msg: string, type?: 'success' | 'error') => void>('showNotif');
 
-	const RANK_TIERS = [
-		{ name: 'Ensign', color: 'var(--text-muted)', min: 0, max: 299, players: 2100 },
-		{ name: 'Lieutenant', color: 'var(--primary)', min: 300, max: 699, players: 3800 },
-		{ name: 'Commander', color: 'var(--cyan)', min: 700, max: 1099, players: 2900 },
-		{ name: 'Captain', color: 'var(--green)', min: 1100, max: 1499, players: 1800 },
-		{ name: 'Commodore', color: 'var(--purple)', min: 1500, max: 1899, players: 950 },
-		{ name: 'Admiral', color: 'var(--gold)', min: 1900, max: 2299, players: 420 },
-		{ name: 'Fleet Admiral', color: 'var(--red)', min: 2300, max: 2699, players: 92 },
-		{ name: 'Grand Admiral', color: '#ff9944', min: 2700, max: 9999, players: 18 }
-	];
+	let { data }: { data: any } = $props();
+	const activeSeason = $derived(data?.activeSeason);
+	const seasons = $derived(data?.seasons ?? []);
+	const rankTiers = $derived(activeSeason?.rankTiers ?? []);
 
-	const PEAK_PLAYERS = Math.max(...RANK_TIERS.map((t) => t.players));
+	const PEAK_PLAYERS = $derived(Math.max(1, ...rankTiers.map((t: any) => t.playerCount ?? 0)));
 
-	let seasonName = $state('Iron Depths');
-	let startDate = $state('2025-03-01');
-	let endDate = $state('2025-05-28');
+	let seasonName = $state('');
+	let startDate = $state('');
+	let endDate = $state('');
+	$effect(() => {
+		if (activeSeason) {
+			seasonName = activeSeason.name ?? '';
+			startDate = activeSeason.startDate ? new Date(activeSeason.startDate).toISOString().slice(0, 10) : '';
+			endDate = activeSeason.endDate ? new Date(activeSeason.endDate).toISOString().slice(0, 10) : '';
+		}
+	});
 
 	function handleBroadcastEnd() {
 		showNotif?.('Season end broadcast queued', 'error');
-	}
-
-	function handleSaveConfig() {
-		showNotif?.('Season config saved');
 	}
 </script>
 
@@ -45,7 +44,7 @@
 </AdminPageHeader>
 
 <!-- Active Season Panel -->
-<AdminPanel title="Season 4 — Iron Depths">
+<AdminPanel title="Season {activeSeason?.number ?? '?'} — {activeSeason?.name ?? 'N/A'}">
 	{#snippet headerExtra()}
 		<Badge variant="green">ACTIVE</Badge>
 	{/snippet}
@@ -67,14 +66,14 @@
 	<Divider label="Rank Tiers" />
 
 	<div class="tiers-list">
-		{#each RANK_TIERS as tier (tier.name)}
+		{#each rankTiers as tier (tier.id)}
 			<div class="tier-row">
-				<div class="tier-dot" style="background: {tier.color}; box-shadow: 0 0 6px {tier.color};"></div>
-				<div class="tier-name" style="color: {tier.color};">{tier.name}</div>
-				<div class="tier-range">{tier.min}–{tier.max} RR</div>
-				<div class="tier-players">{tier.players.toLocaleString()}</div>
+				<div class="tier-dot" style="background: {tier.colorHex ?? '#666'}; box-shadow: 0 0 6px {tier.colorHex ?? '#666'};"></div>
+				<div class="tier-name" style="color: {tier.colorHex ?? '#666'};">{tier.name}</div>
+				<div class="tier-range">{tier.minRR}–{tier.maxRR} RR</div>
+				<div class="tier-players">{formatInt(tier.playerCount ?? 0)}</div>
 				<div class="tier-bar">
-					<ProgressBar value={tier.players} max={PEAK_PLAYERS} height={6} color="auto" />
+					<ProgressBar value={tier.playerCount ?? 0} max={PEAK_PLAYERS} height={6} color="auto" />
 				</div>
 			</div>
 		{/each}
@@ -82,7 +81,13 @@
 
 	<div class="actions-row">
 		<Button variant="danger" size="sm" onclick={handleBroadcastEnd}>📢 BROADCAST END</Button>
-		<Button variant="primary" size="sm" onclick={handleSaveConfig}>SAVE CONFIG</Button>
+		<form method="POST" action="?/updateSeason" use:enhance style="display:inline">
+			<input type="hidden" name="seasonId" value={activeSeason?.id ?? ''} />
+			<input type="hidden" name="name" value={seasonName} />
+			<input type="hidden" name="startDate" value={startDate} />
+			<input type="hidden" name="endDate" value={endDate} />
+			<Button variant="primary" size="sm" type="submit">SAVE CONFIG</Button>
+		</form>
 	</div>
 </AdminPanel>
 
@@ -100,30 +105,16 @@
 			</tr>
 		</thead>
 		<tbody>
-			<tr>
-				<td class="mono-dim">S4</td>
-				<td class="u-name">Iron Depths</td>
-				<td class="mono-sm">89d (running)</td>
-				<td class="mono-sm">84,201</td>
-				<td class="peak-val">11,240</td>
-				<td><Badge variant="green">ACTIVE</Badge></td>
-			</tr>
-			<tr>
-				<td class="mono-dim">S3</td>
-				<td class="u-name">Crimson Tide</td>
-				<td class="mono-sm">90d</td>
-				<td class="mono-sm">210,441</td>
-				<td class="peak-val">13,882</td>
-				<td><Badge variant="dim">ENDED</Badge></td>
-			</tr>
-			<tr>
-				<td class="mono-dim">S2</td>
-				<td class="u-name">Storm Protocol</td>
-				<td class="mono-sm">90d</td>
-				<td class="mono-sm">188,220</td>
-				<td class="peak-val">12,100</td>
-				<td><Badge variant="dim">ENDED</Badge></td>
-			</tr>
+			{#each seasons as s (s.id)}
+				<tr>
+					<td class="mono-dim">S{s.number}</td>
+					<td class="u-name">{s.name}</td>
+					<td class="mono-sm">{s.startDate && s.endDate ? Math.round((new Date(s.endDate).getTime() - new Date(s.startDate).getTime()) / 86400000) + 'd' : '—'}{s.active ? ' (running)' : ''}</td>
+					<td class="mono-sm">—</td>
+					<td class="peak-val">—</td>
+					<td><Badge variant={s.active ? 'green' : 'dim'}>{s.active ? 'ACTIVE' : 'ENDED'}</Badge></td>
+				</tr>
+			{/each}
 		</tbody>
 	</table>
 </AdminPanel>

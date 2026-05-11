@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { Button } from '$lib/components/primitives';
+	import { formatInt } from '$lib/format';
 	import type { Bundle } from '$lib/data/player';
 
 	interface Props {
@@ -31,8 +32,8 @@
 		<div class="fh-desc">{bundle.desc}</div>
 		<div class="fh-price-row">
 			<div class="fh-price">
-				<span class="fh-old">{bundle.price.toLocaleString()} cr</span>
-				<span class="fh-new">{bundle.sale.toLocaleString()} cr</span>
+				<span class="fh-old">{formatInt(bundle.price)} cr</span>
+				<span class="fh-new">{formatInt(bundle.sale)} cr</span>
 			</div>
 			<Button variant="ghost" size="sm" onclick={handleNavigate}>VIEW BUNDLE</Button>
 		</div>

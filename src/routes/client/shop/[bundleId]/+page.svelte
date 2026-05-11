@@ -1,15 +1,12 @@
 <script lang="ts">
-	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
-	import { BUNDLES, SKINS, UNITS } from '$lib/data/player';
 	import { UNIT_SKIN_MAP } from '$lib/data/unit-skins';
 	import PageHeader from '$lib/components/client/PageHeader.svelte';
 	import { Button } from '$lib/components/primitives';
+	import { formatInt } from '$lib/format';
 
-	const unitByName = new Map(UNITS.map((u) => [u.name, u]));
-
-	const bundleId = $derived($page.params.bundleId);
-	const bundle = $derived(BUNDLES.find((b) => b.id === bundleId));
+	let { data }: { data: any } = $props();
+	const bundle = $derived(data?.bundle);
 
 	interface UnitSkinInfo {
 		unitName: string;
@@ -19,19 +16,13 @@
 	}
 
 	const unitSkinInfos: UnitSkinInfo[] = $derived(
-		bundle
-			? bundle.units.map((unitName) => {
-					const unit = unitByName.get(unitName);
-					const unitId = unit?.id ?? unitName.toLowerCase().replace(/ /g, '-');
-					const skinData = SKINS[unitId] ?? SKINS[unitName.toLowerCase().replace(/ /g, '')];
-					const nonDefaultSkin = skinData?.find((s) => s.name !== 'Default Hull');
-					return {
-						unitName,
-						unitId,
-						skinName: nonDefaultSkin?.name ?? `${bundle.name} Hull`,
-						rarity: nonDefaultSkin?.rarity ?? 'epic'
-					};
-				})
+		bundle?.skins
+			? bundle.skins.map((bs: any) => ({
+					unitName: bs.skin?.unit?.name ?? '',
+					unitId: bs.skin?.unit?.slug ?? '',
+					skinName: bs.skin?.name ?? `${bundle.name} Hull`,
+					rarity: (bs.skin?.rarity ?? 'epic').toLowerCase()
+				}))
 			: []
 	);
 
@@ -49,39 +40,37 @@
 {#if bundle}
 	<PageHeader
 		title={bundle.name.toUpperCase()}
-		sub="{bundle.units.length} SKINS · {bundle.disc} OFF"
+		sub="{unitSkinInfos.length} SKINS"
 		backHref="/shop"
 	/>
 
 	<div class="ibody">
-		<div class="bdet-hero" style="background:{bundle.bg};">
-			<div class="bdet-hero-text" style="color:{bundle.textColor || 'var(--text)'};">
+		<div class="bdet-hero" style="background:{bundle.colorHex ?? '#1a1a2e'};">
+			<div class="bdet-hero-text" style="color:var(--text);">
 				{bundle.name.toUpperCase()}
 			</div>
 			{#if bundle.featured}
 				<div class="fh-badge">⭐ FEATURED DEAL</div>
 			{/if}
 			<div class="bdet-hero-info">
-				<div class="bdet-title" style="color:{bundle.textColor || 'var(--text)'};">
+				<div class="bdet-title" style="color:var(--text);">
 					{bundle.name}
 				</div>
-				<div class="bdet-desc">{bundle.desc}</div>
+				<div class="bdet-desc">{bundle.description ?? ''}</div>
 				<div class="bdet-price-row">
-					<span class="bdet-old">{bundle.price.toLocaleString()} cr</span>
-					<span class="bdet-new">{bundle.sale.toLocaleString()} cr</span>
-					<span class="bdet-disc">{bundle.disc}</span>
-					<button class="bdet-buy" onclick={() => goto('/shop')}>⊳ PURCHASE BUNDLE</button>
+					<span class="bdet-new">{formatInt(bundle.priceCr ?? 0)} cr</span>
+					<button class="bdet-buy" onclick={() => goto('/client/shop')}>⊳ PURCHASE BUNDLE</button>
 				</div>
 			</div>
 		</div>
 
-		<div class="shop-sec-hdr">INCLUDED SKINS · {bundle.units.length} UNITS</div>
+		<div class="shop-sec-hdr">INCLUDED SKINS · {unitSkinInfos.length} UNITS</div>
 		<div class="bdet-skins-grid">
 			{#each unitSkinInfos as info (info.unitName)}
 				<div class="bdet-skin-card">
 					<div
 						class="bdet-skin-preview"
-						style="background:linear-gradient(135deg,{bundle.color}18,{bundle.color}06);"
+						style="background:linear-gradient(135deg,{bundle.colorHex ?? '#3b82f6'}18,{bundle.colorHex ?? '#3b82f6'}06);"
 					>
 						{#if UNIT_SKIN_MAP[info.unitId]}
 							<svelte:component this={UNIT_SKIN_MAP[info.unitId]} size={50} />

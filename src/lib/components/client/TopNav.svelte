@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { formatInt } from '$lib/format';
 	import NavButton from './NavButton.svelte';
 
 	interface Props {
@@ -55,7 +56,7 @@
 
 	<div class="nav-credits">
 		<span class="nav-credits-icon">◆</span>
-		{credits.toLocaleString()}
+		{formatInt(credits)}
 	</div>
 
 	<div class="nspc"></div>

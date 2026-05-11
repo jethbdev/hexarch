@@ -2,9 +2,13 @@
 	import AdminPageHeader from '$lib/components/admin/AdminPageHeader.svelte';
 	import AdminModal from '$lib/components/admin/AdminModal.svelte';
 	import { Button, Badge, Chip } from '$lib/components/primitives';
+	import { enhance } from '$app/forms';
+	import { formatInt } from '$lib/format';
 	import { getContext } from 'svelte';
 
 	const showNotif = getContext<(msg: string, type?: 'success' | 'error') => void>('showNotif');
+
+	let { data }: { data: any } = $props();
 
 	const RARITY_COLORS: Record<string, string> = {
 		common: 'var(--text-muted)',
@@ -28,120 +32,23 @@
 		archived: boolean;
 	}
 
-	let bundles = $state<Bundle[]>([
-		{
-			id: 'BND-001',
-			name: 'Crimson Tide',
-			rar: 'legendary',
-			price: 2800,
-			color: '#ff3355',
-			emoji: '🔴',
-			units: ['Destroyer', 'Battleship', 'Carrier'],
-			desc: 'Born in blood and salt',
-			inShop: true,
-			featured: true,
-			limited: false,
-			archived: false
-		},
-		{
-			id: 'BND-002',
-			name: 'Arctic Storm',
-			rar: 'epic',
-			price: 1800,
-			color: '#06b6d4',
-			emoji: '❄',
-			units: ['Frigate', 'Destroyer'],
-			desc: 'Frozen fury from the north',
-			inShop: true,
-			featured: false,
-			limited: true,
-			archived: false
-		},
-		{
-			id: 'BND-003',
-			name: 'Iron Fleet',
-			rar: 'rare',
-			price: 1200,
-			color: '#6b7280',
-			emoji: '⚙',
-			units: ['Cruiser', 'Frigate'],
-			desc: 'Cold steel, colder resolve',
-			inShop: true,
-			featured: false,
-			limited: false,
-			archived: false
-		},
-		{
-			id: 'BND-004',
-			name: 'Neon Drift',
-			rar: 'epic',
-			price: 1600,
-			color: '#a855f7',
-			emoji: '💜',
-			units: ['Submarine', 'Destroyer'],
-			desc: 'Ultraviolet depths',
-			inShop: false,
-			featured: false,
-			limited: false,
-			archived: false
-		},
-		{
-			id: 'BND-005',
-			name: 'Solar Breach',
-			rar: 'legendary',
-			price: 3200,
-			color: '#f97316',
-			emoji: '☀',
-			units: ['Carrier', 'Battleship', 'Cruiser', 'Destroyer'],
-			desc: 'The sun bleeds orange',
-			inShop: false,
-			featured: false,
-			limited: true,
-			archived: false
-		},
-		{
-			id: 'BND-006',
-			name: 'Void Protocol',
-			rar: 'rare',
-			price: 1000,
-			color: '#3b82f6',
-			emoji: '🌀',
-			units: ['Submarine'],
-			desc: 'Silent and unseen',
-			inShop: true,
-			featured: false,
-			limited: false,
-			archived: false
-		},
-		{
-			id: 'BND-007',
-			name: 'Golden Wake',
-			rar: 'legendary',
-			price: 2400,
-			color: '#ffcc44',
-			emoji: '⭐',
-			units: ['Battleship', 'Carrier'],
-			desc: 'Prestige above all',
-			inShop: false,
-			featured: false,
-			limited: false,
-			archived: true
-		},
-		{
-			id: 'BND-008',
-			name: 'Camo Ops',
-			rar: 'common',
-			price: 600,
-			color: '#22c55e',
-			emoji: '🟢',
-			units: ['Frigate'],
-			desc: 'Blend into the tide',
-			inShop: true,
-			featured: false,
-			limited: false,
-			archived: false
-		}
-	]);
+	let bundles = $state<Bundle[]>([]);
+	$effect(() => {
+		bundles = (data?.bundles ?? []).map((b: any) => ({
+			id: b.id,
+			name: b.name,
+			rar: (b.rarity ?? 'common').toLowerCase(),
+			price: b.basePrice ?? 0,
+			color: b.colorHex ?? '#3b82f6',
+			emoji: b.emoji ?? '🎨',
+			units: (b.bundleSkins ?? []).map((s: any) => s.skin?.unit?.name ?? ''),
+			desc: b.description ?? '',
+			inShop: b.listings?.length > 0,
+			featured: b.listings?.some((l: any) => l.featured) ?? false,
+			limited: b.limited ?? false,
+			archived: b.archived ?? false
+		}));
+	});
 
 	type Tab = 'all' | 'active' | 'draft';
 
@@ -166,42 +73,6 @@
 	const subtitle = $derived(
 		`${bundles.length} bundles · ${activeCount} active · ${archivedCount} archived`
 	);
-
-	function toggleArchive(id: string) {
-		const b = bundles.find((x) => x.id === id);
-		if (!b) return;
-		b.archived = !b.archived;
-		showNotif?.(b.archived ? `${b.name} archived` : `${b.name} restored`);
-	}
-
-	function handleCreateBundle() {
-		if (!newName.trim()) return;
-		const newBundle: Bundle = {
-			id: `BND-${String(bundles.length + 1).padStart(3, '0')}`,
-			name: newName.trim(),
-			rar: newRarity,
-			price: parseInt(newPrice) || 0,
-			color: newColor,
-			emoji: '📦',
-			units: newUnits
-				.split(',')
-				.map((u) => u.trim())
-				.filter(Boolean),
-			desc: '',
-			inShop: false,
-			featured: false,
-			limited: false,
-			archived: false
-		};
-		bundles.push(newBundle);
-		showNewBundleModal = false;
-		newName = '';
-		newRarity = 'rare';
-		newPrice = '1200';
-		newUnits = '';
-		newColor = '#3b82f6';
-		showNotif?.(`${newBundle.name} created`);
-	}
 </script>
 
 <svelte:head>
@@ -252,7 +123,7 @@
 				<div class="bc-desc">{bundle.desc}</div>
 			</div>
 			<div class="bc-footer">
-				<div class="bc-price">₡ {bundle.price.toLocaleString()}</div>
+				<div class="bc-price">₡ {formatInt(bundle.price)}</div>
 				<div class="bc-badges">
 					{#if bundle.inShop}
 						<Badge variant="green">IN SHOP</Badge>
@@ -272,13 +143,33 @@
 					>EDIT</Button
 				>
 				{#if bundle.archived}
-					<Button variant="success" size="sm" onclick={() => toggleArchive(bundle.id)}
-						>RESTORE</Button
+					<form
+						method="POST"
+						action="?/archive"
+						use:enhance={() => {
+							return ({ result }) => {
+								if (result.type === 'success') showNotif?.(`${bundle.name} restored`);
+							};
+						}}
+						style="display: inline"
 					>
+						<input type="hidden" name="bundleId" value={bundle.id} />
+						<Button variant="success" size="sm" type="submit">RESTORE</Button>
+					</form>
 				{:else}
-					<Button variant="danger" size="sm" onclick={() => toggleArchive(bundle.id)}
-						>ARCHIVE</Button
+					<form
+						method="POST"
+						action="?/archive"
+						use:enhance={() => {
+							return ({ result }) => {
+								if (result.type === 'success') showNotif?.(`${bundle.name} archived`);
+							};
+						}}
+						style="display: inline"
 					>
+						<input type="hidden" name="bundleId" value={bundle.id} />
+						<Button variant="danger" size="sm" type="submit">ARCHIVE</Button>
+					</form>
 				{/if}
 			</div>
 		</div>
@@ -292,43 +183,79 @@
 	width="480px"
 	onclose={() => (showNewBundleModal = false)}
 >
-	<div class="field">
-		<label class="field-label">Bundle Name</label>
-		<input class="finput" placeholder="e.g. Phantom Fleet" bind:value={newName} />
-	</div>
-	<div class="grid-2">
+	<form
+		id="create-bundle-form"
+		method="POST"
+		action="?/create"
+		use:enhance={() => {
+			return ({ result }) => {
+				if (result.type === 'success') {
+					showNewBundleModal = false;
+					newName = '';
+					newRarity = 'rare';
+					newPrice = '1200';
+					newUnits = '';
+					newColor = '#3b82f6';
+					showNotif?.('Bundle created');
+				}
+			};
+		}}
+	>
+		<input type="hidden" name="emoji" value="📦" />
+		<input type="hidden" name="description" value="" />
 		<div class="field">
-			<label class="field-label">Rarity</label>
-			<select class="fselect" bind:value={newRarity}>
-				<option value="common">Common</option>
-				<option value="rare">Rare</option>
-				<option value="epic">Epic</option>
-				<option value="legendary">Legendary</option>
-			</select>
+			<label class="field-label">Bundle Name</label>
+			<input
+				class="finput"
+				name="name"
+				placeholder="e.g. Phantom Fleet"
+				bind:value={newName}
+				required
+			/>
+		</div>
+		<div class="grid-2">
+			<div class="field">
+				<label class="field-label">Rarity</label>
+				<select class="fselect" name="rarity" bind:value={newRarity}>
+					<option value="common">Common</option>
+					<option value="rare">Rare</option>
+					<option value="epic">Epic</option>
+					<option value="legendary">Legendary</option>
+				</select>
+			</div>
+			<div class="field">
+				<label class="field-label">Price (₡)</label>
+				<input
+					class="finput"
+					type="number"
+					name="basePrice"
+					placeholder="1200"
+					bind:value={newPrice}
+				/>
+			</div>
 		</div>
 		<div class="field">
-			<label class="field-label">Price (₡)</label>
-			<input class="finput" type="number" placeholder="1200" bind:value={newPrice} />
+			<label class="field-label">Units (comma-separated)</label>
+			<input class="finput" placeholder="Destroyer, Cruiser, Carrier" bind:value={newUnits} />
 		</div>
-	</div>
-	<div class="field">
-		<label class="field-label">Units (comma-separated)</label>
-		<input class="finput" placeholder="Destroyer, Cruiser, Carrier" bind:value={newUnits} />
-	</div>
-	<div class="field">
-		<label class="field-label">Banner Color</label>
-		<div class="color-row">
-			<input class="finput color-input" type="color" bind:value={newColor} />
-			<span class="color-preview" style="background: {newColor};">{newColor}</span>
+		<div class="field">
+			<label class="field-label">Banner Color</label>
+			<div class="color-row">
+				<input class="finput color-input" type="color" name="colorHex" bind:value={newColor} />
+				<span class="color-preview" style="background: {newColor};">{newColor}</span>
+			</div>
 		</div>
-	</div>
-	<div class="info-box">
-		Bundles are created as <strong>drafts</strong> by default. Add them to the player shop from the
-		<strong>Shop Listing</strong> page.
-	</div>
+		<div class="info-box">
+			Bundles are created as <strong>drafts</strong> by default. Add them to the player shop from
+			the
+			<strong>Shop Listing</strong> page.
+		</div>
+	</form>
 	{#snippet footer()}
 		<Button variant="ghost" size="sm" onclick={() => (showNewBundleModal = false)}>CANCEL</Button>
-		<Button variant="primary" size="sm" onclick={handleCreateBundle}>CREATE BUNDLE</Button>
+		<Button variant="primary" size="sm" type="submit" form="create-bundle-form"
+			>CREATE BUNDLE</Button
+		>
 	{/snippet}
 </AdminModal>
 

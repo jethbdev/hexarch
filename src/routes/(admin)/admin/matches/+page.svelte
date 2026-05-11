@@ -1,26 +1,31 @@
 <script lang="ts">
 	import AdminPageHeader from '$lib/components/admin/AdminPageHeader.svelte';
 	import AdminPanel from '$lib/components/admin/AdminPanel.svelte';
+	import { enhance } from '$app/forms';
 	import { Button, Badge, StatusDot } from '$lib/components/primitives';
+	import { formatDate } from '$lib/format';
 	import { getContext } from 'svelte';
 
 	const showNotif = getContext<(msg: string, type?: 'success' | 'error') => void>('showNotif');
 
-	const MATCHES_LIVE = [
-		{ id: 'MTH-8841', p1: 'ADM_Alpha', p2: 'CrimsonTide', mode: 'Ranked', dur: '18:42', status: 'live', started: '12m ago' },
-		{ id: 'MTH-8840', p1: 'SteelWave', p2: 'VoidMark', mode: 'Ranked', dur: '09:15', status: 'live', started: '21m ago' },
-		{ id: 'MTH-8839', p1: 'AquaFang', p2: 'TyphoonK', mode: 'Casual', dur: '31:07', status: 'live', started: '34m ago' },
-		{ id: 'MTH-8838', p1: 'GhostAnchor', p2: 'DeepStrike', mode: 'Ranked', dur: '04:52', status: 'live', started: '7m ago' },
-		{ id: 'MTH-8837', p1: 'IronFleet', p2: 'AquaFang', mode: 'Casual', dur: '22:40', status: 'live', started: '25m ago' }
-	];
-	const MATCHES_RECENT = [
-		{ id: 'MTH-8836', p1: 'ADM_Alpha', p2: 'NullSector', mode: 'Ranked', dur: '24:18', status: 'completed', started: '1h ago' },
-		{ id: 'MTH-8835', p1: 'SteelWave', p2: 'IronFleet', mode: 'Ranked', dur: '19:44', status: 'completed', started: '1h ago' },
-		{ id: 'MTH-8834', p1: 'VoidMark', p2: 'DeepStrike', mode: 'Casual', dur: '28:02', status: 'completed', started: '2h ago' }
-	];
-	const MATCHES_FLAGGED = [
-		{ id: 'MTH-8820', p1: 'NullSector', p2: 'AquaFang', mode: 'Ranked', dur: '03:12', status: 'flagged', started: '6h ago' }
-	];
+	let { data }: { data: any } = $props();
+
+	function mapMatch(m: any, status: string) {
+		const players = m.players ?? [];
+		return {
+			id: m.id?.slice(0, 8) ?? '',
+			p1: players[0]?.player?.callsign ?? players[0]?.userId?.slice(0, 6) ?? '?',
+			p2: players[1]?.player?.callsign ?? players[1]?.userId?.slice(0, 6) ?? '?',
+			mode: m.mode ?? 'Ranked',
+			dur: '—',
+			status,
+			started: m.startedAt ? formatDate(m.startedAt) : '—'
+		};
+	}
+
+	const MATCHES_LIVE = $derived((data?.live ?? []).map((m: any) => mapMatch(m, 'live')));
+	const MATCHES_RECENT = $derived((data?.recent ?? []).map((m: any) => mapMatch(m, 'completed')));
+	const MATCHES_FLAGGED = $derived((data?.flagged ?? []).map((m: any) => mapMatch(m, 'flagged')));
 
 	type MatchTab = 'live' | 'recent' | 'flagged';
 
@@ -29,11 +34,15 @@
 
 	const currentMatches = $derived(() => {
 		const source =
-			activeTab === 'live' ? MATCHES_LIVE : activeTab === 'recent' ? MATCHES_RECENT : MATCHES_FLAGGED;
+			activeTab === 'live'
+				? MATCHES_LIVE
+				: activeTab === 'recent'
+					? MATCHES_RECENT
+					: MATCHES_FLAGGED;
 		if (!searchQuery) return source;
 		const q = searchQuery.toLowerCase();
 		return source.filter(
-			(m) =>
+			(m: any) =>
 				m.id.toLowerCase().includes(q) ||
 				m.p1.toLowerCase().includes(q) ||
 				m.p2.toLowerCase().includes(q)
@@ -43,30 +52,28 @@
 	function setTab(tab: MatchTab) {
 		activeTab = tab;
 	}
-
-	function handleEndMatch(id: string) {
-		showNotif?.(`Match ${id} ended`, 'error');
-	}
 </script>
 
 <svelte:head>
 	<title>Matches — HNT Admin</title>
 </svelte:head>
 
-<AdminPageHeader
-	eyebrow="MATCH SERVER"
-	title="Matches"
-	sub="342 live · 84,201 total this season"
->
+<AdminPageHeader eyebrow="MATCH SERVER" title="Matches" sub="{MATCHES_LIVE.length} live">
 	<div class="header-actions">
 		<div class="live-indicator">
 			<StatusDot status="online" pulse />
 			<span class="live-text">LIVE</span>
 		</div>
 		<div class="tabs">
-			<button class="tab" class:tab-on={activeTab === 'live'} onclick={() => setTab('live')}>Live</button>
-			<button class="tab" class:tab-on={activeTab === 'recent'} onclick={() => setTab('recent')}>Recent</button>
-			<button class="tab" class:tab-on={activeTab === 'flagged'} onclick={() => setTab('flagged')}>Flagged</button>
+			<button class="tab" class:tab-on={activeTab === 'live'} onclick={() => setTab('live')}
+				>Live</button
+			>
+			<button class="tab" class:tab-on={activeTab === 'recent'} onclick={() => setTab('recent')}
+				>Recent</button
+			>
+			<button class="tab" class:tab-on={activeTab === 'flagged'} onclick={() => setTab('flagged')}
+				>Flagged</button
+			>
 		</div>
 	</div>
 </AdminPageHeader>
@@ -129,7 +136,18 @@
 			<div class="mr-actions">
 				<Button variant="ghost" size="sm">VIEW</Button>
 				{#if match.status === 'live'}
-					<Button variant="danger" size="sm" onclick={() => handleEndMatch(match.id)}>END</Button>
+					<form
+						method="POST"
+						action="?/endMatch"
+						use:enhance={() => {
+							return ({ result }) => {
+								if (result.type === 'success') showNotif?.('Match ended');
+							};
+						}}
+					>
+						<input type="hidden" name="matchId" value={match.id} />
+						<button class="btn-end" type="submit">END</button>
+					</form>
 				{/if}
 			</div>
 		</div>
@@ -264,13 +282,34 @@
 		color: var(--text-dim);
 		text-transform: uppercase;
 	}
-	.mh-id { width: 90px; flex-shrink: 0; }
-	.mh-players { flex: 1; }
-	.mh-mode { width: 80px; flex-shrink: 0; }
-	.mh-dur { width: 60px; flex-shrink: 0; }
-	.mh-status { width: 100px; flex-shrink: 0; }
-	.mh-started { width: 90px; flex-shrink: 0; }
-	.mh-actions { width: 120px; text-align: right; flex-shrink: 0; }
+	.mh-id {
+		width: 90px;
+		flex-shrink: 0;
+	}
+	.mh-players {
+		flex: 1;
+	}
+	.mh-mode {
+		width: 80px;
+		flex-shrink: 0;
+	}
+	.mh-dur {
+		width: 60px;
+		flex-shrink: 0;
+	}
+	.mh-status {
+		width: 100px;
+		flex-shrink: 0;
+	}
+	.mh-started {
+		width: 90px;
+		flex-shrink: 0;
+	}
+	.mh-actions {
+		width: 120px;
+		text-align: right;
+		flex-shrink: 0;
+	}
 
 	/* ── Match Row ──────────────────────────── */
 	.match-row {
@@ -336,6 +375,25 @@
 		gap: 4px;
 		justify-content: flex-end;
 		flex-shrink: 0;
+	}
+
+	/* ── End Match Button ────────────────────── */
+	.btn-end {
+		padding: 5px 14px;
+		border: 1px solid var(--border-dim);
+		border-radius: 2px;
+		font-family: var(--font-mono);
+		font-size: 9px;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--red);
+		background: transparent;
+		cursor: pointer;
+		transition: all 0.12s;
+	}
+	.btn-end:hover {
+		border-color: rgba(239, 68, 68, 0.4);
+		background: rgba(239, 68, 68, 0.08);
 	}
 
 	/* ── Empty State ────────────────────────── */

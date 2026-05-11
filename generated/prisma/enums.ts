@@ -9,7 +9,97 @@
 * 🟢 You can import this file directly.
 */
 
+export const UnitCategory = {
+  SEA: 'SEA',
+  LAND: 'LAND',
+  AMPHIBIOUS: 'AMPHIBIOUS'
+} as const
+
+export type UnitCategory = (typeof UnitCategory)[keyof typeof UnitCategory]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const SkinRarity = {
+  COMMON: 'COMMON',
+  RARE: 'RARE',
+  EPIC: 'EPIC',
+  LEGENDARY: 'LEGENDARY'
+} as const
+
+export type SkinRarity = (typeof SkinRarity)[keyof typeof SkinRarity]
+
+
+export const MatchMode = {
+  RANKED: 'RANKED',
+  CASUAL: 'CASUAL',
+  CUSTOM: 'CUSTOM'
+} as const
+
+export type MatchMode = (typeof MatchMode)[keyof typeof MatchMode]
+
+
+export const MatchStatus = {
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED',
+  ABANDONED: 'ABANDONED',
+  FLAGGED: 'FLAGGED'
+} as const
+
+export type MatchStatus = (typeof MatchStatus)[keyof typeof MatchStatus]
+
+
+export const MatchResult = {
+  WIN: 'WIN',
+  LOSS: 'LOSS',
+  DRAW: 'DRAW'
+} as const
+
+export type MatchResult = (typeof MatchResult)[keyof typeof MatchResult]
+
+
+export const MessageCategory = {
+  SYSTEM: 'SYSTEM',
+  SHOP: 'SHOP',
+  SOCIAL: 'SOCIAL',
+  TOURNAMENT: 'TOURNAMENT'
+} as const
+
+export type MessageCategory = (typeof MessageCategory)[keyof typeof MessageCategory]
+
+
+export const ReportType = {
+  CHEATING: 'CHEATING',
+  TOXICITY: 'TOXICITY',
+  EXPLOITING: 'EXPLOITING',
+  FRAUD: 'FRAUD',
+  OTHER: 'OTHER'
+} as const
+
+export type ReportType = (typeof ReportType)[keyof typeof ReportType]
+
+
+export const ReportPriority = {
+  LOW: 'LOW',
+  MED: 'MED',
+  HIGH: 'HIGH'
+} as const
+
+export type ReportPriority = (typeof ReportPriority)[keyof typeof ReportPriority]
+
+
+export const ReportStatus = {
+  PENDING: 'PENDING',
+  REVIEWING: 'REVIEWING',
+  RESOLVED: 'RESOLVED',
+  DISMISSED: 'DISMISSED'
+} as const
+
+export type ReportStatus = (typeof ReportStatus)[keyof typeof ReportStatus]
+
+
+export const AIStatus = {
+  IDLE: 'IDLE',
+  IN_MATCH: 'IN_MATCH',
+  DISABLED: 'DISABLED'
+} as const
+
+export type AIStatus = (typeof AIStatus)[keyof typeof AIStatus]

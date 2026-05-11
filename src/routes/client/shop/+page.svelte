@@ -1,10 +1,14 @@
 <script lang="ts">
-	import { BUNDLES, SHOP_SKINS } from '$lib/data/player';
 	import ShopFeaturedHero from '$lib/components/client/ShopFeaturedHero.svelte';
 	import BundleCard from '$lib/components/client/BundleCard.svelte';
+	import { formatInt } from '$lib/format';
 
-	const featured = $derived(BUNDLES.filter((b) => b.featured));
-	const allBundles = $derived(BUNDLES.filter((b) => !b.featured));
+	let { data }: { data: any } = $props();
+	const listings = $derived(data?.listings ?? []);
+	const skins = $derived(data?.skins ?? []);
+
+	const featured = $derived(listings.filter((l: any) => l.featured));
+	const allListings = $derived(listings.filter((l: any) => !l.featured));
 </script>
 
 <div class="ibody">
@@ -19,32 +23,32 @@
 	{#if featured.length > 0}
 		<div class="shop-sec-hdr">⭐ FEATURED DEALS</div>
 		<div class="featured-strip">
-			{#each featured as bundle (bundle.id)}
-				<ShopFeaturedHero {bundle} />
+			{#each featured as listing (listing.id)}
+				<ShopFeaturedHero bundle={listing.bundle} />
 			{/each}
 		</div>
 	{/if}
 
 	<div class="shop-sec-hdr">ALL BUNDLES</div>
 	<div class="bundles-grid">
-		{#each allBundles as bundle (bundle.id)}
-			<BundleCard {bundle} />
+		{#each allListings as listing (listing.id)}
+			<BundleCard bundle={listing.bundle} />
 		{/each}
 	</div>
 
 	<div class="shop-sec-hdr">INDIVIDUAL SKINS</div>
 	<div class="skins-grid">
-		{#each SHOP_SKINS as skin (skin.name + skin.unit)}
+		{#each skins as skin (skin.id)}
 			<div class="shop-skin-card">
-				<div class="ssc-banner" style="background:linear-gradient(135deg,{skin.color}18,{skin.color}06);">
-					<span class="ssc-icon">{skin.icon}</span>
+				<div class="ssc-banner" style="background:linear-gradient(135deg,#3b82f618,#3b82f606);">
+					<span class="ssc-icon">{skin.unit?.icon ?? '🎨'}</span>
 				</div>
 				<div class="ssc-info">
 					<div class="ssc-name">{skin.name}</div>
-					<div class="ssc-unit">{skin.unit}</div>
+					<div class="ssc-unit">{skin.unit?.name ?? ''}</div>
 					<div class="ssc-bot">
-						<span class="ssc-price">{skin.price.toLocaleString()} cr</span>
-						<span class="ssc-rarity rar-{skin.rarity}">{skin.rarity.toUpperCase()}</span>
+						<span class="ssc-price">{formatInt(skin.priceCr ?? 0)} cr</span>
+						<span class="ssc-rarity rar-{skin.rarity?.toLowerCase() ?? 'common'}">{(skin.rarity ?? 'COMMON').toUpperCase()}</span>
 					</div>
 				</div>
 			</div>

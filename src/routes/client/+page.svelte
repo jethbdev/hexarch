@@ -1,14 +1,21 @@
 <script lang="ts">
-	import { PLAYER, STATS, MATCHES, UNITS } from '$lib/data/player';
 	import { UNIT_SKIN_MAP } from '$lib/data/unit-skins';
 	import SeasonCard from '$lib/components/client/SeasonCard.svelte';
 	import RankCard from '$lib/components/client/RankCard.svelte';
 	import StatsCard from '$lib/components/client/StatsCard.svelte';
 	import MatchRow from '$lib/components/client/MatchRow.svelte';
 	import StatusDot from '$lib/components/primitives/StatusDot.svelte';
+	import { formatDate } from '$lib/format';
+
+	let { data }: { data: any } = $props();
+	const profile = $derived(data?.profile);
+	const stats = $derived(data?.stats);
+	const matches = $derived(data?.matches ?? []);
+	const units = $derived(data?.units ?? []);
+
 	let gameMode = $state<'RANKED' | 'CASUAL' | 'CUSTOM'>('RANKED');
 
-	const loadoutUnits = $derived(UNITS.slice(0, 5));
+	const loadoutUnits = $derived(units.slice(0, 5));
 
 	const hexGrid = $derived(
 		Array.from({ length: 12 }, (_, row) =>
@@ -24,15 +31,15 @@
 <div class="main-body">
 	<!-- LEFT COLUMN -->
 	<div class="left-panel">
-		<SeasonCard season={PLAYER.season} name={PLAYER.seasonName} endsIn={PLAYER.seasonEndsIn} />
+		<SeasonCard season={profile?.rankTier?.season?.number ?? 4} name={profile?.rankTier?.season?.name ?? 'Iron Depths'} endsIn={'28d'} />
 		<RankCard
-			tier={PLAYER.rankTier}
-			name={PLAYER.rank}
-			rr={PLAYER.rr}
-			rrNext={PLAYER.rrNext}
-			rrPrev={PLAYER.rrPrev}
+			tier={profile?.rankTier?.sortOrder ?? 0}
+			name={profile?.rankTier?.name ?? 'Ensign'}
+			rr={profile?.rr ?? 0}
+			rrNext={profile?.rankTier?.maxRR ?? 299}
+			rrPrev={profile?.rankTier?.minRR ?? 0}
 		/>
-		<StatsCard stats={STATS} />
+		<StatsCard stats={stats ?? { wins: 0, losses: 0, totalMatches: 0, winStreak: 0, avgTurns: 0, rr: 0 }} />
 	</div>
 
 	<!-- CENTER COLUMN -->
@@ -121,13 +128,13 @@
 			{#each loadoutUnits as unit (unit.id)}
 				<div
 					class="unit-pill"
-					class:sea={unit.cat === 'sea'}
-					class:land={unit.cat === 'land'}
-					class:amp={unit.cat === 'amphibious'}
+					class:sea={unit.category === 'SEA'}
+					class:land={unit.category === 'LAND'}
+					class:amp={unit.category === 'AMPHIBIOUS'}
 				>
 					<div class="up-icon">
-						{#if UNIT_SKIN_MAP[unit.id]}
-							<svelte:component this={UNIT_SKIN_MAP[unit.id]} size={24} />
+						{#if UNIT_SKIN_MAP[unit.slug]}
+							<svelte:component this={UNIT_SKIN_MAP[unit.slug]} size={24} />
 						{/if}
 					</div>
 					<div class="up-info">
@@ -136,9 +143,9 @@
 					</div>
 					<div class="up-hp">
 						<div class="up-hp-bar">
-							<div class="up-hp-fill" style:width="{(unit.hp / 250) * 100}%"></div>
+							<div class="up-hp-fill" style:width="{(unit.atkStat / 10) * 100}%"></div>
 						</div>
-						<div class="up-hp-val">HP {unit.hp}</div>
+						<div class="up-hp-val">ATK {unit.atkStat}</div>
 					</div>
 				</div>
 			{/each}
@@ -146,14 +153,14 @@
 
 		<div class="matches-card">
 			<div class="slabel">Recent Matches</div>
-			{#each MATCHES as match (match.map + match.time)}
+			{#each matches as match (match.id)}
 				<MatchRow
-					result={match.result}
+					result={match.result ?? 'DRAW'}
 					map={match.map}
 					opponent={match.opponent}
-					turns={match.turns}
-					rr={match.rr}
-					time={match.time}
+					turns={match.turns ?? 0}
+					rr={match.rrDelta ?? 0}
+					time={formatDate(match.date)}
 				/>
 			{/each}
 		</div>

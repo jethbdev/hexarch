@@ -5,16 +5,21 @@
 	import StatCard from '$lib/components/admin/StatCard.svelte';
 	import { Badge, ProgressBar } from '$lib/components/primitives';
 	import StatusDot from '$lib/components/primitives/StatusDot.svelte';
+	import { formatInt } from '$lib/format';
 	import { getContext } from 'svelte';
 
 	const showNotif = getContext<(msg: string, type?: 'success' | 'error') => void>('showNotif');
 
-	let liveMatchCount = $state(342);
+	let { data }: { data: any } = $props();
+	const stats = $derived(data?.stats);
+
+	let liveMatchCount = $state(0);
 
 	$effect(() => {
+		liveMatchCount = data?.stats?.liveMatches ?? 0;
 		const interval = setInterval(() => {
 			const delta = Math.floor(Math.random() * 5) - 2;
-			liveMatchCount = Math.max(300, liveMatchCount + delta);
+			liveMatchCount = Math.max(0, liveMatchCount + delta);
 		}, 4000);
 		return () => clearInterval(interval);
 	});
@@ -80,20 +85,20 @@
 
 <!-- STAT CARDS -->
 <div class="grid-4" style="margin-bottom:12px;">
-	<StatCard icon="👥" value="14,283" label="Total Players" delta="↑ +128 today" variant="default" />
+	<StatCard icon="👥" value={String(stats?.totalUsers ?? 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} label="Total Players" delta="" variant="default" />
 	<StatCard
 		icon="⚔"
 		value={String(liveMatchCount)}
 		label="Live Matches"
-		delta="↑ peak +18%"
+		delta=""
 		variant="green"
 	/>
-	<StatCard icon="💰" value="₡ 48,920" label="Credits Sold Today" delta="↑ +12.4%" variant="gold" />
+	<StatCard icon="💰" value="₡ {formatInt(stats?.totalMatches ?? 0)}" label="Total Matches" delta="" variant="gold" />
 	<StatCard
 		icon="⚠"
-		value="7"
+		value={String(stats?.pendingReports ?? 0)}
 		label="Pending Reports"
-		delta="↑ +3 new"
+		delta=""
 		deltaPositive={false}
 		variant="red"
 	/>
@@ -123,7 +128,7 @@
 		<!-- Revenue Chart -->
 		<AdminPanel title="Revenue — 7 Days" sub="Credits transacted">
 			{#snippet headerExtra()}
-				<Badge variant="gold">₡ {REVENUE_TOTAL.toLocaleString()} TOTAL</Badge>
+				<Badge variant="gold">₡ {formatInt(REVENUE_TOTAL)} TOTAL</Badge>
 			{/snippet}
 			<div class="rev-chart">
 				{#each REVENUE as val, i (i)}
@@ -132,7 +137,7 @@
 							class="rev-bar"
 							style:height="{Math.round((val / REVENUE_MAX) * 100)}%"
 							style:background={i === 6 ? 'var(--primary)' : 'rgba(59,130,246,0.3)'}
-							title="₡{val.toLocaleString()}"
+							title="₡{formatInt(val)}"
 						></div>
 						<div class="rev-bar-lbl">{REVENUE_DAYS[i]}</div>
 					</div>

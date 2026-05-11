@@ -2,116 +2,29 @@
 	import AdminPageHeader from '$lib/components/admin/AdminPageHeader.svelte';
 	import AdminModal from '$lib/components/admin/AdminModal.svelte';
 	import { Button, Badge, ProgressBar, Chip } from '$lib/components/primitives';
+	import { enhance } from '$app/forms';
+	import { formatInt } from '$lib/format';
 	import { getContext } from 'svelte';
 
 	const showNotif = getContext<(msg: string, type?: 'success' | 'error') => void>('showNotif');
 
-	const BUNDLES = [
-		{
-			id: 'BND-001',
-			name: 'Crimson Tide',
-			rar: 'legendary',
-			price: 2800,
-			color: '#ff3355',
-			emoji: '🔴',
-			units: ['Destroyer', 'Battleship', 'Carrier'],
-			desc: 'Born in blood and salt',
-			inShop: true,
-			featured: true,
-			limited: false
-		},
-		{
-			id: 'BND-002',
-			name: 'Arctic Storm',
-			rar: 'epic',
-			price: 1800,
-			color: '#06b6d4',
-			emoji: '❄',
-			units: ['Frigate', 'Destroyer'],
-			desc: 'Frozen fury from the north',
-			inShop: true,
-			featured: false,
-			limited: true
-		},
-		{
-			id: 'BND-003',
-			name: 'Iron Fleet',
-			rar: 'rare',
-			price: 1200,
-			color: '#6b7280',
-			emoji: '⚙',
-			units: ['Cruiser', 'Frigate'],
-			desc: 'Cold steel, colder resolve',
-			inShop: true,
-			featured: false,
-			limited: false
-		},
-		{
-			id: 'BND-004',
-			name: 'Neon Drift',
-			rar: 'epic',
-			price: 1600,
-			color: '#a855f7',
-			emoji: '💜',
-			units: ['Submarine', 'Destroyer'],
-			desc: 'Ultraviolet depths',
+	let { data }: { data: any } = $props();
+
+	const BUNDLES = $derived(
+		(data?.bundles ?? []).map((b: any) => ({
+			id: b.id,
+			name: b.name,
+			rar: (b.rarity ?? 'COMMON').toString().toLowerCase(),
+			price: b.basePrice ?? 0,
+			color: b.colorHex ?? '#3b82f6',
+			emoji: b.emoji ?? '📦',
+			units: (b.bundleSkins ?? []).map((s: any) => s.skin?.unit?.name ?? ''),
+			desc: b.description ?? '',
 			inShop: false,
 			featured: false,
-			limited: false
-		},
-		{
-			id: 'BND-005',
-			name: 'Solar Breach',
-			rar: 'legendary',
-			price: 3200,
-			color: '#f97316',
-			emoji: '☀',
-			units: ['Carrier', 'Battleship', 'Cruiser', 'Destroyer'],
-			desc: 'The sun bleeds orange',
-			inShop: false,
-			featured: false,
-			limited: true
-		},
-		{
-			id: 'BND-006',
-			name: 'Void Protocol',
-			rar: 'rare',
-			price: 1000,
-			color: '#3b82f6',
-			emoji: '🌀',
-			units: ['Submarine'],
-			desc: 'Silent and unseen',
-			inShop: true,
-			featured: false,
-			limited: false
-		},
-		{
-			id: 'BND-007',
-			name: 'Golden Wake',
-			rar: 'legendary',
-			price: 2400,
-			color: '#ffcc44',
-			emoji: '⭐',
-			units: ['Battleship', 'Carrier'],
-			desc: 'Prestige above all',
-			inShop: false,
-			featured: false,
-			limited: false
-		},
-		{
-			id: 'BND-008',
-			name: 'Camo Ops',
-			rar: 'common',
-			price: 600,
-			color: '#22c55e',
-			emoji: '🟢',
-			units: ['Frigate'],
-			desc: 'Blend into the tide',
-			inShop: true,
-			featured: false,
-			limited: false
-		}
-	];
+			limited: b.limited ?? false
+		}))
+	);
 
 	const RARITY_COLORS: Record<string, string> = {
 		common: 'var(--text-muted)',
@@ -123,20 +36,23 @@
 	const MAX_SLOTS = 8;
 
 	interface Listing {
+		id: string;
 		bundleId: string;
 		discount: number;
 		featured: boolean;
 		limited: boolean;
 	}
 
-	let listings = $state<Listing[]>(
-		BUNDLES.filter((b) => b.inShop).map((b) => ({
-			bundleId: b.id,
-			discount: 0,
-			featured: b.featured,
-			limited: b.limited
-		}))
-	);
+	let listings = $state<Listing[]>([]);
+	$effect(() => {
+		listings = (data?.listings ?? []).map((l: any) => ({
+			id: l.id,
+			bundleId: l.bundleId,
+			discount: l.discount ?? 0,
+			featured: l.featured ?? false,
+			limited: l.limited ?? false
+		}));
+	});
 
 	let showAddModal = $state(false);
 	let showEditModal = $state(false);
@@ -159,14 +75,16 @@
 	const limitedCount = $derived(listings.filter((l) => l.limited).length);
 
 	const addSelectedBundle = $derived(
-		addSelectedId ? BUNDLES.find((b) => b.id === addSelectedId) : null
+		addSelectedId ? BUNDLES.find((b: any) => b.id === addSelectedId) : null
 	);
 
 	const addFinalPrice = $derived(
 		addSelectedBundle ? Math.round(addSelectedBundle.price * (1 - addDiscount / 100)) : 0
 	);
 
-	const editBundle = $derived(editBundleId ? BUNDLES.find((b) => b.id === editBundleId) : null);
+	const editBundle = $derived(
+		editBundleId ? BUNDLES.find((b: any) => b.id === editBundleId) : null
+	);
 
 	const editListing = $derived(
 		editBundleId ? listings.find((l) => l.bundleId === editBundleId) : null
@@ -180,7 +98,7 @@
 		const listed = new Set(listings.map((l) => l.bundleId));
 		const q = addSearch.toLowerCase();
 		return BUNDLES.filter(
-			(b) => !listed.has(b.id) && (b.name.toLowerCase().includes(q) || b.rar.includes(q))
+			(b: any) => !listed.has(b.id) && (b.name.toLowerCase().includes(q) || b.rar.includes(q))
 		);
 	});
 
@@ -193,28 +111,6 @@
 		showAddModal = true;
 	}
 
-	function confirmAddListing() {
-		if (!addSelectedId) return;
-		if (listings.length >= MAX_SLOTS) {
-			showNotif?.('Shop is full (8 slots max)', 'error');
-			return;
-		}
-		listings.push({
-			bundleId: addSelectedId,
-			discount: addDiscount,
-			featured: addFeatured,
-			limited: addLimited
-		});
-		const b = BUNDLES.find((x) => x.id === addSelectedId);
-		showAddModal = false;
-		showNotif?.(`${b?.name ?? 'Bundle'} added to shop`);
-	}
-
-	function removeListing(bundleId: string) {
-		listings = listings.filter((l) => l.bundleId !== bundleId);
-		showNotif?.('Listing removed');
-	}
-
 	function openEditModal(bundleId: string) {
 		editBundleId = bundleId;
 		const l = listings.find((x) => x.bundleId === bundleId);
@@ -225,19 +121,8 @@
 		showEditModal = true;
 	}
 
-	function saveEditListing() {
-		const l = listings.find((x) => x.bundleId === editBundleId);
-		if (l) {
-			l.discount = editDiscount;
-			l.featured = editFeatured;
-			l.limited = editLimited;
-		}
-		showEditModal = false;
-		showNotif?.('Listing updated');
-	}
-
 	function discardChanges() {
-		showNotif?.('Changes discarded', 'error');
+		location.reload();
 	}
 
 	function publishShop() {
@@ -276,7 +161,7 @@
 		<div class="empty-state">NO ACTIVE LISTINGS · CLICK "+ ADD LISTING" TO START</div>
 	{:else}
 		{#each listings as listing (listing.bundleId)}
-			{@const b = BUNDLES.find((x) => x.id === listing.bundleId)}
+			{@const b = BUNDLES.find((x: any) => x.id === listing.bundleId)}
 			{@const finalPrice = Math.round((b?.price ?? 0) * (1 - listing.discount / 100))}
 			{@const units = b?.units ?? []}
 			<div
@@ -297,7 +182,20 @@
 							<Badge variant="green">−{listing.discount}%</Badge>
 						{/if}
 					</div>
-					<button class="lc-remove" onclick={() => removeListing(listing.bundleId)}>✕</button>
+					<form
+						method="POST"
+						action="?/removeListing"
+						use:enhance={() => {
+							return async ({ result, update }) => {
+								await update({ reset: false });
+								if (result.type === 'success') showNotif?.('Listing removed');
+							};
+						}}
+						style="display:inline"
+					>
+						<input type="hidden" name="listingId" value={listing.id} />
+						<button class="lc-remove" type="submit">✕</button>
+					</form>
 				</div>
 				<div
 					class="lc-banner"
@@ -320,9 +218,9 @@
 				<div class="lc-price-row">
 					<div class="lc-prices">
 						{#if listing.discount > 0}
-							<span class="lc-price-old">₡{b?.price.toLocaleString()}</span>
+							<span class="lc-price-old">₡{formatInt(b?.price ?? 0)}</span>
 						{/if}
-						<span class="lc-price-final">₡{finalPrice.toLocaleString()}</span>
+						<span class="lc-price-final">₡{formatInt(finalPrice)}</span>
 					</div>
 					<Button variant="ghost" size="sm" onclick={() => openEditModal(listing.bundleId)}
 						>EDIT</Button
@@ -346,114 +244,147 @@
 	width="680px"
 	onclose={() => (showAddModal = false)}
 >
-	<div class="modal-two-col">
-		<!-- Left: bundle picker -->
-		<div class="modal-picker">
-			<div class="picker-search">
-				<span class="search-icon">🔍</span>
-				<input class="search-input" placeholder="Filter bundles…" bind:value={addSearch} />
-			</div>
-			<div class="picker-grid">
-				{#if availableBundles().length === 0}
-					<div class="picker-empty">ALL BUNDLES LISTED</div>
-				{:else}
-					{#each availableBundles() as bundle (bundle.id)}
-						<button
-							class="picker-card"
-							class:picker-card-selected={addSelectedId === bundle.id}
-							onclick={() => {
-								addSelectedId = bundle.id;
-							}}
-						>
-							<div
-								class="picker-banner"
-								style="background: linear-gradient(135deg, {bundle.color}18, {bundle.color}05);"
+	<form
+		id="add-listing-form"
+		method="POST"
+		action="?/addListing"
+		use:enhance={() => {
+			return async ({ result, update }) => {
+				await update({ reset: false });
+				if (result.type === 'success') {
+					showAddModal = false;
+					showNotif?.(`${addSelectedBundle?.name ?? 'Bundle'} added to shop`);
+				}
+			};
+		}}
+	>
+		<input type="hidden" name="bundleId" value={addSelectedId ?? ''} />
+		<input type="hidden" name="discount" value={addDiscount} />
+		<input type="hidden" name="featured" value={addFeatured ? 'true' : 'false'} />
+		<input type="hidden" name="limited" value={addLimited ? 'true' : 'false'} />
+		<div class="modal-two-col">
+			<!-- Left: bundle picker -->
+			<div class="modal-picker">
+				<div class="picker-search">
+					<span class="search-icon">🔍</span>
+					<input class="search-input" placeholder="Filter bundles…" bind:value={addSearch} />
+				</div>
+				<div class="picker-grid">
+					{#if availableBundles().length === 0}
+						<div class="picker-empty">ALL BUNDLES LISTED</div>
+					{:else}
+						{#each availableBundles() as bundle (bundle.id)}
+							<button
+								type="button"
+								class="picker-card"
+								class:picker-card-selected={addSelectedId === bundle.id}
+								onclick={() => {
+									addSelectedId = bundle.id;
+								}}
 							>
-								<span>{bundle.emoji}</span>
-							</div>
-							<div class="picker-info">
-								<div class="picker-name">{bundle.name}</div>
-								<div class="picker-rar" style="color: {RARITY_COLORS[bundle.rar]};">
-									{bundle.rar.toUpperCase()}
+								<div
+									class="picker-banner"
+									style="background: linear-gradient(135deg, {bundle.color}18, {bundle.color}05);"
+								>
+									<span>{bundle.emoji}</span>
 								</div>
-								<div class="picker-price">₡{bundle.price.toLocaleString()}</div>
+								<div class="picker-info">
+									<div class="picker-name">{bundle.name}</div>
+									<div class="picker-rar" style="color: {RARITY_COLORS[bundle.rar]};">
+										{bundle.rar.toUpperCase()}
+									</div>
+									<div class="picker-price">₡{formatInt(bundle.price)}</div>
+								</div>
+							</button>
+						{/each}
+					{/if}
+				</div>
+			</div>
+			<!-- Right: config -->
+			<div class="modal-config">
+				{#if addSelectedBundle}
+					<div class="config-preview">
+						<div
+							class="config-preview-icon"
+							style="background: {addSelectedBundle.color}15; border-color: {addSelectedBundle.color}30;"
+						>
+							{addSelectedBundle.emoji}
+						</div>
+						<div>
+							<div class="config-preview-name">{addSelectedBundle.name}</div>
+							<div
+								class="config-preview-meta"
+								style="color: {RARITY_COLORS[addSelectedBundle.rar]};"
+							>
+								{addSelectedBundle.rar.toUpperCase()} · ₡{formatInt(addSelectedBundle.price)}
 							</div>
-						</button>
-					{/each}
+						</div>
+					</div>
+
+					<!-- Discount -->
+					<div class="field">
+						<label class="field-label">
+							Discount
+							<span class="discount-live" style="color: var(--green);">-{addDiscount}%</span>
+							→ Final price:
+							<span style="color: var(--gold);">₡{formatInt(addFinalPrice)}</span>
+						</label>
+						<input type="range" class="slider" min="0" max="75" step="5" bind:value={addDiscount} />
+						<div class="slider-labels">
+							<span>NO DISCOUNT</span><span>−25%</span><span>−50%</span><span>−75%</span>
+						</div>
+					</div>
+
+					<!-- Toggles -->
+					<div class="toggle-section">
+						<div class="toggle-row toggle-gold">
+							<div>
+								<div class="toggle-title" style="color: var(--gold);">★ Featured</div>
+								<div class="toggle-sub">Shown first, larger card in player shop</div>
+							</div>
+							<button
+								type="button"
+								class="tog-sw"
+								class:on={addFeatured}
+								onclick={() => (addFeatured = !addFeatured)}
+							>
+								<div class="tog-knob"></div>
+							</button>
+						</div>
+						<div class="toggle-row toggle-red">
+							<div>
+								<div class="toggle-title" style="color: var(--red);">⏱ Limited Time</div>
+								<div class="toggle-sub">Displays countdown timer, creates urgency</div>
+							</div>
+							<button
+								type="button"
+								class="tog-sw"
+								class:on={addLimited}
+								onclick={() => (addLimited = !addLimited)}
+							>
+								<div class="tog-knob"></div>
+							</button>
+						</div>
+					</div>
+				{:else}
+					<div class="config-placeholder">
+						<div>
+							<div class="config-placeholder-arrow">←</div>
+							<div class="config-placeholder-text">SELECT A BUNDLE<br />TO CONFIGURE</div>
+						</div>
+					</div>
 				{/if}
 			</div>
 		</div>
-		<!-- Right: config -->
-		<div class="modal-config">
-			{#if addSelectedBundle}
-				<div class="config-preview">
-					<div
-						class="config-preview-icon"
-						style="background: {addSelectedBundle.color}15; border-color: {addSelectedBundle.color}30;"
-					>
-						{addSelectedBundle.emoji}
-					</div>
-					<div>
-						<div class="config-preview-name">{addSelectedBundle.name}</div>
-						<div class="config-preview-meta" style="color: {RARITY_COLORS[addSelectedBundle.rar]};">
-							{addSelectedBundle.rar.toUpperCase()} · ₡{addSelectedBundle.price.toLocaleString()}
-						</div>
-					</div>
-				</div>
-
-				<!-- Discount -->
-				<div class="field">
-					<label class="field-label">
-						Discount
-						<span class="discount-live" style="color: var(--green);">-{addDiscount}%</span>
-						→ Final price:
-						<span style="color: var(--gold);">₡{addFinalPrice.toLocaleString()}</span>
-					</label>
-					<input type="range" class="slider" min="0" max="75" step="5" bind:value={addDiscount} />
-					<div class="slider-labels">
-						<span>NO DISCOUNT</span><span>−25%</span><span>−50%</span><span>−75%</span>
-					</div>
-				</div>
-
-				<!-- Toggles -->
-				<div class="toggle-section">
-					<div class="toggle-row toggle-gold">
-						<div>
-							<div class="toggle-title" style="color: var(--gold);">★ Featured</div>
-							<div class="toggle-sub">Shown first, larger card in player shop</div>
-						</div>
-						<button
-							class="tog-sw"
-							class:on={addFeatured}
-							onclick={() => (addFeatured = !addFeatured)}
-						>
-							<div class="tog-knob"></div>
-						</button>
-					</div>
-					<div class="toggle-row toggle-red">
-						<div>
-							<div class="toggle-title" style="color: var(--red);">⏱ Limited Time</div>
-							<div class="toggle-sub">Displays countdown timer, creates urgency</div>
-						</div>
-						<button class="tog-sw" class:on={addLimited} onclick={() => (addLimited = !addLimited)}>
-							<div class="tog-knob"></div>
-						</button>
-					</div>
-				</div>
-			{:else}
-				<div class="config-placeholder">
-					<div>
-						<div class="config-placeholder-arrow">←</div>
-						<div class="config-placeholder-text">SELECT A BUNDLE<br />TO CONFIGURE</div>
-					</div>
-				</div>
-			{/if}
-		</div>
-	</div>
+	</form>
 	{#snippet footer()}
 		<Button variant="ghost" size="sm" onclick={() => (showAddModal = false)}>CANCEL</Button>
-		<Button variant="success" size="sm" disabled={!addSelectedId} onclick={confirmAddListing}
-			>+ ADD TO SHOP</Button
+		<Button
+			variant="success"
+			size="sm"
+			disabled={!addSelectedId}
+			form="add-listing-form"
+			type="submit">+ ADD TO SHOP</Button
 		>
 	{/snippet}
 </AdminModal>
@@ -466,74 +397,110 @@
 	onclose={() => (showEditModal = false)}
 >
 	{#if editBundle && editListing}
-		<div
-			class="config-preview"
-			style="margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-dim);"
+		<form
+			id="edit-listing-form"
+			method="POST"
+			action="?/updateListing"
+			use:enhance={() => {
+				return async ({ result, update }) => {
+					await update({ reset: false });
+					if (result.type === 'success') {
+						showEditModal = false;
+						showNotif?.('Listing updated');
+					}
+				};
+			}}
 		>
+			<input type="hidden" name="id" value={editListing.id} />
+			<input type="hidden" name="bundleId" value={editBundleId} />
+			<input type="hidden" name="discount" value={editDiscount} />
+			<input type="hidden" name="featured" value={editFeatured ? 'true' : 'false'} />
+			<input type="hidden" name="limited" value={editLimited ? 'true' : 'false'} />
+			<input type="hidden" name="sortOrder" value="0" />
 			<div
-				class="config-preview-icon"
-				style="background: {editBundle.color}15; border-color: {editBundle.color}30;"
+				class="config-preview"
+				style="margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-dim);"
 			>
-				{editBundle.emoji}
-			</div>
-			<div>
-				<div class="config-preview-name">{editBundle.name}</div>
-				<div class="config-preview-meta" style="color: {RARITY_COLORS[editBundle.rar]};">
-					{editBundle.rar.toUpperCase()} · Base ₡{editBundle.price.toLocaleString()}
-				</div>
-			</div>
-		</div>
-
-		<div class="field">
-			<label class="field-label">
-				Discount
-				<span class="discount-live" style="color: var(--green);">-{editDiscount}%</span>
-				→
-				<span style="color: var(--gold);">₡{editFinalPrice.toLocaleString()}</span>
-			</label>
-			<input type="range" class="slider" min="0" max="75" step="5" bind:value={editDiscount} />
-			<div class="slider-labels">
-				<span>NO DISCOUNT</span><span>−25%</span><span>−50%</span><span>−75%</span>
-			</div>
-		</div>
-
-		<div class="toggle-section">
-			<div class="toggle-row toggle-gold">
-				<div>
-					<div class="toggle-title" style="color: var(--gold);">★ Featured</div>
-				</div>
-				<button
-					class="tog-sw"
-					class:on={editFeatured}
-					onclick={() => (editFeatured = !editFeatured)}
+				<div
+					class="config-preview-icon"
+					style="background: {editBundle.color}15; border-color: {editBundle.color}30;"
 				>
-					<div class="tog-knob"></div>
-				</button>
-			</div>
-			<div class="toggle-row toggle-red">
-				<div>
-					<div class="toggle-title" style="color: var(--red);">⏱ Limited Time</div>
+					{editBundle.emoji}
 				</div>
-				<button class="tog-sw" class:on={editLimited} onclick={() => (editLimited = !editLimited)}>
-					<div class="tog-knob"></div>
-				</button>
+				<div>
+					<div class="config-preview-name">{editBundle.name}</div>
+					<div class="config-preview-meta" style="color: {RARITY_COLORS[editBundle.rar]};">
+						{editBundle.rar.toUpperCase()} · Base ₡{formatInt(editBundle.price)}
+					</div>
+				</div>
 			</div>
-		</div>
+
+			<div class="field">
+				<label class="field-label">
+					Discount
+					<span class="discount-live" style="color: var(--green);">-{editDiscount}%</span>
+					→
+					<span style="color: var(--gold);">₡{formatInt(editFinalPrice)}</span>
+				</label>
+				<input type="range" class="slider" min="0" max="75" step="5" bind:value={editDiscount} />
+				<div class="slider-labels">
+					<span>NO DISCOUNT</span><span>−25%</span><span>−50%</span><span>−75%</span>
+				</div>
+			</div>
+
+			<div class="toggle-section">
+				<div class="toggle-row toggle-gold">
+					<div>
+						<div class="toggle-title" style="color: var(--gold);">★ Featured</div>
+					</div>
+					<button
+						type="button"
+						class="tog-sw"
+						class:on={editFeatured}
+						onclick={() => (editFeatured = !editFeatured)}
+					>
+						<div class="tog-knob"></div>
+					</button>
+				</div>
+				<div class="toggle-row toggle-red">
+					<div>
+						<div class="toggle-title" style="color: var(--red);">⏱ Limited Time</div>
+					</div>
+					<button
+						type="button"
+						class="tog-sw"
+						class:on={editLimited}
+						onclick={() => (editLimited = !editLimited)}
+					>
+						<div class="tog-knob"></div>
+					</button>
+				</div>
+			</div>
+		</form>
 	{/if}
 	{#snippet footer()}
 		{#if editBundleId}
-			<Button
-				variant="danger"
-				size="sm"
-				onclick={() => {
-					removeListing(editBundleId);
-					showEditModal = false;
-				}}>REMOVE LISTING</Button
+			<form
+				method="POST"
+				action="?/removeListing"
+				use:enhance={() => {
+					return async ({ result, update }) => {
+						await update({ reset: false });
+						if (result.type === 'success') {
+							showEditModal = false;
+							showNotif?.('Listing removed');
+						}
+					};
+				}}
+				style="display:inline"
 			>
+				<input type="hidden" name="listingId" value={editListing?.id ?? ''} />
+				<Button variant="danger" size="sm" type="submit">REMOVE LISTING</Button>
+			</form>
 		{/if}
 		<div style="flex:1;"></div>
 		<Button variant="ghost" size="sm" onclick={() => (showEditModal = false)}>CANCEL</Button>
-		<Button variant="success" size="sm" onclick={saveEditListing}>SAVE CHANGES</Button>
+		<Button variant="success" size="sm" form="edit-listing-form" type="submit">SAVE CHANGES</Button>
 	{/snippet}
 </AdminModal>
 

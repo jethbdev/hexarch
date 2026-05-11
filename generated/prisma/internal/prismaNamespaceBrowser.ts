@@ -51,7 +51,25 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-
+  User: 'User',
+  Session: 'Session',
+  Account: 'Account',
+  Verification: 'Verification',
+  PlayerProfile: 'PlayerProfile',
+  Unit: 'Unit',
+  Skin: 'Skin',
+  Bundle: 'Bundle',
+  BundleSkin: 'BundleSkin',
+  ShopListing: 'ShopListing',
+  OwnedSkin: 'OwnedSkin',
+  EquippedSkin: 'EquippedSkin',
+  Season: 'Season',
+  RankTier: 'RankTier',
+  Match: 'Match',
+  MatchPlayer: 'MatchPlayer',
+  InboxMessage: 'InboxMessage',
+  Report: 'Report',
+  AIPlayer: 'AIPlayer'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -65,4 +83,342 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 } as const)
 
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
+
+
+export const UserScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  emailVerified: 'emailVerified',
+  image: 'image',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  role: 'role',
+  banned: 'banned',
+  banReason: 'banReason',
+  banExpires: 'banExpires'
+} as const
+
+export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const SessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  token: 'token',
+  expiresAt: 'expiresAt',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
+
+
+export const AccountScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  accountId: 'accountId',
+  providerId: 'providerId',
+  accessToken: 'accessToken',
+  refreshToken: 'refreshToken',
+  idToken: 'idToken',
+  accessTokenExpiresAt: 'accessTokenExpiresAt',
+  refreshTokenExpiresAt: 'refreshTokenExpiresAt',
+  scope: 'scope',
+  password: 'password',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AccountScalarFieldEnum = (typeof AccountScalarFieldEnum)[keyof typeof AccountScalarFieldEnum]
+
+
+export const VerificationScalarFieldEnum = {
+  id: 'id',
+  identifier: 'identifier',
+  value: 'value',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VerificationScalarFieldEnum = (typeof VerificationScalarFieldEnum)[keyof typeof VerificationScalarFieldEnum]
+
+
+export const PlayerProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  callsign: 'callsign',
+  region: 'region',
+  level: 'level',
+  xpCurrent: 'xpCurrent',
+  xpToNext: 'xpToNext',
+  credits: 'credits',
+  rankTierId: 'rankTierId',
+  rr: 'rr',
+  wins: 'wins',
+  losses: 'losses',
+  totalMatches: 'totalMatches',
+  winStreak: 'winStreak',
+  avgTurns: 'avgTurns',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlayerProfileScalarFieldEnum = (typeof PlayerProfileScalarFieldEnum)[keyof typeof PlayerProfileScalarFieldEnum]
+
+
+export const UnitScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  role: 'role',
+  category: 'category',
+  icon: 'icon',
+  atkStat: 'atkStat',
+  defStat: 'defStat',
+  spdStat: 'spdStat',
+  movRange: 'movRange',
+  atkRange: 'atkRange',
+  damage: 'damage',
+  abilityCooldown: 'abilityCooldown',
+  abilityName: 'abilityName',
+  createdAt: 'createdAt'
+} as const
+
+export type UnitScalarFieldEnum = (typeof UnitScalarFieldEnum)[keyof typeof UnitScalarFieldEnum]
+
+
+export const SkinScalarFieldEnum = {
+  id: 'id',
+  unitId: 'unitId',
+  name: 'name',
+  rarity: 'rarity',
+  icon: 'icon',
+  colorHex: 'colorHex',
+  createdAt: 'createdAt'
+} as const
+
+export type SkinScalarFieldEnum = (typeof SkinScalarFieldEnum)[keyof typeof SkinScalarFieldEnum]
+
+
+export const BundleScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  rarity: 'rarity',
+  basePrice: 'basePrice',
+  colorHex: 'colorHex',
+  bgGradient: 'bgGradient',
+  emoji: 'emoji',
+  archived: 'archived',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BundleScalarFieldEnum = (typeof BundleScalarFieldEnum)[keyof typeof BundleScalarFieldEnum]
+
+
+export const BundleSkinScalarFieldEnum = {
+  bundleId: 'bundleId',
+  skinId: 'skinId'
+} as const
+
+export type BundleSkinScalarFieldEnum = (typeof BundleSkinScalarFieldEnum)[keyof typeof BundleSkinScalarFieldEnum]
+
+
+export const ShopListingScalarFieldEnum = {
+  id: 'id',
+  bundleId: 'bundleId',
+  discount: 'discount',
+  featured: 'featured',
+  limited: 'limited',
+  limitedEndsAt: 'limitedEndsAt',
+  active: 'active',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ShopListingScalarFieldEnum = (typeof ShopListingScalarFieldEnum)[keyof typeof ShopListingScalarFieldEnum]
+
+
+export const OwnedSkinScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  skinId: 'skinId',
+  acquiredAt: 'acquiredAt'
+} as const
+
+export type OwnedSkinScalarFieldEnum = (typeof OwnedSkinScalarFieldEnum)[keyof typeof OwnedSkinScalarFieldEnum]
+
+
+export const EquippedSkinScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  unitId: 'unitId',
+  skinId: 'skinId'
+} as const
+
+export type EquippedSkinScalarFieldEnum = (typeof EquippedSkinScalarFieldEnum)[keyof typeof EquippedSkinScalarFieldEnum]
+
+
+export const SeasonScalarFieldEnum = {
+  id: 'id',
+  number: 'number',
+  name: 'name',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SeasonScalarFieldEnum = (typeof SeasonScalarFieldEnum)[keyof typeof SeasonScalarFieldEnum]
+
+
+export const RankTierScalarFieldEnum = {
+  id: 'id',
+  seasonId: 'seasonId',
+  name: 'name',
+  minRR: 'minRR',
+  maxRR: 'maxRR',
+  colorHex: 'colorHex',
+  sortOrder: 'sortOrder'
+} as const
+
+export type RankTierScalarFieldEnum = (typeof RankTierScalarFieldEnum)[keyof typeof RankTierScalarFieldEnum]
+
+
+export const MatchScalarFieldEnum = {
+  id: 'id',
+  seasonId: 'seasonId',
+  mode: 'mode',
+  mapName: 'mapName',
+  status: 'status',
+  totalTurns: 'totalTurns',
+  durationSec: 'durationSec',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type MatchScalarFieldEnum = (typeof MatchScalarFieldEnum)[keyof typeof MatchScalarFieldEnum]
+
+
+export const MatchPlayerScalarFieldEnum = {
+  id: 'id',
+  matchId: 'matchId',
+  userId: 'userId',
+  side: 'side',
+  result: 'result',
+  rrDelta: 'rrDelta',
+  rrBefore: 'rrBefore',
+  rrAfter: 'rrAfter'
+} as const
+
+export type MatchPlayerScalarFieldEnum = (typeof MatchPlayerScalarFieldEnum)[keyof typeof MatchPlayerScalarFieldEnum]
+
+
+export const InboxMessageScalarFieldEnum = {
+  id: 'id',
+  toUserId: 'toUserId',
+  fromUserId: 'fromUserId',
+  category: 'category',
+  subject: 'subject',
+  body: 'body',
+  read: 'read',
+  actions: 'actions',
+  createdAt: 'createdAt'
+} as const
+
+export type InboxMessageScalarFieldEnum = (typeof InboxMessageScalarFieldEnum)[keyof typeof InboxMessageScalarFieldEnum]
+
+
+export const ReportScalarFieldEnum = {
+  id: 'id',
+  reportedById: 'reportedById',
+  reportedUserId: 'reportedUserId',
+  matchId: 'matchId',
+  type: 'type',
+  priority: 'priority',
+  status: 'status',
+  note: 'note',
+  resolvedById: 'resolvedById',
+  resolvedAt: 'resolvedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReportScalarFieldEnum = (typeof ReportScalarFieldEnum)[keyof typeof ReportScalarFieldEnum]
+
+
+export const AIPlayerScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  emoji: 'emoji',
+  model: 'model',
+  playstyle: 'playstyle',
+  personality: 'personality',
+  temperature: 'temperature',
+  maxTokens: 'maxTokens',
+  traitAggression: 'traitAggression',
+  traitCreativity: 'traitCreativity',
+  traitPatience: 'traitPatience',
+  traitRiskTolerance: 'traitRiskTolerance',
+  traitAdaptability: 'traitAdaptability',
+  rankName: 'rankName',
+  rr: 'rr',
+  matchesPlayed: 'matchesPlayed',
+  wins: 'wins',
+  status: 'status',
+  enabled: 'enabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AIPlayerScalarFieldEnum = (typeof AIPlayerScalarFieldEnum)[keyof typeof AIPlayerScalarFieldEnum]
+
+
+export const SortOrder = {
+  asc: 'asc',
+  desc: 'desc'
+} as const
+
+export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 

@@ -1,20 +1,21 @@
 <script lang="ts">
-	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import PageHeader from '$lib/components/client/PageHeader.svelte';
 	import { Chip } from '$lib/components/primitives';
-	import { UNITS } from '$lib/data/player';
 	import { UNIT_SKIN_MAP } from '$lib/data/unit-skins';
 
-	const unitId = $derived($page.params.id);
-	const unit = $derived(UNITS.find((u) => u.id === unitId));
-	const skinComponent = $derived(unit ? UNIT_SKIN_MAP[unit.id] : undefined);
+	let { data }: { data: any } = $props();
+	const unit = $derived(data?.unit);
+	const skinComponent = $derived(unit ? UNIT_SKIN_MAP[unit.slug] : undefined);
 
+	const cat = $derived((unit?.category ?? 'SEA').toLowerCase());
 	const chipColor = $derived(
-		unit?.cat === 'land' ? 'green' : unit?.cat === 'amphibious' ? 'orange' : 'default'
+		cat === 'land' ? 'green' : cat === 'amphibious' ? 'orange' : 'default'
 	);
 
-	const catLabel = $derived(unit?.cat.toUpperCase() ?? '');
+	const catLabel = $derived(cat.toUpperCase());
+
+	const ability = $derived(unit?.abilities?.[0]);
 
 	function handleBack() {
 		goto('/client/fleet');
@@ -27,7 +28,7 @@
 
 		<div class="ud-body">
 			<div class="ud-skin-section">
-				<div class="ud-skin-container" class:sea={unit.cat === 'sea'} class:land={unit.cat === 'land'} class:amphibious={unit.cat === 'amphibious'}>
+				<div class="ud-skin-container" class:sea={cat === 'sea'} class:land={cat === 'land'} class:amphibious={cat === 'amphibious'}>
 					{#if skinComponent}
 						<svelte:component this={skinComponent} size={200} />
 					{/if}
@@ -44,58 +45,64 @@
 					<div class="ud-stat">
 						<span class="ud-stat-label">HP</span>
 						<div class="ud-stat-bar-wrap">
-							<div class="ud-stat-bar ud-stat-hp" style="width: {(unit.hp / 250) * 100}%"></div>
+							<div class="ud-stat-bar ud-stat-hp" style="width: {((unit.hpStat ?? 0) / 250) * 100}%"></div>
 						</div>
-						<span class="ud-stat-val">{unit.hp}</span>
+						<span class="ud-stat-val">{unit.hpStat ?? 0}</span>
 					</div>
 					<div class="ud-stat">
 						<span class="ud-stat-label">MOVE</span>
 						<div class="ud-stat-bar-wrap">
-							<div class="ud-stat-bar ud-stat-move" style="width: {(unit.move / 6) * 100}%"></div>
+							<div class="ud-stat-bar ud-stat-move" style="width: {((unit.moveStat ?? 0) / 6) * 100}%"></div>
 						</div>
-						<span class="ud-stat-val">{unit.move}</span>
+						<span class="ud-stat-val">{unit.moveStat ?? 0}</span>
 					</div>
 					<div class="ud-stat">
 						<span class="ud-stat-label">RANGE</span>
 						<div class="ud-stat-bar-wrap">
-							<div class="ud-stat-bar ud-stat-range" style="width: {(unit.range / 6) * 100}%"></div>
+							<div class="ud-stat-bar ud-stat-range" style="width: {((unit.rangeStat ?? 0) / 6) * 100}%"></div>
 						</div>
-						<span class="ud-stat-val">{unit.range}</span>
+						<span class="ud-stat-val">{unit.rangeStat ?? 0}</span>
 					</div>
 					<div class="ud-stat">
-						<span class="ud-stat-label">DMG</span>
+						<span class="ud-stat-label">ATK</span>
 						<div class="ud-stat-bar-wrap">
-							<div class="ud-stat-bar ud-stat-dmg" style="width: {(typeof unit.damage === 'number' ? unit.damage : 50) / 65 * 100}%"></div>
+							<div class="ud-stat-bar ud-stat-dmg" style="width: {((unit.atkStat ?? 0) / 10) * 100}%"></div>
 						</div>
-						<span class="ud-stat-val">{unit.damage}</span>
+						<span class="ud-stat-val">{unit.atkStat ?? 0}</span>
 					</div>
 					<div class="ud-stat">
-						<span class="ud-stat-label">VISION</span>
+						<span class="ud-stat-label">DEF</span>
 						<div class="ud-stat-bar-wrap">
-							<div class="ud-stat-bar ud-stat-vision" style="width: {(unit.vision / 7) * 100}%"></div>
+							<div class="ud-stat-bar ud-stat-vision" style="width: {((unit.defStat ?? 0) / 10) * 100}%"></div>
 						</div>
-						<span class="ud-stat-val">{unit.vision}</span>
+						<span class="ud-stat-val">{unit.defStat ?? 0}</span>
 					</div>
 				</div>
 			</div>
 
 			<div class="ud-ability">
 				<h3 class="ud-section-title">ABILITY</h3>
+				{#if ability}
 				<div class="ud-ability-card">
 					<div class="ud-ability-header">
-						<span class="ud-ability-name">{unit.ability.name}</span>
-						<span class="ud-ability-type">{unit.ability.type}</span>
+						<span class="ud-ability-name">{ability.name}</span>
+						<span class="ud-ability-type">{ability.type ?? ''}</span>
 					</div>
-					{#if unit.ability.description}
-						<p class="ud-ability-desc">{unit.ability.description}</p>
+					{#if ability.description}
+						<p class="ud-ability-desc">{ability.description}</p>
 					{:else}
 						<p class="ud-ability-desc ud-ability-desc--empty">Description pending</p>
 					{/if}
 					<div class="ud-ability-cooldown">
 						<span class="ud-cooldown-label">COOLDOWN</span>
-						<span class="ud-cooldown-val">{unit.ability.cooldown} rounds</span>
+						<span class="ud-cooldown-val">{ability.cooldown ?? 0} rounds</span>
 					</div>
 				</div>
+				{:else}
+				<div class="ud-ability-card">
+					<p class="ud-ability-desc ud-ability-desc--empty">No ability data</p>
+				</div>
+				{/if}
 
 				<div class="ud-ability-preview">
 					<h3 class="ud-section-title">ABILITY PREVIEW</h3>

@@ -19,6 +19,8 @@
 		new Set(gs.units.filter((u) => u.playerId === playerId).map((u) => u.type))
 	);
 
+	const controlPointDeployed = $derived(gs.players[playerId]?.controlPointHex !== null);
+
 	const isDebug = $derived(gs.debug.enabled);
 	const faction = $derived(playerId === 0 ? 'blue' as const : 'red' as const);
 
@@ -26,25 +28,27 @@
 		return deployedTypes.has(unitType);
 	}
 
-	function handleDragStart(e: DragEvent, unitType: UnitType) {
-		if (!e.dataTransfer) return;
-		e.dataTransfer.setData('unitType', unitType);
-		e.dataTransfer.effectAllowed = 'move';
-	}
+	function noopDrag(_e: DragEvent) {}
 </script>
 
 <div class="unit-tray">
 	<div class="tray-label">
 		<span class="tray-title">DEPLOY FLEET</span>
-		<span class="tray-sub">Drag units onto your highlighted zone</span>
+		<span class="tray-sub">Drag fleet and control point into your highlighted zone</span>
 	</div>
 	<div class="tray-scroll">
+		<UnitTrayCard
+			controlPoint
+			{faction}
+			deployed={controlPointDeployed}
+			ondragstart={noopDrag}
+		/>
 		{#each availableUnits as unitType (unitType)}
 			<UnitTrayCard
 				{unitType}
 				{faction}
 				deployed={isDeployed(unitType)}
-				ondragstart={(e) => handleDragStart(e, unitType)}
+				ondragstart={noopDrag}
 			/>
 		{/each}
 	</div>

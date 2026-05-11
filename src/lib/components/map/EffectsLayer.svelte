@@ -1,16 +1,19 @@
 <script lang="ts">
 	import { hexToScreen, hexCorners } from '$lib/engine/map/HexMath';
-	import type { HexTile } from '$lib/engine/state/types';
+	import type { HexTile, GamePhase } from '$lib/engine/state/types';
 
 	interface Props {
 		tiles: HexTile[];
 		hexRadius: number;
+		/** Kept for MapRoot API; effects draw for the full tile list in every phase. */
+		phase?: GamePhase;
+		currentPlayer?: number;
 	}
 
-	let { tiles, hexRadius }: Props = $props();
+	let { tiles, hexRadius, phase: _phase = 'battle', currentPlayer: _player = 0 }: Props = $props();
 
 	// ---------------------------------------------------------------------------
-	// Derived tile sets
+	// Derived tile sets (full map — setup used to hide mid-map effects; terrain stays readable)
 	// ---------------------------------------------------------------------------
 
 	const stormTiles = $derived(tiles.filter((t) => t.terrain === 'storm'));

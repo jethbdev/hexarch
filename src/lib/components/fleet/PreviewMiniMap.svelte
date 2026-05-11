@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { UnitType, HexCoord, BaseUnitStats } from '$lib/engine/state/types';
 	import { hexToScreen, hexCorners, cornersToString, hexRangeUnionOutlinePointsString } from '$lib/engine/map/HexMath';
-	import { placeEnemyToken } from '$lib/animations/engine/htmlEffects';
 	import {
 		type PreviewTab,
 		runPreview,
@@ -13,44 +12,7 @@
 		getRangeRadius,
 		getRangeRingColor
 	} from './PreviewAnimationBridge';
-
-	// Ally skin components — one per unit type for the mini-map overlay
-	import {
-		DestroyerAlly,
-		BattleshipAlly,
-		SubmarineAlly,
-		CarrierAlly,
-		CorvetteAlly,
-		HackerShipAlly,
-		DreadnoughtAlly,
-		TankAlly,
-		ArtilleryAlly,
-		ReconAlly,
-		LandHackerAlly,
-		AntiAirAlly,
-		FlameTankAlly,
-		CombatDroneAlly,
-		MarineSquadAlly,
-		HovercraftAlly,
-		MineLayerAlly,
-		DestroyerEnemy,
-		BattleshipEnemy,
-		SubmarineEnemy,
-		CarrierEnemy,
-		CorvetteEnemy,
-		HackerShipEnemy,
-		DreadnoughtEnemy,
-		TankEnemy,
-		ArtilleryEnemy,
-		ReconEnemy,
-		LandHackerEnemy,
-		AntiAirEnemy,
-		FlameTankEnemy,
-		CombatDroneEnemy,
-		MarineSquadEnemy,
-		HovercraftEnemy,
-		MineLayerEnemy
-	} from '$lib/skins/default';
+	import { resolveSkin } from '$lib/skins/registry/SkinRegistry';
 	/** All skin components accept at minimum a `size` prop. */
 	type SkinComponent = import('svelte').Component<{ size?: number; [key: string]: unknown }>;
 
@@ -83,51 +45,6 @@
 		skinKey = 'default'
 	}: Props = $props();
 
-	// ---------------------------------------------------------------------------
-	// Skin component map — keyed by UnitType for O(1) lookup
-	// ---------------------------------------------------------------------------
-
-	const UNIT_ALLY_SKIN: Record<string, SkinComponent> = {
-		destroyer: DestroyerAlly,
-		battleship: BattleshipAlly,
-		submarine: SubmarineAlly,
-		carrier: CarrierAlly,
-		corvette: CorvetteAlly,
-		hacker_ship: HackerShipAlly,
-		dreadnought: DreadnoughtAlly,
-		tank: TankAlly,
-		artillery: ArtilleryAlly,
-		recon: ReconAlly,
-		land_hacker: LandHackerAlly,
-		anti_air: AntiAirAlly,
-		flame_tank: FlameTankAlly,
-		combat_drone: CombatDroneAlly,
-		marine_squad: MarineSquadAlly,
-		hovercraft: HovercraftAlly,
-		mine_layer: MineLayerAlly
-	};
-
-	/** Opposing unit uses the same unit type with the red enemy skin (fleet preview). */
-	const UNIT_ENEMY_SKIN: Record<string, SkinComponent> = {
-		destroyer: DestroyerEnemy,
-		battleship: BattleshipEnemy,
-		submarine: SubmarineEnemy,
-		carrier: CarrierEnemy,
-		corvette: CorvetteEnemy,
-		hacker_ship: HackerShipEnemy,
-		dreadnought: DreadnoughtEnemy,
-		tank: TankEnemy,
-		artillery: ArtilleryEnemy,
-		recon: ReconEnemy,
-		land_hacker: LandHackerEnemy,
-		anti_air: AntiAirEnemy,
-		flame_tank: FlameTankEnemy,
-		combat_drone: CombatDroneEnemy,
-		marine_squad: MarineSquadEnemy,
-		hovercraft: HovercraftEnemy,
-		mine_layer: MineLayerEnemy
-	};
-
 	/** Size (SVG user units) of the unit skin inside the foreignObject. */
 	const UNIT_SKIN_SIZE = 60;
 
@@ -155,8 +72,8 @@
 	const rangeRadius = $derived(getRangeRadius(previewType, unitType));
 	const rangeRingColor = $derived(getRangeRingColor(previewType));
 	const previewHexClip = { minQ: 0, minR: 0, maxQExclusive: GRID_COLS, maxRExclusive: GRID_ROWS } as const;
-	const allySkinComponent: SkinComponent | null = $derived(UNIT_ALLY_SKIN[unitType] ?? null);
-	const enemySkinComponent: SkinComponent | null = $derived(UNIT_ENEMY_SKIN[unitType] ?? null);
+	const allySkinComponent: SkinComponent = $derived(resolveSkin(unitType, 'blue', skinKey));
+	const enemySkinComponent: SkinComponent = $derived(resolveSkin(unitType, 'red', skinKey));
 
 	const unitCategory = $derived(unitStats?.category ?? 'land');
 	/** Sea + amphibious use ocean / reef styling; pure land uses field / rock styling. */
@@ -239,32 +156,6 @@
 	let autoReplayTimer: ReturnType<typeof setTimeout> | null = null;
 
 	// ---------------------------------------------------------------------------
-	// Place enemy token inside the animation SVG so providers can shake it
-	// ---------------------------------------------------------------------------
-
-	$effect(() => {
-		const _key = replayKey;
-		void _key;
-		void previewType;
-		// Use map lookup — `SkinComponent` is a function type, so `if (enemySkinComponent)` is always true for TS.
-		if (UNIT_ENEMY_SKIN[unitType]) {
-			return;
-		}
-		const x = enemyCenter.x;
-		const y = enemyCenter.y;
-		if (!animSvg) {
-			enemyG = null;
-			return;
-		}
-		const g = placeEnemyToken(animSvg, x, y, 'E');
-		enemyG = g;
-		return () => {
-			g.remove();
-			enemyG = null;
-		};
-	});
-
-	// ---------------------------------------------------------------------------
 	// Reset transforms on replay (so the previous animation's translate doesn't
 	// linger when we start a new one) and run the animation
 	// ---------------------------------------------------------------------------
@@ -272,16 +163,18 @@
 	$effect(() => {
 		const _key = replayKey;
 		const _tab = previewType;
+		const _skin = skinKey;
 		void _key;
 		void _tab;
+		void _skin;
 		void unitG;
 		void enemyG;
 
 		if (!animSvg) return;
 		// Skin `<g bind:this={unitG}>` is not set on the same tick as `animSvg`;
 		// wait so `runPreview` receives a real `unitEl` for dive / ram / etc.
-		if (UNIT_ALLY_SKIN[unitType] && !unitG) return;
-		if (UNIT_ENEMY_SKIN[unitType] && !enemyG) return;
+		if (!unitG) return;
+		if (!enemyG) return;
 
 		if (autoReplayTimer) {
 			clearTimeout(autoReplayTimer);
@@ -549,7 +442,7 @@
 			</svg>
 
 			<!-- Layer 2: Animation SVG — same dimensions as hex layer -->
-			{#key replayKey + ':' + unitType + ':' + previewType}
+			{#key replayKey + ':' + unitType + ':' + previewType + ':' + skinKey}
 				<svg
 					class="anim-svg-overlay"
 					{viewBox}

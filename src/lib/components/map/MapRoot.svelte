@@ -1,13 +1,21 @@
 <script lang="ts">
-	import { getState } from '$lib/engine/state/gameState.svelte';
-	import { hexToScreen, offsetToAxial } from '$lib/engine/map/HexMath';
+	import { getState, setCamera } from '$lib/engine/state/gameState.svelte';
+	import { hexToScreen } from '$lib/engine/map/HexMath';
 	import { dispatch } from '$lib/engine/core/CommandDispatcher';
+	import {
+		computeMapViewBox,
+		applyMapCamera,
+		clampCameraPan,
+		MAP_CAM_ZOOM_MIN,
+		MAP_CAM_ZOOM_MAX
+	} from './mapView';
 	import TerrainLayer from './TerrainLayer.svelte';
 	import OverlayLayer from './OverlayLayer.svelte';
 	import EffectsLayer from './EffectsLayer.svelte';
 	import AnimationLayer from './AnimationLayer.svelte';
 	import AnimationController from './AnimationController.svelte';
 	import UnitLayer from './UnitLayer.svelte';
+	import ControlPointLayer from './ControlPointLayer.svelte';
 	import CoordOverlay from './CoordOverlay.svelte';
 	import DeploymentZoneOverlay from '$lib/components/planning/DeploymentZoneOverlay.svelte';
 	import UnitActionPopover from '$lib/components/battle/UnitActionPopover.svelte';
@@ -23,43 +31,11 @@
 	const debugEnabled = $derived(gs.debug.enabled && gs.debug.showCoords);
 
 	// ---------------------------------------------------------------------------
-	// ViewBox computation
+	// ViewBox: full map + pan/zoom camera
 	// ---------------------------------------------------------------------------
 
-	interface ViewBoxData {
-		str: string;
-		vx: number;
-		vy: number;
-		vw: number;
-		vh: number;
-	}
-
-	function computeViewBox(cols: number, rows: number, hexRadius: number): ViewBoxData {
-		let minX = Infinity,
-			minY = Infinity,
-			maxX = -Infinity,
-			maxY = -Infinity;
-		const SQRT3 = Math.sqrt(3);
-		for (let row = 0; row < rows; row++) {
-			for (let col = 0; col < cols; col++) {
-				const { q, r } = offsetToAxial(col, row);
-				const { x, y } = hexToScreen(q, r, hexRadius);
-				// Pointy-top half-extents: ±(sqrt(3)/2)*R horizontal, ±R vertical
-				minX = Math.min(minX, x - (SQRT3 / 2) * hexRadius);
-				minY = Math.min(minY, y - hexRadius);
-				maxX = Math.max(maxX, x + (SQRT3 / 2) * hexRadius);
-				maxY = Math.max(maxY, y + hexRadius);
-			}
-		}
-		const pad = 4;
-		const vx = minX - pad;
-		const vy = minY - pad;
-		const vw = maxX - minX + pad * 2;
-		const vh = maxY - minY + pad * 2;
-		return { str: `${vx} ${vy} ${vw} ${vh}`, vx, vy, vw, vh };
-	}
-
-	const vb = $derived(computeViewBox(gs.map.cols, gs.map.rows, gs.map.hexRadius));
+	const vbBase = $derived(computeMapViewBox(gs.map.cols, gs.map.rows, gs.map.hexRadius));
+	const vb = $derived(applyMapCamera(vbBase, gs.camera));
 
 	const svgViewBox = $derived(vb.str);
 
@@ -98,9 +74,9 @@
 	const svgOffsetX = $derived(containerW > 0 ? (containerW - vb.vw * scaleX) / 2 : 0);
 	const svgOffsetY = $derived(containerH > 0 ? (containerH - vb.vh * scaleY) / 2 : 0);
 
-	// DOM origin = where SVG point (vx, vy) lands in CSS pixels
-	const domOriginX = $derived(svgOffsetX - vb.vx * scaleX);
-	const domOriginY = $derived(svgOffsetY - vb.vy * scaleY);
+	// Top-left of the letterboxed map in DOM px — must match (svgX - vx)*scale + offset, not subtract vx twice.
+	const domOriginX = $derived(svgOffsetX);
+	const domOriginY = $derived(svgOffsetY);
 
 	// ---------------------------------------------------------------------------
 	// Interaction handlers
@@ -166,14 +142,25 @@
 		gs.ui.attackableHexes = new Set();
 	}
 
-	// Handle unit drop from planning phase tray
-	function handleUnitDrop(unitType: UnitType, hex: HexCoord) {
-		dispatch({
-			type: 'DEPLOY_UNIT',
-			unitType,
-			hex,
-			playerId: gs.turn.currentPlayer
-		});
+	function handleDeployDrop(
+		payload:
+			| { kind: 'unit'; unitType: UnitType; hex: HexCoord }
+			| { kind: 'control_point'; hex: HexCoord }
+	) {
+		if (payload.kind === 'control_point') {
+			dispatch({
+				type: 'DEPLOY_CONTROL_POINT',
+				hex: payload.hex,
+				playerId: gs.turn.currentPlayer
+			});
+		} else {
+			dispatch({
+				type: 'DEPLOY_UNIT',
+				unitType: payload.unitType,
+				hex: payload.hex,
+				playerId: gs.turn.currentPlayer
+			});
+		}
 	}
 
 	// Selected unit data for popover
@@ -184,13 +171,118 @@
 	function handleHexHover(q: number, r: number) {
 		gs.ui.hoveredHex = { q, r };
 	}
+
+	// ---------------------------------------------------------------------------
+	// Camera: wheel zoom, middle-mouse / pointer pan, HUD buttons
+	// ---------------------------------------------------------------------------
+
+	let panDrag = $state<{ pointerId: number; x: number; y: number } | null>(null);
+
+	/** Middle mouse or Ctrl+primary: start pan in capture phase so hexes do not receive the gesture. */
+	$effect(() => {
+		const el = containerEl;
+		if (!el) return;
+		const onCaptureDown = (e: PointerEvent) => {
+			const startPan = e.button === 1 || (e.button === 0 && e.ctrlKey);
+			if (!startPan) return;
+			e.preventDefault();
+			e.stopPropagation();
+			el.setPointerCapture(e.pointerId);
+			panDrag = { pointerId: e.pointerId, x: e.clientX, y: e.clientY };
+		};
+		el.addEventListener('pointerdown', onCaptureDown, { capture: true });
+		return () => el.removeEventListener('pointerdown', onCaptureDown, { capture: true });
+	});
+
+	function commitCamera(partial: { offsetX?: number; offsetY?: number; zoom?: number }) {
+		const s = getState();
+		const base = computeMapViewBox(s.map.cols, s.map.rows, s.map.hexRadius);
+		const c = clampCameraPan(base, {
+			offsetX: partial.offsetX ?? s.camera.offsetX,
+			offsetY: partial.offsetY ?? s.camera.offsetY,
+			zoom: partial.zoom ?? s.camera.zoom
+		});
+		setCamera(c.offsetX, c.offsetY, c.zoom);
+	}
+
+	function zoomBy(factor: number) {
+		const s = getState();
+		const nz = Math.min(MAP_CAM_ZOOM_MAX, Math.max(MAP_CAM_ZOOM_MIN, s.camera.zoom * factor));
+		commitCamera({ zoom: nz });
+	}
+
+	function resetMapView() {
+		commitCamera({ offsetX: 0, offsetY: 0, zoom: 1 });
+	}
+
+	function onMapWheel(e: WheelEvent) {
+		if (e.ctrlKey) return;
+		e.preventDefault();
+		const s = getState();
+		const base = computeMapViewBox(s.map.cols, s.map.rows, s.map.hexRadius);
+		const vis = applyMapCamera(base, s.camera);
+		const scale =
+			containerW > 0 && vis.vw > 0 ? Math.min(containerW / vis.vw, containerH / vis.vh) : 1;
+
+		if (e.shiftKey) {
+			const combined = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+			const svgPan = combined / scale;
+			commitCamera({ offsetX: s.camera.offsetX - svgPan });
+			return;
+		}
+
+		if (e.altKey) {
+			const combined = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+			const svgPan = combined / scale;
+			commitCamera({ offsetY: s.camera.offsetY - svgPan });
+			return;
+		}
+
+		const factor = e.deltaY > 0 ? 0.92 : 1 / 0.92;
+		const nz = Math.min(MAP_CAM_ZOOM_MAX, Math.max(MAP_CAM_ZOOM_MIN, s.camera.zoom * factor));
+		if (Math.abs(nz - s.camera.zoom) < 1e-5) return;
+		commitCamera({ zoom: nz });
+	}
+
+	function onMapPointerMove(e: PointerEvent) {
+		if (!panDrag || e.pointerId !== panDrag.pointerId) return;
+		const dx = e.clientX - panDrag.x;
+		const dy = e.clientY - panDrag.y;
+		panDrag = { ...panDrag, x: e.clientX, y: e.clientY };
+		const s = getState();
+		const base = computeMapViewBox(s.map.cols, s.map.rows, s.map.hexRadius);
+		const vis = applyMapCamera(base, s.camera);
+		const scale =
+			containerW > 0 && vis.vw > 0 ? Math.min(containerW / vis.vw, containerH / vis.vh) : 1;
+		const svgDx = dx / scale;
+		const svgDy = dy / scale;
+		commitCamera({ offsetX: s.camera.offsetX - svgDx, offsetY: s.camera.offsetY - svgDy });
+	}
+
+	function onMapPointerUp(e: PointerEvent) {
+		if (!panDrag || e.pointerId !== panDrag.pointerId) return;
+		panDrag = null;
+		try {
+			(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+		} catch {
+			/* already released */
+		}
+	}
 </script>
 
 <div
 	class="map-root"
+	class:map-panning={panDrag !== null}
 	bind:this={containerEl}
 	bind:clientWidth={containerW}
 	bind:clientHeight={containerH}
+	onwheel={onMapWheel}
+	onpointermove={onMapPointerMove}
+	onpointerup={onMapPointerUp}
+	onpointercancel={onMapPointerUp}
+	onlostpointercapture={onMapPointerUp}
+	role="application"
+	aria-label="Tactical map — wheel zoom, Shift+wheel pan east-west, Alt+wheel pan north-south, middle or Ctrl+drag to pan"
 >
 	<!-- CSS radar sweep + rings (z-index 0, beneath SVG layers) -->
 	<div class="radar-sweep" aria-hidden="true"></div>
@@ -212,12 +304,18 @@
 	</svg>
 
 	<!-- Deployment zone layer (z-index 1.5, above terrain, below overlay) -->
-	{#if gs.turn.phase === 'planning'}
+	{#if gs.turn.phase === 'setup'}
 		<svg class="layer deploy-svg" viewBox={svgViewBox} style:z-index="2">
 			<DeploymentZoneOverlay
 				playerId={gs.turn.currentPlayer}
 				hexRadius={gs.map.hexRadius}
-				onUnitDropped={handleUnitDrop}
+				viewBoxX={vb.vx}
+				viewBoxY={vb.vy}
+				viewBoxW={vb.vw}
+				viewBoxH={vb.vh}
+				mapCols={gs.map.cols}
+				mapRows={gs.map.rows}
+				onDeploy={handleDeployDrop}
 			/>
 		</svg>
 	{/if}
@@ -238,7 +336,12 @@
 
 	<!-- Effects layer (z-index 3) -->
 	<svg class="layer effects-svg" viewBox={svgViewBox} style:pointer-events="none">
-		<EffectsLayer {tiles} hexRadius={gs.map.hexRadius} />
+		<EffectsLayer
+			{tiles}
+			hexRadius={gs.map.hexRadius}
+			phase={gs.turn.phase}
+			currentPlayer={gs.turn.currentPlayer}
+		/>
 	</svg>
 
 	<!-- Animation overlay layer (z-index 3.5) — drawn into imperatively by animation engine -->
@@ -248,6 +351,23 @@
 			animSvg = svg;
 		}}
 	/>
+
+	<!-- Control point skins (z-index 3.75 — under units, above effects) -->
+	<div
+		class="layer control-point-dom-layer"
+		style:pointer-events="none"
+		style={`left: ${domOriginX}px; top: ${domOriginY}px; width: ${vb.vw * scaleX}px; height: ${vb.vh * scaleY}px;`}
+	>
+		<ControlPointLayer
+			{tiles}
+			hexRadius={gs.map.hexRadius}
+			phase={gs.turn.phase}
+			{scaleX}
+			{scaleY}
+			originX={vb.vx}
+			originY={vb.vy}
+		/>
+	</div>
 
 	<!-- Unit DOM layer (z-index 4) -->
 	<div
@@ -288,6 +408,26 @@
 			ap={gs.turn.ap}
 		/>
 	{/if}
+
+	<!-- Zoom / reset (above map layers) -->
+	<div
+		class="map-zoom-hud"
+		onclick={(e) => e.stopPropagation()}
+		role="group"
+		aria-label="Map view"
+		title="Wheel: zoom · Shift+wheel: pan east/west · Alt+wheel: north/south · Middle-drag or Ctrl+drag: pan"
+	>
+		<button type="button" class="zoom-btn" onclick={() => zoomBy(1.12)} title="Zoom in">+</button>
+		<button
+			type="button"
+			class="zoom-btn"
+			onclick={() => zoomBy(1 / 1.12)}
+			title="Zoom out (stops at full map)">−</button
+		>
+		<button type="button" class="zoom-btn reset" onclick={resetMapView} title="Reset pan & zoom"
+			>⊙</button
+		>
+	</div>
 
 	<!-- Compass rose (z-index 6) -->
 	<div class="compass-rose" aria-hidden="true">
@@ -343,6 +483,44 @@
 			radial-gradient(ellipse 60% 50% at 35% 30%, rgba(255, 51, 85, 0.06), transparent),
 			radial-gradient(ellipse 70% 60% at 60% 60%, rgba(59, 130, 246, 0.07), transparent), #020d1a;
 		overflow: hidden;
+		touch-action: none;
+		overscroll-behavior: contain;
+	}
+	.map-root.map-panning {
+		cursor: grabbing;
+	}
+
+	.map-zoom-hud {
+		position: absolute;
+		top: 10px;
+		right: 12px;
+		z-index: 22;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		pointer-events: auto;
+	}
+	.zoom-btn {
+		width: 30px;
+		height: 28px;
+		border-radius: 3px;
+		border: 1px solid rgba(59, 130, 246, 0.35);
+		background: rgba(2, 12, 24, 0.88);
+		color: rgba(200, 220, 255, 0.95);
+		font-family: var(--font-mono, monospace);
+		font-size: 15px;
+		line-height: 1;
+		cursor: pointer;
+		padding: 0;
+		display: grid;
+		place-items: center;
+	}
+	.zoom-btn:hover {
+		border-color: rgba(96, 165, 250, 0.6);
+		background: rgba(8, 22, 40, 0.95);
+	}
+	.zoom-btn.reset {
+		font-size: 13px;
 	}
 
 	.layer {
@@ -409,5 +587,12 @@
 		inset: unset;
 		width: unset;
 		height: unset;
+	}
+
+	.control-point-dom-layer {
+		inset: unset;
+		width: unset;
+		height: unset;
+		z-index: 3.75;
 	}
 </style>

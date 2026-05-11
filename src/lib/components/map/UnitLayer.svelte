@@ -27,14 +27,26 @@
 	// ---------------------------------------------------------------------------
 
 	const visibleUnits = $derived(
-		units.filter((unit) => {
-			const player = gs.turn.currentPlayer;
-			// Always show own units
-			if (unit.playerId === player) return true;
-			// Show enemy units only if they're in the current player's visible set
-			const key = `${unit.hex.q},${unit.hex.r}`;
-			return fog.visible[player].has(key) && !unit.isStealthed;
-		}),
+		gs.turn.phase === 'setup'
+			? units.filter((u) => u.playerId === gs.turn.currentPlayer)
+			: units.filter((unit) => {
+					const player = gs.turn.currentPlayer;
+					if (unit.playerId === player) return true;
+					const key = `${unit.hex.q},${unit.hex.r}`;
+					return fog.visible[player].has(key) && !unit.isStealthed;
+				})
+	);
+
+	const SQRT3 = Math.sqrt(3);
+	/** Same 140px cap as fleet unit detail hero (`routes/client/fleet/[id]/+page.svelte`); scales down with zoom. */
+	const skinSize = $derived(
+		Math.min(
+			140,
+			Math.max(
+				48,
+				Math.round(Math.min(SQRT3 * hexRadius * scaleX, 2 * hexRadius * scaleY) * 0.82)
+			)
+		)
 	);
 
 	// ---------------------------------------------------------------------------
@@ -55,6 +67,7 @@
 		{@const { x: svgX, y: svgY } = hexToScreen(unit.hex.q, unit.hex.r, hexRadius)}
 		<UnitRenderer
 			{unit}
+			skinSize={skinSize + (gs.ui.selectedUnit === unit.id ? Math.round(skinSize * 0.08) : 0)}
 			centerX={toDomX(svgX)}
 			centerY={toDomY(svgY)}
 		/>

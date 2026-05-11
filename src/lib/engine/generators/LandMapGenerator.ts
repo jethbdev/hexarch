@@ -9,9 +9,8 @@
  *   • 10 % storm
  * No current tiles appear on land maps.
  *
- * Control points are placed at columns 1 and 8 on the centre row (row 4),
- * owned by player 0 (blue) and player 1 (red) respectively.  Deployment zones
- * (columns 0–2 for blue, 7–9 for red) are guaranteed to be open terrain.
+ * Control points are chosen during setup. Deployment bands are guaranteed
+ * open / placeable terrain.
  * Generation is deterministic when a seed is provided.
  */
 
@@ -20,8 +19,6 @@ import {
   GRID_COLS,
   GRID_ROWS,
   HEX_RADIUS,
-  BLUE_CONTROL_POINT_COL,
-  RED_CONTROL_POINT_COL,
   BLUE_START_COLUMNS,
   RED_START_COLUMNS,
 } from '../state/constants';
@@ -83,12 +80,6 @@ function isDeploymentColumn(col: number): boolean {
   return BLUE_START_COLUMNS.includes(col) || RED_START_COLUMNS.includes(col);
 }
 
-/** True if the offset position is a control-point location. */
-function isControlPointPosition(col: number, row: number): boolean {
-  const centerRow = Math.floor(GRID_ROWS / 2);
-  return (col === BLUE_CONTROL_POINT_COL || col === RED_CONTROL_POINT_COL) && row === centerRow;
-}
-
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
@@ -102,7 +93,6 @@ function isControlPointPosition(col: number, row: number): boolean {
  */
 export function generateLandMap(seed?: number): MapState {
   const rng = mulberry32((seed ?? Date.now()) | 0);
-  const centerRow = Math.floor(GRID_ROWS / 2);
   const tiles = new Map<string, HexTile>();
 
   // -----------------------------------------------------------------------
@@ -112,12 +102,10 @@ export function generateLandMap(seed?: number): MapState {
     for (let col = 0; col < GRID_COLS; col++) {
       const hex: HexCoord = offsetToAxial(col, row);
       const key = hexKey(hex);
-      const isCp = isControlPointPosition(col, row);
       const isDeploy = isDeploymentColumn(col);
 
       let terrain: TerrainType;
-      if (isCp || isDeploy) {
-        // Control points and deployment zones are always open
+      if (isDeploy) {
         terrain = 'open';
       } else {
         terrain = pickTerrain(rng, LAND_WEIGHTS);
@@ -127,29 +115,13 @@ export function generateLandMap(seed?: number): MapState {
         q: hex.q,
         r: hex.r,
         terrain,
-        isControlPoint: isCp,
+        isControlPoint: false,
       });
     }
   }
 
   // -----------------------------------------------------------------------
-  // 2. Assign control-point ownership
-  // -----------------------------------------------------------------------
-  const blueCp = offsetToAxial(BLUE_CONTROL_POINT_COL, centerRow);
-  const redCp = offsetToAxial(RED_CONTROL_POINT_COL, centerRow);
-
-  const blueTile = tiles.get(hexKey(blueCp));
-  if (blueTile) {
-    tiles.set(hexKey(blueCp), { ...blueTile, controlPointOwner: 0 });
-  }
-
-  const redTile = tiles.get(hexKey(redCp));
-  if (redTile) {
-    tiles.set(hexKey(redCp), { ...redTile, controlPointOwner: 1 });
-  }
-
-  // -----------------------------------------------------------------------
-  // 3. Guarantee every deployment zone hex is placeable
+  // 2. Guarantee every deployment zone hex is placeable
   // -----------------------------------------------------------------------
   for (let row = 0; row < GRID_ROWS; row++) {
     for (const col of [...BLUE_START_COLUMNS, ...RED_START_COLUMNS]) {

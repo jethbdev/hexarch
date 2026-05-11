@@ -1,6 +1,7 @@
 <script lang="ts">
 	import favicon from '$lib/assets/favicon.svg';
 	import '../app.css';
+	import '$lib/skins/registerBeninBronzePack';
 
 	interface Props { children?: import('svelte').Snippet; }
 	let { children }: Props = $props();

@@ -8,7 +8,7 @@
     { key: 'showFog',    label: 'FOG' },
     { key: 'showPaths',  label: 'PATHS' },
     { key: 'showVision', label: 'VISION' },
-    { key: 'showCenter', label: 'CENTER' },
+    { key: 'showCenter', label: 'MID ZONE' },
   ] as const;
 </script>
 

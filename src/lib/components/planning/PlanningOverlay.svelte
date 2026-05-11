@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { getState } from '$lib/engine/state/gameState.svelte';
-	import { dispatch } from '$lib/engine/core/CommandDispatcher';
+	import { startBattle } from '$lib/engine/core/GameLoop';
 	import UnitTray from './UnitTray.svelte';
 	import PlanningTimer from './PlanningTimer.svelte';
 	import Button from '$lib/components/primitives/Button.svelte';
-	import { handlePlanningComplete } from './planningUtils';
+	import { completeSetupToBattle } from './planningUtils';
 
 	const gs = getState();
 
@@ -14,22 +14,22 @@
 	const factionColor = $derived(currentPlayer === 0 ? 'var(--primary)' : 'var(--red)');
 
 	function handleTimerExpire() {
-		handlePlanningComplete();
+		completeSetupToBattle();
 	}
 
-	function handleDonePlanning() {
-		handlePlanningComplete();
+	function handleDoneSetup() {
+		completeSetupToBattle();
 	}
 
-	function handleSkipPlanning() {
-		dispatch({ type: 'FORCE_PHASE', phase: 'battle' });
+	function handleSkipSetup() {
+		startBattle();
 	}
 </script>
 
 <div class="planning-overlay">
 	<div class="planning-header">
 		<div class="header-left">
-			<span class="phase-label">PLANNING PHASE</span>
+			<span class="phase-label">SETUP PHASE</span>
 			<span class="phase-sub">
 				<span class="faction-tag" style:color={factionColor}>{faction}</span>
 				— Deploy your fleet
@@ -43,9 +43,9 @@
 	<UnitTray playerId={currentPlayer} mapType={gs.map.type} />
 
 	<div class="planning-actions">
-		<Button variant="primary" onclick={handleDonePlanning}>DONE DEPLOYING</Button>
+		<Button variant="primary" onclick={handleDoneSetup}>DONE DEPLOYING</Button>
 		{#if isDebug}
-			<Button variant="ghost" onclick={handleSkipPlanning}>SKIP (DEBUG)</Button>
+			<Button variant="ghost" onclick={handleSkipSetup}>SKIP (DEBUG)</Button>
 		{/if}
 	</div>
 </div>
@@ -53,13 +53,10 @@
 <style>
 	.planning-overlay {
 		flex-shrink: 0;
-		border-top: 1px solid var(--border-dim);
-		background: linear-gradient(0deg, rgba(59, 130, 246, 0.04), transparent);
-		box-shadow:
-			0 -2px 4px rgba(0, 0, 0, 0.3),
-			0 0 0 1px rgba(0, 0, 0, 0.4),
-			inset 0 -1px 0 rgba(255, 255, 255, 0.01);
-		padding: 10px 14px 12px;
+		border-top: none;
+		background: linear-gradient(0deg, rgba(59, 130, 246, 0.03), transparent);
+		box-shadow: inset 0 1px 0 rgba(59, 130, 246, 0.06);
+		padding: 8px 14px 10px;
 		display: flex;
 		flex-direction: column;
 		gap: 8px;

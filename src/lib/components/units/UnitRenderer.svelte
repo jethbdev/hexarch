@@ -5,19 +5,23 @@
 
 	interface Props {
 		unit: UnitState;
+		/** Skin render size in CSS px (map: derived from hex + zoom; cap matches fleet detail hero). */
+		skinSize?: number;
 		/** X pixel coordinate in SVG-space (already scaled to DOM pixels). */
 		centerX: number;
 		/** Y pixel coordinate in SVG-space (already scaled to DOM pixels). */
 		centerY: number;
 	}
 
-	let { unit, centerX, centerY }: Props = $props();
+	let { unit, skinSize = 72, centerX, centerY }: Props = $props();
 
 	const gs = getState();
 
-	const isSelected  = $derived(gs.ui.selectedUnit === unit.id);
+	const isSelected = $derived(gs.ui.selectedUnit === unit.id);
+	/** Setup deploy layer sits under units; wrappers must not steal drag/drop from the SVG hit rect. */
+	const setupPassThrough = $derived(gs.turn.phase === 'setup');
 	const SkinComponent = $derived(resolveSkin(unit.type, unit.faction, unit.skin));
-	const size = $derived(isSelected ? 40 : 32);
+	const size = $derived(skinSize);
 
 	const hpPct = $derived((unit.hp / unit.maxHp) * 100);
 	const hpColor = $derived(
@@ -30,6 +34,7 @@
 <div
 	class="unit-wrapper"
 	class:selected={isSelected}
+	class:setup-pass-through={setupPassThrough}
 	style:left="{centerX}px"
 	style:top="{centerY}px"
 	style:z-index={isSelected ? 10 : 1}
@@ -83,6 +88,11 @@
 
 	.unit-wrapper.selected {
 		filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.7));
+	}
+
+	.unit-wrapper.setup-pass-through {
+		pointer-events: none;
+		cursor: default;
 	}
 
 	.hp-bar {

@@ -1,0 +1,172 @@
+/**
+ * Benin Bronze skin pack — global keyframes for SVG/CSS animations.
+ * Prefixed with `bb-` to avoid collisions with app defaults.
+ */
+@keyframes bb-reveal-flash {
+	0% {
+		opacity: 0;
+	}
+	25% {
+		opacity: 0.85;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+@keyframes bb-shockwave {
+	0% {
+		r: 5px;
+		opacity: 0.9;
+		stroke-width: 3px;
+	}
+	100% {
+		r: 95px;
+		opacity: 0;
+		stroke-width: 0.3px;
+	}
+}
+@keyframes bb-spark-fly {
+	0% {
+		transform: translate(0, 0);
+		opacity: 1;
+	}
+	100% {
+		transform: translate(var(--sx), var(--sy));
+		opacity: 0;
+	}
+}
+@keyframes bb-float-text {
+	0% {
+		opacity: 0;
+		transform: translateY(0);
+	}
+	20% {
+		opacity: 1;
+	}
+	80% {
+		opacity: 0.8;
+	}
+	100% {
+		opacity: 0;
+		transform: translateY(-28px);
+	}
+}
+@keyframes bb-muzzle-flash {
+	0% {
+		opacity: 1;
+		r: 10px;
+	}
+	40% {
+		opacity: 0.6;
+		r: 18px;
+	}
+	100% {
+		opacity: 0;
+		r: 6px;
+	}
+}
+@keyframes bb-shell-smoke {
+	0% {
+		opacity: 0.6;
+		r: 3px;
+	}
+	100% {
+		opacity: 0;
+		r: 9px;
+	}
+}
+@keyframes bb-bronze-ring {
+	0% {
+		r: 6px;
+		opacity: 1;
+	}
+	100% {
+		r: 70px;
+		opacity: 0;
+	}
+}
+@keyframes bb-emp-wave {
+	0% {
+		r: 6px;
+		opacity: 1;
+	}
+	100% {
+		r: 80px;
+		opacity: 0;
+	}
+}
+@keyframes bb-scan-spin {
+	0% {
+		transform: rotate(0deg);
+	}
+	100% {
+		transform: rotate(360deg);
+	}
+}
+@keyframes bb-knotwork-spin {
+	0% {
+		transform: rotate(0deg);
+	}
+	100% {
+		transform: rotate(360deg);
+	}
+}
+@keyframes bb-bell-glow {
+	0%,
+	100% {
+		opacity: 0.4;
+	}
+	50% {
+		opacity: 1;
+	}
+}
+@keyframes bb-bronze-shimmer {
+	0%,
+	100% {
+		opacity: 0.3;
+	}
+	50% {
+		opacity: 0.9;
+	}
+}
+@keyframes bb-cannon-charge {
+	0% {
+		r: 5px;
+		opacity: 1;
+	}
+	50% {
+		r: 16px;
+	}
+	100% {
+		r: 26px;
+		opacity: 0;
+	}
+}
+@keyframes bb-napalm-pool {
+	0% {
+		rx: 4px;
+		ry: 2px;
+		opacity: 0;
+	}
+	50% {
+		rx: 16px;
+		ry: 9px;
+		opacity: 0.85;
+	}
+	100% {
+		rx: 20px;
+		ry: 11px;
+		opacity: 0.6;
+	}
+}
+@keyframes bb-bronze-pulse {
+	0%,
+	100% {
+		opacity: 0.5;
+		r: 4px;
+	}
+	50% {
+		opacity: 1;
+		r: 6px;
+	}
+}

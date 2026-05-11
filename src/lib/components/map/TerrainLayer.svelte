@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { getState } from '$lib/engine/state/gameState.svelte';
 	import { hexToScreen } from '$lib/engine/map/HexMath';
+	import { isInPlayerDeploymentZone } from '$lib/engine/helpers/hexUtils';
 	import type { HexTile, FogState } from '$lib/engine/state/types';
 	import HexTileComponent from './HexTile.svelte';
 
@@ -15,15 +16,33 @@
 
 	const gs = getState();
 
+	// Pull fog/phase into $derived so battle fog updates reliably when `fog` is replaced.
+	const fogCtx = $derived.by(() => {
+		const player = gs.turn.currentPlayer;
+		return {
+			phase: gs.turn.phase,
+			player,
+			visible: gs.fog.visible[player],
+			explored: gs.fog.explored[player]
+		};
+	});
+
 	// ---------------------------------------------------------------------------
 	// Per-tile helpers
 	// ---------------------------------------------------------------------------
 
 	function getFogState(tile: HexTile): FogState {
-		const player = gs.turn.currentPlayer;
+		const { phase, player, visible, explored } = fogCtx;
+		if (phase === 'protocol') {
+			return 'visible';
+		}
+		if (phase === 'setup') {
+			// Full-map terrain legibility: band is full brightness; elsewhere use gray (not black).
+			return isInPlayerDeploymentZone({ q: tile.q, r: tile.r }, player) ? 'visible' : 'gray';
+		}
 		const key = `${tile.q},${tile.r}`;
-		if (gs.fog.visible[player].has(key))  return 'visible';
-		if (gs.fog.explored[player].has(key)) return 'gray';
+		if (visible.has(key)) return 'visible';
+		if (explored.has(key)) return 'gray';
 		return 'black';
 	}
 

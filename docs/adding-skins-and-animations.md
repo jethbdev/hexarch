@@ -2,6 +2,8 @@
 
 This guide explains how to add a **visual skin pack** (Svelte unit sprites) and optionally a matching **animation pack** (ability / attack / defend / reaction effects). The two systems use the **same pack id string** (e.g. `'default'`, `'emberclaw'`) so a unit’s `skin` field drives both.
 
+For a **copy-paste agent task brief** (inventory HTML → ally/enemy components → registration → animations → preview), see [`agent-prompt-add-skin-pack.md`](./agent-prompt-add-skin-pack.md).
+
 ---
 
 ## Concepts
@@ -138,6 +140,18 @@ When adding a Hangar / detail UI for equipped skins, pass the same pack id as `s
 - [ ] Register at app or pack load time.
 - [ ] Set `UnitState.skin` (or preview `skinKey`) to that id.
 - [ ] Optionally update fleet list / `UNIT_SKIN_MAP` usage to resolve via `resolveSkin` with equipped pack.
+
+---
+
+## Example in this repo: `benin_bronze`
+
+The optional **Benin Bronze** line is registered for you from `benin-bronze.html` (repo root):
+
+- **Pack id:** `benin_bronze` (set `UnitState.skin` or preview `skinKey` to this string).
+- **Registration:** `src/lib/skins/registerBeninBronzePack.ts` (imported from `src/routes/+layout.svelte`).
+- **Sprites:** `src/lib/skins/benin_bronze/` — control point, destroyer, flame tank, recon (ally + enemy). Inline SVGs use the same **ally-glow** / **enemy-glow** filter chain as the reference HTML (`#2266ff` / `#ff3322` flood).
+- **Animations:** `src/lib/animations/providers/benin_bronze/` — **destroyer**, **flame_tank**, and **recon** have full tab sets ported; other unit types still use the **default** animation providers until you add more entries to `beninBronzeAnimationProviders`.
+- **Global CSS:** `beninBronze.css` — `bb-*` keyframes (e.g. `bb-bell-glow`, `bb-knotwork-spin`) used by both skins and destroyer effects.
 
 ---
 

@@ -19,7 +19,8 @@ export interface HexCoord {
 // Enums / Unions
 // ---------------------------------------------------------------------------
 
-export type GamePhase = 'protocol' | 'setup' | 'planning' | 'battle' | 'end';
+/** Match flow: protocol pick → deploy / map prep → combat → end screen. */
+export type GamePhase = 'protocol' | 'setup' | 'battle' | 'end';
 
 export type MatchType = 'sea' | 'land';
 
@@ -290,7 +291,8 @@ export type GameCommand =
 	| { type: 'SWITCH_PLAYER'; playerId: number }
 	| { type: 'REROLL_MAP' }
 	| { type: 'SET_MAP_TYPE'; mapType: MatchType }
-	| { type: 'DEPLOY_UNIT'; unitType: UnitType; hex: HexCoord; playerId: number };
+	| { type: 'DEPLOY_UNIT'; unitType: UnitType; hex: HexCoord; playerId: number }
+	| { type: 'DEPLOY_CONTROL_POINT'; hex: HexCoord; playerId: number };
 
 // ---------------------------------------------------------------------------
 // Event Bus Types

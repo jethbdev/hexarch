@@ -1,18 +1,32 @@
 <script lang="ts">
 	import { getState } from '$lib/engine/state/gameState.svelte';
 	import { hexToScreen, hexCorners } from '$lib/engine/map/HexMath';
+	import { isInPlayerDeploymentZone } from '$lib/engine/helpers/hexUtils';
+	import { computeMapViewBox, applyMapCamera } from './mapView';
 	import type { TerrainType, HexTile, FogState } from '$lib/engine/state/types';
 
 	const gs = getState();
 
+	const fogCtx = $derived.by(() => {
+		const player = gs.turn.currentPlayer;
+		return {
+			phase: gs.turn.phase,
+			player,
+			visible: gs.fog.visible[player],
+			explored: gs.fog.explored[player]
+		};
+	});
+
 	const tiles = $derived([...gs.map.tiles.values()]);
 	const visibleUnits = $derived(
-		gs.units.filter((unit) => {
-			const player = gs.turn.currentPlayer;
-			if (unit.playerId === player) return true;
-			const key = `${unit.hex.q},${unit.hex.r}`;
-			return gs.fog.visible[player].has(key) && !unit.isStealthed;
-		})
+		gs.turn.phase === 'setup'
+			? gs.units.filter((u) => u.playerId === gs.turn.currentPlayer)
+			: gs.units.filter((unit) => {
+					const player = gs.turn.currentPlayer;
+					if (unit.playerId === player) return true;
+					const key = `${unit.hex.q},${unit.hex.r}`;
+					return gs.fog.visible[player].has(key) && !unit.isStealthed;
+				})
 	);
 
 	const TERRAIN_FILL: Record<TerrainType, string> = {
@@ -43,10 +57,16 @@
 	}
 
 	function getFogState(tile: HexTile): FogState {
-		const player = gs.turn.currentPlayer;
+		const { phase, player, visible, explored } = fogCtx;
+		if (phase === 'protocol') {
+			return 'visible';
+		}
+		if (phase === 'setup') {
+			return isInPlayerDeploymentZone({ q: tile.q, r: tile.r }, player) ? 'visible' : 'gray';
+		}
 		const key = `${tile.q},${tile.r}`;
-		if (gs.fog.visible[player].has(key)) return 'visible';
-		if (gs.fog.explored[player].has(key)) return 'gray';
+		if (visible.has(key)) return 'visible';
+		if (explored.has(key)) return 'gray';
 		return 'black';
 	}
 
@@ -78,7 +98,18 @@
 
 	const viewBox = $derived(`${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`);
 
-	// Filter tiles by terrain for environment overlays (matching EffectsLayer)
+	/** Main-map visible rect in minimap coordinates (matches hex scaling). */
+	const mainViewMini = $derived.by(() => {
+		const base = computeMapViewBox(gs.map.cols, gs.map.rows, gs.map.hexRadius);
+		const vis = applyMapCamera(base, gs.camera);
+		return {
+			rx: vis.vx * mScale + padding,
+			ry: vis.vy * mScale + padding,
+			rw: vis.vw * mScale,
+			rh: vis.vh * mScale
+		};
+	});
+
 	const stormTiles = $derived(tiles.filter((t) => t.terrain === 'storm'));
 	const currentTiles = $derived(tiles.filter((t) => t.terrain === 'current'));
 	const islandTiles = $derived(tiles.filter((t) => t.terrain === 'island'));
@@ -134,7 +165,7 @@
 				stroke={tileStroke}
 				stroke-width="0.5"
 			/>
-			{#if tile.isControlPoint}
+			{#if tile.isControlPoint && (gs.turn.phase !== 'setup' || tile.controlPointOwner === gs.turn.currentPlayer)}
 				<polygon
 					points={cornersStr(mx, my, miniHexR - 2)}
 					fill="none"
@@ -268,6 +299,22 @@
 				filter={`drop-shadow(0 0 1.5px ${unit.faction === 'blue' ? '#3b82f6' : '#ff3355'})`}
 			/>
 		{/each}
+
+		<!-- Main-map viewport (pan / zoom) -->
+		{#if mainViewMini.rw > 2 && mainViewMini.rh > 2}
+			<rect
+				class="minimap-viewport"
+				x={mainViewMini.rx}
+				y={mainViewMini.ry}
+				width={mainViewMini.rw}
+				height={mainViewMini.rh}
+				rx="1"
+				fill="none"
+				stroke="rgba(96,165,250,0.95)"
+				stroke-width="1.1"
+				pointer-events="none"
+			/>
+		{/if}
 	</svg>
 </div>
 
@@ -298,5 +345,9 @@
 		display: block;
 		width: 100%;
 		height: auto;
+	}
+
+	.minimap-viewport {
+		filter: drop-shadow(0 0 3px rgba(59, 130, 246, 0.45));
 	}
 </style>

@@ -1,8 +1,19 @@
 <script lang="ts">
 	import { getState } from '$lib/engine/state/gameState.svelte';
 	import ActionCard from '$lib/components/ui/ActionCard.svelte';
+	import PlanningOverlay from '$lib/components/planning/PlanningOverlay.svelte';
 
 	const gs = getState();
+
+	const selectedUnitData = $derived(
+		gs.ui.selectedUnit ? (gs.units.find((u) => u.id === gs.ui.selectedUnit) ?? null) : null
+	);
+
+	const showCombatActions = $derived(
+		gs.turn.phase === 'battle' &&
+			selectedUnitData !== null &&
+			selectedUnitData.playerId === gs.turn.currentPlayer
+	);
 
 	const terrainLegend = [
 		{ name: 'OPEN SEA', color: 'rgba(10,32,64,0.8)', stroke: 'rgba(59,130,246,0.2)' },
@@ -33,26 +44,6 @@
 	];
 
 	let selectedAction = $state('move');
-
-	const showDebug = $derived(gs.debug.enabled);
-
-	const terrainToggles = [
-		{ id: 'toggleShips', label: 'Ships' },
-		{ id: 'toggleIsland', label: 'Island' },
-		{ id: 'toggleFog', label: 'Fog' },
-		{ id: 'toggleStorm', label: 'Storm' },
-		{ id: 'toggleCurrent', label: 'Current' },
-		{ id: 'toggleControl', label: 'Control' }
-	];
-
-	let toggleStates = $state<Record<string, boolean>>({
-		toggleShips: true,
-		toggleIsland: true,
-		toggleFog: true,
-		toggleStorm: true,
-		toggleCurrent: true,
-		toggleControl: true
-	});
 </script>
 
 <div class="bottom-bar">
@@ -66,47 +57,33 @@
 		{/each}
 	</div>
 
-	<div class="actions-area">
-		<div class="actions-header">
-			<div class="actions-label">◈ Combat Actions</div>
-			{#if showDebug}
-				<div class="debug-row">
-					<button class="dbg-btn">Sea</button>
-					<button class="dbg-btn">Land</button>
-					<button class="dbg-btn">P1</button>
-					<button class="dbg-btn">P2</button>
-					<button class="dbg-btn">Random</button>
-				</div>
-			{/if}
-		</div>
+	{#if gs.turn.phase === 'setup'}
+		<PlanningOverlay />
+	{/if}
 
-		{#if showDebug}
-			<div class="toggle-row">
-				{#each terrainToggles as tog (tog.id)}
-					<label class="tog">
-						<input type="checkbox" bind:checked={toggleStates[tog.id]} />
-						{tog.label}
-					</label>
+	{#if showCombatActions}
+		<div class="actions-area">
+			<div class="actions-header">
+				<div class="actions-label">◈ Combat Actions</div>
+			</div>
+
+			<div class="action-cards">
+				{#each actions as action (action.id)}
+					<ActionCard
+						id={action.id}
+						name={action.name}
+						cost={action.cost}
+						desc={action.desc}
+						color={action.color}
+						selected={selectedAction === action.id}
+						onclick={() => {
+							selectedAction = action.id;
+						}}
+					/>
 				{/each}
 			</div>
-		{/if}
-
-		<div class="action-cards">
-			{#each actions as action (action.id)}
-				<ActionCard
-					id={action.id}
-					name={action.name}
-					cost={action.cost}
-					desc={action.desc}
-					color={action.color}
-					selected={selectedAction === action.id}
-					onclick={() => {
-						selectedAction = action.id;
-					}}
-				/>
-			{/each}
 		</div>
-	</div>
+	{/if}
 </div>
 
 <style>
@@ -166,55 +143,6 @@
 		letter-spacing: 0.18em;
 		color: var(--text-muted);
 		text-transform: uppercase;
-	}
-
-	.debug-row {
-		display: flex;
-		gap: 5px;
-		flex-wrap: wrap;
-	}
-	.dbg-btn {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		padding: 3px 8px;
-		border: 1px solid rgba(59, 130, 246, 0.15);
-		background: rgba(59, 130, 246, 0.04);
-		color: var(--text-muted);
-		border-radius: 2px;
-		cursor: pointer;
-		transition: all 0.12s;
-	}
-	.dbg-btn:hover {
-		border-color: rgba(59, 130, 246, 0.35);
-		color: var(--primary);
-	}
-
-	.toggle-row {
-		display: flex;
-		gap: 6px;
-		flex-wrap: wrap;
-		margin-top: 6px;
-		margin-bottom: 8px;
-	}
-	.tog {
-		display: inline-flex;
-		align-items: center;
-		gap: 5px;
-		font-family: var(--font-mono);
-		font-size: 9px;
-		color: var(--text-muted);
-		border: 1px solid rgba(59, 130, 246, 0.12);
-		border-radius: 2px;
-		padding: 3px 7px;
-		background: rgba(59, 130, 246, 0.03);
-		cursor: pointer;
-		letter-spacing: 0.06em;
-	}
-	.tog input {
-		accent-color: var(--primary);
-		margin: 0;
 	}
 
 	.action-cards {

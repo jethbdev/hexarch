@@ -23,7 +23,9 @@ import {
 	GRID_COLS,
 	GRID_ROWS,
 	TERRAIN_BLOCKS_MOVEMENT,
-	TERRAIN_BLOCKS_VISION
+	TERRAIN_BLOCKS_VISION,
+	BLUE_START_COLUMNS,
+	RED_START_COLUMNS
 } from '../state/constants';
 
 // Re-export HexMath functions not imported locally, so consumers can
@@ -344,9 +346,9 @@ export function mirrorHexes(hexes: HexCoord[], cols: number = GRID_COLS): HexCoo
 // Zone Helpers
 // ---------------------------------------------------------------------------
 
-/** Column ranges for deployment zones. */
-export const BLUE_DEPLOYMENT_COLS = [0, 1, 2];
-export const RED_DEPLOYMENT_COLS = [GRID_COLS - 3, GRID_COLS - 2, GRID_COLS - 1];
+/** Column ranges for deployment zones (same as {@link BLUE_START_COLUMNS} / {@link RED_START_COLUMNS}). */
+export const BLUE_DEPLOYMENT_COLS = BLUE_START_COLUMNS;
+export const RED_DEPLOYMENT_COLS = RED_START_COLUMNS;
 
 /** Check if a hex is in the blue deployment zone (left side). */
 export function isBlueDeploymentZone(hex: HexCoord): boolean {
@@ -370,6 +372,15 @@ export function deploymentHexes(playerId: number, rows: number = GRID_ROWS): Hex
 		}
 	}
 	return result;
+}
+
+/** Deployment band used for setup / `DEPLOY_UNIT` (offset columns from {@link axialToOffset}). */
+export function isInPlayerDeploymentZone(hex: HexCoord, playerId: number): boolean {
+	if (!isInBounds(hex)) return false;
+	const { col, row } = axialToOffset(hex.q, hex.r);
+	if (row < 0 || row >= GRID_ROWS) return false;
+	const zoneCols = playerId === 0 ? BLUE_START_COLUMNS : RED_START_COLUMNS;
+	return zoneCols.includes(col);
 }
 
 // ---------------------------------------------------------------------------

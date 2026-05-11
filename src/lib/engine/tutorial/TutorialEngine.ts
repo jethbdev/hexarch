@@ -20,7 +20,7 @@ const tutorialScript: TutorialStep[] = [
   {
     id: 'select-destroyer',
     message: 'Click your Destroyer to select it.',
-    allowedActions: ['DEPLOY_UNIT'],
+    allowedActions: ['DEPLOY_UNIT', 'DEPLOY_CONTROL_POINT'],
     waitFor: 'unit:selected',
   },
   {

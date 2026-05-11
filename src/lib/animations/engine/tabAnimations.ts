@@ -211,6 +211,9 @@ export function animAttackTab(ctx: AnimationContext): void {
  * Generic DEFEND tab animation:
  *   shield aura materializes → enemy fires → shield absorbs hit (no full
  *   explosion) → "REDUCED!" / "DMG ↓" float → Overwatch hint.
+ *
+ * Shield geometry stays visible until the incoming projectile **impact**
+ * callback runs, then fades out (no fixed early removal).
  */
 export function animDefendTab(ctx: AnimationContext): void {
 	const { svg, unit, target } = ctx;
@@ -249,7 +252,6 @@ export function animDefendTab(ctx: AnimationContext): void {
 			if (t < 1) requestAnimationFrame(shieldIn);
 		};
 		requestAnimationFrame(shieldIn);
-		setTimeout(() => shieldRing.remove(), 2400);
 
 		const shieldPoly = el(
 			'polygon',
@@ -267,7 +269,17 @@ export function animDefendTab(ctx: AnimationContext): void {
 		after(40, () => {
 			shieldPoly.style.opacity = '1';
 		});
-		setTimeout(() => shieldPoly.remove(), 2600);
+
+		const dismissShields = () => {
+			shieldRing.style.transition = 'opacity 0.35s ease-out';
+			shieldPoly.style.transition = 'opacity 0.35s ease-out';
+			shieldRing.style.opacity = '0';
+			shieldPoly.style.opacity = '0';
+			setTimeout(() => {
+				shieldRing.remove();
+				shieldPoly.remove();
+			}, 400);
+		};
 
 		// 1 AP — DEFEND label
 		after(150, () => {
@@ -323,6 +335,7 @@ export function animDefendTab(ctx: AnimationContext): void {
 				after(160, () => {
 					shieldPoly.style.opacity = '1';
 				});
+				after(420, dismissShields);
 			};
 
 			if (sea) {
@@ -356,6 +369,95 @@ export function animDefendTab(ctx: AnimationContext): void {
 // ─── REACTION TAB ────────────────────────────────────────────────────────────
 
 /**
+ * Earliest delay (ms) for reaction **shots** after {@link runReactionEnemyApproachGlide}:
+ * glide is scheduled at 250ms with a ~550ms CSS transition on `enemyEl`.
+ * Matches `animReactionTab`’s “enemy entered range” phase (`after(830, …)`).
+ */
+export const REACTION_ENEMY_GLIDE_DONE_MS = 830;
+
+/**
+ * When the fleet preview (or battle) hosts the enemy token at the reaction
+ * endpoint, offset it to the approach start hex and glide it into range — same
+ * timing as {@link animReactionTab}. Custom skin `reaction` overrides should
+ * call this first so the enemy does not pop in at the final hex.
+ *
+ * @returns The `<g>` that represents the enemy (for shake / follow-up), or null.
+ */
+export function runReactionEnemyApproachGlide(ctx: AnimationContext): SVGGElement | null {
+	const { svg, unit, target } = ctx;
+	if (!target) return null;
+
+	const range = ctx.unitMeta?.range ?? 1;
+	const hr = ctx.hexRadius ?? 30;
+	const ux = unit.x;
+	const uy = unit.y;
+	const clip = ctx.previewHexClip;
+	const allyH = ctx.allyHex ?? screenToHex(ux, uy, hr);
+	const enemyH = ctx.enemyHex ?? screenToHex(target.x, target.y, hr);
+	let startX: number;
+	let startY: number;
+	if (clip) {
+		const startHex = reactionApproachStartHex(allyH, enemyH, range, hr, clip);
+		const sp = hexToScreen(startHex.q, startHex.r, hr);
+		startX = sp.x;
+		startY = sp.y;
+	} else {
+		const dx = target.x - ux;
+		const dy = target.y - uy;
+		const len = Math.hypot(dx, dy) || 1;
+		startX = target.x + (dx / len) * 80;
+		startY = target.y + (dy / len) * 80;
+	}
+
+	const externallyPlaced = !!ctx.enemyEl;
+	const enemyG = ctx.enemyEl ?? placeEnemyToken(svg, startX, startY, 'E');
+
+	if (enemyG) {
+		enemyG.style.transition = 'none';
+		if (externallyPlaced) {
+			enemyG.style.transform = `translate(${startX - target.x}px, ${startY - target.y}px)`;
+		} else {
+			enemyG.style.transform = 'translate(0px, 0px)';
+		}
+	}
+
+	after(250, () => {
+		if (enemyG) {
+			requestAnimationFrame(() => {
+				enemyG.style.transition = 'transform 0.55s cubic-bezier(0.4,0,0.8,1)';
+				if (externallyPlaced) {
+					enemyG.style.transform = 'translate(0px, 0px)';
+				} else {
+					enemyG.style.transform = `translate(${target.x - startX}px, ${target.y - startY}px)`;
+				}
+			});
+		}
+		for (let i = 0; i < 3; i++) {
+			after(i * 50, () => {
+				const tr = el(
+					'line',
+					{
+						x1: startX - 10 - i * 12,
+						y1: startY + (i - 1) * 5,
+						x2: startX + 18,
+						y2: startY + (i - 1) * 5,
+						stroke: '#ff3355',
+						'stroke-width': '0.8',
+						'stroke-dasharray': '5 4',
+						opacity: '0'
+					},
+					svg
+				);
+				tr.style.animation = 'speed-trail 0.45s ease-out forwards';
+				setTimeout(() => tr.remove(), 600);
+			});
+		}
+	});
+
+	return enemyG;
+}
+
+/**
  * Generic REACTION tab animation:
  *   range ring → enemy MOVES into range → REACTION! trigger flash → unit
  *   auto-fires (naval missile / arc shell / melee) → impact + damage float
@@ -379,36 +481,7 @@ export function animReactionTab(ctx: AnimationContext): void {
 	const uy = unit.y;
 
 	const clip = ctx.previewHexClip;
-	const allyH = ctx.allyHex ?? screenToHex(ux, uy, hr);
-	const enemyH = ctx.enemyHex ?? screenToHex(target.x, target.y, hr);
-	let startX: number;
-	let startY: number;
-	if (clip) {
-		const startHex = reactionApproachStartHex(allyH, enemyH, range, hr, clip);
-		const sp = hexToScreen(startHex.q, startHex.r, hr);
-		startX = sp.x;
-		startY = sp.y;
-	} else {
-		const dx = target.x - ux;
-		const dy = target.y - uy;
-		const len = Math.hypot(dx, dy) || 1;
-		startX = target.x + (dx / len) * 80;
-		startY = target.y + (dy / len) * 80;
-	}
-
-	// `enemyEl` from the preview is already drawn at `target`; a fresh token is placed at `start`.
-	const externallyPlaced = !!ctx.enemyEl;
-	const enemyG = ctx.enemyEl ?? placeEnemyToken(svg, startX, startY, 'E');
-
-	// Sync transform so the glide runs target←start (externally placed) or start→target (fresh token).
-	if (enemyG) {
-		enemyG.style.transition = 'none';
-		if (externallyPlaced) {
-			enemyG.style.transform = `translate(${startX - target.x}px, ${startY - target.y}px)`;
-		} else {
-			enemyG.style.transform = 'translate(0px, 0px)';
-		}
-	}
+	const enemyG = runReactionEnemyApproachGlide(ctx);
 
 	// Range outline = outer boundary of all in-range hex tiles (clipped on preview grid)
 	after(40, () => {
@@ -457,39 +530,7 @@ export function animReactionTab(ctx: AnimationContext): void {
 		setTimeout(() => rngTxt.remove(), 1300);
 	});
 
-	// 1. Enemy moves INTO range
-	after(250, () => {
-		if (enemyG) {
-			requestAnimationFrame(() => {
-				enemyG.style.transition = 'transform 0.55s cubic-bezier(0.4,0,0.8,1)';
-				if (externallyPlaced) {
-					enemyG.style.transform = 'translate(0px, 0px)';
-				} else {
-					enemyG.style.transform = `translate(${target.x - startX}px, ${target.y - startY}px)`;
-				}
-			});
-		}
-		for (let i = 0; i < 3; i++) {
-			after(i * 50, () => {
-				const tr = el(
-					'line',
-					{
-						x1: startX - 10 - i * 12,
-						y1: startY + (i - 1) * 5,
-						x2: startX + 18,
-						y2: startY + (i - 1) * 5,
-						stroke: '#ff3355',
-						'stroke-width': '0.8',
-						'stroke-dasharray': '5 4',
-						opacity: '0'
-					},
-					svg
-				);
-				tr.style.animation = 'speed-trail 0.45s ease-out forwards';
-				setTimeout(() => tr.remove(), 600);
-			});
-		}
-	});
+	// 1. Enemy glide + speed trails — {@link runReactionEnemyApproachGlide}
 
 	// 2. REACTION! trigger when enemy enters range
 	after(830, () => {

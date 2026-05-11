@@ -2,10 +2,10 @@
 	import { hexToScreen, hexCorners, offsetToAxial } from '$lib/engine/map/HexMath';
 	import type { HexCoord, HexTile, GamePhase } from '$lib/engine/state/types';
 	import {
-		BLUE_START_COLUMNS,
-		RED_START_COLUMNS,
+		GRID_COLS,
 		GRID_ROWS,
-		CENTER_COL
+		BLUE_START_COLUMNS,
+		RED_START_COLUMNS
 	} from '$lib/engine/state/constants';
 
 	interface Props {
@@ -14,9 +14,9 @@
 		attackableHexes: Set<string>;
 		hexRadius: number;
 		tiles?: HexTile[];
+		showCenter?: boolean;
 		phase?: GamePhase;
 		currentPlayer?: number;
-		showCenter?: boolean;
 	}
 
 	let {
@@ -25,9 +25,9 @@
 		attackableHexes,
 		hexRadius,
 		tiles = [],
+		showCenter = false,
 		phase = 'battle',
-		currentPlayer = 0,
-		showCenter = false
+		currentPlayer = 0
 	}: Props = $props();
 
 	// ---------------------------------------------------------------------------
@@ -49,46 +49,36 @@
 	// Control point tiles from the passed tile list
 	// ---------------------------------------------------------------------------
 
-	const controlPoints = $derived(tiles.filter((t) => t.isControlPoint));
-
-	// ---------------------------------------------------------------------------
-	// Setup-phase deployment zone highlight
-	// ---------------------------------------------------------------------------
-
-	const deployZoneHexes = $derived.by(() => {
-		if (phase !== 'setup') return [];
-		const cols = currentPlayer === 0 ? BLUE_START_COLUMNS : RED_START_COLUMNS;
-		const result: HexCoord[] = [];
-		for (const col of cols) {
-			for (let row = 0; row < GRID_ROWS; row++) {
-				result.push(offsetToAxial(col, row));
-			}
-		}
-		return result;
-	});
-
-	const zoneColor = $derived(
-		currentPlayer === 0
-			? { fill: 'rgba(59,130,246,0.06)', stroke: 'rgba(59,130,246,0.2)' }
-			: { fill: 'rgba(255,51,85,0.06)', stroke: 'rgba(255,51,85,0.2)' }
+	const controlPoints = $derived(
+		tiles.filter((t) => {
+			if (!t.isControlPoint) return false;
+			if (phase === 'setup') return t.controlPointOwner === currentPlayer;
+			return true;
+		})
 	);
 
 	// ---------------------------------------------------------------------------
-	// Debug: center-column highlight
+	// Debug: highlight every hex between P1 (blue) and P2 (red) deployment bands
 	// ---------------------------------------------------------------------------
 
-	const centerHexes = $derived.by(() => {
+	const betweenZonesHexes = $derived.by(() => {
 		if (!showCenter) return [];
+		const blue = new Set(BLUE_START_COLUMNS);
+		const red = new Set(RED_START_COLUMNS);
 		const result: HexCoord[] = [];
 		for (let row = 0; row < GRID_ROWS; row++) {
-			result.push(offsetToAxial(CENTER_COL, row));
+			for (let col = 0; col < GRID_COLS; col++) {
+				if (!blue.has(col) && !red.has(col)) {
+					result.push(offsetToAxial(col, row));
+				}
+			}
 		}
 		return result;
 	});
 </script>
 
-<!-- Debug: center-column highlight -->
-{#each centerHexes as hex (`center-${hex.q},${hex.r}`)}
+<!-- Debug: no-man's land between deployment zones -->
+{#each betweenZonesHexes as hex (`center-${hex.q},${hex.r}`)}
 	{@const { x: cx, y: cy } = hexToScreen(hex.q, hex.r, hexRadius)}
 	<polygon
 		points={cornersStr(cx, cy, hexRadius - 1)}
@@ -96,18 +86,6 @@
 		stroke="rgba(255,204,68,0.25)"
 		stroke-width="0.6"
 		stroke-dasharray="3 2"
-		pointer-events="none"
-	/>
-{/each}
-
-<!-- Setup-phase deployment zone highlight -->
-{#each deployZoneHexes as hex (`zone-${hex.q},${hex.r}`)}
-	{@const { x: cx, y: cy } = hexToScreen(hex.q, hex.r, hexRadius)}
-	<polygon
-		points={cornersStr(cx, cy, hexRadius - 1)}
-		fill={zoneColor.fill}
-		stroke={zoneColor.stroke}
-		stroke-width="0.6"
 		pointer-events="none"
 	/>
 {/each}

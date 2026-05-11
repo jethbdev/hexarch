@@ -1,20 +1,21 @@
 /**
  * MapGenerator.ts — Owns procedural map generation.
  *
- * The map starts as a 14×11 rectangle of hex tiles, then gets shaped into an
- * organic playfield by randomly trimming rows from the top/bottom of the
- * outer mid-zone columns. Every trim is mirrored left-to-right so both
- * players face identical terrain.
+ * The map is a full GRID_COLS×GRID_ROWS rectangle of hex tiles (no row trimming / holes).
+ * Terrain is rolled once per mirrored column pair: column `c` and column
+ * `GRID_COLS - 1 - c` always share the same terrain at each row so both
+ * sides stay symmetric.
  *
- * Terrain is assigned according to three horizontal zones:
- *   • base flanks  (deploy columns 0-2 / 11-13) — always open
- *   • mid lanes    (columns 3-4 / 9-10)         — light special terrain
- *   • center band  (columns 5-8)                — heavy choke-point terrain
+ * Horizontal zones (used for terrain weights on the canonical left column
+ * of each mirrored pair):
+ *   • base   — deployment columns (see BLUE_START_COLUMNS / RED_START_COLUMNS)
+ *   • mid    — flank-adjacent columns outside base, toward center
+ *   • center — middle band between the two mid regions
  *
- * Land maps use open plain as base terrain; special tiles are mountains
- * (impassable, represented as 'island') and high terrain (slow, blocks LOS).
- * Sea maps use open water as base terrain; special tiles are islands/mountains
- * ('island'), storm zones ('storm'), and strong currents ('current').
+ * Land: open, high_terrain, island. Sea: flanks/mid are open + island only;
+ * storm and current appear only in the center band.
+ * Impassable terrain (e.g. islands) can appear in deployment bands; setup
+ * UI and deploy commands only allow drops on placeable hexes.
  *
  * All randomness flows from a single string seed hashed into a deterministic
  * mulberry32 PRNG, so the same seed always produces the same map.
@@ -25,13 +26,10 @@ import {
   GRID_COLS,
   GRID_ROWS,
   HEX_RADIUS,
-  BLUE_CONTROL_POINT_COL,
-  RED_CONTROL_POINT_COL,
   BLUE_START_COLUMNS,
   RED_START_COLUMNS,
 } from '../state/constants';
 import { offsetToAxial, hexKey } from './HexMath';
-import { isPlacementAllowed } from './TerrainSystem';
 
 // ---------------------------------------------------------------------------
 // Seeded PRNG
@@ -79,17 +77,15 @@ function resolveSeed(seed?: string | number): number {
 type MapZone = 'base' | 'mid' | 'center';
 
 /**
- * Classify a grid column into a map zone.
+ * Classify a grid column into a map zone (offset column index).
  *
- * For the 14-column grid:
- *   base   → 0,1,2 (blue) and 11,12,13 (red)
- *   mid    → 3,4 (blue flank) and 9,10 (red flank)
- *   center → 5,6,7,8
+ * Uses {@link BLUE_START_COLUMNS} / {@link RED_START_COLUMNS} for base; mid is the
+ * next two columns inward from each flank (when not already base).
  */
 function getZone(col: number): MapZone {
   if (BLUE_START_COLUMNS.includes(col) || RED_START_COLUMNS.includes(col)) return 'base';
-  const leftMidEnd   = Math.max(...BLUE_START_COLUMNS) + 2; // inclusive: col 4
-  const rightMidStart = Math.min(...RED_START_COLUMNS) - 2; // inclusive: col 9
+  const leftMidEnd   = Math.max(...BLUE_START_COLUMNS) + 2;
+  const rightMidStart = Math.min(...RED_START_COLUMNS) - 2;
   if (col <= leftMidEnd || col >= rightMidStart) return 'mid';
   return 'center';
 }
@@ -106,13 +102,15 @@ interface TerrainWeight {
 /**
  * Zone-keyed terrain weights for land maps.
  *
- *   base   — 100 % open (always clear for maneuvering)
+ *   base   — mostly open; mirrored deployment flanks can include hills / mountains
  *   mid    — mostly open with hills and occasional mountains
  *   center — dense mix of hills and impassable mountains (choke points)
  */
 const LAND_WEIGHTS: Record<MapZone, TerrainWeight[]> = {
   base: [
-    { terrain: 'open', threshold: 1.00 },
+    { terrain: 'open',         threshold: 0.72 },
+    { terrain: 'high_terrain', threshold: 0.90 },
+    { terrain: 'island',       threshold: 1.00 },
   ],
   mid: [
     { terrain: 'open',         threshold: 0.65 },
@@ -129,19 +127,18 @@ const LAND_WEIGHTS: Record<MapZone, TerrainWeight[]> = {
 /**
  * Zone-keyed terrain weights for sea maps.
  *
- *   base   — 100 % open water (always clear for maneuvering)
- *   mid    — mostly open with light island/storm/current presence
- *   center — heavy island and storm coverage, strong currents (choke points)
+ *   base   — open water + islands only in deployment flanks (no storm/current)
+ *   mid    — open + islands only; storm/current reserved for the center band
+ *   center — islands, storms, and strong currents (only zone with storm/current)
  */
 const SEA_WEIGHTS: Record<MapZone, TerrainWeight[]> = {
   base: [
-    { terrain: 'open', threshold: 1.00 },
+    { terrain: 'open',    threshold: 0.78 },
+    { terrain: 'island',  threshold: 1.00 },
   ],
   mid: [
-    { terrain: 'open',    threshold: 0.70 },
-    { terrain: 'island',  threshold: 0.80 },
-    { terrain: 'storm',   threshold: 0.88 },
-    { terrain: 'current', threshold: 1.00 },
+    { terrain: 'open',    threshold: 0.72 },
+    { terrain: 'island',  threshold: 1.00 },
   ],
   center: [
     { terrain: 'open',    threshold: 0.45 },
@@ -160,63 +157,6 @@ function pickTerrain(rng: () => number, weights: TerrainWeight[]): TerrainType {
 }
 
 // ---------------------------------------------------------------------------
-// Organic Shape — column-based row trimming, mirrored L-R
-// ---------------------------------------------------------------------------
-
-/**
- * Maximum rows that may be removed from the top *and* bottom of a column.
- *
- * Only the outermost mid-zone columns (immediately adjacent to the base
- * zone) are eligible for trimming. Base and center columns always span
- * the full grid height.
- */
-function colMaxTrim(col: number): number {
-  if (getZone(col) !== 'mid') return 0;
-  const leftEdge  = Math.max(...BLUE_START_COLUMNS) + 1; // first non-base col (col 3)
-  const rightEdge = Math.min(...RED_START_COLUMNS) - 1;  // last non-base col (col 10)
-  const distFromEdge = Math.min(col - leftEdge, rightEdge - col);
-  // Outermost mid columns (distFromEdge === 0) can lose up to 2 rows;
-  // inner mid columns (distFromEdge === 1) can lose up to 1 row.
-  return distFromEdge === 0 ? 2 : 1;
-}
-
-/**
- * Build a per-column row-trim array (mirrored left-to-right).
- * Entry i = how many rows to omit from the top AND bottom of column i.
- */
-function computeColTrims(rng: () => number): number[] {
-  const trims = new Array<number>(GRID_COLS).fill(0);
-  for (let c = 0; c <= Math.floor((GRID_COLS - 1) / 2); c++) {
-    const max = colMaxTrim(c);
-    let trim = 0;
-    if (max >= 2) {
-      const roll = rng();
-      trim = roll < 0.45 ? 0 : roll < 0.75 ? 1 : 2;
-    } else if (max === 1) {
-      trim = rng() < 0.5 ? 0 : 1;
-    }
-    trims[c] = trim;
-    trims[GRID_COLS - 1 - c] = trim; // mirror
-  }
-  return trims;
-}
-
-// ---------------------------------------------------------------------------
-// Helpers — deployment zone & control-point identification
-// ---------------------------------------------------------------------------
-
-/** True if the given offset column belongs to a deployment zone. */
-function isDeploymentColumn(col: number): boolean {
-  return BLUE_START_COLUMNS.includes(col) || RED_START_COLUMNS.includes(col);
-}
-
-/** True if the offset position is a control-point location. */
-function isControlPointPosition(col: number, row: number): boolean {
-  const centerRow = Math.floor(GRID_ROWS / 2);
-  return (col === BLUE_CONTROL_POINT_COL || col === RED_CONTROL_POINT_COL) && row === centerRow;
-}
-
-// ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
 
@@ -231,66 +171,33 @@ function isControlPointPosition(col: number, row: number): boolean {
 export function generateMap(type: MatchType, seed?: string | number): MapState {
   const rng = mulberry32(resolveSeed(seed));
   const weights = type === 'sea' ? SEA_WEIGHTS : LAND_WEIGHTS;
-  const centerRow = Math.floor(GRID_ROWS / 2);
-
-  // -----------------------------------------------------------------------
-  // 1. Compute organic shape (column-based row trimming, mirrored L-R)
-  // -----------------------------------------------------------------------
-  const colTrims = computeColTrims(rng);
 
   const tiles = new Map<string, HexTile>();
 
   // -----------------------------------------------------------------------
-  // 2. Generate terrain for every hex in the organic playfield
+  // 1. Full rectangle: one RNG roll per mirrored column pair (same row)
   // -----------------------------------------------------------------------
   for (let row = 0; row < GRID_ROWS; row++) {
     for (let col = 0; col < GRID_COLS; col++) {
-      const trim = colTrims[col];
-      if (row < trim || row > GRID_ROWS - 1 - trim) continue; // trimmed edge tile
+      const mirrorCol = GRID_COLS - 1 - col;
+      if (col > mirrorCol) continue;
 
-      const hex: HexCoord = offsetToAxial(col, row);
-      const key = hexKey(hex);
-      const isCp     = isControlPointPosition(col, row);
-      const isDeploy = isDeploymentColumn(col);
-
-      let terrain: TerrainType;
-      if (isCp || isDeploy) {
-        terrain = 'open';
-      } else {
-        terrain = pickTerrain(rng, weights[getZone(col)]);
-      }
-
-      tiles.set(key, {
-        q: hex.q,
-        r: hex.r,
+      const terrain = pickTerrain(rng, weights[getZone(col)]);
+      const hexLeft: HexCoord = offsetToAxial(col, row);
+      tiles.set(hexKey(hexLeft), {
+        q: hexLeft.q,
+        r: hexLeft.r,
         terrain,
-        isControlPoint: isCp,
+        isControlPoint: false,
       });
-    }
-  }
-
-  // -----------------------------------------------------------------------
-  // 3. Assign control-point ownership
-  // -----------------------------------------------------------------------
-  const blueCp = offsetToAxial(BLUE_CONTROL_POINT_COL, centerRow);
-  const redCp  = offsetToAxial(RED_CONTROL_POINT_COL,  centerRow);
-
-  const blueTile = tiles.get(hexKey(blueCp));
-  if (blueTile) tiles.set(hexKey(blueCp), { ...blueTile, controlPointOwner: 0 });
-
-  const redTile = tiles.get(hexKey(redCp));
-  if (redTile)  tiles.set(hexKey(redCp),  { ...redTile,  controlPointOwner: 1 });
-
-  // -----------------------------------------------------------------------
-  // 4. Final pass — ensure every deployment-zone hex is placeable
-  // -----------------------------------------------------------------------
-  for (let row = 0; row < GRID_ROWS; row++) {
-    for (const col of [...BLUE_START_COLUMNS, ...RED_START_COLUMNS]) {
-      const hex = offsetToAxial(col, row);
-      const key = hexKey(hex);
-      const tile = tiles.get(key);
-      if (tile && !isPlacementAllowed(tile.terrain)) {
-        tiles.set(key, { ...tile, terrain: 'open' });
+      if (mirrorCol !== col) {
+        const hexRight: HexCoord = offsetToAxial(mirrorCol, row);
+        tiles.set(hexKey(hexRight), {
+          q: hexRight.q,
+          r: hexRight.r,
+          terrain,
+          isControlPoint: false,
+        });
       }
     }
   }
@@ -309,25 +216,18 @@ export function generateMap(type: MatchType, seed?: string | number): MapState {
  * Useful for tests and simulations that don't need procedural terrain.
  */
 export function createEmptyMap(type: MatchType): MapState {
-  const centerRow = Math.floor(GRID_ROWS / 2);
   const tiles = new Map<string, HexTile>();
 
   for (let row = 0; row < GRID_ROWS; row++) {
     for (let col = 0; col < GRID_COLS; col++) {
       const hex = offsetToAxial(col, row);
       const key = hexKey(hex);
-      const isCp = isControlPointPosition(col, row);
-
       const tile: HexTile = {
         q: hex.q,
         r: hex.r,
         terrain: 'open',
-        isControlPoint: isCp,
+        isControlPoint: false,
       };
-
-      if (isCp) {
-        tile.controlPointOwner = col === BLUE_CONTROL_POINT_COL ? 0 : 1;
-      }
 
       tiles.set(key, tile);
     }

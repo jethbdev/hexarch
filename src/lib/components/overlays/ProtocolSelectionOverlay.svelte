@@ -189,7 +189,7 @@
 	}
 
 	.overlay-panel {
-		width: min(960px, 100%);
+		width: min(1180px, 100%);
 		display: flex;
 		flex-direction: column;
 		gap: 0;
@@ -289,11 +289,11 @@
 		text-transform: uppercase;
 	}
 
-	/* Protocol card grid */
+	/* Protocol card grid — 5 per row on typical viewports */
 	.protocol-grid {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 12px;
+		grid-template-columns: repeat(5, 1fr);
+		gap: 10px;
 		padding: 0;
 		align-items: start;
 	}
@@ -570,15 +570,22 @@
 		text-transform: uppercase;
 	}
 
-	/* Responsive */
-	@media (max-width: 1000px) {
+	/* Responsive — fall back when viewport cannot fit five cards */
+	@media (max-width: 1080px) {
 		.protocol-grid {
-			grid-template-columns: repeat(3, 1fr);
+			grid-template-columns: repeat(4, 1fr);
 			gap: 10px;
 		}
 	}
 
-	@media (max-width: 700px) {
+	@media (max-width: 860px) {
+		.protocol-grid {
+			grid-template-columns: repeat(3, 1fr);
+			gap: 9px;
+		}
+	}
+
+	@media (max-width: 620px) {
 		.protocol-grid {
 			grid-template-columns: repeat(2, 1fr);
 			gap: 8px;

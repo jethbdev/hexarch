@@ -63,10 +63,6 @@ export function startSetup(): boolean {
 export function startBattle(): void {
 	setState((s) => {
 		s.turn.phase = 'battle';
-	});
-
-	// Compute initial fog of war for both players
-	setState((s) => {
 		s.fog = updateFogOfWar(s);
 	});
 

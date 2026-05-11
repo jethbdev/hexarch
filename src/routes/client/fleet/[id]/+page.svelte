@@ -6,26 +6,45 @@
 	import { UNIT_SKIN_MAP } from '$lib/data/unit-skins';
 	import AbilityPreviewPanel from '$lib/components/fleet/AbilityPreviewPanel.svelte';
 	import { slugToUnitType } from '$lib/components/fleet/PreviewAnimationController';
+	import { resolveSkin, hasSkin } from '$lib/skins/registry/SkinRegistry';
 
 	let { data }: { data: any } = $props();
 	const unit = $derived(data?.unit);
-	const skinComponent = $derived(unit ? UNIT_SKIN_MAP[unit.slug] : undefined);
 
-	/** Browse variants here; only `default` is live until Hangar equipping ships. */
-	type SkinSlide = { id: string; label: string; detail: string; locked: boolean };
+	type SkinSlide = { id: string; label: string; detail: string };
+
+	const cat = $derived((unit?.category ?? 'SEA').toLowerCase());
+	const chipColor = $derived(
+		cat === 'land' ? 'green' : cat === 'amphibious' ? 'orange' : 'default'
+	);
+
+	const catLabel = $derived(cat.toUpperCase());
+
+	const ability = $derived(unit?.ability);
+
+	const unitType = $derived(unit?.slug ? slugToUnitType(unit.slug) : undefined);
+
 	const skinSlides = $derived.by((): SkinSlide[] => {
-		if (!unit) return [];
-		return [
-			{ id: 'default', label: 'Standard livery', detail: 'Equipped in fleet', locked: false },
-			{ id: 'hangar', label: 'Hangar chroma', detail: 'Unlock & craft in Hangar', locked: true },
-			{ id: 'events', label: 'Event / ranked', detail: 'Season drops & milestones', locked: true }
+		if (!unitType) {
+			return [{ id: 'default', label: 'Standard', detail: 'Fleet livery' }];
+		}
+		const slides: SkinSlide[] = [
+			{ id: 'default', label: 'Standard', detail: 'Fleet livery' }
 		];
+		if (hasSkin(unitType, 'blue', 'benin_bronze')) {
+			slides.push({
+				id: 'benin_bronze',
+				label: 'Benin Bronze',
+				detail: 'Amber bronze line — knotwork & cast motifs'
+			});
+		}
+		return slides;
 	});
 
 	let skinCarouselIndex = $state(0);
 
 	$effect(() => {
-		void unit?.slug;
+		void unit?.id;
 		skinCarouselIndex = 0;
 	});
 
@@ -35,9 +54,13 @@
 	});
 
 	const currentSkinSlide = $derived(skinSlides[skinCarouselIndex] ?? skinSlides[0]);
-	const previewSkinKey = $derived(
-		currentSkinSlide && !currentSkinSlide.locked ? currentSkinSlide.id : 'default'
-	);
+	const selectedSkinPack = $derived(currentSkinSlide?.id ?? 'default');
+
+	const displaySkinComponent = $derived.by(() => {
+		if (!unit) return undefined;
+		if (unitType) return resolveSkin(unitType, 'blue', selectedSkinPack);
+		return UNIT_SKIN_MAP[unit.slug];
+	});
 
 	function prevSkinSlide() {
 		const n = skinSlides.length;
@@ -50,27 +73,6 @@
 		if (n < 2) return;
 		skinCarouselIndex = (skinCarouselIndex + 1) % n;
 	}
-
-	function onSkinCarouselKeydown(e: KeyboardEvent) {
-		if (e.key === 'ArrowLeft') {
-			e.preventDefault();
-			prevSkinSlide();
-		} else if (e.key === 'ArrowRight') {
-			e.preventDefault();
-			nextSkinSlide();
-		}
-	}
-
-	const cat = $derived((unit?.category ?? 'SEA').toLowerCase());
-	const chipColor = $derived(
-		cat === 'land' ? 'green' : cat === 'amphibious' ? 'orange' : 'default'
-	);
-
-	const catLabel = $derived(cat.toUpperCase());
-
-	const ability = $derived(unit?.ability);
-
-	const unitType = $derived(unit?.slug ? slugToUnitType(unit.slug) : undefined);
 
 	// Defer preview panel until after hydration — `$effect` can flip too early and mismatch SSR HTML.
 	let mounted = $state(false);
@@ -95,68 +97,40 @@
 						class:sea={cat === 'sea'}
 						class:land={cat === 'land'}
 						class:amphibious={cat === 'amphibious'}
-						class:locked={currentSkinSlide?.locked}
 					>
-						{#if currentSkinSlide?.locked}
-							<div class="ud-skin-locked" aria-hidden="true">
-								<span class="ud-skin-locked-mark">◆</span>
-								<span class="ud-skin-locked-title">{currentSkinSlide.label}</span>
-								<span class="ud-skin-locked-sub">{currentSkinSlide.detail}</span>
-							</div>
-						{:else if skinComponent}
-							{@const SkinComp = skinComponent}
+						{#if displaySkinComponent}
+							{@const SkinComp = displaySkinComponent}
 							<SkinComp size={140} />
+						{:else}
+							<div class="ud-skin-fallback" aria-hidden="true">—</div>
 						{/if}
 					</div>
-					<div
-						class="ud-skin-carousel"
-						role="region"
-						aria-roledescription="carousel"
-						aria-label="Unit skin variants"
-						tabindex="0"
-						onkeydown={onSkinCarouselKeydown}
-					>
-						<span class="ud-skin-carousel-label">Skins</span>
-						<div class="ud-skin-carousel-row">
-							<button
-								type="button"
-								class="ud-skin-carousel-btn"
-								onclick={prevSkinSlide}
-								disabled={skinSlides.length < 2}
-								aria-label="Previous skin variant"
-							>
-								‹
-							</button>
-							<div class="ud-skin-carousel-meta" aria-live="polite">
-								<span class="ud-skin-carousel-title">{currentSkinSlide?.label ?? ''}</span>
-								<span class="ud-skin-carousel-idx"
-									>{skinSlides.length ? skinCarouselIndex + 1 : 0} / {skinSlides.length}</span
-								>
-							</div>
-							<button
-								type="button"
-								class="ud-skin-carousel-btn"
-								onclick={nextSkinSlide}
-								disabled={skinSlides.length < 2}
-								aria-label="Next skin variant"
-							>
-								›
-							</button>
+					<div class="ud-skin-livery" aria-label="Unit livery">
+						<div class="ud-skin-livery-head">
+							<span class="ud-skin-livery-label">Livery</span>
+							{#if skinSlides.length > 1}
+								<div class="ud-skin-livery-nav">
+									<button
+										type="button"
+										class="ud-skin-livery-btn"
+										onclick={prevSkinSlide}
+										aria-label="Previous livery variant"
+									>
+										‹
+									</button>
+									<button
+										type="button"
+										class="ud-skin-livery-btn"
+										onclick={nextSkinSlide}
+										aria-label="Next livery variant"
+									>
+										›
+									</button>
+								</div>
+							{/if}
 						</div>
-						<p class="ud-skin-carousel-detail">{currentSkinSlide?.detail ?? ''}</p>
-						<div class="ud-skin-carousel-dots" role="tablist" aria-label="Skin slides">
-							{#each skinSlides as s, i (s.id)}
-								<button
-									type="button"
-									role="tab"
-									class="ud-skin-dot"
-									class:active={i === skinCarouselIndex}
-									aria-selected={i === skinCarouselIndex}
-									aria-label="Show {s.label}"
-									onclick={() => (skinCarouselIndex = i)}
-								></button>
-							{/each}
-						</div>
+						<span class="ud-skin-livery-val">{currentSkinSlide?.label ?? ''}</span>
+						<p class="ud-skin-livery-detail">{currentSkinSlide?.detail ?? ''}</p>
 					</div>
 					<div class="ud-skin-label">
 						<span class="ud-name">{unit.name}</span>
@@ -250,7 +224,7 @@
 
 			<section class="ud-preview-host" aria-label="Ability preview">
 				{#if mounted && unitType}
-					<AbilityPreviewPanel {unitType} skinKey={previewSkinKey} />
+					<AbilityPreviewPanel {unitType} skinKey={selectedSkinPack} />
 				{:else}
 					<div class="ud-preview-box">
 						<span class="ud-preview-label">LOADING PREVIEW…</span>
@@ -382,169 +356,75 @@
 		overflow: hidden;
 	}
 
-	.ud-skin-container.locked {
-		background: linear-gradient(145deg, rgba(0, 0, 0, 0.45), rgba(59, 130, 246, 0.04));
-	}
-
-	.ud-skin-locked {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 4px;
-		padding: 10px;
-		text-align: center;
-		z-index: 1;
-	}
-
-	.ud-skin-locked-mark {
-		font-size: 22px;
-		line-height: 1;
-		color: rgba(148, 163, 184, 0.45);
-		text-shadow: 0 0 12px rgba(59, 130, 246, 0.25);
-	}
-
-	.ud-skin-locked-title {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		font-weight: 600;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--text-muted);
-	}
-
-	.ud-skin-locked-sub {
-		font-size: 9px;
-		line-height: 1.35;
+	.ud-skin-fallback {
+		font-size: 28px;
 		color: var(--text-dim);
-		max-width: 11em;
+		opacity: 0.35;
 	}
 
-	.ud-skin-carousel {
+	.ud-skin-livery {
 		display: flex;
 		flex-direction: column;
-		gap: 5px;
-		padding: 6px 4px 4px;
+		gap: 4px;
+		padding: 6px 6px 6px;
 		border-radius: 3px;
 		border: 1px solid rgba(59, 130, 246, 0.1);
 		background: rgba(0, 0, 0, 0.18);
-		outline: none;
 	}
 
-	.ud-skin-carousel:focus-visible {
-		box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.45);
+	.ud-skin-livery-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
 	}
 
-	.ud-skin-carousel-label {
+	.ud-skin-livery-nav {
+		display: flex;
+		gap: 4px;
+	}
+
+	.ud-skin-livery-btn {
+		flex: 0 0 24px;
+		height: 22px;
+		padding: 0;
+		border-radius: 2px;
+		border: 1px solid var(--border-dim);
+		background: rgba(0, 0, 0, 0.35);
+		color: var(--primary-light);
+		font-size: 14px;
+		line-height: 1;
+		cursor: pointer;
+	}
+
+	.ud-skin-livery-btn:hover {
+		background: rgba(59, 130, 246, 0.12);
+		border-color: rgba(59, 130, 246, 0.35);
+	}
+
+	.ud-skin-livery-label {
 		font-family: var(--font-mono);
 		font-size: 8px;
 		font-weight: 600;
 		letter-spacing: 0.18em;
 		text-transform: uppercase;
 		color: var(--text-dim);
-		padding: 0 2px;
 	}
 
-	.ud-skin-carousel-row {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		min-height: 28px;
-	}
-
-	.ud-skin-carousel-btn {
-		flex: 0 0 28px;
-		height: 28px;
-		padding: 0;
-		border-radius: 3px;
-		border: 1px solid var(--border-dim);
-		background: rgba(0, 0, 0, 0.35);
-		color: var(--primary-light);
-		font-size: 18px;
-		line-height: 1;
-		cursor: pointer;
-		transition:
-			background 0.15s ease,
-			border-color 0.15s ease;
-	}
-
-	.ud-skin-carousel-btn:hover:not(:disabled) {
-		background: rgba(59, 130, 246, 0.12);
-		border-color: rgba(59, 130, 246, 0.35);
-	}
-
-	.ud-skin-carousel-btn:disabled {
-		opacity: 0.35;
-		cursor: not-allowed;
-	}
-
-	.ud-skin-carousel-meta {
-		flex: 1;
-		min-width: 0;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 2px;
-		text-align: center;
-	}
-
-	.ud-skin-carousel-title {
+	.ud-skin-livery-val {
 		font-family: var(--font-mono);
 		font-size: 9px;
 		font-weight: 600;
-		letter-spacing: 0.06em;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--text);
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		width: 100%;
 	}
 
-	.ud-skin-carousel-idx {
-		font-family: var(--font-mono);
-		font-size: 8px;
-		color: var(--text-dim);
-		letter-spacing: 0.12em;
-	}
-
-	.ud-skin-carousel-detail {
+	.ud-skin-livery-detail {
 		margin: 0;
-		font-size: 9px;
+		font-size: 8px;
 		line-height: 1.35;
 		color: var(--text-dim);
-		padding: 0 2px;
-		min-height: 2.6em;
-	}
-
-	.ud-skin-carousel-dots {
-		display: flex;
-		justify-content: center;
-		gap: 5px;
-		padding-top: 2px;
-	}
-
-	.ud-skin-dot {
-		width: 6px;
-		height: 6px;
-		padding: 0;
-		border-radius: 50%;
-		border: 1px solid rgba(148, 163, 184, 0.35);
-		background: rgba(0, 0, 0, 0.4);
-		cursor: pointer;
-		transition:
-			background 0.15s ease,
-			transform 0.15s ease;
-	}
-
-	.ud-skin-dot:hover {
-		border-color: rgba(59, 130, 246, 0.5);
-	}
-
-	.ud-skin-dot.active {
-		background: rgba(59, 130, 246, 0.85);
-		border-color: rgba(96, 165, 250, 0.9);
-		transform: scale(1.15);
 	}
 
 	.ud-skin-container::before {

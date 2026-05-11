@@ -21,6 +21,7 @@ import type {
 import { MAX_UNITS_PER_PLAYER, MATCH_UNIT_TYPES } from '../state/constants';
 import { getState, setState } from '../state/gameState.svelte';
 import { gameEventBus } from './EventBus';
+import { startBattle } from './GameLoop';
 import { executeMoveCommand } from '../commands/MoveCommand';
 import { executeAttackCommand } from '../commands/AttackCommand';
 import { executeAbilityCommand } from '../commands/AbilityCommand';
@@ -34,6 +35,7 @@ import { selectProtocol } from '../systems/ProtocolSystem';
 import { updateFogOfWar } from '../map/FogOfWar';
 import { isPlacementAllowed, getOccupyingUnit } from '../map/TerrainSystem';
 import { hexKey } from '../map/HexMath';
+import { isInPlayerDeploymentZone } from '../helpers/hexUtils';
 
 // ---------------------------------------------------------------------------
 // Fog of War Update Helper
@@ -71,6 +73,8 @@ export function dispatch(command: GameCommand): CommandResult {
 			return dispatchEndTurn();
 		case 'DEPLOY_UNIT':
 			return dispatchDeployUnit(command.unitType, command.hex, command.playerId);
+		case 'DEPLOY_CONTROL_POINT':
+			return dispatchDeployControlPoint(command.hex, command.playerId);
 		case 'SET_MAP_TYPE':
 			return dispatchSetMapType(command.mapType);
 		case 'REROLL_MAP':
@@ -194,14 +198,14 @@ export function dispatchDeployUnit(
 ): CommandResult {
 	const state = getState();
 
-	// Validate: must be in setup or planning phase
-	if (state.turn.phase !== 'setup' && state.turn.phase !== 'planning') {
+	// Validate: must be in setup phase
+	if (state.turn.phase !== 'setup') {
 		const command: GameCommand = { type: 'DEPLOY_UNIT', unitType, hex, playerId };
 		gameEventBus.emit('command:rejected', {
 			command,
-			reason: 'Units can only be deployed during setup or planning phase'
+			reason: 'Units can only be deployed during setup phase'
 		});
-		return { success: false, reason: 'Units can only be deployed during setup or planning phase' };
+		return { success: false, reason: 'Units can only be deployed during setup phase' };
 	}
 
 	// Validate: player ID must be valid
@@ -209,17 +213,6 @@ export function dispatchDeployUnit(
 		const command: GameCommand = { type: 'DEPLOY_UNIT', unitType, hex, playerId };
 		gameEventBus.emit('command:rejected', { command, reason: 'Invalid player ID' });
 		return { success: false, reason: 'Invalid player ID' };
-	}
-
-	// Validate: player hasn't exceeded max units
-	const playerUnits = state.units.filter((u) => u.playerId === playerId && u.hp > 0);
-	if (playerUnits.length >= MAX_UNITS_PER_PLAYER) {
-		const command: GameCommand = { type: 'DEPLOY_UNIT', unitType, hex, playerId };
-		gameEventBus.emit('command:rejected', {
-			command,
-			reason: `Player ${playerId} already has ${MAX_UNITS_PER_PLAYER} units`
-		});
-		return { success: false, reason: `Maximum ${MAX_UNITS_PER_PLAYER} units per player` };
 	}
 
 	// Validate: unit type is valid for the match type
@@ -233,6 +226,10 @@ export function dispatchDeployUnit(
 		return { success: false, reason: `Unit type ${unitType} is not valid for this match type` };
 	}
 
+	const existingOfType = state.units.find(
+		(u) => u.playerId === playerId && u.type === unitType && u.hp > 0
+	);
+
 	// Validate: hex is in bounds
 	const tile = state.map.tiles.get(hexKey(hex));
 	if (!tile) {
@@ -241,11 +238,56 @@ export function dispatchDeployUnit(
 		return { success: false, reason: 'Hex is out of bounds' };
 	}
 
+	if (!isInPlayerDeploymentZone(hex, playerId)) {
+		const command: GameCommand = { type: 'DEPLOY_UNIT', unitType, hex, playerId };
+		gameEventBus.emit('command:rejected', {
+			command,
+			reason: 'Unit must stay inside your deployment zone during setup'
+		});
+		return { success: false, reason: 'Unit must stay inside your deployment zone during setup' };
+	}
+
 	// Validate: terrain allows placement
 	if (!isPlacementAllowed(tile.terrain)) {
 		const command: GameCommand = { type: 'DEPLOY_UNIT', unitType, hex, playerId };
 		gameEventBus.emit('command:rejected', { command, reason: 'Cannot deploy on this terrain' });
 		return { success: false, reason: 'Cannot deploy on this terrain' };
+	}
+
+	if (existingOfType) {
+		if (existingOfType.hex.q === hex.q && existingOfType.hex.r === hex.r) {
+			return { success: true };
+		}
+		const occupant = getOccupyingUnit(state.units, hex);
+		if (occupant && occupant.id !== existingOfType.id) {
+			const command: GameCommand = { type: 'DEPLOY_UNIT', unitType, hex, playerId };
+			gameEventBus.emit('command:rejected', { command, reason: 'Hex is already occupied' });
+			return { success: false, reason: 'Hex is already occupied' };
+		}
+		if (tile.isControlPoint) {
+			const command: GameCommand = { type: 'DEPLOY_UNIT', unitType, hex, playerId };
+			gameEventBus.emit('command:rejected', { command, reason: 'Cannot deploy on a control point hex' });
+			return { success: false, reason: 'Cannot deploy on a control point hex' };
+		}
+
+		const uid = existingOfType.id;
+		setState((s) => {
+			s.units = s.units.map((u) =>
+				u.id === uid ? { ...u, hex: { q: hex.q, r: hex.r } } : u
+			);
+		});
+		return { success: true };
+	}
+
+	// Validate: player hasn't exceeded max units (new placement only)
+	const playerUnits = state.units.filter((u) => u.playerId === playerId && u.hp > 0);
+	if (playerUnits.length >= MAX_UNITS_PER_PLAYER) {
+		const command: GameCommand = { type: 'DEPLOY_UNIT', unitType, hex, playerId };
+		gameEventBus.emit('command:rejected', {
+			command,
+			reason: `Player ${playerId} already has ${MAX_UNITS_PER_PLAYER} units`
+		});
+		return { success: false, reason: `Maximum ${MAX_UNITS_PER_PLAYER} units per player` };
 	}
 
 	// Validate: hex is not occupied
@@ -256,6 +298,12 @@ export function dispatchDeployUnit(
 		return { success: false, reason: 'Hex is already occupied' };
 	}
 
+	if (tile.isControlPoint) {
+		const command: GameCommand = { type: 'DEPLOY_UNIT', unitType, hex, playerId };
+		gameEventBus.emit('command:rejected', { command, reason: 'Cannot deploy on a control point hex' });
+		return { success: false, reason: 'Cannot deploy on a control point hex' };
+	}
+
 	// Create and deploy the unit
 	const faction = state.players[playerId].faction;
 	const newUnit = createUnit(unitType, playerId, faction, hex);
@@ -264,11 +312,7 @@ export function dispatchDeployUnit(
 		s.units.push(newUnit);
 	});
 
-	// Emit unit:deployed event
-	gameEventBus.emit('unit:deployed', { unitId: newUnit.id, hex, playerId });
-
-	// Update fog of war to account for the new unit's vision
-	refreshFogOfWar();
+	// Fog is initialized when battle starts; updating here made tiles “pop” as vision expanded.
 
 	return { success: true };
 }
@@ -291,7 +335,10 @@ export function dispatchSetMapType(mapType: MatchType): CommandResult {
 	const newMap = generateMap(mapType);
 	setState((s) => {
 		s.map = newMap;
-		s.units = []; // Clear units — hexes may no longer exist
+		s.units = [];
+		for (const p of s.players) {
+			p.controlPointHex = null;
+		}
 	});
 
 	return { success: true };
@@ -315,7 +362,92 @@ export function dispatchRerollMap(): CommandResult {
 	const newMap = generateMap(state.map.type);
 	setState((s) => {
 		s.map = newMap;
-		s.units = []; // Clear units — hexes may no longer exist
+		s.units = [];
+		for (const p of s.players) {
+			p.controlPointHex = null;
+		}
+	});
+
+	return { success: true };
+}
+
+// ---------------------------------------------------------------------------
+// Setup: control point (player-placed during deployment)
+// ---------------------------------------------------------------------------
+
+function dispatchDeployControlPoint(hex: HexCoord, playerId: number): CommandResult {
+	const state = getState();
+
+	if (state.turn.phase !== 'setup') {
+		const command: GameCommand = { type: 'DEPLOY_CONTROL_POINT', hex, playerId };
+		gameEventBus.emit('command:rejected', {
+			command,
+			reason: 'Control points can only be placed during setup'
+		});
+		return { success: false, reason: 'Control points can only be placed during setup' };
+	}
+
+	if (playerId < 0 || playerId >= state.players.length) {
+		return { success: false, reason: 'Invalid player ID' };
+	}
+
+	const priorCp = state.players[playerId].controlPointHex;
+
+	if (priorCp !== null && priorCp.q === hex.q && priorCp.r === hex.r) {
+		return { success: true };
+	}
+
+	if (!isInPlayerDeploymentZone(hex, playerId)) {
+		const command: GameCommand = { type: 'DEPLOY_CONTROL_POINT', hex, playerId };
+		gameEventBus.emit('command:rejected', { command, reason: 'Control point must be in your deployment zone' });
+		return { success: false, reason: 'Control point must be in your deployment zone' };
+	}
+
+	const key = hexKey(hex);
+	const tile = state.map.tiles.get(key);
+	if (!tile) {
+		return { success: false, reason: 'Hex is out of bounds' };
+	}
+	if (tile.isControlPoint) {
+		const command: GameCommand = { type: 'DEPLOY_CONTROL_POINT', hex, playerId };
+		gameEventBus.emit('command:rejected', { command, reason: 'This hex already has a control point' });
+		return { success: false, reason: 'This hex already has a control point' };
+	}
+	if (!isPlacementAllowed(tile.terrain)) {
+		const command: GameCommand = { type: 'DEPLOY_CONTROL_POINT', hex, playerId };
+		gameEventBus.emit('command:rejected', { command, reason: 'Cannot place on this terrain' });
+		return { success: false, reason: 'Cannot place on this terrain' };
+	}
+
+	if (getOccupyingUnit(state.units, hex)) {
+		const command: GameCommand = { type: 'DEPLOY_CONTROL_POINT', hex, playerId };
+		gameEventBus.emit('command:rejected', { command, reason: 'Hex is occupied by a unit' });
+		return { success: false, reason: 'Hex is occupied by a unit' };
+	}
+
+	setState((s) => {
+		const newTiles = new Map(s.map.tiles);
+		if (priorCp !== null) {
+			const oldKey = hexKey(priorCp);
+			const oldTile = newTiles.get(oldKey);
+			if (oldTile) {
+				newTiles.set(oldKey, {
+					...oldTile,
+					isControlPoint: false,
+					controlPointOwner: undefined,
+					captureProgress: 0
+				});
+			}
+		}
+		const t = newTiles.get(key)!;
+		newTiles.set(key, {
+			...t,
+			isControlPoint: true,
+			controlPointOwner: playerId,
+			captureProgress: 0
+		});
+		s.map = { ...s.map, tiles: newTiles };
+		s.players[playerId].controlPointHex = hex;
 	});
 
 	return { success: true };
@@ -338,6 +470,10 @@ export function dispatchDebug(command: GameCommand): CommandResult {
 	switch (command.type) {
 		case 'FORCE_PHASE': {
 			const phase = command.phase;
+			if (phase === 'battle') {
+				startBattle();
+				return { success: true };
+			}
 			setState((s) => {
 				s.turn.phase = phase;
 			});

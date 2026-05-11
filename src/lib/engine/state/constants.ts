@@ -13,13 +13,13 @@ import type { MatchType, ProtocolId, TerrainType, UnitType } from './types';
 // ---------------------------------------------------------------------------
 
 /** Number of hex columns (flat-top orientation). */
-export const GRID_COLS = 14;
+export const GRID_COLS = 20;
 
 /** Number of hex rows. */
-export const GRID_ROWS = 11;
+export const GRID_ROWS = 14;
 
-/** Hex radius in pixels (matches the HTML prototype). */
-export const HEX_RADIUS = 28;
+/** Hex radius in pixels (map scale; larger = bigger battlefield on screen). */
+export const HEX_RADIUS = 40;
 
 /** Horizontal distance between hex centers in flat-top layout. */
 export const HEX_WIDTH = Math.sqrt(3) * HEX_RADIUS;
@@ -338,19 +338,19 @@ export const MATCH_UNIT_TYPES: Record<MatchType, UnitType[]> = {
 // ---------------------------------------------------------------------------
 
 /** Blue player (player 0) starts on left columns. */
-export const BLUE_START_COLUMNS = [0, 1, 2, 3];
+export const BLUE_START_COLUMNS = [0, 1, 2, 3, 4];
 
 /** Red player (player 1) starts on right columns. */
-export const RED_START_COLUMNS = [10, 11, 12, 13];
+export const RED_START_COLUMNS = [15, 16, 17, 18, 19];
 
 /** Column index for blue control point. */
 export const BLUE_CONTROL_POINT_COL = 1;
 
 /** Column index for red control point. */
-export const RED_CONTROL_POINT_COL = 12;
+export const RED_CONTROL_POINT_COL = 18;
 
-/** Center column (for neutral control point if desired). */
-export const CENTER_COL = 7;
+/** Center column for UI overlays (`floor(GRID_COLS / 2)` when the grid is even width). */
+export const CENTER_COL = 10;
 
 // ---------------------------------------------------------------------------
 // UUID Prefixes (for debugging)

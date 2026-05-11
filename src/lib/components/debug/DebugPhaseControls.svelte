@@ -2,10 +2,10 @@
 	import { dispatch } from '$lib/engine/core/CommandDispatcher';
 	import type { GamePhase } from '$lib/engine/state/types';
 	import { getState } from '$lib/engine/state/gameState.svelte';
-	import { handlePlanningComplete } from '$lib/components/planning/planningUtils';
+	import { completeSetupToBattle } from '$lib/components/planning/planningUtils';
 
 	const state = getState();
-	const phases: GamePhase[] = ['protocol', 'setup', 'planning', 'battle', 'end'];
+	const phases: GamePhase[] = ['protocol', 'setup', 'battle', 'end'];
 
 	function forcePhase(phase: GamePhase) {
 		dispatch({ type: 'FORCE_PHASE', phase });
@@ -16,7 +16,7 @@
 		dispatch({ type: 'FORCE_PHASE', phase: next });
 	}
 	function autoPlaceAll() {
-		handlePlanningComplete();
+		completeSetupToBattle();
 	}
 </script>
 

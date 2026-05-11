@@ -1,14 +1,15 @@
 /**
- * planningUtils.ts — Shared planning phase utilities.
+ * planningUtils.ts — Setup-phase deployment helpers (fleet tray, zones, timers).
  *
  * Owns deployment zone definitions, unit pools per map type,
- * auto-placement logic, and the handlePlanningComplete function
- * used by both the timer expiry and the "DONE" button.
+ * auto-placement logic, and {@link completeSetupToBattle} for the
+ * "DONE" / timer path (setup → battle).
  */
 
 import type { HexCoord, UnitType, MatchType, HexTile } from '$lib/engine/state/types';
 import { getState, setState } from '$lib/engine/state/gameState.svelte';
 import { dispatch } from '$lib/engine/core/CommandDispatcher';
+import { startBattle } from '$lib/engine/core/GameLoop';
 import {
 	BLUE_START_COLUMNS,
 	RED_START_COLUMNS,
@@ -114,12 +115,10 @@ export const PLANNING_TIMER_DEBUG = 999;
 // ---------------------------------------------------------------------------
 
 /**
- * Completes the planning phase for the current player.
- *
- * Auto-places any undeployed units into random valid hexes within
- * the player's deployment zone, then transitions to the battle phase.
+ * Finishes setup deployment: auto-places missing units for the current player,
+ * then forces **battle** phase.
  */
-export function handlePlanningComplete(): void {
+export function completeSetupToBattle(): void {
 	const state = getState();
 	const playerId = state.turn.currentPlayer;
 
@@ -130,11 +129,11 @@ export function handlePlanningComplete(): void {
 
 	const allTypes = getUnitPool(state.map.type);
 	const undeployedTypes = allTypes.filter((t) => !deployedTypes.has(t));
+	const zoneHexes = getDeployZoneHexes(playerId);
 
 	if (undeployedTypes.length > 0) {
 		// Find empty hexes in player's deployment zone
 		const occupiedHexKeys = new Set(state.units.map((u) => `${u.hex.q},${u.hex.r}`));
-		const zoneHexes = getDeployZoneHexes(playerId);
 		const validHexes = zoneHexes.filter((hex) => {
 			const key = `${hex.q},${hex.r}`;
 			if (occupiedHexKeys.has(key)) return false;
@@ -163,6 +162,24 @@ export function handlePlanningComplete(): void {
 		});
 	}
 
-	// Advance to battle phase
-	dispatch({ type: 'FORCE_PHASE', phase: 'battle' });
+	// Auto-place control point if still unset
+	const afterUnits = getState();
+	if (afterUnits.players[playerId].controlPointHex === null) {
+		const occupiedHexKeys = new Set(afterUnits.units.map((u) => `${u.hex.q},${u.hex.r}`));
+		const cpCandidates = zoneHexes.filter((hex) => {
+			const key = `${hex.q},${hex.r}`;
+			if (occupiedHexKeys.has(key)) return false;
+			const tile = afterUnits.map.tiles.get(key);
+			if (!tile || tile.terrain === 'island' || tile.terrain === 'storm' || tile.isControlPoint)
+				return false;
+			return true;
+		});
+		if (cpCandidates.length > 0) {
+			const h = cpCandidates[Math.floor(Math.random() * cpCandidates.length)];
+			dispatch({ type: 'DEPLOY_CONTROL_POINT', hex: h, playerId });
+		}
+	}
+
+	// Advance to battle phase (initializes fog — not a debug-only command)
+	startBattle();
 }

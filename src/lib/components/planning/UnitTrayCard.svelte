@@ -2,45 +2,79 @@
 	import { resolveSkin } from '$lib/skins/registry/SkinRegistry';
 	import { UNIT_DEFINITIONS } from '$lib/engine/units/UnitDefinitions';
 	import type { UnitType } from '$lib/engine/state/types';
+	import { getState } from '$lib/engine/state/gameState.svelte';
 
 	interface Props {
-		unitType: UnitType;
+		unitType?: UnitType;
+		/** Objective marker — drag to any valid hex in your deployment band. */
+		controlPoint?: boolean;
 		faction: 'blue' | 'red';
 		deployed: boolean;
 		ondragstart: (e: DragEvent) => void;
 	}
 
-	let { unitType, faction, deployed, ondragstart }: Props = $props();
+	let { unitType, controlPoint = false, faction, deployed, ondragstart }: Props = $props();
 
-	const stats = $derived(UNIT_DEFINITIONS[unitType]);
-	const SkinComponent = $derived(resolveSkin(unitType, faction));
+	const gs = getState();
+	const canDragRedeploy = $derived(deployed && gs.turn.phase === 'setup');
+	const draggable = $derived(!deployed || canDragRedeploy);
+
+	const stats = $derived(unitType ? UNIT_DEFINITIONS[unitType] : null);
+	const SkinComponent = $derived(
+		controlPoint ? resolveSkin('control_point', faction) : unitType ? resolveSkin(unitType, faction) : null
+	);
 	let isDragging = $state(false);
 </script>
 
 <div
 	class="tray-card"
 	class:deployed
+	class:redeploy-active={canDragRedeploy}
+	class:cp-card={controlPoint}
 	class:dragging={isDragging}
-	draggable={!deployed}
-	ondragstart={(e) => {
-		if (deployed) return;
-		isDragging = true;
-		ondragstart(e);
-	}}
-	ondragend={() => {
-		isDragging = false;
-	}}
-	role="button"
-	tabindex="0"
-	aria-label="Deploy {unitType}"
+	aria-label={controlPoint ? 'Deploy control point' : `Deploy ${unitType}`}
 >
-	<div class="card-skin">
-		<SkinComponent size={40} />
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div
+		class="card-skin"
+		class:skin-draggable={draggable}
+		class:cp-skin={controlPoint}
+		{draggable}
+		ondragstart={(e) => {
+			if (!draggable) return;
+			isDragging = true;
+			const el = e.currentTarget as HTMLElement;
+			if (e.dataTransfer) {
+				const w = el.offsetWidth;
+				const h = el.offsetHeight;
+				e.dataTransfer.setDragImage(el, Math.floor(w / 2), Math.floor(h / 2));
+				if (controlPoint) {
+					e.dataTransfer.setData('text/plain', 'control_point');
+				} else if (unitType) {
+					e.dataTransfer.setData('text/plain', `unit:${unitType}`);
+				}
+				e.dataTransfer.effectAllowed = 'move';
+			}
+			ondragstart(e);
+		}}
+		ondragend={() => {
+			isDragging = false;
+		}}
+	>
+		{#if SkinComponent}
+			<SkinComponent size={controlPoint ? 44 : 40} />
+		{/if}
 	</div>
-	<div class="card-name">{unitType.replace(/_/g, ' ').toUpperCase()}</div>
+	<div class="card-name">
+		{controlPoint ? 'CTRL PT' : (unitType ?? '').replace(/_/g, ' ').toUpperCase()}
+	</div>
 	<div class="card-stats">
-		<span class="stat-chip">MOV {stats.move}</span>
-		<span class="stat-chip">RNG {stats.range}</span>
+		{#if controlPoint}
+			<span class="stat-chip">PLACE</span>
+		{:else if stats}
+			<span class="stat-chip">MOV {stats.move}</span>
+			<span class="stat-chip">RNG {stats.range}</span>
+		{/if}
 	</div>
 	{#if deployed}
 		<div class="placed-overlay">✓ PLACED</div>
@@ -59,7 +93,7 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 6px 4px;
-		cursor: grab;
+		cursor: default;
 		position: relative;
 		transition:
 			transform 0.12s,
@@ -68,10 +102,26 @@
 		user-select: none;
 		flex-shrink: 0;
 	}
-	.tray-card:hover:not(.deployed) {
+	.tray-card.cp-card:hover:not(.deployed) {
+		border-color: #d4af37;
+		box-shadow: 0 0 12px rgba(212, 175, 55, 0.35);
+	}
+	.tray-card:hover:not(.deployed):not(.cp-card) {
 		border-color: var(--primary);
 		box-shadow: 0 0 12px var(--primary-glow-strong);
 		transform: translateY(-2px);
+	}
+	.card-skin.skin-draggable {
+		cursor: grab;
+		border-radius: 3px;
+	}
+	.card-skin.skin-draggable:active {
+		cursor: grabbing;
+	}
+	.cp-skin {
+		display: flex;
+		align-items: center;
+		justify-content: center;
 	}
 	.tray-card.dragging {
 		transform: scale(1.06);
@@ -80,10 +130,13 @@
 		cursor: grabbing;
 		opacity: 0.85;
 	}
-	.tray-card.deployed {
+	.tray-card.deployed:not(.redeploy-active) {
 		opacity: 0.38;
 		filter: grayscale(0.7);
 		cursor: not-allowed;
+	}
+	.tray-card.deployed.redeploy-active {
+		cursor: default;
 	}
 	.card-skin {
 		width: 40px;
@@ -116,6 +169,7 @@
 		padding: 1px 4px;
 	}
 	.placed-overlay {
+		pointer-events: none;
 		position: absolute;
 		inset: 0;
 		display: flex;

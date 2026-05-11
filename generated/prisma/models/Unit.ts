@@ -27,23 +27,19 @@ export type AggregateUnit = {
 }
 
 export type UnitAvgAggregateOutputType = {
-  atkStat: number | null
-  defStat: number | null
-  spdStat: number | null
+  hpStat: number | null
   movRange: number | null
   atkRange: number | null
   damage: number | null
-  abilityCooldown: number | null
+  vision: number | null
 }
 
 export type UnitSumAggregateOutputType = {
-  atkStat: number | null
-  defStat: number | null
-  spdStat: number | null
+  hpStat: number | null
   movRange: number | null
   atkRange: number | null
   damage: number | null
-  abilityCooldown: number | null
+  vision: number | null
 }
 
 export type UnitMinAggregateOutputType = {
@@ -53,14 +49,11 @@ export type UnitMinAggregateOutputType = {
   role: string | null
   category: $Enums.UnitCategory | null
   icon: string | null
-  atkStat: number | null
-  defStat: number | null
-  spdStat: number | null
+  hpStat: number | null
   movRange: number | null
   atkRange: number | null
   damage: number | null
-  abilityCooldown: number | null
-  abilityName: string | null
+  vision: number | null
   createdAt: Date | null
 }
 
@@ -71,14 +64,11 @@ export type UnitMaxAggregateOutputType = {
   role: string | null
   category: $Enums.UnitCategory | null
   icon: string | null
-  atkStat: number | null
-  defStat: number | null
-  spdStat: number | null
+  hpStat: number | null
   movRange: number | null
   atkRange: number | null
   damage: number | null
-  abilityCooldown: number | null
-  abilityName: string | null
+  vision: number | null
   createdAt: Date | null
 }
 
@@ -89,37 +79,30 @@ export type UnitCountAggregateOutputType = {
   role: number
   category: number
   icon: number
-  atkStat: number
-  defStat: number
-  spdStat: number
+  hpStat: number
   movRange: number
   atkRange: number
   damage: number
-  abilityCooldown: number
-  abilityName: number
+  vision: number
   createdAt: number
   _all: number
 }
 
 
 export type UnitAvgAggregateInputType = {
-  atkStat?: true
-  defStat?: true
-  spdStat?: true
+  hpStat?: true
   movRange?: true
   atkRange?: true
   damage?: true
-  abilityCooldown?: true
+  vision?: true
 }
 
 export type UnitSumAggregateInputType = {
-  atkStat?: true
-  defStat?: true
-  spdStat?: true
+  hpStat?: true
   movRange?: true
   atkRange?: true
   damage?: true
-  abilityCooldown?: true
+  vision?: true
 }
 
 export type UnitMinAggregateInputType = {
@@ -129,14 +112,11 @@ export type UnitMinAggregateInputType = {
   role?: true
   category?: true
   icon?: true
-  atkStat?: true
-  defStat?: true
-  spdStat?: true
+  hpStat?: true
   movRange?: true
   atkRange?: true
   damage?: true
-  abilityCooldown?: true
-  abilityName?: true
+  vision?: true
   createdAt?: true
 }
 
@@ -147,14 +127,11 @@ export type UnitMaxAggregateInputType = {
   role?: true
   category?: true
   icon?: true
-  atkStat?: true
-  defStat?: true
-  spdStat?: true
+  hpStat?: true
   movRange?: true
   atkRange?: true
   damage?: true
-  abilityCooldown?: true
-  abilityName?: true
+  vision?: true
   createdAt?: true
 }
 
@@ -165,14 +142,11 @@ export type UnitCountAggregateInputType = {
   role?: true
   category?: true
   icon?: true
-  atkStat?: true
-  defStat?: true
-  spdStat?: true
+  hpStat?: true
   movRange?: true
   atkRange?: true
   damage?: true
-  abilityCooldown?: true
-  abilityName?: true
+  vision?: true
   createdAt?: true
   _all?: true
 }
@@ -270,14 +244,11 @@ export type UnitGroupByOutputType = {
   role: string
   category: $Enums.UnitCategory
   icon: string
-  atkStat: number
-  defStat: number
-  spdStat: number
+  hpStat: number
   movRange: number
   atkRange: number
   damage: number
-  abilityCooldown: number
-  abilityName: string
+  vision: number
   createdAt: Date
   _count: UnitCountAggregateOutputType | null
   _avg: UnitAvgAggregateOutputType | null
@@ -311,17 +282,15 @@ export type UnitWhereInput = {
   role?: Prisma.StringFilter<"Unit"> | string
   category?: Prisma.EnumUnitCategoryFilter<"Unit"> | $Enums.UnitCategory
   icon?: Prisma.StringFilter<"Unit"> | string
-  atkStat?: Prisma.IntFilter<"Unit"> | number
-  defStat?: Prisma.IntFilter<"Unit"> | number
-  spdStat?: Prisma.IntFilter<"Unit"> | number
+  hpStat?: Prisma.IntFilter<"Unit"> | number
   movRange?: Prisma.IntFilter<"Unit"> | number
   atkRange?: Prisma.IntFilter<"Unit"> | number
   damage?: Prisma.IntFilter<"Unit"> | number
-  abilityCooldown?: Prisma.IntFilter<"Unit"> | number
-  abilityName?: Prisma.StringFilter<"Unit"> | string
+  vision?: Prisma.IntFilter<"Unit"> | number
   createdAt?: Prisma.DateTimeFilter<"Unit"> | Date | string
   skins?: Prisma.SkinListRelationFilter
   equippedBy?: Prisma.EquippedSkinListRelationFilter
+  ability?: Prisma.XOR<Prisma.AbilityNullableScalarRelationFilter, Prisma.AbilityWhereInput> | null
 }
 
 export type UnitOrderByWithRelationInput = {
@@ -331,17 +300,15 @@ export type UnitOrderByWithRelationInput = {
   role?: Prisma.SortOrder
   category?: Prisma.SortOrder
   icon?: Prisma.SortOrder
-  atkStat?: Prisma.SortOrder
-  defStat?: Prisma.SortOrder
-  spdStat?: Prisma.SortOrder
+  hpStat?: Prisma.SortOrder
   movRange?: Prisma.SortOrder
   atkRange?: Prisma.SortOrder
   damage?: Prisma.SortOrder
-  abilityCooldown?: Prisma.SortOrder
-  abilityName?: Prisma.SortOrder
+  vision?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   skins?: Prisma.SkinOrderByRelationAggregateInput
   equippedBy?: Prisma.EquippedSkinOrderByRelationAggregateInput
+  ability?: Prisma.AbilityOrderByWithRelationInput
 }
 
 export type UnitWhereUniqueInput = Prisma.AtLeast<{
@@ -354,17 +321,15 @@ export type UnitWhereUniqueInput = Prisma.AtLeast<{
   role?: Prisma.StringFilter<"Unit"> | string
   category?: Prisma.EnumUnitCategoryFilter<"Unit"> | $Enums.UnitCategory
   icon?: Prisma.StringFilter<"Unit"> | string
-  atkStat?: Prisma.IntFilter<"Unit"> | number
-  defStat?: Prisma.IntFilter<"Unit"> | number
-  spdStat?: Prisma.IntFilter<"Unit"> | number
+  hpStat?: Prisma.IntFilter<"Unit"> | number
   movRange?: Prisma.IntFilter<"Unit"> | number
   atkRange?: Prisma.IntFilter<"Unit"> | number
   damage?: Prisma.IntFilter<"Unit"> | number
-  abilityCooldown?: Prisma.IntFilter<"Unit"> | number
-  abilityName?: Prisma.StringFilter<"Unit"> | string
+  vision?: Prisma.IntFilter<"Unit"> | number
   createdAt?: Prisma.DateTimeFilter<"Unit"> | Date | string
   skins?: Prisma.SkinListRelationFilter
   equippedBy?: Prisma.EquippedSkinListRelationFilter
+  ability?: Prisma.XOR<Prisma.AbilityNullableScalarRelationFilter, Prisma.AbilityWhereInput> | null
 }, "id" | "slug">
 
 export type UnitOrderByWithAggregationInput = {
@@ -374,14 +339,11 @@ export type UnitOrderByWithAggregationInput = {
   role?: Prisma.SortOrder
   category?: Prisma.SortOrder
   icon?: Prisma.SortOrder
-  atkStat?: Prisma.SortOrder
-  defStat?: Prisma.SortOrder
-  spdStat?: Prisma.SortOrder
+  hpStat?: Prisma.SortOrder
   movRange?: Prisma.SortOrder
   atkRange?: Prisma.SortOrder
   damage?: Prisma.SortOrder
-  abilityCooldown?: Prisma.SortOrder
-  abilityName?: Prisma.SortOrder
+  vision?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UnitCountOrderByAggregateInput
   _avg?: Prisma.UnitAvgOrderByAggregateInput
@@ -400,14 +362,11 @@ export type UnitScalarWhereWithAggregatesInput = {
   role?: Prisma.StringWithAggregatesFilter<"Unit"> | string
   category?: Prisma.EnumUnitCategoryWithAggregatesFilter<"Unit"> | $Enums.UnitCategory
   icon?: Prisma.StringWithAggregatesFilter<"Unit"> | string
-  atkStat?: Prisma.IntWithAggregatesFilter<"Unit"> | number
-  defStat?: Prisma.IntWithAggregatesFilter<"Unit"> | number
-  spdStat?: Prisma.IntWithAggregatesFilter<"Unit"> | number
+  hpStat?: Prisma.IntWithAggregatesFilter<"Unit"> | number
   movRange?: Prisma.IntWithAggregatesFilter<"Unit"> | number
   atkRange?: Prisma.IntWithAggregatesFilter<"Unit"> | number
   damage?: Prisma.IntWithAggregatesFilter<"Unit"> | number
-  abilityCooldown?: Prisma.IntWithAggregatesFilter<"Unit"> | number
-  abilityName?: Prisma.StringWithAggregatesFilter<"Unit"> | string
+  vision?: Prisma.IntWithAggregatesFilter<"Unit"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Unit"> | Date | string
 }
 
@@ -418,17 +377,15 @@ export type UnitCreateInput = {
   role: string
   category: $Enums.UnitCategory
   icon: string
-  atkStat: number
-  defStat: number
-  spdStat: number
+  hpStat?: number
   movRange?: number
   atkRange?: number
   damage?: number
-  abilityCooldown?: number
-  abilityName?: string
+  vision?: number
   createdAt?: Date | string
   skins?: Prisma.SkinCreateNestedManyWithoutUnitInput
   equippedBy?: Prisma.EquippedSkinCreateNestedManyWithoutUnitInput
+  ability?: Prisma.AbilityCreateNestedOneWithoutUnitInput
 }
 
 export type UnitUncheckedCreateInput = {
@@ -438,17 +395,15 @@ export type UnitUncheckedCreateInput = {
   role: string
   category: $Enums.UnitCategory
   icon: string
-  atkStat: number
-  defStat: number
-  spdStat: number
+  hpStat?: number
   movRange?: number
   atkRange?: number
   damage?: number
-  abilityCooldown?: number
-  abilityName?: string
+  vision?: number
   createdAt?: Date | string
   skins?: Prisma.SkinUncheckedCreateNestedManyWithoutUnitInput
   equippedBy?: Prisma.EquippedSkinUncheckedCreateNestedManyWithoutUnitInput
+  ability?: Prisma.AbilityUncheckedCreateNestedOneWithoutUnitInput
 }
 
 export type UnitUpdateInput = {
@@ -458,17 +413,15 @@ export type UnitUpdateInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumUnitCategoryFieldUpdateOperationsInput | $Enums.UnitCategory
   icon?: Prisma.StringFieldUpdateOperationsInput | string
-  atkStat?: Prisma.IntFieldUpdateOperationsInput | number
-  defStat?: Prisma.IntFieldUpdateOperationsInput | number
-  spdStat?: Prisma.IntFieldUpdateOperationsInput | number
+  hpStat?: Prisma.IntFieldUpdateOperationsInput | number
   movRange?: Prisma.IntFieldUpdateOperationsInput | number
   atkRange?: Prisma.IntFieldUpdateOperationsInput | number
   damage?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityCooldown?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityName?: Prisma.StringFieldUpdateOperationsInput | string
+  vision?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   skins?: Prisma.SkinUpdateManyWithoutUnitNestedInput
   equippedBy?: Prisma.EquippedSkinUpdateManyWithoutUnitNestedInput
+  ability?: Prisma.AbilityUpdateOneWithoutUnitNestedInput
 }
 
 export type UnitUncheckedUpdateInput = {
@@ -478,17 +431,15 @@ export type UnitUncheckedUpdateInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumUnitCategoryFieldUpdateOperationsInput | $Enums.UnitCategory
   icon?: Prisma.StringFieldUpdateOperationsInput | string
-  atkStat?: Prisma.IntFieldUpdateOperationsInput | number
-  defStat?: Prisma.IntFieldUpdateOperationsInput | number
-  spdStat?: Prisma.IntFieldUpdateOperationsInput | number
+  hpStat?: Prisma.IntFieldUpdateOperationsInput | number
   movRange?: Prisma.IntFieldUpdateOperationsInput | number
   atkRange?: Prisma.IntFieldUpdateOperationsInput | number
   damage?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityCooldown?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityName?: Prisma.StringFieldUpdateOperationsInput | string
+  vision?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   skins?: Prisma.SkinUncheckedUpdateManyWithoutUnitNestedInput
   equippedBy?: Prisma.EquippedSkinUncheckedUpdateManyWithoutUnitNestedInput
+  ability?: Prisma.AbilityUncheckedUpdateOneWithoutUnitNestedInput
 }
 
 export type UnitCreateManyInput = {
@@ -498,14 +449,11 @@ export type UnitCreateManyInput = {
   role: string
   category: $Enums.UnitCategory
   icon: string
-  atkStat: number
-  defStat: number
-  spdStat: number
+  hpStat?: number
   movRange?: number
   atkRange?: number
   damage?: number
-  abilityCooldown?: number
-  abilityName?: string
+  vision?: number
   createdAt?: Date | string
 }
 
@@ -516,14 +464,11 @@ export type UnitUpdateManyMutationInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumUnitCategoryFieldUpdateOperationsInput | $Enums.UnitCategory
   icon?: Prisma.StringFieldUpdateOperationsInput | string
-  atkStat?: Prisma.IntFieldUpdateOperationsInput | number
-  defStat?: Prisma.IntFieldUpdateOperationsInput | number
-  spdStat?: Prisma.IntFieldUpdateOperationsInput | number
+  hpStat?: Prisma.IntFieldUpdateOperationsInput | number
   movRange?: Prisma.IntFieldUpdateOperationsInput | number
   atkRange?: Prisma.IntFieldUpdateOperationsInput | number
   damage?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityCooldown?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityName?: Prisma.StringFieldUpdateOperationsInput | string
+  vision?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -534,14 +479,11 @@ export type UnitUncheckedUpdateManyInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumUnitCategoryFieldUpdateOperationsInput | $Enums.UnitCategory
   icon?: Prisma.StringFieldUpdateOperationsInput | string
-  atkStat?: Prisma.IntFieldUpdateOperationsInput | number
-  defStat?: Prisma.IntFieldUpdateOperationsInput | number
-  spdStat?: Prisma.IntFieldUpdateOperationsInput | number
+  hpStat?: Prisma.IntFieldUpdateOperationsInput | number
   movRange?: Prisma.IntFieldUpdateOperationsInput | number
   atkRange?: Prisma.IntFieldUpdateOperationsInput | number
   damage?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityCooldown?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityName?: Prisma.StringFieldUpdateOperationsInput | string
+  vision?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -552,25 +494,20 @@ export type UnitCountOrderByAggregateInput = {
   role?: Prisma.SortOrder
   category?: Prisma.SortOrder
   icon?: Prisma.SortOrder
-  atkStat?: Prisma.SortOrder
-  defStat?: Prisma.SortOrder
-  spdStat?: Prisma.SortOrder
+  hpStat?: Prisma.SortOrder
   movRange?: Prisma.SortOrder
   atkRange?: Prisma.SortOrder
   damage?: Prisma.SortOrder
-  abilityCooldown?: Prisma.SortOrder
-  abilityName?: Prisma.SortOrder
+  vision?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type UnitAvgOrderByAggregateInput = {
-  atkStat?: Prisma.SortOrder
-  defStat?: Prisma.SortOrder
-  spdStat?: Prisma.SortOrder
+  hpStat?: Prisma.SortOrder
   movRange?: Prisma.SortOrder
   atkRange?: Prisma.SortOrder
   damage?: Prisma.SortOrder
-  abilityCooldown?: Prisma.SortOrder
+  vision?: Prisma.SortOrder
 }
 
 export type UnitMaxOrderByAggregateInput = {
@@ -580,14 +517,11 @@ export type UnitMaxOrderByAggregateInput = {
   role?: Prisma.SortOrder
   category?: Prisma.SortOrder
   icon?: Prisma.SortOrder
-  atkStat?: Prisma.SortOrder
-  defStat?: Prisma.SortOrder
-  spdStat?: Prisma.SortOrder
+  hpStat?: Prisma.SortOrder
   movRange?: Prisma.SortOrder
   atkRange?: Prisma.SortOrder
   damage?: Prisma.SortOrder
-  abilityCooldown?: Prisma.SortOrder
-  abilityName?: Prisma.SortOrder
+  vision?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -598,25 +532,20 @@ export type UnitMinOrderByAggregateInput = {
   role?: Prisma.SortOrder
   category?: Prisma.SortOrder
   icon?: Prisma.SortOrder
-  atkStat?: Prisma.SortOrder
-  defStat?: Prisma.SortOrder
-  spdStat?: Prisma.SortOrder
+  hpStat?: Prisma.SortOrder
   movRange?: Prisma.SortOrder
   atkRange?: Prisma.SortOrder
   damage?: Prisma.SortOrder
-  abilityCooldown?: Prisma.SortOrder
-  abilityName?: Prisma.SortOrder
+  vision?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type UnitSumOrderByAggregateInput = {
-  atkStat?: Prisma.SortOrder
-  defStat?: Prisma.SortOrder
-  spdStat?: Prisma.SortOrder
+  hpStat?: Prisma.SortOrder
   movRange?: Prisma.SortOrder
   atkRange?: Prisma.SortOrder
   damage?: Prisma.SortOrder
-  abilityCooldown?: Prisma.SortOrder
+  vision?: Prisma.SortOrder
 }
 
 export type UnitScalarRelationFilter = {
@@ -626,6 +555,20 @@ export type UnitScalarRelationFilter = {
 
 export type EnumUnitCategoryFieldUpdateOperationsInput = {
   set?: $Enums.UnitCategory
+}
+
+export type UnitCreateNestedOneWithoutAbilityInput = {
+  create?: Prisma.XOR<Prisma.UnitCreateWithoutAbilityInput, Prisma.UnitUncheckedCreateWithoutAbilityInput>
+  connectOrCreate?: Prisma.UnitCreateOrConnectWithoutAbilityInput
+  connect?: Prisma.UnitWhereUniqueInput
+}
+
+export type UnitUpdateOneRequiredWithoutAbilityNestedInput = {
+  create?: Prisma.XOR<Prisma.UnitCreateWithoutAbilityInput, Prisma.UnitUncheckedCreateWithoutAbilityInput>
+  connectOrCreate?: Prisma.UnitCreateOrConnectWithoutAbilityInput
+  upsert?: Prisma.UnitUpsertWithoutAbilityInput
+  connect?: Prisma.UnitWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UnitUpdateToOneWithWhereWithoutAbilityInput, Prisma.UnitUpdateWithoutAbilityInput>, Prisma.UnitUncheckedUpdateWithoutAbilityInput>
 }
 
 export type UnitCreateNestedOneWithoutSkinsInput = {
@@ -656,6 +599,90 @@ export type UnitUpdateOneRequiredWithoutEquippedByNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UnitUpdateToOneWithWhereWithoutEquippedByInput, Prisma.UnitUpdateWithoutEquippedByInput>, Prisma.UnitUncheckedUpdateWithoutEquippedByInput>
 }
 
+export type UnitCreateWithoutAbilityInput = {
+  id?: string
+  slug: string
+  name: string
+  role: string
+  category: $Enums.UnitCategory
+  icon: string
+  hpStat?: number
+  movRange?: number
+  atkRange?: number
+  damage?: number
+  vision?: number
+  createdAt?: Date | string
+  skins?: Prisma.SkinCreateNestedManyWithoutUnitInput
+  equippedBy?: Prisma.EquippedSkinCreateNestedManyWithoutUnitInput
+}
+
+export type UnitUncheckedCreateWithoutAbilityInput = {
+  id?: string
+  slug: string
+  name: string
+  role: string
+  category: $Enums.UnitCategory
+  icon: string
+  hpStat?: number
+  movRange?: number
+  atkRange?: number
+  damage?: number
+  vision?: number
+  createdAt?: Date | string
+  skins?: Prisma.SkinUncheckedCreateNestedManyWithoutUnitInput
+  equippedBy?: Prisma.EquippedSkinUncheckedCreateNestedManyWithoutUnitInput
+}
+
+export type UnitCreateOrConnectWithoutAbilityInput = {
+  where: Prisma.UnitWhereUniqueInput
+  create: Prisma.XOR<Prisma.UnitCreateWithoutAbilityInput, Prisma.UnitUncheckedCreateWithoutAbilityInput>
+}
+
+export type UnitUpsertWithoutAbilityInput = {
+  update: Prisma.XOR<Prisma.UnitUpdateWithoutAbilityInput, Prisma.UnitUncheckedUpdateWithoutAbilityInput>
+  create: Prisma.XOR<Prisma.UnitCreateWithoutAbilityInput, Prisma.UnitUncheckedCreateWithoutAbilityInput>
+  where?: Prisma.UnitWhereInput
+}
+
+export type UnitUpdateToOneWithWhereWithoutAbilityInput = {
+  where?: Prisma.UnitWhereInput
+  data: Prisma.XOR<Prisma.UnitUpdateWithoutAbilityInput, Prisma.UnitUncheckedUpdateWithoutAbilityInput>
+}
+
+export type UnitUpdateWithoutAbilityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumUnitCategoryFieldUpdateOperationsInput | $Enums.UnitCategory
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  hpStat?: Prisma.IntFieldUpdateOperationsInput | number
+  movRange?: Prisma.IntFieldUpdateOperationsInput | number
+  atkRange?: Prisma.IntFieldUpdateOperationsInput | number
+  damage?: Prisma.IntFieldUpdateOperationsInput | number
+  vision?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  skins?: Prisma.SkinUpdateManyWithoutUnitNestedInput
+  equippedBy?: Prisma.EquippedSkinUpdateManyWithoutUnitNestedInput
+}
+
+export type UnitUncheckedUpdateWithoutAbilityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumUnitCategoryFieldUpdateOperationsInput | $Enums.UnitCategory
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  hpStat?: Prisma.IntFieldUpdateOperationsInput | number
+  movRange?: Prisma.IntFieldUpdateOperationsInput | number
+  atkRange?: Prisma.IntFieldUpdateOperationsInput | number
+  damage?: Prisma.IntFieldUpdateOperationsInput | number
+  vision?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  skins?: Prisma.SkinUncheckedUpdateManyWithoutUnitNestedInput
+  equippedBy?: Prisma.EquippedSkinUncheckedUpdateManyWithoutUnitNestedInput
+}
+
 export type UnitCreateWithoutSkinsInput = {
   id?: string
   slug: string
@@ -663,16 +690,14 @@ export type UnitCreateWithoutSkinsInput = {
   role: string
   category: $Enums.UnitCategory
   icon: string
-  atkStat: number
-  defStat: number
-  spdStat: number
+  hpStat?: number
   movRange?: number
   atkRange?: number
   damage?: number
-  abilityCooldown?: number
-  abilityName?: string
+  vision?: number
   createdAt?: Date | string
   equippedBy?: Prisma.EquippedSkinCreateNestedManyWithoutUnitInput
+  ability?: Prisma.AbilityCreateNestedOneWithoutUnitInput
 }
 
 export type UnitUncheckedCreateWithoutSkinsInput = {
@@ -682,16 +707,14 @@ export type UnitUncheckedCreateWithoutSkinsInput = {
   role: string
   category: $Enums.UnitCategory
   icon: string
-  atkStat: number
-  defStat: number
-  spdStat: number
+  hpStat?: number
   movRange?: number
   atkRange?: number
   damage?: number
-  abilityCooldown?: number
-  abilityName?: string
+  vision?: number
   createdAt?: Date | string
   equippedBy?: Prisma.EquippedSkinUncheckedCreateNestedManyWithoutUnitInput
+  ability?: Prisma.AbilityUncheckedCreateNestedOneWithoutUnitInput
 }
 
 export type UnitCreateOrConnectWithoutSkinsInput = {
@@ -717,16 +740,14 @@ export type UnitUpdateWithoutSkinsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumUnitCategoryFieldUpdateOperationsInput | $Enums.UnitCategory
   icon?: Prisma.StringFieldUpdateOperationsInput | string
-  atkStat?: Prisma.IntFieldUpdateOperationsInput | number
-  defStat?: Prisma.IntFieldUpdateOperationsInput | number
-  spdStat?: Prisma.IntFieldUpdateOperationsInput | number
+  hpStat?: Prisma.IntFieldUpdateOperationsInput | number
   movRange?: Prisma.IntFieldUpdateOperationsInput | number
   atkRange?: Prisma.IntFieldUpdateOperationsInput | number
   damage?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityCooldown?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityName?: Prisma.StringFieldUpdateOperationsInput | string
+  vision?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   equippedBy?: Prisma.EquippedSkinUpdateManyWithoutUnitNestedInput
+  ability?: Prisma.AbilityUpdateOneWithoutUnitNestedInput
 }
 
 export type UnitUncheckedUpdateWithoutSkinsInput = {
@@ -736,16 +757,14 @@ export type UnitUncheckedUpdateWithoutSkinsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumUnitCategoryFieldUpdateOperationsInput | $Enums.UnitCategory
   icon?: Prisma.StringFieldUpdateOperationsInput | string
-  atkStat?: Prisma.IntFieldUpdateOperationsInput | number
-  defStat?: Prisma.IntFieldUpdateOperationsInput | number
-  spdStat?: Prisma.IntFieldUpdateOperationsInput | number
+  hpStat?: Prisma.IntFieldUpdateOperationsInput | number
   movRange?: Prisma.IntFieldUpdateOperationsInput | number
   atkRange?: Prisma.IntFieldUpdateOperationsInput | number
   damage?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityCooldown?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityName?: Prisma.StringFieldUpdateOperationsInput | string
+  vision?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   equippedBy?: Prisma.EquippedSkinUncheckedUpdateManyWithoutUnitNestedInput
+  ability?: Prisma.AbilityUncheckedUpdateOneWithoutUnitNestedInput
 }
 
 export type UnitCreateWithoutEquippedByInput = {
@@ -755,16 +774,14 @@ export type UnitCreateWithoutEquippedByInput = {
   role: string
   category: $Enums.UnitCategory
   icon: string
-  atkStat: number
-  defStat: number
-  spdStat: number
+  hpStat?: number
   movRange?: number
   atkRange?: number
   damage?: number
-  abilityCooldown?: number
-  abilityName?: string
+  vision?: number
   createdAt?: Date | string
   skins?: Prisma.SkinCreateNestedManyWithoutUnitInput
+  ability?: Prisma.AbilityCreateNestedOneWithoutUnitInput
 }
 
 export type UnitUncheckedCreateWithoutEquippedByInput = {
@@ -774,16 +791,14 @@ export type UnitUncheckedCreateWithoutEquippedByInput = {
   role: string
   category: $Enums.UnitCategory
   icon: string
-  atkStat: number
-  defStat: number
-  spdStat: number
+  hpStat?: number
   movRange?: number
   atkRange?: number
   damage?: number
-  abilityCooldown?: number
-  abilityName?: string
+  vision?: number
   createdAt?: Date | string
   skins?: Prisma.SkinUncheckedCreateNestedManyWithoutUnitInput
+  ability?: Prisma.AbilityUncheckedCreateNestedOneWithoutUnitInput
 }
 
 export type UnitCreateOrConnectWithoutEquippedByInput = {
@@ -809,16 +824,14 @@ export type UnitUpdateWithoutEquippedByInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumUnitCategoryFieldUpdateOperationsInput | $Enums.UnitCategory
   icon?: Prisma.StringFieldUpdateOperationsInput | string
-  atkStat?: Prisma.IntFieldUpdateOperationsInput | number
-  defStat?: Prisma.IntFieldUpdateOperationsInput | number
-  spdStat?: Prisma.IntFieldUpdateOperationsInput | number
+  hpStat?: Prisma.IntFieldUpdateOperationsInput | number
   movRange?: Prisma.IntFieldUpdateOperationsInput | number
   atkRange?: Prisma.IntFieldUpdateOperationsInput | number
   damage?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityCooldown?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityName?: Prisma.StringFieldUpdateOperationsInput | string
+  vision?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   skins?: Prisma.SkinUpdateManyWithoutUnitNestedInput
+  ability?: Prisma.AbilityUpdateOneWithoutUnitNestedInput
 }
 
 export type UnitUncheckedUpdateWithoutEquippedByInput = {
@@ -828,16 +841,14 @@ export type UnitUncheckedUpdateWithoutEquippedByInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumUnitCategoryFieldUpdateOperationsInput | $Enums.UnitCategory
   icon?: Prisma.StringFieldUpdateOperationsInput | string
-  atkStat?: Prisma.IntFieldUpdateOperationsInput | number
-  defStat?: Prisma.IntFieldUpdateOperationsInput | number
-  spdStat?: Prisma.IntFieldUpdateOperationsInput | number
+  hpStat?: Prisma.IntFieldUpdateOperationsInput | number
   movRange?: Prisma.IntFieldUpdateOperationsInput | number
   atkRange?: Prisma.IntFieldUpdateOperationsInput | number
   damage?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityCooldown?: Prisma.IntFieldUpdateOperationsInput | number
-  abilityName?: Prisma.StringFieldUpdateOperationsInput | string
+  vision?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   skins?: Prisma.SkinUncheckedUpdateManyWithoutUnitNestedInput
+  ability?: Prisma.AbilityUncheckedUpdateOneWithoutUnitNestedInput
 }
 
 
@@ -887,17 +898,15 @@ export type UnitSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   role?: boolean
   category?: boolean
   icon?: boolean
-  atkStat?: boolean
-  defStat?: boolean
-  spdStat?: boolean
+  hpStat?: boolean
   movRange?: boolean
   atkRange?: boolean
   damage?: boolean
-  abilityCooldown?: boolean
-  abilityName?: boolean
+  vision?: boolean
   createdAt?: boolean
   skins?: boolean | Prisma.Unit$skinsArgs<ExtArgs>
   equippedBy?: boolean | Prisma.Unit$equippedByArgs<ExtArgs>
+  ability?: boolean | Prisma.Unit$abilityArgs<ExtArgs>
   _count?: boolean | Prisma.UnitCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["unit"]>
 
@@ -908,14 +917,11 @@ export type UnitSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   category?: boolean
   icon?: boolean
-  atkStat?: boolean
-  defStat?: boolean
-  spdStat?: boolean
+  hpStat?: boolean
   movRange?: boolean
   atkRange?: boolean
   damage?: boolean
-  abilityCooldown?: boolean
-  abilityName?: boolean
+  vision?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["unit"]>
 
@@ -926,14 +932,11 @@ export type UnitSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   category?: boolean
   icon?: boolean
-  atkStat?: boolean
-  defStat?: boolean
-  spdStat?: boolean
+  hpStat?: boolean
   movRange?: boolean
   atkRange?: boolean
   damage?: boolean
-  abilityCooldown?: boolean
-  abilityName?: boolean
+  vision?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["unit"]>
 
@@ -944,21 +947,19 @@ export type UnitSelectScalar = {
   role?: boolean
   category?: boolean
   icon?: boolean
-  atkStat?: boolean
-  defStat?: boolean
-  spdStat?: boolean
+  hpStat?: boolean
   movRange?: boolean
   atkRange?: boolean
   damage?: boolean
-  abilityCooldown?: boolean
-  abilityName?: boolean
+  vision?: boolean
   createdAt?: boolean
 }
 
-export type UnitOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "role" | "category" | "icon" | "atkStat" | "defStat" | "spdStat" | "movRange" | "atkRange" | "damage" | "abilityCooldown" | "abilityName" | "createdAt", ExtArgs["result"]["unit"]>
+export type UnitOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "role" | "category" | "icon" | "hpStat" | "movRange" | "atkRange" | "damage" | "vision" | "createdAt", ExtArgs["result"]["unit"]>
 export type UnitInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   skins?: boolean | Prisma.Unit$skinsArgs<ExtArgs>
   equippedBy?: boolean | Prisma.Unit$equippedByArgs<ExtArgs>
+  ability?: boolean | Prisma.Unit$abilityArgs<ExtArgs>
   _count?: boolean | Prisma.UnitCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UnitIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -969,6 +970,7 @@ export type $UnitPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     skins: Prisma.$SkinPayload<ExtArgs>[]
     equippedBy: Prisma.$EquippedSkinPayload<ExtArgs>[]
+    ability: Prisma.$AbilityPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -977,14 +979,11 @@ export type $UnitPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     role: string
     category: $Enums.UnitCategory
     icon: string
-    atkStat: number
-    defStat: number
-    spdStat: number
+    hpStat: number
     movRange: number
     atkRange: number
     damage: number
-    abilityCooldown: number
-    abilityName: string
+    vision: number
     createdAt: Date
   }, ExtArgs["result"]["unit"]>
   composites: {}
@@ -1382,6 +1381,7 @@ export interface Prisma__UnitClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   skins<T extends Prisma.Unit$skinsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Unit$skinsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SkinPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   equippedBy<T extends Prisma.Unit$equippedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Unit$equippedByArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EquippedSkinPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ability<T extends Prisma.Unit$abilityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Unit$abilityArgs<ExtArgs>>): Prisma.Prisma__AbilityClient<runtime.Types.Result.GetResult<Prisma.$AbilityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1417,14 +1417,11 @@ export interface UnitFieldRefs {
   readonly role: Prisma.FieldRef<"Unit", 'String'>
   readonly category: Prisma.FieldRef<"Unit", 'UnitCategory'>
   readonly icon: Prisma.FieldRef<"Unit", 'String'>
-  readonly atkStat: Prisma.FieldRef<"Unit", 'Int'>
-  readonly defStat: Prisma.FieldRef<"Unit", 'Int'>
-  readonly spdStat: Prisma.FieldRef<"Unit", 'Int'>
+  readonly hpStat: Prisma.FieldRef<"Unit", 'Int'>
   readonly movRange: Prisma.FieldRef<"Unit", 'Int'>
   readonly atkRange: Prisma.FieldRef<"Unit", 'Int'>
   readonly damage: Prisma.FieldRef<"Unit", 'Int'>
-  readonly abilityCooldown: Prisma.FieldRef<"Unit", 'Int'>
-  readonly abilityName: Prisma.FieldRef<"Unit", 'String'>
+  readonly vision: Prisma.FieldRef<"Unit", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Unit", 'DateTime'>
 }
     
@@ -1862,6 +1859,25 @@ export type Unit$equippedByArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.EquippedSkinScalarFieldEnum | Prisma.EquippedSkinScalarFieldEnum[]
+}
+
+/**
+ * Unit.ability
+ */
+export type Unit$abilityArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Ability
+   */
+  select?: Prisma.AbilitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Ability
+   */
+  omit?: Prisma.AbilityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AbilityInclude<ExtArgs> | null
+  where?: Prisma.AbilityWhereInput
 }
 
 /**

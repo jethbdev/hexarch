@@ -121,18 +121,28 @@ model Unit {
   role            String
   category        UnitCategory
   icon            String
-  atkStat         Int
-  defStat         Int
-  spdStat         Int
+  hpStat          Int          @default(80)
   movRange        Int          @default(3)
   atkRange        Int          @default(2)
   damage          Int          @default(2)
-  abilityCooldown Int          @default(3)
-  abilityName     String       @default("Strike")
+  vision          Int          @default(1)
   createdAt       DateTime     @default(now())
 
   skins      Skin[]
   equippedBy EquippedSkin[]
+  ability  Ability?
+}
+
+/// Primary special ability for a catalog unit (fleet UI reads `abilities[0]`).
+model Ability {
+  id          String   @id @default(cuid())
+  unitId      String   @unique
+  unit        Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  name        String
+  type        String
+  description String
+  cooldown    Int
+  createdAt   DateTime @default(now())
 }
 
 enum UnitCategory {

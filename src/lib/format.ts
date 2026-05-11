@@ -1,7 +1,11 @@
 /** Fixed locale so SSR (Node) and the browser render identical numeric/date text. */
 const LOCALE = 'en-US';
 
-export function formatInt(n: number): string {
+export function formatInt(n: number | null | undefined): string {
+	if (typeof n !== 'number') {
+		console.warn('formatInt received invalid value:', n);
+		return '0';
+	}
 	return n.toLocaleString(LOCALE);
 }
 

@@ -47,7 +47,8 @@ export type LandUnitType =
 	| 'land_hacker'
 	| 'anti_air'
 	| 'flame_tank'
-	| 'combat_drone';
+	| 'combat_drone'
+	| 'mine_layer';
 
 /** Amphibious units (future-proofed, not yet active) */
 export type AmphibiousUnitType = 'marine_squad' | 'hovercraft';
@@ -298,8 +299,9 @@ export interface EventMap {
 	'unit:moved': { unitId: string; from: HexCoord; to: HexCoord };
 	'unit:attacked': { attackerId: string; targetId: string; damage: number };
 	'unit:destroyed': { unitId: string; playerId: number };
-	'unit:ability': { unitId: string; ability: string };
-	'unit:defending': { unitId: string };
+	'unit:ability': { unitId: string; ability: string; targetHex?: HexCoord; aoeHexes?: HexCoord[] };
+	'unit:defending': { unitId: string; attackerId?: string };
+	'unit:reaction': { reactorId: string; triggerHex: HexCoord; attackerId?: string };
 	'unit:stealthed': { unitId: string; roundsLeft: number };
 	'unit:revealed': { unitId: string };
 	'unit:disabled': { unitId: string };

@@ -15,7 +15,7 @@
 
 	const catLabel = $derived(cat.toUpperCase());
 
-	const ability = $derived(unit?.abilities?.[0]);
+	const ability = $derived(unit?.ability);
 
 	function handleBack() {
 		goto('/client/fleet');
@@ -45,23 +45,23 @@
 					<div class="ud-stat">
 						<span class="ud-stat-label">HP</span>
 						<div class="ud-stat-bar-wrap">
-							<div class="ud-stat-bar ud-stat-hp" style="width: {((unit.hpStat ?? 0) / 250) * 100}%"></div>
+							<div class="ud-stat-bar ud-stat-hp" style="width: {Math.min(100, ((unit.hpStat ?? 0) / 255) * 100)}%"></div>
 						</div>
 						<span class="ud-stat-val">{unit.hpStat ?? 0}</span>
 					</div>
 					<div class="ud-stat">
 						<span class="ud-stat-label">MOVE</span>
 						<div class="ud-stat-bar-wrap">
-							<div class="ud-stat-bar ud-stat-move" style="width: {((unit.moveStat ?? 0) / 6) * 100}%"></div>
+							<div class="ud-stat-bar ud-stat-move" style="width: {((unit.movRange ?? 0) / 6) * 100}%"></div>
 						</div>
-						<span class="ud-stat-val">{unit.moveStat ?? 0}</span>
+						<span class="ud-stat-val">{unit.movRange ?? 0}</span>
 					</div>
 					<div class="ud-stat">
 						<span class="ud-stat-label">RANGE</span>
 						<div class="ud-stat-bar-wrap">
-							<div class="ud-stat-bar ud-stat-range" style="width: {((unit.rangeStat ?? 0) / 6) * 100}%"></div>
+							<div class="ud-stat-bar ud-stat-range" style="width: {((unit.atkRange ?? 0) / 6) * 100}%"></div>
 						</div>
-						<span class="ud-stat-val">{unit.rangeStat ?? 0}</span>
+						<span class="ud-stat-val">{unit.atkRange ?? 0}</span>
 					</div>
 					<div class="ud-stat">
 						<span class="ud-stat-label">ATK</span>

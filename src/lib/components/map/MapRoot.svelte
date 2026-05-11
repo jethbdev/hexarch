@@ -5,6 +5,8 @@
 	import TerrainLayer from './TerrainLayer.svelte';
 	import OverlayLayer from './OverlayLayer.svelte';
 	import EffectsLayer from './EffectsLayer.svelte';
+	import AnimationLayer from './AnimationLayer.svelte';
+	import AnimationController from './AnimationController.svelte';
 	import UnitLayer from './UnitLayer.svelte';
 	import CoordOverlay from './CoordOverlay.svelte';
 
@@ -57,6 +59,9 @@
 	const vb = $derived(computeViewBox(gs.map.cols, gs.map.rows, gs.map.hexRadius));
 
 	const svgViewBox = $derived(vb.str);
+
+	// Animation layer SVG ref — passed to AnimationController so it can draw animations
+	let animSvg = $state<SVGSVGElement | null>(null);
 
 	// ---------------------------------------------------------------------------
 	// Container pixel size tracking (for DOM↔SVG coordinate mapping)
@@ -172,6 +177,14 @@
 		<EffectsLayer {tiles} hexRadius={gs.map.hexRadius} />
 	</svg>
 
+	<!-- Animation overlay layer (z-index 3.5) — drawn into imperatively by animation engine -->
+	<AnimationLayer
+		viewBox={svgViewBox}
+		onMount={(svg) => {
+			animSvg = svg;
+		}}
+	/>
+
 	<!-- Unit DOM layer (z-index 4) -->
 	<div
 		class="layer unit-dom-layer"
@@ -195,6 +208,9 @@
 			<CoordOverlay {tiles} hexRadius={gs.map.hexRadius} />
 		</svg>
 	{/if}
+
+	<!-- Animation controller — subscribes to EventBus, drives AnimationLayer (no DOM) -->
+	<AnimationController {animSvg} />
 
 	<!-- Compass rose (z-index 6) -->
 	<div class="compass-rose" aria-hidden="true">

@@ -8,5 +8,7 @@ export const load = async ({ locals }: ServerLoadEvent) => {
     userId ? getEquippedSkins(userId) : [],
   ]);
 
+  console.log(units)
+
   return { units, equipped };
 };

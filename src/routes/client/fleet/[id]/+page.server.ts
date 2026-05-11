@@ -4,7 +4,7 @@ import { db } from '$lib/server/db';
 export async function load({ params }: ServerLoadEvent) {
 	const unit = await db.unit.findUnique({
 		where: { id: params.id },
-		include: { abilities: true }
+		include: { ability: true }
 	});
 	return { unit };
 }

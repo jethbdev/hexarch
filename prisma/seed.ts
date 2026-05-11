@@ -1,5 +1,5 @@
 import { PrismaLibSql } from '@prisma/adapter-libsql';
-import { PrismaClient } from '../generated/prisma/client';
+import { PrismaClient, UnitCategory } from '../generated/prisma/client';
 
 const adapter = new PrismaLibSql({ url: process.env.DATABASE_URL ?? '' });
 const prisma = new PrismaClient({ adapter });
@@ -7,37 +7,303 @@ const prisma = new PrismaClient({ adapter });
 async function main() {
   console.log('🌱 Seeding database...');
 
-  // ── Units ──────────────────────────────────────────
+  // ── Units (+ Ability rows for fleet UI `include: { abilities: true }`) ──
   const unitData = [
-    { slug: 'destroyer', name: 'Destroyer', role: 'Strike', category: 'SEA' as const, icon: '🚢', atkStat: 7, defStat: 4, spdStat: 6, movRange: 3, atkRange: 2, damage: 3, abilityCooldown: 3, abilityName: 'Torpedo Salvo' },
-    { slug: 'frigate', name: 'Frigate', role: 'Patrol', category: 'SEA' as const, icon: '🛥', atkStat: 5, defStat: 5, spdStat: 7, movRange: 4, atkRange: 2, damage: 2, abilityCooldown: 2, abilityName: 'Depth Charge' },
-    { slug: 'cruiser', name: 'Cruiser', role: 'Assault', category: 'SEA' as const, icon: '⚓', atkStat: 6, defStat: 6, spdStat: 5, movRange: 3, atkRange: 3, damage: 3, abilityCooldown: 3, abilityName: 'Broadside' },
-    { slug: 'battleship', name: 'Battleship', role: 'Heavy', category: 'SEA' as const, icon: '🛳', atkStat: 9, defStat: 8, spdStat: 2, movRange: 2, atkRange: 4, damage: 5, abilityCooldown: 4, abilityName: 'Main Battery' },
-    { slug: 'carrier', name: 'Carrier', role: 'Support', category: 'SEA' as const, icon: '🛫', atkStat: 3, defStat: 7, spdStat: 3, movRange: 2, atkRange: 5, damage: 2, abilityCooldown: 3, abilityName: 'Air Strike' },
-    { slug: 'submarine', name: 'Submarine', role: 'Stealth', category: 'SEA' as const, icon: '🐟', atkStat: 8, defStat: 3, spdStat: 5, movRange: 3, atkRange: 2, damage: 4, abilityCooldown: 3, abilityName: 'Silent Strike' },
-    { slug: 'corvette', name: 'Corvette', role: 'Scout', category: 'SEA' as const, icon: '⛵', atkStat: 4, defStat: 3, spdStat: 9, movRange: 5, atkRange: 1, damage: 2, abilityCooldown: 2, abilityName: 'Flare' },
-    { slug: 'anti-air', name: 'Anti-Air', role: 'Defense', category: 'SEA' as const, icon: '🎯', atkStat: 6, defStat: 5, spdStat: 4, movRange: 3, atkRange: 3, damage: 3, abilityCooldown: 2, abilityName: 'AA Barrage' },
-    { slug: 'artillery', name: 'Artillery', role: 'Siege', category: 'LAND' as const, icon: '💥', atkStat: 8, defStat: 2, spdStat: 2, movRange: 1, atkRange: 5, damage: 5, abilityCooldown: 4, abilityName: 'Bombardment' },
-    { slug: 'minesweeper', name: 'Minesweeper', role: 'Utility', category: 'SEA' as const, icon: '🧹', atkStat: 3, defStat: 5, spdStat: 6, movRange: 4, atkRange: 1, damage: 1, abilityCooldown: 2, abilityName: 'Sweep' },
-    { slug: 'hovercraft', name: 'Hovercraft', role: 'Amphibious', category: 'AMPHIBIOUS' as const, icon: '🚁', atkStat: 5, defStat: 4, spdStat: 8, movRange: 5, atkRange: 1, damage: 2, abilityCooldown: 2, abilityName: 'Beach Rush' },
-    { slug: 'patrol-boat', name: 'Patrol Boat', role: 'Recon', category: 'SEA' as const, icon: '🔭', atkStat: 4, defStat: 3, spdStat: 8, movRange: 5, atkRange: 2, damage: 2, abilityCooldown: 2, abilityName: 'Spotlight' },
-    { slug: 'missile-cruiser', name: 'Missile Cruiser', role: 'Ranged', category: 'SEA' as const, icon: '🚀', atkStat: 8, defStat: 5, spdStat: 4, movRange: 3, atkRange: 4, damage: 4, abilityCooldown: 4, abilityName: 'Cruise Missile' },
-    { slug: 'supply-ship', name: 'Supply Ship', role: 'Logistics', category: 'SEA' as const, icon: '📦', atkStat: 1, defStat: 6, spdStat: 4, movRange: 3, atkRange: 0, damage: 0, abilityCooldown: 2, abilityName: 'Resupply' },
-    { slug: 'landing-craft', name: 'Landing Craft', role: 'Transport', category: 'AMPHIBIOUS' as const, icon: '🚤', atkStat: 2, defStat: 4, spdStat: 6, movRange: 4, atkRange: 1, damage: 1, abilityCooldown: 3, abilityName: 'Deploy' },
-    { slug: 'flagship', name: 'Flagship', role: 'Command', category: 'SEA' as const, icon: '👑', atkStat: 7, defStat: 9, spdStat: 3, movRange: 2, atkRange: 3, damage: 4, abilityCooldown: 5, abilityName: 'Rally' },
-    { slug: 'icebreaker', name: 'Icebreaker', role: 'Heavy Utility', category: 'SEA' as const, icon: '🧊', atkStat: 5, defStat: 8, spdStat: 3, movRange: 3, atkRange: 1, damage: 3, abilityCooldown: 3, abilityName: 'Ram' },
+    // ⚓ SEA
+    {
+      slug: 'destroyer',
+      name: 'Destroyer',
+      role: 'Scout / Anti-Stealth / Skirmisher',
+      category: UnitCategory.SEA,
+      icon: '🚢',
+      hpStat: 90,
+      movRange: 4,
+      atkRange: 2,
+      damage: 25,
+      vision: 4,
+      abilityName: 'Sonar Sweep',
+      abilityType: 'Recon',
+      abilityDescription: 'Reveal hidden units in a 3-tile radius',
+      abilityCooldown: 3
+    },
+    {
+      slug: 'battleship',
+      name: 'Battleship',
+      role: 'Heavy Artillery / Frontline',
+      category: UnitCategory.SEA,
+      icon: '🛳',
+      hpStat: 180,
+      movRange: 2,
+      atkRange: 4,
+      damage: 45,
+      vision: 3,
+      abilityName: 'Naval Barrage',
+      abilityType: 'AoE',
+      abilityDescription: 'Bombard target area',
+      abilityCooldown: 3
+    },
+    {
+      slug: 'submarine',
+      name: 'Submarine',
+      role: 'Stealth / Assassin',
+      category: UnitCategory.SEA,
+      icon: '🐟',
+      hpStat: 70,
+      movRange: 3,
+      atkRange: 2,
+      damage: 30,
+      vision: 2,
+      abilityName: 'Dive',
+      abilityType: 'Stealth',
+      abilityDescription: 'Become hidden for 2 rounds',
+      abilityCooldown: 4
+    },
+    {
+      slug: 'carrier',
+      name: 'Carrier',
+      role: 'Support / Vision Control',
+      category: UnitCategory.SEA,
+      icon: '🛫',
+      hpStat: 140,
+      movRange: 2,
+      atkRange: 1,
+      damage: 15,
+      vision: 6,
+      abilityName: 'Drone Recon / Airstrike',
+      abilityType: 'Recon / Utility',
+      abilityDescription: 'Choose reveal zone or light strike',
+      abilityCooldown: 3
+    },
+    {
+      slug: 'corvette',
+      name: 'Corvette',
+      role: 'Disruption / Utility',
+      category: UnitCategory.SEA,
+      icon: '⛵',
+      hpStat: 100,
+      movRange: 4,
+      atkRange: 2,
+      damage: 20,
+      vision: 3,
+      abilityName: 'EMP Pulse',
+      abilityType: 'Disruption',
+      abilityDescription: 'Disable enemy ability next turn',
+      abilityCooldown: 3
+    },
+    {
+      slug: 'hacker-ship',
+      name: 'Hacker Ship',
+      role: 'Intel / Utility',
+      category: UnitCategory.SEA,
+      icon: '💻',
+      hpStat: 80,
+      movRange: 3,
+      atkRange: 2,
+      damage: 15,
+      vision: 5,
+      abilityName: 'Intercept Signals',
+      abilityType: 'Intel',
+      abilityDescription: 'Reveal enemy cooldowns/tactical data',
+      abilityCooldown: 4
+    },
+    {
+      slug: 'dreadnought',
+      name: 'Dreadnought',
+      role: 'Siege / Late Game',
+      category: UnitCategory.SEA,
+      icon: '🛳',
+      hpStat: 220,
+      movRange: 1,
+      atkRange: 5,
+      damage: 60,
+      vision: 4,
+      abilityName: 'Apocalypse Cannon',
+      abilityType: 'Siege',
+      abilityDescription: 'Massive AoE strike',
+      abilityCooldown: 5
+    },
+  
+    // 🪖 LAND
+    {
+      slug: 'tank',
+      name: 'Tank',
+      role: 'Assault / Frontline',
+      category: UnitCategory.LAND,
+      icon: '🚓',
+      hpStat: 160,
+      movRange: 3,
+      atkRange: 2,
+      damage: 40,
+      vision: 3,
+      abilityName: 'Armor Push',
+      abilityType: 'Assault',
+      abilityDescription: 'Ignore reaction attacks this turn',
+      abilityCooldown: 3
+    },
+    {
+      slug: 'artillery',
+      name: 'Artillery',
+      role: 'Siege / AoE',
+      category: UnitCategory.LAND,
+      icon: '💥',
+      hpStat: 80,
+      movRange: 2,
+      atkRange: 5,
+      damage: 45,
+      vision: 4,
+      abilityName: 'Cluster Strike',
+      abilityType: 'AoE',
+      abilityDescription: 'Bombard target area',
+      abilityCooldown: 3
+    },
+    {
+      slug: 'recon',
+      name: 'Recon',
+      role: 'Scout / Spotter',
+      category: UnitCategory.LAND,
+      icon: '🔭',
+      hpStat: 70,
+      movRange: 5,
+      atkRange: 2,
+      damage: 20,
+      vision: 6,
+      abilityName: 'Mark Target',
+      abilityType: 'Recon',
+      abilityDescription: 'Increase next allied damage',
+      abilityCooldown: 2
+    },
+    {
+      slug: 'land-hacker',
+      name: 'Land Hacker',
+      role: 'Intel / Utility',
+      category: UnitCategory.LAND,
+      icon: '💻',
+      hpStat: 75,
+      movRange: 3,
+      atkRange: 3,
+      damage: 10,
+      vision: 5,
+      abilityName: 'Radar Breach',
+      abilityType: 'Intel',
+      abilityDescription: 'Reveal enemy movement/cooldowns',
+      abilityCooldown: 4
+    },
+    {
+      slug: 'anti-air',
+      name: 'Anti-Air',
+      role: 'Utility / Counter',
+      category: UnitCategory.LAND,
+      icon: '🎯',
+      hpStat: 110,
+      movRange: 2,
+      atkRange: 4,
+      damage: 25,
+      vision: 4,
+      abilityName: 'Drone Jam',
+      abilityType: 'Counter',
+      abilityDescription: 'Disrupt drones/recon scans',
+      abilityCooldown: 3
+    },
+    {
+      slug: 'flame-tank',
+      name: 'Flame Tank',
+      role: 'Brawler / AoE',
+      category: UnitCategory.LAND,
+      icon: '🔥',
+      hpStat: 140,
+      movRange: 3,
+      atkRange: 1,
+      damage: 50,
+      vision: 3,
+      abilityName: 'Napalm Burst',
+      abilityType: 'AoE',
+      abilityDescription: 'Burn nearby enemies',
+      abilityCooldown: 3
+    },
+    {
+      slug: 'combat-drone',
+      name: 'Combat Drone',
+      role: 'Harasser / Mobility',
+      category: UnitCategory.LAND,
+      icon: '🛸',
+      hpStat: 60,
+      movRange: 5,
+      atkRange: 2,
+      damage: 20,
+      vision: 5,
+      abilityName: 'Quick Strike',
+      abilityType: 'Mobility',
+      abilityDescription: 'Attack then move again',
+      abilityCooldown: 2
+    },
+  
+    // 🌊⚔️ AMPHIBIOUS (optional seed now or later)
+    {
+      slug: 'marine-squad',
+      name: 'Marine Squad',
+      role: 'Flexible Assault',
+      category: UnitCategory.AMPHIBIOUS,
+      icon: '🪖',
+      hpStat: 100,
+      movRange: 3,
+      atkRange: 2,
+      damage: 30,
+      vision: 4,
+      abilityName: 'Boarding Assault',
+      abilityType: 'Anti-Ship',
+      abilityDescription: 'Effective against sea units',
+      abilityCooldown: 3
+    },
+    {
+      slug: 'hovercraft',
+      name: 'Hovercraft',
+      role: 'Transport / Mobility',
+      category: UnitCategory.AMPHIBIOUS,
+      icon: '🚤',
+      hpStat: 120,
+      movRange: 5,
+      atkRange: 1,
+      damage: 20,
+      vision: 4,
+      abilityName: 'Rapid Deployment',
+      abilityType: 'Mobility',
+      abilityDescription: 'Fast repositioning',
+      abilityCooldown: 3
+    }
   ];
 
   const units: Record<string, string> = {};
+  
   for (const u of unitData) {
+    const { abilityType, abilityDescription, abilityName, abilityCooldown, ...row } = u;
+  
     const unit = await prisma.unit.upsert({
       where: { slug: u.slug },
-      update: {},
-      create: u,
+      update: { ...row },
+      create: { ...row },
     });
+  
+    await prisma.ability.upsert({
+      where: { unitId: unit.id },
+      update: {
+        name: abilityName,
+        type: abilityType,
+        description: abilityDescription,
+        cooldown: abilityCooldown,
+      },
+      create: {
+        unitId: unit.id,
+        name: abilityName,
+        type: abilityType,
+        description: abilityDescription,
+        cooldown: abilityCooldown,
+      },
+    });
+  
     units[u.slug] = unit.id;
   }
-  console.log(`  ✓ ${Object.keys(units).length} units`);
+  
+  console.log(`  ✓ ${Object.keys(units).length} units (+ abilities)`);
 
   // ── Default Skins (one per unit) ───────────────────
   const defaultSkins: Record<string, string> = {};
@@ -57,99 +323,99 @@ async function main() {
   }
   console.log(`  ✓ ${Object.keys(defaultSkins).length} default skins`);
 
-  // ── Extra skins for bundles ────────────────────────
-  const extraSkins = [
-    { id: 'skin-crimson-destroyer', unitSlug: 'destroyer', name: 'Crimson Tide', rarity: 'LEGENDARY' as const, icon: '🔴', colorHex: '#ff3355' },
-    { id: 'skin-crimson-battleship', unitSlug: 'battleship', name: 'Crimson Titan', rarity: 'LEGENDARY' as const, icon: '🔴', colorHex: '#ff3355' },
-    { id: 'skin-crimson-carrier', unitSlug: 'carrier', name: 'Crimson Wing', rarity: 'LEGENDARY' as const, icon: '🔴', colorHex: '#ff3355' },
-    { id: 'skin-arctic-frigate', unitSlug: 'frigate', name: 'Arctic Gale', rarity: 'EPIC' as const, icon: '❄', colorHex: '#06b6d4' },
-    { id: 'skin-arctic-destroyer', unitSlug: 'destroyer', name: 'Arctic Fang', rarity: 'EPIC' as const, icon: '❄', colorHex: '#06b6d4' },
-    { id: 'skin-iron-cruiser', unitSlug: 'cruiser', name: 'Iron Plate', rarity: 'RARE' as const, icon: '⚙', colorHex: '#6b7280' },
-    { id: 'skin-iron-frigate', unitSlug: 'frigate', name: 'Iron Hull', rarity: 'RARE' as const, icon: '⚙', colorHex: '#6b7280' },
-    { id: 'skin-neon-submarine', unitSlug: 'submarine', name: 'Neon Depth', rarity: 'EPIC' as const, icon: '💜', colorHex: '#a855f7' },
-    { id: 'skin-neon-destroyer', unitSlug: 'destroyer', name: 'Neon Edge', rarity: 'EPIC' as const, icon: '💜', colorHex: '#a855f7' },
-    { id: 'skin-solar-carrier', unitSlug: 'carrier', name: 'Solar Blaze', rarity: 'LEGENDARY' as const, icon: '☀', colorHex: '#f97316' },
-    { id: 'skin-solar-battleship', unitSlug: 'battleship', name: 'Solar Fury', rarity: 'LEGENDARY' as const, icon: '☀', colorHex: '#f97316' },
-    { id: 'skin-solar-cruiser', unitSlug: 'cruiser', name: 'Solar Flare', rarity: 'LEGENDARY' as const, icon: '☀', colorHex: '#f97316' },
-    { id: 'skin-solar-destroyer', unitSlug: 'destroyer', name: 'Solar Blade', rarity: 'LEGENDARY' as const, icon: '☀', colorHex: '#f97316' },
-    { id: 'skin-void-submarine', unitSlug: 'submarine', name: 'Void Shadow', rarity: 'RARE' as const, icon: '🌀', colorHex: '#3b82f6' },
-    { id: 'skin-golden-battleship', unitSlug: 'battleship', name: 'Golden Wake', rarity: 'LEGENDARY' as const, icon: '⭐', colorHex: '#ffcc44' },
-    { id: 'skin-golden-carrier', unitSlug: 'carrier', name: 'Golden Crown', rarity: 'LEGENDARY' as const, icon: '⭐', colorHex: '#ffcc44' },
-    { id: 'skin-camo-frigate', unitSlug: 'frigate', name: 'Camo Drift', rarity: 'COMMON' as const, icon: '🟢', colorHex: '#22c55e' },
-  ];
+  // // ── Extra skins for bundles ────────────────────────
+  // const extraSkins = [
+  //   { id: 'skin-crimson-destroyer', unitSlug: 'destroyer', name: 'Crimson Tide', rarity: 'LEGENDARY' as const, icon: '🔴', colorHex: '#ff3355' },
+  //   { id: 'skin-crimson-battleship', unitSlug: 'battleship', name: 'Crimson Titan', rarity: 'LEGENDARY' as const, icon: '🔴', colorHex: '#ff3355' },
+  //   { id: 'skin-crimson-carrier', unitSlug: 'carrier', name: 'Crimson Wing', rarity: 'LEGENDARY' as const, icon: '🔴', colorHex: '#ff3355' },
+  //   { id: 'skin-arctic-frigate', unitSlug: 'frigate', name: 'Arctic Gale', rarity: 'EPIC' as const, icon: '❄', colorHex: '#06b6d4' },
+  //   { id: 'skin-arctic-destroyer', unitSlug: 'destroyer', name: 'Arctic Fang', rarity: 'EPIC' as const, icon: '❄', colorHex: '#06b6d4' },
+  //   { id: 'skin-iron-cruiser', unitSlug: 'cruiser', name: 'Iron Plate', rarity: 'RARE' as const, icon: '⚙', colorHex: '#6b7280' },
+  //   { id: 'skin-iron-frigate', unitSlug: 'frigate', name: 'Iron Hull', rarity: 'RARE' as const, icon: '⚙', colorHex: '#6b7280' },
+  //   { id: 'skin-neon-submarine', unitSlug: 'submarine', name: 'Neon Depth', rarity: 'EPIC' as const, icon: '💜', colorHex: '#a855f7' },
+  //   { id: 'skin-neon-destroyer', unitSlug: 'destroyer', name: 'Neon Edge', rarity: 'EPIC' as const, icon: '💜', colorHex: '#a855f7' },
+  //   { id: 'skin-solar-carrier', unitSlug: 'carrier', name: 'Solar Blaze', rarity: 'LEGENDARY' as const, icon: '☀', colorHex: '#f97316' },
+  //   { id: 'skin-solar-battleship', unitSlug: 'battleship', name: 'Solar Fury', rarity: 'LEGENDARY' as const, icon: '☀', colorHex: '#f97316' },
+  //   { id: 'skin-solar-cruiser', unitSlug: 'cruiser', name: 'Solar Flare', rarity: 'LEGENDARY' as const, icon: '☀', colorHex: '#f97316' },
+  //   { id: 'skin-solar-destroyer', unitSlug: 'destroyer', name: 'Solar Blade', rarity: 'LEGENDARY' as const, icon: '☀', colorHex: '#f97316' },
+  //   { id: 'skin-void-submarine', unitSlug: 'submarine', name: 'Void Shadow', rarity: 'RARE' as const, icon: '🌀', colorHex: '#3b82f6' },
+  //   { id: 'skin-golden-battleship', unitSlug: 'battleship', name: 'Golden Wake', rarity: 'LEGENDARY' as const, icon: '⭐', colorHex: '#ffcc44' },
+  //   { id: 'skin-golden-carrier', unitSlug: 'carrier', name: 'Golden Crown', rarity: 'LEGENDARY' as const, icon: '⭐', colorHex: '#ffcc44' },
+  //   { id: 'skin-camo-frigate', unitSlug: 'frigate', name: 'Camo Drift', rarity: 'COMMON' as const, icon: '🟢', colorHex: '#22c55e' },
+  // ];
 
-  const skinIds: Record<string, string> = {};
-  for (const s of extraSkins) {
-    const skin = await prisma.skin.upsert({
-      where: { id: s.id },
-      update: {},
-      create: {
-        id: s.id,
-        unitId: units[s.unitSlug],
-        name: s.name,
-        rarity: s.rarity,
-        icon: s.icon,
-        colorHex: s.colorHex,
-      },
-    });
-    skinIds[s.id] = skin.id;
-  }
-  console.log(`  ✓ ${extraSkins.length} extra skins`);
+  // const skinIds: Record<string, string> = {};
+  // for (const s of extraSkins) {
+  //   const skin = await prisma.skin.upsert({
+  //     where: { id: s.id },
+  //     update: {},
+  //     create: {
+  //       id: s.id,
+  //       unitId: units[s.unitSlug],
+  //       name: s.name,
+  //       rarity: s.rarity,
+  //       icon: s.icon,
+  //       colorHex: s.colorHex,
+  //     },
+  //   });
+  //   skinIds[s.id] = skin.id;
+  // }
+  // console.log(`  ✓ ${extraSkins.length} extra skins`);
 
-  // ── Bundles ────────────────────────────────────────
-  const bundleData = [
-    { id: 'bundle-crimson', name: 'Crimson Tide', description: 'Born in blood and salt', rarity: 'LEGENDARY' as const, basePrice: 2800, colorHex: '#ff3355', bgGradient: 'linear-gradient(135deg, #ff335518, #ff335505)', emoji: '🔴', skinIds: ['skin-crimson-destroyer', 'skin-crimson-battleship', 'skin-crimson-carrier'] },
-    { id: 'bundle-arctic', name: 'Arctic Storm', description: 'Frozen fury from the north', rarity: 'EPIC' as const, basePrice: 1800, colorHex: '#06b6d4', bgGradient: 'linear-gradient(135deg, #06b6d418, #06b6d405)', emoji: '❄', skinIds: ['skin-arctic-frigate', 'skin-arctic-destroyer'] },
-    { id: 'bundle-iron', name: 'Iron Fleet', description: 'Cold steel, colder resolve', rarity: 'RARE' as const, basePrice: 1200, colorHex: '#6b7280', bgGradient: 'linear-gradient(135deg, #6b728018, #6b728005)', emoji: '⚙', skinIds: ['skin-iron-cruiser', 'skin-iron-frigate'] },
-    { id: 'bundle-neon', name: 'Neon Drift', description: 'Ultraviolet depths', rarity: 'EPIC' as const, basePrice: 1600, colorHex: '#a855f7', bgGradient: 'linear-gradient(135deg, #a855f718, #a855f705)', emoji: '💜', skinIds: ['skin-neon-submarine', 'skin-neon-destroyer'] },
-    { id: 'bundle-solar', name: 'Solar Breach', description: 'The sun bleeds orange', rarity: 'LEGENDARY' as const, basePrice: 3200, colorHex: '#f97316', bgGradient: 'linear-gradient(135deg, #f9731618, #f9731605)', emoji: '☀', skinIds: ['skin-solar-carrier', 'skin-solar-battleship', 'skin-solar-cruiser', 'skin-solar-destroyer'] },
-    { id: 'bundle-void', name: 'Void Protocol', description: 'Silent and unseen', rarity: 'RARE' as const, basePrice: 1000, colorHex: '#3b82f6', bgGradient: 'linear-gradient(135deg, #3b82f618, #3b82f605)', emoji: '🌀', skinIds: ['skin-void-submarine'] },
-    { id: 'bundle-golden', name: 'Golden Wake', description: 'Prestige above all', rarity: 'LEGENDARY' as const, basePrice: 2400, colorHex: '#ffcc44', bgGradient: 'linear-gradient(135deg, #ffcc4418, #ffcc4405)', emoji: '⭐', skinIds: ['skin-golden-battleship', 'skin-golden-carrier'] },
-    { id: 'bundle-camo', name: 'Camo Ops', description: 'Blend into the tide', rarity: 'COMMON' as const, basePrice: 600, colorHex: '#22c55e', bgGradient: 'linear-gradient(135deg, #22c55e18, #22c55e05)', emoji: '🟢', skinIds: ['skin-camo-frigate'] },
-  ];
+  // // ── Bundles ────────────────────────────────────────
+  // const bundleData = [
+  //   { id: 'bundle-crimson', name: 'Crimson Tide', description: 'Born in blood and salt', rarity: 'LEGENDARY' as const, basePrice: 2800, colorHex: '#ff3355', bgGradient: 'linear-gradient(135deg, #ff335518, #ff335505)', emoji: '🔴', skinIds: ['skin-crimson-destroyer', 'skin-crimson-battleship', 'skin-crimson-carrier'] },
+  //   { id: 'bundle-arctic', name: 'Arctic Storm', description: 'Frozen fury from the north', rarity: 'EPIC' as const, basePrice: 1800, colorHex: '#06b6d4', bgGradient: 'linear-gradient(135deg, #06b6d418, #06b6d405)', emoji: '❄', skinIds: ['skin-arctic-frigate', 'skin-arctic-destroyer'] },
+  //   { id: 'bundle-iron', name: 'Iron Fleet', description: 'Cold steel, colder resolve', rarity: 'RARE' as const, basePrice: 1200, colorHex: '#6b7280', bgGradient: 'linear-gradient(135deg, #6b728018, #6b728005)', emoji: '⚙', skinIds: ['skin-iron-cruiser', 'skin-iron-frigate'] },
+  //   { id: 'bundle-neon', name: 'Neon Drift', description: 'Ultraviolet depths', rarity: 'EPIC' as const, basePrice: 1600, colorHex: '#a855f7', bgGradient: 'linear-gradient(135deg, #a855f718, #a855f705)', emoji: '💜', skinIds: ['skin-neon-submarine', 'skin-neon-destroyer'] },
+  //   { id: 'bundle-solar', name: 'Solar Breach', description: 'The sun bleeds orange', rarity: 'LEGENDARY' as const, basePrice: 3200, colorHex: '#f97316', bgGradient: 'linear-gradient(135deg, #f9731618, #f9731605)', emoji: '☀', skinIds: ['skin-solar-carrier', 'skin-solar-battleship', 'skin-solar-cruiser', 'skin-solar-destroyer'] },
+  //   { id: 'bundle-void', name: 'Void Protocol', description: 'Silent and unseen', rarity: 'RARE' as const, basePrice: 1000, colorHex: '#3b82f6', bgGradient: 'linear-gradient(135deg, #3b82f618, #3b82f605)', emoji: '🌀', skinIds: ['skin-void-submarine'] },
+  //   { id: 'bundle-golden', name: 'Golden Wake', description: 'Prestige above all', rarity: 'LEGENDARY' as const, basePrice: 2400, colorHex: '#ffcc44', bgGradient: 'linear-gradient(135deg, #ffcc4418, #ffcc4405)', emoji: '⭐', skinIds: ['skin-golden-battleship', 'skin-golden-carrier'] },
+  //   { id: 'bundle-camo', name: 'Camo Ops', description: 'Blend into the tide', rarity: 'COMMON' as const, basePrice: 600, colorHex: '#22c55e', bgGradient: 'linear-gradient(135deg, #22c55e18, #22c55e05)', emoji: '🟢', skinIds: ['skin-camo-frigate'] },
+  // ];
 
-  for (const b of bundleData) {
-    const { skinIds: bSkinIds, ...bundleFields } = b;
-    await prisma.bundle.upsert({
-      where: { id: b.id },
-      update: {},
-      create: bundleFields,
-    });
-    for (const sId of bSkinIds) {
-      await prisma.bundleSkin.upsert({
-        where: { bundleId_skinId: { bundleId: b.id, skinId: sId } },
-        update: {},
-        create: { bundleId: b.id, skinId: sId },
-      });
-    }
-  }
-  console.log(`  ✓ ${bundleData.length} bundles`);
+  // for (const b of bundleData) {
+  //   const { skinIds: bSkinIds, ...bundleFields } = b;
+  //   await prisma.bundle.upsert({
+  //     where: { id: b.id },
+  //     update: {},
+  //     create: bundleFields,
+  //   });
+  //   for (const sId of bSkinIds) {
+  //     await prisma.bundleSkin.upsert({
+  //       where: { bundleId_skinId: { bundleId: b.id, skinId: sId } },
+  //       update: {},
+  //       create: { bundleId: b.id, skinId: sId },
+  //     });
+  //   }
+  // }
+  // console.log(`  ✓ ${bundleData.length} bundles`);
 
-  // ── Shop Listings (some bundles active in shop) ────
-  const shopListings = [
-    { bundleId: 'bundle-crimson', featured: true, limited: false, discount: 0 },
-    { bundleId: 'bundle-arctic', featured: false, limited: true, discount: 0 },
-    { bundleId: 'bundle-iron', featured: false, limited: false, discount: 0 },
-    { bundleId: 'bundle-void', featured: false, limited: false, discount: 0 },
-    { bundleId: 'bundle-camo', featured: false, limited: false, discount: 0 },
-  ];
+  // // ── Shop Listings (some bundles active in shop) ────
+  // const shopListings = [
+  //   { bundleId: 'bundle-crimson', featured: true, limited: false, discount: 0 },
+  //   { bundleId: 'bundle-arctic', featured: false, limited: true, discount: 0 },
+  //   { bundleId: 'bundle-iron', featured: false, limited: false, discount: 0 },
+  //   { bundleId: 'bundle-void', featured: false, limited: false, discount: 0 },
+  //   { bundleId: 'bundle-camo', featured: false, limited: false, discount: 0 },
+  // ];
 
-  for (const [i, sl] of shopListings.entries()) {
-    await prisma.shopListing.upsert({
-      where: { id: `listing-${i}` },
-      update: {},
-      create: {
-        id: `listing-${i}`,
-        bundleId: sl.bundleId,
-        featured: sl.featured,
-        limited: sl.limited,
-        discount: sl.discount,
-        active: true,
-        sortOrder: i,
-      },
-    });
-  }
-  console.log(`  ✓ ${shopListings.length} shop listings`);
+  // for (const [i, sl] of shopListings.entries()) {
+  //   await prisma.shopListing.upsert({
+  //     where: { id: `listing-${i}` },
+  //     update: {},
+  //     create: {
+  //       id: `listing-${i}`,
+  //       bundleId: sl.bundleId,
+  //       featured: sl.featured,
+  //       limited: sl.limited,
+  //       discount: sl.discount,
+  //       active: true,
+  //       sortOrder: i,
+  //     },
+  //   });
+  // }
+  // console.log(`  ✓ ${shopListings.length} shop listings`);
 
   // ── Season & Rank Tiers ────────────────────────────
   const season = await prisma.season.upsert({

@@ -123,7 +123,7 @@
 
 	<!-- RIGHT COLUMN -->
 	<div class="right-panel">
-		<div class="loadout-card">
+		<!-- <div class="loadout-card">
 			<div class="slabel">Loadout</div>
 			{#each loadoutUnits as unit (unit.id)}
 				<div
@@ -149,7 +149,7 @@
 					</div>
 				</div>
 			{/each}
-		</div>
+		</div> -->
 
 		<div class="matches-card">
 			<div class="slabel">Recent Matches</div>

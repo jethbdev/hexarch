@@ -1,7 +1,10 @@
 import { db } from '$lib/server/db';
 
 export async function getUnits() {
-  return db.unit.findMany({ orderBy: { name: 'asc' } });
+  return db.unit.findMany({
+    orderBy: { name: 'asc' }, include: {
+      ability: true
+  } });
 }
 
 export async function getSkinsForUnit(unitId: string) {

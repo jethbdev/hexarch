@@ -231,6 +231,23 @@ const HOVERCRAFT: BaseUnitStats = {
 };
 
 // ---------------------------------------------------------------------------
+// Land Units (continued)
+// ---------------------------------------------------------------------------
+
+const MINE_LAYER: BaseUnitStats = {
+	type: 'mine_layer',
+	hp: 80,
+	move: 3,
+	range: 2,
+	damage: 20,
+	vision: 3,
+	abilityName: 'Deploy Mine',
+	abilityCooldown: 2,
+	abilityCost: 1,
+	category: 'land'
+};
+
+// ---------------------------------------------------------------------------
 // Unit Definitions Record
 // ---------------------------------------------------------------------------
 
@@ -255,6 +272,7 @@ export const UNIT_DEFINITIONS: Record<UnitType, BaseUnitStats> = {
 	anti_air: ANTI_AIR,
 	flame_tank: FLAME_TANK,
 	combat_drone: COMBAT_DRONE,
+	mine_layer: MINE_LAYER,
 	// Amphibious (future-proofed, not yet active)
 	marine_squad: MARINE_SQUAD,
 	hovercraft: HOVERCRAFT

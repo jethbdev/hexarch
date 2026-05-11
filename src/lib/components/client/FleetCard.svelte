@@ -11,21 +11,21 @@
 	let { unit }: Props = $props();
 
 	const chipColor = $derived(
-		unit.cat === 'land' ? 'green' : unit.cat === 'amphibious' ? 'orange' : 'default'
+		unit.category === 'land' ? 'green' : unit.category === 'amphibious' ? 'orange' : 'default'
 	);
 
 	function handleClick() {
 		goto(`/client/fleet/${unit.id}`);
 	}
 
-	const skinComponent = $derived(UNIT_SKIN_MAP[unit.id]);
+	const skinComponent = $derived(UNIT_SKIN_MAP[unit.slug]);
 </script>
 
 <article
 	class="fleet-card"
-	class:sea={unit.cat === 'sea'}
-	class:land={unit.cat === 'land'}
-	class:amphibious={unit.cat === 'amphibious'}
+	class:sea={unit.category === 'sea'}
+	class:land={unit.category === 'land'}
+	class:amphibious={unit.category === 'amphibious'}
 	onclick={handleClick}
 	role="button"
 	tabindex="0"
@@ -41,7 +41,7 @@
 	<div class="fleet-info">
 		<div class="fc-name">{unit.name}</div>
 		<div class="fc-role">{unit.role}</div>
-		<Chip color={chipColor}>{unit.cat.toUpperCase()}</Chip>
+		<Chip color={chipColor}>{unit.category.toUpperCase()}</Chip>
 		<div class="fc-ability">
 			<div class="fc-ability-header">
 				<span class="fc-ability-name">{unit.ability.name}</span>

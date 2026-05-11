@@ -390,6 +390,7 @@ export const ModelName = {
   Verification: 'Verification',
   PlayerProfile: 'PlayerProfile',
   Unit: 'Unit',
+  Ability: 'Ability',
   Skin: 'Skin',
   Bundle: 'Bundle',
   BundleSkin: 'BundleSkin',
@@ -418,7 +419,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "playerProfile" | "unit" | "skin" | "bundle" | "bundleSkin" | "shopListing" | "ownedSkin" | "equippedSkin" | "season" | "rankTier" | "match" | "matchPlayer" | "inboxMessage" | "report" | "aIPlayer"
+    modelProps: "user" | "session" | "account" | "verification" | "playerProfile" | "unit" | "ability" | "skin" | "bundle" | "bundleSkin" | "shopListing" | "ownedSkin" | "equippedSkin" | "season" | "rankTier" | "match" | "matchPlayer" | "inboxMessage" | "report" | "aIPlayer"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -863,6 +864,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UnitCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UnitCountAggregateOutputType> | number
+        }
+      }
+    }
+    Ability: {
+      payload: Prisma.$AbilityPayload<ExtArgs>
+      fields: Prisma.AbilityFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AbilityFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbilityPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AbilityFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbilityPayload>
+        }
+        findFirst: {
+          args: Prisma.AbilityFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbilityPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AbilityFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbilityPayload>
+        }
+        findMany: {
+          args: Prisma.AbilityFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbilityPayload>[]
+        }
+        create: {
+          args: Prisma.AbilityCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbilityPayload>
+        }
+        createMany: {
+          args: Prisma.AbilityCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AbilityCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbilityPayload>[]
+        }
+        delete: {
+          args: Prisma.AbilityDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbilityPayload>
+        }
+        update: {
+          args: Prisma.AbilityUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbilityPayload>
+        }
+        deleteMany: {
+          args: Prisma.AbilityDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AbilityUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AbilityUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbilityPayload>[]
+        }
+        upsert: {
+          args: Prisma.AbilityUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbilityPayload>
+        }
+        aggregate: {
+          args: Prisma.AbilityAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAbility>
+        }
+        groupBy: {
+          args: Prisma.AbilityGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AbilityGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AbilityCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AbilityCountAggregateOutputType> | number
         }
       }
     }
@@ -1956,18 +2031,28 @@ export const UnitScalarFieldEnum = {
   role: 'role',
   category: 'category',
   icon: 'icon',
-  atkStat: 'atkStat',
-  defStat: 'defStat',
-  spdStat: 'spdStat',
+  hpStat: 'hpStat',
   movRange: 'movRange',
   atkRange: 'atkRange',
   damage: 'damage',
-  abilityCooldown: 'abilityCooldown',
-  abilityName: 'abilityName',
+  vision: 'vision',
   createdAt: 'createdAt'
 } as const
 
 export type UnitScalarFieldEnum = (typeof UnitScalarFieldEnum)[keyof typeof UnitScalarFieldEnum]
+
+
+export const AbilityScalarFieldEnum = {
+  id: 'id',
+  unitId: 'unitId',
+  name: 'name',
+  type: 'type',
+  description: 'description',
+  cooldown: 'cooldown',
+  createdAt: 'createdAt'
+} as const
+
+export type AbilityScalarFieldEnum = (typeof AbilityScalarFieldEnum)[keyof typeof AbilityScalarFieldEnum]
 
 
 export const SkinScalarFieldEnum = {
@@ -2442,6 +2527,7 @@ export type GlobalOmitConfig = {
   verification?: Prisma.VerificationOmit
   playerProfile?: Prisma.PlayerProfileOmit
   unit?: Prisma.UnitOmit
+  ability?: Prisma.AbilityOmit
   skin?: Prisma.SkinOmit
   bundle?: Prisma.BundleOmit
   bundleSkin?: Prisma.BundleSkinOmit

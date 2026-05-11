@@ -72,6 +72,11 @@ export type PlayerProfile = Prisma.PlayerProfileModel
  */
 export type Unit = Prisma.UnitModel
 /**
+ * Model Ability
+ * Primary special ability for a catalog unit (fleet UI reads `abilities[0]`).
+ */
+export type Ability = Prisma.AbilityModel
+/**
  * Model Skin
  * 
  */

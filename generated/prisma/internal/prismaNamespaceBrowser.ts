@@ -57,6 +57,7 @@ export const ModelName = {
   Verification: 'Verification',
   PlayerProfile: 'PlayerProfile',
   Unit: 'Unit',
+  Ability: 'Ability',
   Skin: 'Skin',
   Bundle: 'Bundle',
   BundleSkin: 'BundleSkin',
@@ -177,18 +178,28 @@ export const UnitScalarFieldEnum = {
   role: 'role',
   category: 'category',
   icon: 'icon',
-  atkStat: 'atkStat',
-  defStat: 'defStat',
-  spdStat: 'spdStat',
+  hpStat: 'hpStat',
   movRange: 'movRange',
   atkRange: 'atkRange',
   damage: 'damage',
-  abilityCooldown: 'abilityCooldown',
-  abilityName: 'abilityName',
+  vision: 'vision',
   createdAt: 'createdAt'
 } as const
 
 export type UnitScalarFieldEnum = (typeof UnitScalarFieldEnum)[keyof typeof UnitScalarFieldEnum]
+
+
+export const AbilityScalarFieldEnum = {
+  id: 'id',
+  unitId: 'unitId',
+  name: 'name',
+  type: 'type',
+  description: 'description',
+  cooldown: 'cooldown',
+  createdAt: 'createdAt'
+} as const
+
+export type AbilityScalarFieldEnum = (typeof AbilityScalarFieldEnum)[keyof typeof AbilityScalarFieldEnum]
 
 
 export const SkinScalarFieldEnum = {

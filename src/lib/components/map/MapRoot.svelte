@@ -9,6 +9,9 @@
 	import AnimationController from './AnimationController.svelte';
 	import UnitLayer from './UnitLayer.svelte';
 	import CoordOverlay from './CoordOverlay.svelte';
+	import DeploymentZoneOverlay from '$lib/components/planning/DeploymentZoneOverlay.svelte';
+	import UnitActionPopover from '$lib/components/battle/UnitActionPopover.svelte';
+	import type { UnitType, HexCoord } from '$lib/engine/state/types';
 
 	const gs = getState();
 
@@ -104,9 +107,34 @@
 	// ---------------------------------------------------------------------------
 
 	function handleHexClick(q: number, r: number) {
-		const { selectedUnit, movableHexes, attackableHexes } = gs.ui;
+		const { selectedUnit, movableHexes, attackableHexes, pendingAction } = gs.ui;
 		const key = `${q},${r}`;
 
+		// Pending action: MOVE
+		if (pendingAction?.type === 'move' && movableHexes.has(key)) {
+			dispatch({ type: 'MOVE_UNIT', unitId: pendingAction.unitId, targetHex: { q, r } });
+			clearPendingAction();
+			return;
+		}
+
+		// Pending action: ATTACK
+		if (pendingAction?.type === 'attack') {
+			const targetUnit = gs.units.find((u) => u.hex.q === q && u.hex.r === r);
+			if (targetUnit && attackableHexes.has(key)) {
+				dispatch({ type: 'ATTACK', attackerId: pendingAction.unitId, targetId: targetUnit.id });
+				clearPendingAction();
+				return;
+			}
+		}
+
+		// Pending action: ABILITY
+		if (pendingAction?.type === 'ability') {
+			dispatch({ type: 'USE_ABILITY', unitId: pendingAction.unitId, abilityTarget: { q, r } });
+			clearPendingAction();
+			return;
+		}
+
+		// Legacy: direct move/attack without pending action
 		if (selectedUnit && movableHexes.has(key)) {
 			dispatch({ type: 'MOVE_UNIT', unitId: selectedUnit, targetHex: { q, r } });
 			return;
@@ -119,6 +147,7 @@
 			return;
 		}
 
+		// Default: select/deselect
 		if (unitOnHex && unitOnHex.playerId === gs.turn.currentPlayer) {
 			gs.ui.selectedUnit = unitOnHex.id;
 			gs.ui.selectedHex = { q, r };
@@ -126,7 +155,31 @@
 			gs.ui.selectedUnit = null;
 			gs.ui.selectedHex = { q, r };
 		}
+		gs.ui.pendingAction = null;
+		gs.ui.movableHexes = new Set();
+		gs.ui.attackableHexes = new Set();
 	}
+
+	function clearPendingAction() {
+		gs.ui.pendingAction = null;
+		gs.ui.movableHexes = new Set();
+		gs.ui.attackableHexes = new Set();
+	}
+
+	// Handle unit drop from planning phase tray
+	function handleUnitDrop(unitType: UnitType, hex: HexCoord) {
+		dispatch({
+			type: 'DEPLOY_UNIT',
+			unitType,
+			hex,
+			playerId: gs.turn.currentPlayer
+		});
+	}
+
+	// Selected unit data for popover
+	const selectedUnitData = $derived(
+		gs.ui.selectedUnit ? gs.units.find((u) => u.id === gs.ui.selectedUnit) ?? null : null
+	);
 
 	function handleHexHover(q: number, r: number) {
 		gs.ui.hoveredHex = { q, r };
@@ -157,6 +210,17 @@
 			onHexHover={handleHexHover}
 		/>
 	</svg>
+
+	<!-- Deployment zone layer (z-index 1.5, above terrain, below overlay) -->
+	{#if gs.turn.phase === 'planning'}
+		<svg class="layer deploy-svg" viewBox={svgViewBox} style:z-index="2">
+			<DeploymentZoneOverlay
+				playerId={gs.turn.currentPlayer}
+				hexRadius={gs.map.hexRadius}
+				onUnitDropped={handleUnitDrop}
+			/>
+		</svg>
+	{/if}
 
 	<!-- Overlay layer (z-index 2) -->
 	<svg class="layer overlay-svg" viewBox={svgViewBox} style:pointer-events="none">
@@ -211,6 +275,19 @@
 
 	<!-- Animation controller — subscribes to EventBus, drives AnimationLayer (no DOM) -->
 	<AnimationController {animSvg} />
+
+	<!-- Unit action popover (battle phase, when a unit is selected) -->
+	{#if gs.turn.phase === 'battle' && selectedUnitData && selectedUnitData.playerId === gs.turn.currentPlayer}
+		{@const { x: popSvgX, y: popSvgY } = hexToScreen(selectedUnitData.hex.q, selectedUnitData.hex.r, gs.map.hexRadius)}
+		{@const popDomX = (popSvgX - vb.vx) * scaleX + svgOffsetX}
+		{@const popDomY = (popSvgY - vb.vy) * scaleY + svgOffsetY}
+		<UnitActionPopover
+			unit={selectedUnitData}
+			centerX={popDomX}
+			centerY={popDomY}
+			ap={gs.turn.ap}
+		/>
+	{/if}
 
 	<!-- Compass rose (z-index 6) -->
 	<div class="compass-rose" aria-hidden="true">

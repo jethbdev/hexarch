@@ -18,8 +18,12 @@ import { HEX_RADIUS, GRID_COLS, GRID_ROWS } from '../state/constants';
 /** Horizontal distance between hex centers in the same row (pointy-top). */
 const SQRT3 = Math.sqrt(3);
 
-/** Six axial directions for hex neighbors (pointy-top orientation). */
-const AXIAL_DIRECTIONS: HexCoord[] = [
+/**
+ * Axial steps for the six hex neighbors (pointy-top).
+ * The edge from {@link hexCorners} vertex `i` to `(i + 1) % 6` borders the
+ * neighbor at `center + AXIAL_HEX_NEIGHBOR_STEPS[(6 - i) % 6]` (see {@link hexRangeUnionOutlinePoints}).
+ */
+export const AXIAL_HEX_NEIGHBOR_STEPS: readonly HexCoord[] = [
 	{ q: 1, r: 0 }, // E
 	{ q: 1, r: -1 }, // NE
 	{ q: 0, r: -1 }, // NW
@@ -61,7 +65,7 @@ export function hexDistance(a: HexCoord, b: HexCoord): number {
 
 /** Get all six neighbors of a hex (does NOT check bounds). */
 export function hexNeighbors(hex: HexCoord): HexCoord[] {
-	return AXIAL_DIRECTIONS.map((d) => ({
+	return AXIAL_HEX_NEIGHBOR_STEPS.map((d) => ({
 		q: hex.q + d.q,
 		r: hex.r + d.r
 	}));
@@ -232,6 +236,161 @@ export function hexCorners(cx: number, cy: number, r: number): [number, number][
 /** Convert an array of corner points to an SVG points string. */
 export function cornersToString(corners: [number, number][]): string {
 	return corners.map((p) => p.join(',')).join(' ');
+}
+
+type Pt = [number, number];
+
+/** Snap so shared corners from adjacent hexes merge (trig + float error otherwise breaks the walk). */
+const OUTLINE_SNAP = 1e3;
+
+function snapOutlinePt(p: Pt): Pt {
+	return [Math.round(p[0] * OUTLINE_SNAP) / OUTLINE_SNAP, Math.round(p[1] * OUTLINE_SNAP) / OUTLINE_SNAP];
+}
+
+function outlinePtKey(p: Pt): string {
+	const s = snapOutlinePt(p);
+	return `${s[0]},${s[1]}`;
+}
+
+/** Chain undirected boundary segments into one closed vertex ring (CCW order not guaranteed). */
+function orderBoundaryPolygon(segments: [Pt, Pt][]): Pt[] {
+	if (segments.length === 0) return [];
+
+	const snappedSegs: [Pt, Pt][] = segments.map(([a, b]) => [snapOutlinePt(a), snapOutlinePt(b)]);
+
+	const adj = new Map<string, Pt[]>();
+	for (const [a, b] of snappedSegs) {
+		const ka = outlinePtKey(a);
+		const kb = outlinePtKey(b);
+		if (!adj.has(ka)) adj.set(ka, []);
+		if (!adj.has(kb)) adj.set(kb, []);
+		adj.get(ka)!.push(b);
+		adj.get(kb)!.push(a);
+	}
+
+	const start = snappedSegs[0][0];
+	const poly: Pt[] = [start];
+	let prev = start;
+	let curr: Pt = snappedSegs[0][1];
+	poly.push(curr);
+
+	const maxSteps = Math.max(snappedSegs.length * 3, 128);
+	for (let step = 0; step < maxSteps; step++) {
+		if (outlinePtKey(curr) === outlinePtKey(start) && step > 0) break;
+		const nexts = adj.get(outlinePtKey(curr)) ?? [];
+		const nx = nexts.find((p) => outlinePtKey(p) !== outlinePtKey(prev));
+		if (!nx) break;
+		prev = curr;
+		curr = nx;
+		poly.push(curr);
+	}
+	return poly;
+}
+
+export interface HexAxialClipBounds {
+	/** Inclusive min q */
+	minQ: number;
+	/** Inclusive min r */
+	minR: number;
+	/** Exclusive max q */
+	maxQExclusive: number;
+	/** Exclusive max r */
+	maxRExclusive: number;
+}
+
+/**
+ * Outer boundary of the union of all hex tiles within `range` of `center`,
+ * clipped to hexes that fall inside `clip` (when provided).
+ *
+ * Vertices follow the true tile outline (many edges for R≥2), not a single
+ * scaled regular hexagon.
+ */
+export function hexRangeUnionOutlinePoints(
+	center: HexCoord,
+	range: number,
+	hexRadius: number,
+	clip?: HexAxialClipBounds
+): Pt[] {
+	const inRange = hexesInRange(center, range);
+	const inside = new Set(
+		(clip
+			? inRange.filter(
+					(h) =>
+						h.q >= clip.minQ &&
+						h.q < clip.maxQExclusive &&
+						h.r >= clip.minR &&
+						h.r < clip.maxRExclusive
+				)
+			: inRange
+		).map((h) => hexKey(h))
+	);
+
+	const segments: [Pt, Pt][] = [];
+	for (const key of inside) {
+		const H = parseHexKey(key);
+		const { x, y } = hexToScreen(H.q, H.r, hexRadius);
+		const corners = hexCorners(x, y, hexRadius);
+		for (let i = 0; i < 6; i++) {
+			// Edge corner i → (i+1) borders the axial neighbor at index (6-i)%6, not i
+			// (hexCorners start at -30°; AXIAL_HEX_NEIGHBOR_STEPS[0] is +q / east).
+			const step = AXIAL_HEX_NEIGHBOR_STEPS[(6 - i) % 6];
+			const N = { q: H.q + step.q, r: H.r + step.r };
+			if (!inside.has(hexKey(N))) {
+				segments.push([corners[i], corners[(i + 1) % 6]]);
+			}
+		}
+	}
+
+	return orderBoundaryPolygon(segments);
+}
+
+/** SVG `points="..."` string for {@link hexRangeUnionOutlinePoints}. */
+export function hexRangeUnionOutlinePointsString(
+	center: HexCoord,
+	range: number,
+	hexRadius: number,
+	clip?: HexAxialClipBounds
+): string {
+	const pts = hexRangeUnionOutlinePoints(center, range, hexRadius, clip);
+	return cornersToString(pts);
+}
+
+/**
+ * For reaction previews: pick a hex **outside** `weaponRange` of `ally` that lies
+ * most “ahead” of `enemyEnd` (from the ally), constrained to the clip rectangle.
+ * Falls back to `enemyEnd` if none found.
+ */
+export function reactionApproachStartHex(
+	ally: HexCoord,
+	enemyEnd: HexCoord,
+	weaponRange: number,
+	hexRadius: number,
+	clip: HexAxialClipBounds
+): HexCoord {
+	const c0 = hexToScreen(ally.q, ally.r, hexRadius);
+	const c1 = hexToScreen(enemyEnd.q, enemyEnd.r, hexRadius);
+	const vx = c1.x - c0.x;
+	const vy = c1.y - c0.y;
+	const vlen = Math.hypot(vx, vy) || 1;
+
+	let best: HexCoord | null = null;
+	let bestDot = -2;
+	for (let q = clip.minQ; q < clip.maxQExclusive; q++) {
+		for (let r = clip.minR; r < clip.maxRExclusive; r++) {
+			const h = { q, r };
+			if (hexDistance(ally, h) <= weaponRange) continue;
+			const p = hexToScreen(q, r, hexRadius);
+			const wx = p.x - c0.x;
+			const wy = p.y - c0.y;
+			const wlen = Math.hypot(wx, wy) || 1;
+			const dot = (wx * vx + wy * vy) / (wlen * vlen);
+			if (dot > bestDot) {
+				bestDot = dot;
+				best = h;
+			}
+		}
+	}
+	return best ?? enemyEnd;
 }
 
 // ---------------------------------------------------------------------------

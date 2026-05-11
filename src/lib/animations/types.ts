@@ -4,7 +4,8 @@
  * Every skin pack implements AnimationProvider per unit type.
  */
 
-import type { UnitType } from '$lib/engine/state/types';
+import type { HexAxialClipBounds } from '$lib/engine/map/HexMath';
+import type { HexCoord, UnitType } from '$lib/engine/state/types';
 
 // ── Context passed to every animation function ──────────────────────────────
 
@@ -31,6 +32,26 @@ export interface AnimationColors {
 	text: string; // float text color
 }
 
+/**
+ * Optional metadata about the acting unit, used by GENERIC tab animations
+ * (animAttackTab / animDefendTab / animReactionTab) to adjust visuals
+ * (range line, damage number, sea-vs-land projectile choice).
+ *
+ * Per-unit `ability()` providers usually don't need this — they know their
+ * own behavior. Skin overrides only need to supply this when delegating
+ * to the generic helpers.
+ */
+export interface UnitMeta {
+	/** Attack range in hexes (used for range labels, melee detection). */
+	range?: number;
+	/** Base damage stat (rendered as a damage number). */
+	damage?: number | string;
+	/** Unit's accent color for projectile / muzzle flash tinting. */
+	accent?: string;
+	/** Sea unit → uses naval missile + sea explosion at impact. */
+	isSea?: boolean;
+}
+
 /** Shared context provided to every animation call. */
 export interface AnimationContext {
 	svg: AnimationSVG; // draw target
@@ -40,6 +61,27 @@ export interface AnimationContext {
 	colors: AnimationColors;
 	skinKey: string; // resolved skin pack name (e.g. 'default', 'emberclaw')
 	faction: 'ally' | 'enemy';
+	/**
+	 * Optional ref to the SVG <g> that wraps the ally unit skin (hosted via
+	 * <foreignObject> in the preview, or the unit token in the main map).
+	 * Providers can apply CSS transforms / animations to this group to make
+	 * the unit move, dash, dive, shake, etc.
+	 */
+	unitEl?: SVGGElement;
+	/** Optional ref to the enemy token <g>, for shake / push animations. */
+	enemyEl?: SVGGElement;
+	/** Optional unit metadata for the generic tab helpers. */
+	unitMeta?: UnitMeta;
+	/** Hex radius (SVG user units), needed by helpers that compute hex-adjacent positions. */
+	hexRadius?: number;
+	/** Ally / enemy axial positions when the caller knows the tactical grid (fleet preview). */
+	allyHex?: HexCoord;
+	enemyHex?: HexCoord;
+	/**
+	 * When set, range outlines and reaction approach hexes are clipped to this
+	 * axial rectangle (e.g. the 7×5 preview mini-map).
+	 */
+	previewHexClip?: HexAxialClipBounds;
 }
 
 // ── The Provider Interface ───────────────────────────────────────────────────

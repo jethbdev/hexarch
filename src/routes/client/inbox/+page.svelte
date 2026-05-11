@@ -7,39 +7,42 @@
 	let { data }: { data: any } = $props();
 
 	let activeFilter: 'all' | 'system' | 'social' = $state('all');
+	/** Local “opened” read state — cannot mutate `$derived` rows in place. */
+	let readIds = $state<Record<string, true>>({});
+	/** Explicit selection; `null` means “use first row” so SSR and client match. */
+	let selectedOverride = $state<string | null>(null);
 
-	let messages = $state<any[]>([]);
-	$effect(() => {
-		messages = (data?.messages ?? []).map((m: any) => ({
-			...m,
-			cat: m.category?.toLowerCase() ?? 'system',
-			unread: !m.read,
-			sender: m.fromLabel ?? 'System',
-			time: formatDate(m.createdAt),
-			actions: [],
-		}));
-	});
+	const messages = $derived(
+		(data?.messages ?? []).map((m: any) => {
+			const id = String(m.id);
+			return {
+				...m,
+				id,
+				cat: m.category?.toLowerCase() ?? 'system',
+				unread: !m.read && !readIds[id],
+				sender: m.fromLabel ?? 'System',
+				time: formatDate(m.createdAt),
+				actions: [] as string[]
+			};
+		})
+	);
 
-	let activeMsgId: string | null = $state(null);
-	$effect(() => {
-		if (!activeMsgId && messages.length > 0) activeMsgId = messages[0]?.id ?? null;
-	});
+	const activeMsgId = $derived<string | null>(selectedOverride ?? messages[0]?.id ?? null);
 
-	let filteredMessages = $derived(
+	const filteredMessages = $derived(
 		activeFilter === 'all' ? messages : messages.filter((m) => m.cat === activeFilter)
 	);
 
 	const unreadCount = $derived(messages.filter((m) => m.unread).length);
 	const totalCount = $derived(messages.length);
 
-	let activeMsg = $derived(messages.find((m) => m.id === activeMsgId) ?? null);
+	const activeMsg = $derived(
+		messages.find((m) => String(m.id) === String(activeMsgId ?? '')) ?? null
+	);
 
 	function selectMessage(id: string) {
-		activeMsgId = id;
-		const msg = messages.find((m) => m.id === id);
-		if (msg && msg.unread) {
-			msg.unread = false;
-		}
+		selectedOverride = id;
+		readIds = { ...readIds, [id]: true };
 	}
 
 	const tabs = [

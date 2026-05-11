@@ -2,6 +2,7 @@
 	import { dispatch } from '$lib/engine/core/CommandDispatcher';
 	import type { GamePhase } from '$lib/engine/state/types';
 	import { getState } from '$lib/engine/state/gameState.svelte';
+	import { handlePlanningComplete } from '$lib/components/planning/planningUtils';
 
 	const state = getState();
 	const phases: GamePhase[] = ['protocol', 'setup', 'planning', 'battle', 'end'];
@@ -13,6 +14,9 @@
 		const idx = phases.indexOf(state.turn.phase);
 		const next = phases[(idx + 1) % phases.length];
 		dispatch({ type: 'FORCE_PHASE', phase: next });
+	}
+	function autoPlaceAll() {
+		handlePlanningComplete();
 	}
 </script>
 
@@ -29,5 +33,6 @@
 			</button>
 		{/each}
 		<button class="debug-btn accent" onclick={nextPhase}>NEXT →</button>
+		<button class="debug-btn accent" onclick={autoPlaceAll}>AUTO-PLACE ALL</button>
 	</div>
 </div>

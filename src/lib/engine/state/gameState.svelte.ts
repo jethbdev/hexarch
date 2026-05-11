@@ -72,7 +72,8 @@ function createInitialState(matchType: MatchType): GameState {
 			hoveredHex: null,
 			movableHexes: new Set<string>(),
 			attackableHexes: new Set<string>(),
-			scannable: false
+			scannable: false,
+			pendingAction: null as { type: 'move' | 'attack' | 'ability' | 'scan'; unitId: string } | null
 		},
 		camera: { ...DEFAULT_CAMERA },
 		debug: { ...DEFAULT_DEBUG },

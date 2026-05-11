@@ -1,135 +1,111 @@
-import type { AnimationProvider, AnimationContext } from '../../../types';
-import { timeline } from '../../../AnimationScheduler';
-import { fireTorpedo, fireMissile } from '../../../engine/projectiles';
-import { animShockwave, animSparks } from '../../../engine/impacts';
-import { animDive, animStealthRipple } from '../../../engine/stealth';
-import {
-	animSplash,
-	animRipple,
-	animFoam,
-	animWaterSurge,
-	animDroplets
-} from '../../../engine/water';
-import { animScanBeam } from '../../../engine/sonar';
-import { floatText, screenFlash } from '../../../engine/svgUtils';
-import { animDamageNumber, animStatusLabel } from '../../../engine/floatText';
+/**
+ * Submarine — Dive
+ * Straight-down sink, fade out, and surface water ripples / surges.
+ * Needs `ctx.unitEl` (ally skin `<g>`); PreviewMiniMap waits for `unitG` before `runPreview`.
+ */
+import type { AnimationProvider } from '../../../types';
+import { el } from '../../../engine/svgUtils';
+import { after } from '../../../AnimationScheduler';
+import { animAttackTab, animDefendTab, animReactionTab } from '../../../engine/tabAnimations';
+
+const WATER = '#60a5fa';
+const WATER_SOFT = 'rgba(96,165,250,0.35)';
+/** Must match `UNIT_SKIN_SIZE` in `PreviewMiniMap.svelte` (foreignObject around ally skin). */
+const ALLY_SKIN = 60;
 
 export const submarineProvider: AnimationProvider = {
-	ability(ctx: AnimationContext) {
-		const { svg, unit, colors } = ctx;
-		const accent = colors.primary;
+	ability(ctx) {
+		const { svg, unit, unitEl, hexRadius = 30 } = ctx;
+		const cx = unit.x;
+		const cy = unit.y;
+		/** Approximate waterline (just below hull center on the preview). */
+		const surfaceY = cy + hexRadius * 0.42;
+		// Cap sink so the translated skin stays above the hex bottom (pointy-top: cy + hexRadius).
+		const hullBottom = cy + ALLY_SKIN * 0.35;
+		const hexBottom = cy + hexRadius;
+		const marginPx = 5;
+		const maxDive = Math.max(0, hexBottom - marginPx - hullBottom);
+		const diveDepth = Math.min(maxDive, hexRadius * 0.5);
+		const diveMs = 1150;
 
-		timeline()
-			// Periscope scan line sweeps the area
-			.at(0, () => animScanBeam(svg, unit.x, unit.y, accent, 0))
-			// Water surface disturbances begin
-			.at(400, () => {
-				animRipple(svg, unit.x, unit.y, accent, 0);
-				animWaterSurge(svg, unit.x, unit.y, 0);
-			})
-			// Unit sinks — shrinking circle dive animation
-			.at(700, () => animDive(svg, null, unit.x, unit.y, accent, 0))
-			// More water effects as the sub submerges
-			.at(1000, () => {
-				animDroplets(svg, unit.x, unit.y, 8, accent, 0);
-				animRipple(svg, unit.x, unit.y, accent, 0);
-			})
-			// Foam lingers on the surface
-			.at(1400, () => animFoam(svg, unit.x, unit.y, 5, 0))
-			// "?" mystery marks float up
-			.at(1200, () => {
-				floatText(svg, unit.x - 12, unit.y - 20, '?', accent, 0);
-				floatText(svg, unit.x + 10, unit.y - 26, '?', accent, 80);
-				floatText(svg, unit.x - 4, unit.y - 34, '?', accent, 160);
-			})
-			// "SUBMERGED" text
-			.at(1800, () => floatText(svg, unit.x, unit.y - 40, 'SUBMERGED', accent, 0))
-			.start();
+		// Light surface line — reads as “water” before the hull sinks and fades
+		after(40, () => {
+			const seam = el(
+				'line',
+				{
+					x1: cx - hexRadius * 1.8,
+					y1: surfaceY,
+					x2: cx + hexRadius * 1.8,
+					y2: surfaceY,
+					stroke: WATER,
+					'stroke-width': '1.4',
+					opacity: '0.35'
+				},
+				svg
+			);
+			seam.style.transition = `opacity ${diveMs * 0.9}ms ease-out`;
+			requestAnimationFrame(() => {
+				seam.style.opacity = '0.12';
+			});
+			setTimeout(() => seam.remove(), diveMs + 400);
+		});
 
-		// Brief screen tint for the dive
-		screenFlash(svg, accent, 0.04);
+		// Horizontal ripples on the surface while / after the hull drops
+		for (let i = 0; i < 6; i++) {
+			after(220 + i * 95, () => {
+				const jitter = (i % 3) * 5 - 5;
+				const ripple = el(
+					'ellipse',
+					{
+						cx: cx + jitter,
+						cy: surfaceY,
+						rx: '5',
+						ry: '2.2',
+						fill: 'none',
+						stroke: i % 2 === 0 ? WATER : '#7dd3fc',
+						'stroke-width': i < 2 ? '1.8' : '1.2',
+						opacity: '0'
+					},
+					svg
+				);
+				ripple.style.animation = 'water-ripple-h 0.95s ease-out forwards';
+				setTimeout(() => ripple.remove(), 1050);
+			});
+		}
+
+		// Soft “wake” pulses on the surface mid-dive
+		for (let j = 0; j < 3; j++) {
+			after(420 + j * 140, () => {
+				const surge = el(
+					'ellipse',
+					{
+						cx,
+						cy: surfaceY,
+						rx: '12',
+						ry: '3',
+						fill: WATER_SOFT,
+						stroke: WATER,
+						'stroke-width': '1',
+						opacity: '0'
+					},
+					svg
+				);
+				surge.style.animation = 'water-surge 0.78s ease-out forwards';
+				setTimeout(() => surge.remove(), 850);
+			});
+		}
+
+		// Hull: straight down + vanish (no scale — avoids SVG origin quirks)
+		after(280, () => {
+			if (!unitEl) return;
+			unitEl.style.transformBox = '';
+			unitEl.style.transformOrigin = '';
+			unitEl.style.transition = `transform ${diveMs}ms cubic-bezier(0.45, 0, 0.85, 1), opacity ${diveMs}ms ease-in`;
+			unitEl.style.transform = `translate(0px, ${diveDepth}px)`;
+			unitEl.style.opacity = '0';
+		});
 	},
-
-	attack(ctx: AnimationContext) {
-		const { svg, unit, target, colors } = ctx;
-		if (!target) return;
-
-		// Underwater trail ripple at launch point before torpedo appears
-		timeline()
-			.at(0, () => {
-				// Bubble disturbance at launch point
-				animRipple(svg, unit.x, unit.y, colors.primary, 0);
-				animDroplets(svg, unit.x, unit.y, 4, colors.primary, 0);
-			})
-			.at(100, () =>
-				fireTorpedo(svg, unit.x, unit.y - 4, target.x, target.y, colors.primary, 0, () => {
-					// Impact splash at target
-					animSplash(svg, target.x, target.y, colors.primary, 0);
-					animRipple(svg, target.x, target.y, colors.primary, 50);
-					animShockwave(svg, target.x, target.y, colors.impact, 80);
-					animSparks(svg, target.x, target.y, colors.impact, 6, 100);
-					animDamageNumber(svg, target.x, target.y, 30, 140);
-				})
-			)
-			.start();
-	},
-
-	defend(ctx: AnimationContext) {
-		const { svg, unit, target, colors } = ctx;
-		const accent = colors.primary;
-
-		timeline()
-			// Unit begins diving to evade
-			.at(0, () => {
-				animDive(svg, null, unit.x, unit.y, accent, 0);
-				floatText(svg, unit.x, unit.y - 30, 'DIVING...', accent, 0);
-			})
-			// Incoming missile reaches where the sub was — hits water instead
-			.at(800, () => {
-				if (target) {
-					fireMissile(svg, target.x, target.y, unit.x, unit.y, '#ff3355', 0, () => {
-						// Large splash where missile hits water (sub already gone)
-						animSplash(svg, unit.x, unit.y, '#ff3355', 0);
-						animRipple(svg, unit.x, unit.y, '#ff3355', 50);
-						animDroplets(svg, unit.x, unit.y, 10, '#ff3355', 60);
-						// Water surge from impact
-						animWaterSurge(svg, unit.x, unit.y, 120);
-					});
-				}
-			})
-			// "EVADED!" float text
-			.at(1600, () => {
-				floatText(svg, unit.x, unit.y - 36, 'EVADED!', '#22ee88', 0);
-				animStatusLabel(svg, unit.x, unit.y, 'EVADED!', '#22ee88', 100);
-			})
-			// Resurface briefly to show the unit survived
-			.at(2200, () => animStealthRipple(svg, unit.x, unit.y, accent, 0))
-			.start();
-	},
-
-	reaction(ctx: AnimationContext) {
-		const { svg, unit, target, colors } = ctx;
-		if (!target) return;
-
-		timeline()
-			// Stealth ripple appears — sub is surfacing from stealth
-			.at(0, () => animStealthRipple(svg, unit.x, unit.y, colors.primary, 0))
-			// Small water disturbance as sub surfaces to fire
-			.at(200, () => {
-				animRipple(svg, unit.x, unit.y, colors.primary, 0);
-				animSplash(svg, unit.x, unit.y, colors.primary, 0);
-			})
-			// "OVERWATCH" label
-			.at(500, () => floatText(svg, unit.x, unit.y - 34, '⚡ OVERWATCH', '#ffcc44', 0))
-			// Torpedo fires at 2-tile range
-			.at(900, () =>
-				fireTorpedo(svg, unit.x, unit.y - 4, target.x, target.y, colors.primary, 0, () => {
-					animSplash(svg, target.x, target.y, colors.primary, 0);
-					animRipple(svg, target.x, target.y, colors.primary, 40);
-					animShockwave(svg, target.x, target.y, colors.impact, 60);
-					animDamageNumber(svg, target.x, target.y, 20, 100);
-				})
-			)
-			.start();
-	}
+	attack: animAttackTab,
+	defend: animDefendTab,
+	reaction: animReactionTab
 };

@@ -194,14 +194,14 @@ export function dispatchDeployUnit(
 ): CommandResult {
 	const state = getState();
 
-	// Validate: must be in setup phase
-	if (state.turn.phase !== 'setup') {
+	// Validate: must be in setup or planning phase
+	if (state.turn.phase !== 'setup' && state.turn.phase !== 'planning') {
 		const command: GameCommand = { type: 'DEPLOY_UNIT', unitType, hex, playerId };
 		gameEventBus.emit('command:rejected', {
 			command,
-			reason: 'Units can only be deployed during setup phase'
+			reason: 'Units can only be deployed during setup or planning phase'
 		});
-		return { success: false, reason: 'Units can only be deployed during setup phase' };
+		return { success: false, reason: 'Units can only be deployed during setup or planning phase' };
 	}
 
 	// Validate: player ID must be valid
@@ -263,6 +263,9 @@ export function dispatchDeployUnit(
 	setState((s) => {
 		s.units.push(newUnit);
 	});
+
+	// Emit unit:deployed event
+	gameEventBus.emit('unit:deployed', { unitId: newUnit.id, hex, playerId });
 
 	// Update fog of war to account for the new unit's vision
 	refreshFogOfWar();

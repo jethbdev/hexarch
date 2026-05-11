@@ -207,6 +207,7 @@ export interface UIState {
 	movableHexes: Set<string>;
 	attackableHexes: Set<string>;
 	scannable: boolean;
+	pendingAction: { type: 'move' | 'attack' | 'ability' | 'scan'; unitId: string } | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -333,6 +334,7 @@ export interface EventMap {
 	'reaction:triggered': { reactorId: string; targetId: string };
 	'protocol:activated': { playerId: number; protocol: ProtocolId };
 	'scan:performed': { unitId: string; revealedHexes: HexCoord[] };
+	'unit:deployed': { unitId: string; hex: HexCoord; playerId: number };
 }
 
 // ---------------------------------------------------------------------------

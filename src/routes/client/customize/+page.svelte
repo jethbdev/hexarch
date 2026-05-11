@@ -24,13 +24,15 @@
 
 	const unitsWithSkins = $derived(units.filter((u: any) => skinsByUnit()[u.id]?.length > 0));
 
+	const defaultUnitId = $derived(unitsWithSkins[0]?.id ?? '');
+	/** User’s unit tab; empty string means “show default unit” so SSR matches client. */
 	let activeUnitId = $state<string>('');
-	$effect(() => {
-		if (!activeUnitId && unitsWithSkins.length > 0) activeUnitId = unitsWithSkins[0].id;
-	});
+	const effectiveUnitId = $derived(activeUnitId || defaultUnitId);
 
-	const activeUnit = $derived(units.find((u: any) => u.id === activeUnitId) ?? unitsWithSkins[0]);
-	const activeSkins = $derived(skinsByUnit()[activeUnitId] ?? []);
+	const activeUnit = $derived(
+		units.find((u: any) => u.id === effectiveUnitId) ?? unitsWithSkins[0]
+	);
+	const activeSkins = $derived(skinsByUnit()[effectiveUnitId] ?? []);
 
 	let activeSkinIdx = $state<number>(0);
 	const activeSkin = $derived(activeSkins[activeSkinIdx] ?? activeSkins[0]);
@@ -55,7 +57,7 @@
 			{#each unitsWithSkins as unit (unit.id)}
 				<button
 					class="csb-it"
-					class:on={activeUnitId === unit.id}
+					class:on={effectiveUnitId === unit.id}
 					onclick={() => selectUnit(unit.id)}
 				>
 					<span class="csb-ico">

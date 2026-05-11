@@ -17,7 +17,8 @@ import {
 	FlameTankAlly,
 	CombatDroneAlly,
 	MarineSquadAlly,
-	HovercraftAlly
+	HovercraftAlly,
+	MineLayerAlly
 } from '$lib/skins/default';
 
 export const UNIT_SKIN_MAP: Record<string, Component> = {
@@ -36,5 +37,6 @@ export const UNIT_SKIN_MAP: Record<string, Component> = {
 	'flame-tank': FlameTankAlly,
 	'combat-drone': CombatDroneAlly,
 	'marine-squad': MarineSquadAlly,
-	hovercraft: HovercraftAlly
+	hovercraft: HovercraftAlly,
+	'mine-layer': MineLayerAlly
 };

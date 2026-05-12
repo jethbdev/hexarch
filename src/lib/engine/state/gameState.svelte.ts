@@ -16,7 +16,13 @@ import type {
 	ProtocolId,
 	GameCommand
 } from './types';
-import { AP_PER_TURN, DEFAULT_CAMERA, DEFAULT_DEBUG, DEFAULT_TUTORIAL } from './constants';
+import {
+	AP_PER_TURN,
+	DEFAULT_CAMERA,
+	DEFAULT_DEBUG,
+	DEFAULT_TUTORIAL,
+	buildDefaultDebugSkinPreferences
+} from './constants';
 import { createInitialFogState } from '../map/FogOfWar';
 import { generateMap } from '../map/MapGenerator';
 
@@ -73,10 +79,14 @@ function createInitialState(matchType: MatchType): GameState {
 			movableHexes: new Set<string>(),
 			attackableHexes: new Set<string>(),
 			scannable: false,
-			pendingAction: null as { type: 'move' | 'attack' | 'ability' | 'scan'; unitId: string } | null
+			pendingAction: null as { type: 'move' | 'attack' | 'ability' | 'scan'; unitId: string } | null,
+			mapMoveAnimationDepth: 0
 		},
 		camera: { ...DEFAULT_CAMERA },
-		debug: { ...DEFAULT_DEBUG },
+		debug: {
+			...DEFAULT_DEBUG,
+			skinPreferenceByPlayerUnit: buildDefaultDebugSkinPreferences(matchType)
+		},
 		tutorial: {
 			...DEFAULT_TUTORIAL,
 			highlightedHexes: new Set<string>(),

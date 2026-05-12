@@ -1,7 +1,7 @@
 /**
  * Destroyer — Sonar Sweep
- * Expanding sonar rings + rotating sweep arm, reveal flashes on nearby tiles,
- * then "DETECTED" / "SONAR SWEEP" callouts.
+ * Expanding sonar rings + RAF sweep wedge, reveal flashes on the full sonar disk,
+ * float "SONAR ACTIVE", then bracket callouts + DETECTED from the reveal helper.
  *
  * Extending: a custom skin can re-export only `ability` and reuse the generic
  * `attack` / `defend` / `reaction` helpers, or replace any of them.
@@ -17,13 +17,13 @@ import { animAttackTab, animDefendTab, animReactionTab } from '../../../engine/t
 
 export const destroyerProvider: AnimationProvider = {
 	ability(ctx) {
-		const { svg, unit, aoeHexes = [] } = ctx;
+		const { svg, unit, aoeHexes = [], unitEl } = ctx;
 		animAbilityHexStrikeZone(ctx);
-		animSonarHtml(svg, unit.x, unit.y, '#00e5ff', 4);
+		animSonarHtml(svg, unit.x, unit.y, '#00e5ff', 4, unitEl);
 		if (aoeHexes.length > 0) {
 			animRevealFlashHtml(svg, aoeHexes, '#22ee88', 350);
 		}
-		animFloatTextHtml(svg, unit.x, unit.y - 36, 'SONAR SWEEP', '#00e5ff', 600);
+		animFloatTextHtml(svg, unit.x, unit.y - 36, 'SONAR ACTIVE', '#00e5ff', 80);
 	},
 	attack: animAttackTab,
 	defend: animDefendTab,

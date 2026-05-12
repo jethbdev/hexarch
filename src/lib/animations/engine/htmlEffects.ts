@@ -6,7 +6,7 @@
  * uses pixel/SVG coordinates; a few helpers use {@link hexCorners} so AoE
  * strike tints line up with the tactical hex grid.
  *
- *   animSonarHtml      — Destroyer sonar sweep (rings + rotating arm)
+ *   animSonarHtml      — Destroyer sonar sweep (rings + RAF sweep arm + wedge)
  *   animRevealFlashHtml — corner brackets reveal flash for a set of points
  *   animFloatTextHtml  — float-up text label (uses `float-text` keyframe)
  *   animEmp            — Corvette EMP pulse + lightning bolts + JAMMED!
@@ -126,8 +126,22 @@ export function animSonarHtml(
 	cx: number,
 	cy: number,
 	color: string = '#00e5ff',
-	count: number = 4
+	count: number = 4,
+	unitEl?: SVGGElement
 ): void {
+	if (unitEl) {
+		after(0, () => {
+			const prevFilter = unitEl.style.filter;
+			const prevTransition = unitEl.style.transition;
+			unitEl.style.transition = 'filter 0.14s ease-out';
+			unitEl.style.filter = `brightness(1.42) drop-shadow(0 0 7px ${color})`;
+			after(160, () => {
+				unitEl.style.filter = prevFilter;
+				unitEl.style.transition = prevTransition;
+			});
+		});
+	}
+
 	for (let i = 0; i < count; i++) {
 		after(i * 200, () => {
 			const ring = el(
@@ -147,25 +161,92 @@ export function animSonarHtml(
 			setTimeout(() => ring.remove(), 1100);
 		});
 	}
+
 	after(50, () => {
-		const sweepG = el('g', { transform: `translate(${cx},${cy})` }, svg);
-		el(
+		const BEAM_LEN = 55;
+		const DURATION_MS = 1800;
+		const TRAIL_RAD = 0.52;
+
+		const arm = el(
 			'line',
 			{
-				x1: '0',
-				y1: '0',
-				x2: '55',
-				y2: '0',
+				x1: cx,
+				y1: cy,
+				x2: cx + BEAM_LEN,
+				y2: cy,
 				stroke: color,
-				'stroke-width': '1.2',
-				opacity: '0.6'
+				'stroke-width': '1.25',
+				opacity: '0.78',
+				'stroke-linecap': 'round'
 			},
-			sweepG
+			svg
 		);
-		el('circle', { cx: '55', cy: '0', r: '3', fill: color, opacity: '0.9' }, sweepG);
-		sweepG.style.transformOrigin = '0px 0px';
-		sweepG.style.animation = 'scan-spin 1.8s linear forwards';
-		setTimeout(() => sweepG.remove(), 1900);
+		const wedge = el(
+			'polygon',
+			{
+				points: `${cx},${cy} ${cx + BEAM_LEN},${cy}`,
+				fill: color,
+				opacity: '0.11',
+				stroke: 'none'
+			},
+			svg
+		);
+		const wedgeGlow = el(
+			'polygon',
+			{
+				points: `${cx},${cy} ${cx + BEAM_LEN * 0.98},${cy}`,
+				fill: color,
+				opacity: '0.06',
+				stroke: 'none'
+			},
+			svg
+		);
+		const tip = el('circle', { cx, cy, r: '3', fill: color, opacity: '0.92' }, svg);
+
+		let sweepStart: number | null = null;
+		const sweepStep = (ts: number) => {
+			if (sweepStart === null) sweepStart = ts;
+			const t = Math.min((ts - sweepStart) / DURATION_MS, 1);
+			const theta = t * Math.PI * 2;
+			const x2 = cx + Math.cos(theta) * BEAM_LEN;
+			const y2 = cy + Math.sin(theta) * BEAM_LEN;
+			arm.setAttribute('x2', x2.toFixed(2));
+			arm.setAttribute('y2', y2.toFixed(2));
+			tip.setAttribute('cx', x2.toFixed(2));
+			tip.setAttribute('cy', y2.toFixed(2));
+
+			const steps = 10;
+			let glowPts = `${cx},${cy}`;
+			let mainPts = `${cx},${cy}`;
+			for (let s = 0; s <= steps; s++) {
+				const a = theta - TRAIL_RAD * (1 - s / steps);
+				const gx = cx + Math.cos(a) * BEAM_LEN * 0.98;
+				const gy = cy + Math.sin(a) * BEAM_LEN * 0.98;
+				glowPts += ` ${gx.toFixed(2)},${gy.toFixed(2)}`;
+			}
+			for (let s = 0; s <= steps; s++) {
+				const a = theta - TRAIL_RAD * (1 - s / steps);
+				const mx = cx + Math.cos(a) * BEAM_LEN;
+				const my = cy + Math.sin(a) * BEAM_LEN;
+				mainPts += ` ${mx.toFixed(2)},${my.toFixed(2)}`;
+			}
+			wedgeGlow.setAttribute('points', glowPts);
+			wedge.setAttribute('points', mainPts);
+
+			const fade = 1 - t * 0.35;
+			wedge.setAttribute('opacity', String(0.11 * fade));
+			wedgeGlow.setAttribute('opacity', String(0.06 * fade));
+
+			if (t < 1) {
+				requestAnimationFrame(sweepStep);
+			} else {
+				arm.remove();
+				wedge.remove();
+				wedgeGlow.remove();
+				tip.remove();
+			}
+		};
+		requestAnimationFrame(sweepStep);
 	});
 }
 
@@ -175,10 +256,14 @@ export function animRevealFlashHtml(
 	svg: AnimationSVG,
 	points: ScreenPos[],
 	color: string = '#22ee88',
-	startDelay: number = 400
+	startDelay: number = 400,
+	staggerMs?: number
 ): void {
+	const stagger =
+		staggerMs ??
+		(points.length > 0 ? Math.min(90, Math.max(26, Math.floor(1550 / points.length))) : 90);
 	points.forEach((p, i) => {
-		after(startDelay + i * 90, () => {
+		after(startDelay + i * stagger, () => {
 			const g = el('g', {}, svg);
 			const brackets = [
 				[-14, -14, -6, -14],

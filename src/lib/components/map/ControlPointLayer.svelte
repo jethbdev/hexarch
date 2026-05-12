@@ -36,14 +36,9 @@
 	);
 
 	const SQRT3 = Math.sqrt(3);
+	/** Matches {@link UnitLayer} — scales with zoom so CP art stays proportional to hexes. */
 	const skinSize = $derived(
-		Math.min(
-			140,
-			Math.max(
-				48,
-				Math.round(Math.min(SQRT3 * hexRadius * scaleX, 2 * hexRadius * scaleY) * 0.72)
-			)
-		)
+		Math.max(40, Math.round(Math.min(SQRT3 * hexRadius * scaleX, 2 * hexRadius * scaleY) * 0.78))
 	);
 
 	function toDomX(svgX: number): number {
@@ -62,8 +57,9 @@
 <div class="cp-dom-inner" style:pointer-events="none">
 	{#each cpTiles as t (`cp-${t.q},${t.r}`)}
 		{@const owner = t.controlPointOwner ?? 0}
+		{@const skinPack = gs.debug.skinPreferenceByPlayerUnit[`${owner}:control_point`] ?? 'default'}
 		{@const { x: svgX, y: svgY } = hexToScreen(t.q, t.r, hexRadius)}
-		{@const CpSkin = resolveSkin('control_point', ownerFaction(owner))}
+		{@const CpSkin = resolveSkin('control_point', ownerFaction(owner), skinPack)}
 		<div
 			class="cp-anchor"
 			style:left="{toDomX(svgX)}px"

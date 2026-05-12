@@ -21,8 +21,15 @@
 
 	const controlPointDeployed = $derived(gs.players[playerId]?.controlPointHex !== null);
 
-	const isDebug = $derived(gs.debug.enabled);
-	const faction = $derived(playerId === 0 ? 'blue' as const : 'red' as const);
+	const faction = $derived(playerId === 0 ? ('blue' as const) : ('red' as const));
+
+	const cpSkinPack = $derived(
+		gs.debug.skinPreferenceByPlayerUnit[`${playerId}:control_point`] ?? 'default'
+	);
+
+	function skinPackFor(unitType: UnitType): string {
+		return gs.debug.skinPreferenceByPlayerUnit[`${playerId}:${unitType}`] ?? 'default';
+	}
 
 	function isDeployed(unitType: UnitType): boolean {
 		return deployedTypes.has(unitType);
@@ -40,6 +47,7 @@
 		<UnitTrayCard
 			controlPoint
 			{faction}
+			skinPack={cpSkinPack}
 			deployed={controlPointDeployed}
 			ondragstart={noopDrag}
 		/>
@@ -47,6 +55,7 @@
 			<UnitTrayCard
 				{unitType}
 				{faction}
+				skinPack={skinPackFor(unitType)}
 				deployed={isDeployed(unitType)}
 				ondragstart={noopDrag}
 			/>

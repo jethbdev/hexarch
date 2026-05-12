@@ -143,8 +143,8 @@ export class GameEngine {
 	// -----------------------------------------------------------------------
 
 	/** Deploy a unit during the setup phase. */
-	deployUnit(type: UnitType, hex: HexCoord, playerId: number): CommandResult {
-		return cmdDeployUnit(type, hex, playerId);
+	deployUnit(type: UnitType, hex: HexCoord, playerId: number, skin?: string): CommandResult {
+		return cmdDeployUnit(type, hex, playerId, skin);
 	}
 
 	/** Change the map type (setup phase only). */

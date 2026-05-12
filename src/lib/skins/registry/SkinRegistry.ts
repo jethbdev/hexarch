@@ -83,11 +83,41 @@ const skinPacks: Record<string, Partial<Record<SkinKey, Component>>> = {
 // ---------------------------------------------------------------------------
 
 /**
+ * Check whether a specific skin key exists in a given pack.
+ */
+export function hasSkin(
+	unitType: SkinUnitType,
+	faction: Faction,
+	skinPack: string = 'default'
+): boolean {
+	const factionKey = faction === 'blue' ? 'ally' : 'enemy';
+	const key = `${unitType}-${factionKey}` as SkinKey;
+	const pack = skinPacks[skinPack];
+	if (!pack) return false;
+	return key in pack && pack[key] !== undefined;
+}
+
+/**
+ * Returns a skin pack id that actually provides this unit+faction, otherwise `default`.
+ * Prevents a unit from carrying e.g. `benin_bronze` when that pack has no asset for it.
+ */
+export function normalizeSkinPack(
+	unitType: SkinUnitType,
+	faction: Faction,
+	skinPack: string
+): string {
+	const t = skinPack.trim() || 'default';
+	if (t === 'default') return 'default';
+	if (!hasSkin(unitType, faction, t)) return 'default';
+	return t;
+}
+
+/**
  * Resolve which Svelte component to render for a given unit.
  *
  * @param unitType  - The game unit type (e.g. 'destroyer', 'tank') or special skin type
  * @param faction   - 'blue' for ally, 'red' for enemy
- * @param skinPack  - Name of the skin pack to use (default: 'default')
+ * @param skinPack  - Name of the skin pack to use (default: `default`)
  * @returns The Svelte component that should be rendered for this unit.
  */
 export function resolveSkin(
@@ -97,8 +127,9 @@ export function resolveSkin(
 ): Component {
 	const factionKey = faction === 'blue' ? 'ally' : 'enemy';
 	const key = `${unitType}-${factionKey}` as SkinKey;
+	const effective = normalizeSkinPack(unitType, faction, skinPack);
 
-	const pack = skinPacks[skinPack] ?? defaultRegistry;
+	const pack = skinPacks[effective] ?? defaultRegistry;
 	return pack[key] ?? defaultRegistry[key] ?? DefaultSkins.Banner;
 }
 
@@ -126,23 +157,15 @@ export function listSkinPacks(): string[] {
 	return Object.keys(skinPacks);
 }
 
-/**
- * Check whether a specific skin key exists in a given pack.
- */
-export function hasSkin(
-	unitType: SkinUnitType,
-	faction: Faction,
-	skinPack: string = 'default'
-): boolean {
-	const factionKey = faction === 'blue' ? 'ally' : 'enemy';
-	const key = `${unitType}-${factionKey}` as SkinKey;
-	const pack = skinPacks[skinPack];
-	if (!pack) return false;
-	return key in pack && pack[key] !== undefined;
-}
-
 // ---------------------------------------------------------------------------
 // Re-export types for consumer convenience
 // ---------------------------------------------------------------------------
 
 export type { SkinUnitType, SpecialSkinUnit };
+
+export {
+	resolveMoveTrail,
+	registerMoveTrailPack,
+	trailStrokeWithFade
+} from './moveTrail';
+export type { MoveTrailPreset, MoveTrailKey } from './moveTrail';

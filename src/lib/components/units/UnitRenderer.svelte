@@ -5,15 +5,47 @@
 
 	interface Props {
 		unit: UnitState;
-		/** Skin render size in CSS px (map: derived from hex + zoom; cap matches fleet detail hero). */
+		/** Skin render size in CSS px (map: scales with hex + camera zoom). */
 		skinSize?: number;
 		/** X pixel coordinate in SVG-space (already scaled to DOM pixels). */
 		centerX: number;
 		/** Y pixel coordinate in SVG-space (already scaled to DOM pixels). */
 		centerY: number;
+		/** Unit is mid-movement animation (DOM interpolation). */
+		moving?: boolean;
+		/** Optional facing direction (mainly for skins that use it). */
+		direction?: 'n' | 'ne' | 'se' | 's' | 'sw' | 'nw';
+		/**
+		 * Battle move: rotate/flip the **unit graphic only** (not HP/labels).
+		 * Facing comes from `UnitLayer`: direction vector from origin hex → target hex, then eased.
+		 */
+		moveGraphicActive?: boolean;
+		/** Rotation in radians from that direction (see hex-unit-movement.html). */
+		moveFacingRad?: number;
+		/** Horizontal mirror when travel is in the “left” half-plane (demo `flipped`). */
+		moveFlip?: boolean;
 	}
 
-	let { unit, skinSize = 72, centerX, centerY }: Props = $props();
+	let {
+		unit,
+		skinSize = 72,
+		centerX,
+		centerY,
+		moving = false,
+		direction,
+		moveGraphicActive = false,
+		moveFacingRad = 0,
+		moveFlip = false
+	}: Props = $props();
+
+	// Same as hex-unit-movement.html drawUnit: `scale(-1,1)` then `ctx.rotate(facingAngle)`.
+	// `facingAngle` / tiltTarget already come from `atan2(Δy, Δx)` in screen space (y down);
+	// use that value directly — do not negate (CSS rotate matches canvas 2D here).
+	const moveGraphicTransform = $derived(
+		moveGraphicActive
+			? `${moveFlip ? 'scaleX(-1) ' : ''}rotate(${moveFacingRad}rad)`
+			: undefined
+	);
 
 	const gs = getState();
 
@@ -34,15 +66,12 @@
 	function handleDragStart(e: DragEvent) {
 		if (!setupDraggable || !e.dataTransfer) return;
 
+		const dt = e.dataTransfer;
+		dt.effectAllowed = 'move';
+		dt.setData('text/plain', `unit:${unit.type}`);
+		// Omit setDragImage — custom snapshots + transforms are brittle across engines
+		// and can cancel the whole drag when hotspot math disagrees with the raster.
 		isDragging = true;
-
-		const el = e.currentTarget as HTMLElement;
-		const w = el.offsetWidth;
-		const h = el.offsetHeight;
-		e.dataTransfer.effectAllowed = 'move';
-		// `DeploymentZoneOverlay` reads `text/plain` and expects `unit:<unitType>`.
-		e.dataTransfer.setData('text/plain', `unit:${unit.type}`);
-		e.dataTransfer.setDragImage(el, Math.floor(w / 2), Math.floor(h / 2));
 	}
 
 	function handleDragEnd() {
@@ -72,16 +101,20 @@
 		<div class="hp-fill" style:width="{hpPct}%" style:background={hpColor}></div>
 	</div>
 
-	<!-- Skin component -->
-	<SkinComponent
-		{size}
-		selected={isSelected}
-		damaged={unit.hp < unit.maxHp * 0.5}
-		critical={unit.hp < unit.maxHp * 0.25}
-		stealthed={unit.isStealthed}
-		disabled={unit.isDisabled}
-		defending={unit.isDefending}
-	/>
+	<!-- Token body only: facing follows tile→tile direction from `UnitLayer` -->
+	<div class="unit-graphic-orient" style:transform={moveGraphicTransform}>
+		<SkinComponent
+			{size}
+			selected={isSelected}
+			damaged={unit.hp < unit.maxHp * 0.5}
+			critical={unit.hp < unit.maxHp * 0.25}
+			stealthed={unit.isStealthed}
+			disabled={unit.isDisabled}
+			defending={unit.isDefending}
+			moving={moving}
+			direction={direction}
+		/>
+	</div>
 
 	<!-- Unit type label -->
 	<div class="unit-label">{unit.type.slice(0, 3).toUpperCase()}</div>
@@ -103,6 +136,13 @@
 </div>
 
 <style>
+	.unit-graphic-orient {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		transform-origin: center center;
+	}
+
 	.unit-wrapper {
 		position: absolute;
 		transform: translate(-50%, -50%);

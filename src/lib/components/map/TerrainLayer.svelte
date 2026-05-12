@@ -27,6 +27,9 @@
 		};
 	});
 
+	/** Own this as $derived so hex rows re-run when only depth changes (not only when `tiles` identity changes). */
+	const mapMoveAnimDepth = $derived(gs.ui.mapMoveAnimationDepth);
+
 	// ---------------------------------------------------------------------------
 	// Per-tile helpers
 	// ---------------------------------------------------------------------------
@@ -44,11 +47,6 @@
 		if (visible.has(key)) return 'visible';
 		if (explored.has(key)) return 'gray';
 		return 'black';
-	}
-
-	function isSelected(tile: HexTile): boolean {
-		const s = gs.ui.selectedHex;
-		return s !== null && s.q === tile.q && s.r === tile.r;
 	}
 
 	function isHovered(tile: HexTile): boolean {
@@ -69,13 +67,19 @@
 
 {#each tiles as tile (`${tile.q},${tile.r}`)}
 	{@const { x: cx, y: cy } = hexToScreen(tile.q, tile.r, hexRadius)}
+	{@const sel =
+		mapMoveAnimDepth > 0
+			? false
+			: gs.ui.selectedHex !== null &&
+				gs.ui.selectedHex.q === tile.q &&
+				gs.ui.selectedHex.r === tile.r}
 	<HexTileComponent
 		{tile}
 		{cx}
 		{cy}
 		{hexRadius}
 		fogState={getFogState(tile)}
-		selected={isSelected(tile)}
+		selected={sel}
 		hovered={isHovered(tile)}
 		{onHexClick}
 		{onHexHover}

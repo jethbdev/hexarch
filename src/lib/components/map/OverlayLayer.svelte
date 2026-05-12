@@ -12,6 +12,8 @@
 		selectedHex: HexCoord | null;
 		movableHexes: Set<string>;
 		attackableHexes: Set<string>;
+		/** Hide move/attack/selection rings while a unit move animation is in progress. */
+		suppressBattleOverlays?: boolean;
 		hexRadius: number;
 		tiles?: HexTile[];
 		showCenter?: boolean;
@@ -23,6 +25,7 @@
 		selectedHex,
 		movableHexes,
 		attackableHexes,
+		suppressBattleOverlays = false,
 		hexRadius,
 		tiles = [],
 		showCenter = false,
@@ -90,43 +93,45 @@
 	/>
 {/each}
 
-<!-- Movement range overlays -->
-{#each [...movableHexes] as key (key)}
-	{@const { q, r } = parseKey(key)}
-	{@const { x: cx, y: cy } = hexToScreen(q, r, hexRadius)}
-	<polygon
-		points={cornersStr(cx, cy, hexRadius - 2)}
-		fill="rgba(59,130,246,0.15)"
-		stroke="rgba(59,130,246,0.55)"
-		stroke-width="0.8"
-		pointer-events="none"
-	/>
-{/each}
+{#if !suppressBattleOverlays}
+	<!-- Movement range overlays -->
+	{#each [...movableHexes] as key (key)}
+		{@const { q, r } = parseKey(key)}
+		{@const { x: cx, y: cy } = hexToScreen(q, r, hexRadius)}
+		<polygon
+			points={cornersStr(cx, cy, hexRadius - 2)}
+			fill="rgba(59,130,246,0.15)"
+			stroke="rgba(59,130,246,0.55)"
+			stroke-width="0.8"
+			pointer-events="none"
+		/>
+	{/each}
 
-<!-- Attack range overlays -->
-{#each [...attackableHexes] as key (key)}
-	{@const { q, r } = parseKey(key)}
-	{@const { x: cx, y: cy } = hexToScreen(q, r, hexRadius)}
-	<polygon
-		points={cornersStr(cx, cy, hexRadius - 2)}
-		fill="rgba(255,50,50,0.12)"
-		stroke="rgba(255,70,70,0.55)"
-		stroke-width="0.8"
-		pointer-events="none"
-	/>
-{/each}
+	<!-- Attack range overlays -->
+	{#each [...attackableHexes] as key (key)}
+		{@const { q, r } = parseKey(key)}
+		{@const { x: cx, y: cy } = hexToScreen(q, r, hexRadius)}
+		<polygon
+			points={cornersStr(cx, cy, hexRadius - 2)}
+			fill="rgba(255,50,50,0.12)"
+			stroke="rgba(255,70,70,0.55)"
+			stroke-width="0.8"
+			pointer-events="none"
+		/>
+	{/each}
 
-<!-- Selected hex bright ring -->
-{#if selectedHex}
-	{@const { x: cx, y: cy } = hexToScreen(selectedHex.q, selectedHex.r, hexRadius)}
-	<polygon
-		points={cornersStr(cx, cy, hexRadius - 1)}
-		fill="rgba(59,130,246,0.08)"
-		stroke="rgba(100,180,255,0.9)"
-		stroke-width="1.8"
-		stroke-dasharray="4 2"
-		pointer-events="none"
-	/>
+	<!-- Selected hex bright ring -->
+	{#if selectedHex}
+		{@const { x: cx, y: cy } = hexToScreen(selectedHex.q, selectedHex.r, hexRadius)}
+		<polygon
+			points={cornersStr(cx, cy, hexRadius - 1)}
+			fill="rgba(59,130,246,0.08)"
+			stroke="rgba(100,180,255,0.9)"
+			stroke-width="1.8"
+			stroke-dasharray="4 2"
+			pointer-events="none"
+		/>
+	{/if}
 {/if}
 
 <!-- Control point base ring (always visible) -->

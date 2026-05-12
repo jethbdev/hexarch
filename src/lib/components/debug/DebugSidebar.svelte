@@ -1,6 +1,7 @@
 <script lang="ts">
 	import DebugPhaseControls from './DebugPhaseControls.svelte';
 	import DebugMapControls from './DebugMapControls.svelte';
+	import DebugUnitSpawner from './DebugUnitSpawner.svelte';
 	import DebugOutcomeControls from './DebugOutcomeControls.svelte';
 	import DebugPlayerControls from './DebugPlayerControls.svelte';
 	import DebugProtocolControls from './DebugProtocolControls.svelte';
@@ -16,6 +17,7 @@
 
 	<DebugPhaseControls />
 	<DebugMapControls />
+	<DebugUnitSpawner />
 	<DebugOutcomeControls />
 	<DebugPlayerControls />
 	<DebugProtocolControls />

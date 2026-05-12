@@ -12,7 +12,7 @@
 import type { GameState, HexCoord, CommandResult, GameCommand } from '../state/types';
 import { AP_COST_MOVE } from '../state/constants';
 import { gameEventBus } from '../core/EventBus';
-import { validateMove, executeMove, applyCurrentDrift } from '../units/UnitMovement';
+import { validateMove, executeMove, applyCurrentDrift, computeMovePathHexes } from '../units/UnitMovement';
 import { checkReactionTrigger, executeReaction } from '../systems/ReactionSystem';
 import { hexEquals } from '../map/HexMath';
 
@@ -50,6 +50,9 @@ export function executeMoveCommand(
 	// 2. Find the unit and record original position
 	const unit = state.units.find((u) => u.id === unitId)!;
 	const fromHex: HexCoord = { q: unit.hex.q, r: unit.hex.r };
+
+	// Shortest-cost hex path (for UI: traverse tile-by-tile, not a straight line).
+	let pathHexes = computeMovePathHexes(state, unitId, fromHex, targetHex);
 
 	// 3. Execute the move — immutable, returns new units array
 	let newUnits = executeMove(state, unitId, targetHex);
@@ -106,10 +109,15 @@ export function executeMoveCommand(
 		? targetHex
 		: (newUnits.find((u) => u.id === unitId)?.hex ?? targetHex);
 
+	if (!unitDestroyed && !hexEquals(finalHex, targetHex)) {
+		pathHexes = [...pathHexes, finalHex];
+	}
+
 	gameEventBus.emit('unit:moved', {
 		unitId,
 		from: fromHex,
-		to: finalHex
+		to: finalHex,
+		path: pathHexes
 	});
 
 	// 10. Return result

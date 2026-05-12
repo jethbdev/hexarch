@@ -209,6 +209,8 @@ export interface UIState {
 	attackableHexes: Set<string>;
 	scannable: boolean;
 	pendingAction: { type: 'move' | 'attack' | 'ability' | 'scan'; unitId: string } | null;
+	/** While > 0, `UnitLayer` is animating a unit move/settle — hide range/selection map chrome. */
+	mapMoveAnimationDepth: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -232,6 +234,12 @@ export interface DebugState {
 	showPaths: boolean;
 	showVision: boolean;
 	showCenter: boolean;
+	/**
+	 * Preferred skin pack per player and unit (or `control_point`), e.g. `"0:destroyer"`.
+	 * Used for tray previews, drag-deploy, and debug spawn. Values are always packs that
+	 * actually define that unit (see {@link normalizeSkinPack}).
+	 */
+	skinPreferenceByPlayerUnit: Record<string, string>;
 }
 
 // ---------------------------------------------------------------------------
@@ -291,7 +299,14 @@ export type GameCommand =
 	| { type: 'SWITCH_PLAYER'; playerId: number }
 	| { type: 'REROLL_MAP' }
 	| { type: 'SET_MAP_TYPE'; mapType: MatchType }
-	| { type: 'DEPLOY_UNIT'; unitType: UnitType; hex: HexCoord; playerId: number }
+	| {
+			type: 'DEPLOY_UNIT';
+			unitType: UnitType;
+			hex: HexCoord;
+			playerId: number;
+			/** Skin pack id (e.g. `default`, `benin_bronze`). Omitted → `default`. */
+			skin?: string;
+	  }
 	| { type: 'DEPLOY_CONTROL_POINT'; hex: HexCoord; playerId: number };
 
 // ---------------------------------------------------------------------------
@@ -299,7 +314,7 @@ export type GameCommand =
 // ---------------------------------------------------------------------------
 
 export interface EventMap {
-	'unit:moved': { unitId: string; from: HexCoord; to: HexCoord };
+	'unit:moved': { unitId: string; from: HexCoord; to: HexCoord; path: HexCoord[] };
 	'unit:attacked': { attackerId: string; targetId: string; damage: number };
 	'unit:destroyed': { unitId: string; playerId: number };
 	'unit:ability': { unitId: string; ability: string; targetHex?: HexCoord; aoeHexes?: HexCoord[] };

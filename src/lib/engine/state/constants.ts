@@ -104,10 +104,10 @@ export const TERRAIN_MOVEMENT_COST: Record<TerrainType, number> = {
 /** Whether a terrain type blocks movement entirely. */
 export const TERRAIN_BLOCKS_MOVEMENT: Record<TerrainType, boolean> = {
 	open: false,
-	island: false,
-	storm: false,
+	island: true,
+	storm: true,
 	current: false,
-	high_terrain: false
+	high_terrain: true
 };
 
 /** Whether a terrain type blocks line-of-sight (for attacks/abilities). */
@@ -333,6 +333,19 @@ export const MATCH_UNIT_TYPES: Record<MatchType, UnitType[]> = {
 	land: LAND_UNIT_TYPES
 };
 
+/** Default debug skin prefs: every match unit + control point per player → `default`. */
+export function buildDefaultDebugSkinPreferences(mapType: MatchType): Record<string, string> {
+	const out: Record<string, string> = {};
+	const types = MATCH_UNIT_TYPES[mapType];
+	for (const pid of [0, 1]) {
+		out[`${pid}:control_point`] = 'default';
+		for (const ut of types) {
+			out[`${pid}:${ut}`] = 'default';
+		}
+	}
+	return out;
+}
+
 // ---------------------------------------------------------------------------
 // Starting Positions (column indices)
 // ---------------------------------------------------------------------------
@@ -393,5 +406,6 @@ export const DEFAULT_UI = {
 	movableHexes: new Set<string>(),
 	attackableHexes: new Set<string>(),
 	scannable: false,
-	pendingAction: null as { type: 'move' | 'attack' | 'ability' | 'scan'; unitId: string } | null
+	pendingAction: null as { type: 'move' | 'attack' | 'ability' | 'scan'; unitId: string } | null,
+	mapMoveAnimationDepth: 0
 };

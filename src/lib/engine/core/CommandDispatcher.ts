@@ -18,7 +18,7 @@ import type {
 	MatchType,
 	ProtocolId
 } from '../state/types';
-import { MAX_UNITS_PER_PLAYER, MATCH_UNIT_TYPES } from '../state/constants';
+import { MAX_UNITS_PER_PLAYER, MATCH_UNIT_TYPES, buildDefaultDebugSkinPreferences } from '../state/constants';
 import { getState, setState } from '../state/gameState.svelte';
 import { gameEventBus } from './EventBus';
 import { startBattle } from './GameLoop';
@@ -72,7 +72,12 @@ export function dispatch(command: GameCommand): CommandResult {
 		case 'END_ROUND':
 			return dispatchEndTurn();
 		case 'DEPLOY_UNIT':
-			return dispatchDeployUnit(command.unitType, command.hex, command.playerId);
+			return dispatchDeployUnit(
+				command.unitType,
+				command.hex,
+				command.playerId,
+				command.skin
+			);
 		case 'DEPLOY_CONTROL_POINT':
 			return dispatchDeployControlPoint(command.hex, command.playerId);
 		case 'SET_MAP_TYPE':
@@ -97,6 +102,15 @@ export function dispatchMove(unitId: string, targetHex: HexCoord): CommandResult
 	const state = getState();
 	const result = executeMoveCommand(state, unitId, targetHex);
 	if (result.success) {
+		setState((s) => {
+			s.ui.movableHexes = new Set();
+			s.ui.attackableHexes = new Set();
+			s.ui.pendingAction = null;
+			if (s.ui.selectedUnit === unitId) {
+				const u = s.units.find((x) => x.id === unitId);
+				if (u) s.ui.selectedHex = { q: u.hex.q, r: u.hex.r };
+			}
+		});
 		refreshFogOfWar();
 	}
 	return result;
@@ -194,7 +208,8 @@ export function dispatchSelectProtocol(playerId: number, protocol: ProtocolId): 
 export function dispatchDeployUnit(
 	unitType: UnitType,
 	hex: HexCoord,
-	playerId: number
+	playerId: number,
+	skin?: string
 ): CommandResult {
 	const state = getState();
 
@@ -305,10 +320,18 @@ export function dispatchDeployUnit(
 	}
 
 	// Create and deploy the unit
+	const prefKey = `${playerId}:${unitType}`;
 	const faction = state.players[playerId].faction;
-	const newUnit = createUnit(unitType, playerId, faction, hex);
+	const fromPref = state.debug.skinPreferenceByPlayerUnit[prefKey];
+	const rawRequested =
+		skin !== undefined && skin.trim() !== '' ? skin : (fromPref ?? 'default');
+	const newUnit = createUnit(unitType, playerId, faction, hex, rawRequested);
 
 	setState((s) => {
+		s.debug.skinPreferenceByPlayerUnit = {
+			...s.debug.skinPreferenceByPlayerUnit,
+			[prefKey]: newUnit.skin
+		};
 		s.units.push(newUnit);
 	});
 
@@ -339,6 +362,7 @@ export function dispatchSetMapType(mapType: MatchType): CommandResult {
 		for (const p of s.players) {
 			p.controlPointHex = null;
 		}
+		s.debug.skinPreferenceByPlayerUnit = buildDefaultDebugSkinPreferences(mapType);
 	});
 
 	return { success: true };

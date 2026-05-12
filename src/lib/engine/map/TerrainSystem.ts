@@ -10,6 +10,7 @@
 import type { HexCoord, MapState, TerrainType, UnitState } from '../state/types';
 import {
   TERRAIN_MOVEMENT_COST,
+  TERRAIN_BLOCKS_MOVEMENT,
   TERRAIN_BLOCKS_VISION,
   TERRAIN_BLOCKS_PLACEMENT,
 } from '../state/constants';
@@ -40,11 +41,11 @@ export function getMovementCost(terrain: TerrainType): number {
 }
 
 /**
- * Returns `true` if a unit can move through this terrain.
- * Island and storm tiles are impassable — all others are passable.
+ * Returns `true` if a unit can move through or end on this terrain.
+ * Uses `TERRAIN_BLOCKS_MOVEMENT` so pathfinding and validation stay aligned.
  */
 export function isTerrainPassable(terrain: TerrainType): boolean {
-  return terrain !== 'island' && terrain !== 'storm';
+  return !TERRAIN_BLOCKS_MOVEMENT[terrain];
 }
 
 /**

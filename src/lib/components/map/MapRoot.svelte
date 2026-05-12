@@ -29,6 +29,7 @@
 
 	const tiles = $derived([...gs.map.tiles.values()]);
 	const debugEnabled = $derived(gs.debug.enabled && gs.debug.showCoords);
+	const mapMoveAnimDepth = $derived(gs.ui.mapMoveAnimationDepth);
 
 	// ---------------------------------------------------------------------------
 	// ViewBox: full map + pan/zoom camera
@@ -130,8 +131,9 @@
 
 		// Legacy: direct move/attack without pending action
 		if (selectedUnit && movableHexes.has(key)) {
-			dispatch({ type: 'MOVE_UNIT', unitId: selectedUnit, targetHex: { q, r } });
-			return;
+			if (dispatch({ type: 'MOVE_UNIT', unitId: selectedUnit, targetHex: { q, r } }).success) {
+				return;
+			}
 		}
 
 		const unitOnHex = gs.units.find((u) => u.hex.q === q && u.hex.r === r);
@@ -348,6 +350,7 @@
 			selectedHex={gs.ui.selectedHex}
 			movableHexes={gs.ui.movableHexes}
 			attackableHexes={gs.ui.attackableHexes}
+			suppressBattleOverlays={mapMoveAnimDepth > 0}
 			hexRadius={gs.map.hexRadius}
 			phase={gs.turn.phase}
 			currentPlayer={gs.turn.currentPlayer}
@@ -391,10 +394,11 @@
 		/>
 	</div>
 
-	<!-- Unit DOM layer (z-index 4) -->
+	<!-- Unit DOM layer — above deploy capture rect so map tokens can be dragged; `pointer-events: none` on this shell so empty map still hits deploy drop zone. -->
 	<div
 		class="layer unit-dom-layer"
-		style:pointer-events={gs.turn.phase === 'setup' ? 'auto' : 'none'}
+		style:pointer-events="none"
+		style:z-index="4"
 		style={`left: ${domOriginX}px; top: ${domOriginY}px; width: ${vb.vw * scaleX}px; height: ${vb.vh * scaleY}px;`}
 	>
 		<UnitLayer

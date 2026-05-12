@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { hexToScreen, hexCorners, screenToHex, isInBounds } from '$lib/engine/map/HexMath';
+	import { isTerrainBlocked } from '$lib/engine/helpers/hexUtils';
 	import { getState } from '$lib/engine/state/gameState.svelte';
 	import { getDeployZoneHexes, getDeployZoneKeys } from './planningUtils';
 	import type { HexCoord, UnitType } from '$lib/engine/state/types';
@@ -84,12 +85,6 @@
 		return occupiedKeys.has(`${hex.q},${hex.r}`);
 	}
 
-	function isTerrainBlocked(hex: HexCoord): boolean {
-		const tile = gs.map.tiles.get(`${hex.q},${hex.r}`);
-		if (!tile) return true;
-		return tile.terrain === 'island' || tile.terrain === 'storm';
-	}
-
 	function tileHasControlPoint(hex: HexCoord): boolean {
 		return gs.map.tiles.get(`${hex.q},${hex.r}`)?.isControlPoint ?? false;
 	}
@@ -102,14 +97,15 @@
 	}
 
 	function hexBlocksDrop(hex: HexCoord): boolean {
-		if (isOccupied(hex) || isTerrainBlocked(hex)) return true;
+		if (isOccupied(hex) || isTerrainBlocked(gs.map, hex)) return true;
 		if (tileHasControlPoint(hex)) return true;
 		return false;
 	}
 
 	function getFill(hex: HexCoord): string {
 		const key = `${hex.q},${hex.r}`;
-		if (isOccupied(hex) || isTerrainBlocked(hex) || tileHasControlPoint(hex)) return occupiedFill;
+		if (isOccupied(hex) || isTerrainBlocked(gs.map, hex) || tileHasControlPoint(hex))
+			return occupiedFill;
 		if (hoveredHexKey === key) return hoverFill;
 		return fillColor;
 	}

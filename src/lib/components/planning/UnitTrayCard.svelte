@@ -9,11 +9,14 @@
 		/** Objective marker — drag to any valid hex in your deployment band. */
 		controlPoint?: boolean;
 		faction: 'blue' | 'red';
+		/** Registered skin pack id (`default`, `benin_bronze`, …). */
+		skinPack?: string;
 		deployed: boolean;
 		ondragstart: (e: DragEvent) => void;
 	}
 
-	let { unitType, controlPoint = false, faction, deployed, ondragstart }: Props = $props();
+	let { unitType, controlPoint = false, faction, skinPack = 'default', deployed, ondragstart }: Props =
+		$props();
 
 	const gs = getState();
 	const canDragRedeploy = $derived(deployed && gs.turn.phase === 'setup');
@@ -21,7 +24,11 @@
 
 	const stats = $derived(unitType ? UNIT_DEFINITIONS[unitType] : null);
 	const SkinComponent = $derived(
-		controlPoint ? resolveSkin('control_point', faction) : unitType ? resolveSkin(unitType, faction) : null
+		controlPoint
+			? resolveSkin('control_point', faction, skinPack)
+			: unitType
+				? resolveSkin(unitType, faction, skinPack)
+				: null
 	);
 	let isDragging = $state(false);
 </script>
@@ -42,19 +49,15 @@
 		{draggable}
 		ondragstart={(e) => {
 			if (!draggable) return;
-			isDragging = true;
-			const el = e.currentTarget as HTMLElement;
-			if (e.dataTransfer) {
-				const w = el.offsetWidth;
-				const h = el.offsetHeight;
-				e.dataTransfer.setDragImage(el, Math.floor(w / 2), Math.floor(h / 2));
-				if (controlPoint) {
-					e.dataTransfer.setData('text/plain', 'control_point');
-				} else if (unitType) {
-					e.dataTransfer.setData('text/plain', `unit:${unitType}`);
-				}
-				e.dataTransfer.effectAllowed = 'move';
+			const dt = e.dataTransfer;
+			if (!dt) return;
+			dt.effectAllowed = 'move';
+			if (controlPoint) {
+				dt.setData('text/plain', 'control_point');
+			} else if (unitType) {
+				dt.setData('text/plain', `unit:${unitType}`);
 			}
+			isDragging = true;
 			ondragstart(e);
 		}}
 		ondragend={() => {

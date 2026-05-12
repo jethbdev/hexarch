@@ -18,9 +18,24 @@ import {
 } from '../beninBronzeAnimUtils';
 
 function ability(ctx: AnimationContext): void {
-	const { svg, unit, aoeHexes = [] } = ctx;
+	const { svg, unit, aoeHexes = [], unitEl } = ctx;
 	const hr = ctx.hexRadius ?? 30;
 	animAbilityHexStrikeZone(ctx);
+
+	if (unitEl) {
+		after(0, () => {
+			const prevFilter = unitEl.style.filter;
+			const prevTransition = unitEl.style.transition;
+			unitEl.style.transition = 'filter 0.14s ease-out';
+			unitEl.style.filter = 'brightness(1.38) drop-shadow(0 0 6px #E8A850)';
+			after(160, () => {
+				unitEl.style.filter = prevFilter;
+				unitEl.style.transition = prevTransition;
+			});
+		});
+	}
+
+	bbAnimFloatText(svg, unit.x, unit.y - 34, 'SONAR ACTIVE', '#E8A850', 40);
 
 	after(0, () => {
 		for (let i = 0; i < 2; i++) {
@@ -67,43 +82,120 @@ function ability(ctx: AnimationContext): void {
 	}
 
 	after(300, () => {
-		const sweepG = el('g', { transform: `translate(${unit.x},${unit.y})` }, svg);
-		el(
+		const BEAM_LEN = 65;
+		const DURATION_MS = 1600;
+		const TRAIL_RAD = 0.5;
+		const cx = unit.x;
+		const cy = unit.y;
+		const stroke = '#E8A850';
+		const fillSoft = 'rgba(232,168,80,0.14)';
+
+		const arm = el(
 			'line',
-			{ x1: '0', y1: '0', x2: '65', y2: '0', stroke: '#E8A850', 'stroke-width': '1.4', opacity: '0.7' },
-			sweepG
+			{
+				x1: cx,
+				y1: cy,
+				x2: cx + BEAM_LEN,
+				y2: cy,
+				stroke,
+				'stroke-width': '1.45',
+				opacity: '0.72',
+				'stroke-linecap': 'round'
+			},
+			svg
 		);
-		el('circle', { cx: '65', cy: '0', r: '4', fill: '#E8A850', opacity: '0.9' }, sweepG);
-		el(
+		const wedge = el(
 			'polygon',
 			{
-				points: '65,-5 68,-2 65,5 62,-2',
-				fill: 'none',
+				points: `${cx},${cy} ${cx + BEAM_LEN},${cy}`,
+				fill: fillSoft,
 				stroke: '#F0C060',
-				'stroke-width': '0.7',
-				opacity: '0.8'
+				'stroke-width': '0.35',
+				opacity: '0.85'
 			},
-			sweepG
+			svg
 		);
-		sweepG.style.transformOrigin = '0px 0px';
-		sweepG.style.animation = 'bb-scan-spin 1.6s linear forwards';
-		after(1650, () => sweepG.remove());
+		const wedgeGlow = el(
+			'polygon',
+			{
+				points: `${cx},${cy} ${cx + BEAM_LEN * 0.96},${cy}`,
+				fill: 'rgba(232,168,80,0.07)',
+				stroke: 'none',
+				opacity: '1'
+			},
+			svg
+		);
+		const tipArrow = el('polygon', { points: '', fill: stroke, opacity: '0.9' }, svg);
+
+		let sweepStart: number | null = null;
+		const sweepStep = (ts: number) => {
+			if (sweepStart === null) sweepStart = ts;
+			const t = Math.min((ts - sweepStart) / DURATION_MS, 1);
+			const theta = t * Math.PI * 2;
+			const x2 = cx + Math.cos(theta) * BEAM_LEN;
+			const y2 = cy + Math.sin(theta) * BEAM_LEN;
+			arm.setAttribute('x2', x2.toFixed(2));
+			arm.setAttribute('y2', y2.toFixed(2));
+
+			const ax = x2 + Math.cos(theta) * 5;
+			const ay = y2 + Math.sin(theta) * 5;
+			const lx = x2 + Math.cos(theta + 2.2) * 3.2;
+			const ly = y2 + Math.sin(theta + 2.2) * 3.2;
+			const rx = x2 + Math.cos(theta - 2.2) * 3.2;
+			const ry = y2 + Math.sin(theta - 2.2) * 3.2;
+			tipArrow.setAttribute('points', `${ax},${ay} ${lx},${ly} ${rx},${ry}`);
+
+			const steps = 10;
+			let glowPts = `${cx},${cy}`;
+			let mainPts = `${cx},${cy}`;
+			for (let s = 0; s <= steps; s++) {
+				const a = theta - TRAIL_RAD * (1 - s / steps);
+				const gx = cx + Math.cos(a) * BEAM_LEN * 0.96;
+				const gy = cy + Math.sin(a) * BEAM_LEN * 0.96;
+				glowPts += ` ${gx.toFixed(2)},${gy.toFixed(2)}`;
+			}
+			for (let s = 0; s <= steps; s++) {
+				const a = theta - TRAIL_RAD * (1 - s / steps);
+				const mx = cx + Math.cos(a) * BEAM_LEN;
+				const my = cy + Math.sin(a) * BEAM_LEN;
+				mainPts += ` ${mx.toFixed(2)},${my.toFixed(2)}`;
+			}
+			wedgeGlow.setAttribute('points', glowPts);
+			wedge.setAttribute('points', mainPts);
+
+			const fade = 1 - t * 0.3;
+			wedge.setAttribute('opacity', String(0.85 * fade));
+			wedgeGlow.setAttribute('opacity', String(0.55 * fade));
+
+			if (t < 1) {
+				requestAnimationFrame(sweepStep);
+			} else {
+				arm.remove();
+				wedge.remove();
+				wedgeGlow.remove();
+				tipArrow.remove();
+			}
+		};
+		requestAnimationFrame(sweepStep);
 	});
 
 	const revealPts =
 		aoeHexes.length > 0
-			? aoeHexes.slice(0, 6)
+			? aoeHexes
 			: [
 					{ x: unit.x + hr * 2.6, y: unit.y },
 					{ x: unit.x + hr * 3.9, y: unit.y },
 					{ x: unit.x + hr * 2.6, y: unit.y - hr * 1.5 },
 					{ x: unit.x + hr * 3.9, y: unit.y - hr * 1.5 }
 				];
+	const rStagger = revealPts.length
+		? Math.min(88, Math.max(26, Math.floor(1600 / revealPts.length)))
+		: 70;
 
 	revealPts.forEach((p, i) => {
 		const hx = p.x;
 		const hy = p.y;
-		after(600 + i * 100, () => {
+		after(480 + i * rStagger, () => {
 			const glow = el(
 				'polygon',
 				{

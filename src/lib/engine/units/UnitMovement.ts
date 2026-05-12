@@ -16,7 +16,7 @@ import type { HexCoord, UnitState, MapState, GameState } from '../state/types';
 import { AP_COST_MOVE, BLITZ_EXTRA_MOVE, BLITZ_ACTIVE_ROUNDS } from '../state/constants';
 // Only computeMovementRange is imported; reconstructPath and MovementRangeResult
 // are available from pathfinding.ts but not needed here.
-import { computeMovementRange } from '../helpers/pathfinding';
+import { computeMovementRange, reconstructPath } from '../helpers/pathfinding';
 import { hexKey, hexEquals, isInBounds } from '../map/HexMath';
 import {
 	getOccupyingUnit,
@@ -216,4 +216,39 @@ export function getBlitzMoveBonus(state: GameState, unitId: string): number {
 	if (!BLITZ_ACTIVE_ROUNDS.includes(state.turn.round)) return 0;
 
 	return BLITZ_EXTRA_MOVE;
+}
+
+/**
+ * One shortest-cost path of hexes from `fromHex` to `goalHex`, using the same
+ * reachability rules as {@link validateMove}. Caller must pass `state` from
+ * **before** the unit is moved (so `unit.hex` matches `fromHex`).
+ */
+export function computeMovePathHexes(
+	state: GameState,
+	unitId: string,
+	fromHex: HexCoord,
+	goalHex: HexCoord
+): HexCoord[] {
+	const unit = state.units.find((u) => u.id === unitId);
+	if (!unit) return [fromHex, goalHex];
+
+	const blitzBonus = getBlitzMoveBonus(state, unitId);
+	const { friendlyOccupied, enemyOccupied } = buildOccupancySets(
+		state.units,
+		unit.playerId,
+		unitId
+	);
+
+	const rangeResult = computeMovementRange({
+		map: state.map,
+		origin: fromHex,
+		maxMove: unit.move,
+		moveBonus: blitzBonus,
+		friendlyOccupied,
+		enemyOccupied
+	});
+
+	const path = reconstructPath(rangeResult.parents, goalHex);
+	if (path.length < 2) return [fromHex, goalHex];
+	return path;
 }

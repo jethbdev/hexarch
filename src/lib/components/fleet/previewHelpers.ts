@@ -10,7 +10,12 @@
 
 import type { UnitType, HexCoord } from '$lib/engine/state/types';
 import { hexNeighbors, hexNeighborsInBounds, hexesInRangeInBounds } from '$lib/engine/map/HexMath';
-import { BARRAGE_RADIUS, APOCALYPSE_RADIUS, CLUSTER_RADIUS } from '$lib/engine/state/constants';
+import {
+	BARRAGE_RADIUS,
+	APOCALYPSE_RADIUS,
+	CLUSTER_RADIUS,
+	SONAR_RADIUS
+} from '$lib/engine/state/constants';
 import { UNIT_DEFINITIONS } from '$lib/engine/units/UnitDefinitions';
 
 /** Axial bounds of the fleet ability preview mini-map (must match `PreviewMiniMap`). */
@@ -142,7 +147,7 @@ export function resolveEnemyHex(
  * Hex-target barrages (battleship, dreadnought, artillery) use the same disk as
  * {@link computeAoEHexes} in combat: all hexes within `radius` of `center` (the
  * preview target hex, usually the enemy), clipped to the 7×5 preview grid.
- * Other units keep bespoke layouts (sonar line, carrier hub, self-centered napalm, etc.).
+ * Other units keep bespoke layouts (sonar disk, carrier hub, self-centered napalm, etc.).
  */
 export function resolveAoEHexes(unitType: UnitType, center: HexCoord): HexCoord[] {
 	if (unitType === 'submarine') return [];
@@ -168,14 +173,8 @@ export function resolveAoEHexes(unitType: UnitType, center: HexCoord): HexCoord[
 	const ar = ally.r;
 
 	const aoeUnits: Partial<Record<UnitType, HexCoord[]>> = {
-		destroyer: [
-			{ q: aq + 2, r: ar },
-			{ q: aq + 3, r: ar },
-			{ q: aq + 4, r: ar },
-			{ q: aq + 3, r: ar - 1 },
-			{ q: aq + 4, r: ar - 1 },
-			{ q: aq + 2, r: ar + 1 }
-		],
+		/** Sonar disk clipped to the preview grid — matches combat {@link SONAR_RADIUS}. */
+		destroyer: hexesInRangeInBounds(ally, SONAR_RADIUS, PREVIEW_MAP_COLS, PREVIEW_MAP_ROWS),
 		carrier: (() => {
 			const hub: HexCoord = { q: Math.min(Math.max(aq + 3, 0), 6), r: ar };
 			const inBounds = (h: HexCoord) => h.q >= 0 && h.q <= 6 && h.r >= 0 && h.r <= 4;

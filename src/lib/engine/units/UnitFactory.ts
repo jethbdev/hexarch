@@ -8,6 +8,7 @@
 
 import { UNIT_DEFINITIONS } from './UnitDefinitions';
 import type { UnitState, UnitType, Faction, HexCoord } from '../state/types';
+import { normalizeSkinPack } from '$lib/skins/registry/SkinRegistry';
 
 // ---------------------------------------------------------------------------
 // ID Generation
@@ -31,16 +32,18 @@ export function generateUnitId(): string {
  * Creates a fully initialised UnitState from the given definition key.
  *
  * All boolean flags start false, cooldowns start at 0, maxHp mirrors hp,
- * and skin defaults to 'default'. The caller must supply the owning
- * player, faction, and starting hex position.
+ * and `skin` is normalized so only packs that define this unit+faction are stored
+ * (otherwise `default`). The caller must supply the owning player, faction, and hex.
  */
 export function createUnit(
 	type: UnitType,
 	playerId: number,
 	faction: Faction,
-	hex: HexCoord
+	hex: HexCoord,
+	skin: string = 'default'
 ): UnitState {
 	const def = UNIT_DEFINITIONS[type];
+	const skinPack = normalizeSkinPack(type, faction, skin);
 
 	return {
 		// Identity
@@ -48,7 +51,7 @@ export function createUnit(
 		playerId,
 		faction,
 		hex,
-		skin: 'default',
+		skin: skinPack,
 
 		// Base stats (copied from definition)
 		type: def.type,

@@ -13,7 +13,7 @@
 	const gs = getState();
 
 	const faction = $derived<'blue' | 'red'>(unit.playerId === 0 ? 'blue' : 'red');
-	const SkinComponent = $derived(resolveSkin(unit.type, faction));
+	const SkinComponent = $derived(resolveSkin(unit.type, faction, unit.skin));
 	const setupRelocate = $derived(
 		gs.turn.phase === 'setup' && unit.playerId === gs.turn.currentPlayer
 	);
@@ -42,15 +42,11 @@
 			role="presentation"
 			ondragstart={(e) => {
 				if (!setupRelocate) return;
+				const dt = e.dataTransfer;
+				if (!dt) return;
+				dt.effectAllowed = 'move';
+				dt.setData('text/plain', `unit:${unit.type}`);
 				isDragging = true;
-				const el = e.currentTarget as HTMLElement;
-				if (e.dataTransfer) {
-					const w = el.offsetWidth;
-					const h = el.offsetHeight;
-					e.dataTransfer.setDragImage(el, Math.floor(w / 2), Math.floor(h / 2));
-					e.dataTransfer.setData('text/plain', `unit:${unit.type}`);
-					e.dataTransfer.effectAllowed = 'move';
-				}
 			}}
 			ondragend={() => {
 				isDragging = false;

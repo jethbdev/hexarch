@@ -3,7 +3,8 @@
 	import { hexToScreen, hexCorners } from '$lib/engine/map/HexMath';
 	import { isInPlayerDeploymentZone } from '$lib/engine/helpers/hexUtils';
 	import { computeMapViewBox, applyMapCamera } from './mapView';
-	import type { TerrainType, HexTile, FogState } from '$lib/engine/state/types';
+	import { getTerrainPalette } from '$lib/engine/map/terrainPalette';
+	import type { HexTile, FogState } from '$lib/engine/state/types';
 
 	const gs = getState();
 
@@ -29,21 +30,23 @@
 				})
 	);
 
-	const TERRAIN_FILL: Record<TerrainType, string> = {
-		open: '#0a1e30',
-		island: '#1a4a28',
-		storm: '#3a2a10',
-		current: '#053030',
-		high_terrain: '#2a1a10'
-	};
+	const palette = $derived(getTerrainPalette(gs.map.type));
 
-	const TERRAIN_STROKE: Record<TerrainType, string> = {
-		open: 'rgba(59,130,246,0.1)',
-		island: 'rgba(0,200,80,0.3)',
-		storm: 'rgba(255,160,20,0.3)',
-		current: 'rgba(0,180,220,0.4)',
-		high_terrain: 'rgba(150,100,40,0.35)'
-	};
+	const miniDecor = $derived(
+		gs.map.type === 'land'
+			? {
+					impRing: 'rgba(52,92,55,0.42)',
+					impX: 'rgba(68,115,72,0.55)',
+					cliffRing: 'rgba(120,100,68,0.4)',
+					cliffChev: 'rgba(150,130,85,0.55)'
+				}
+			: {
+					impRing: 'rgba(0,200,80,0.3)',
+					impX: 'rgba(0,220,100,0.5)',
+					cliffRing: 'rgba(210,160,60,0.35)',
+					cliffChev: 'rgba(220,180,60,0.55)'
+				}
+	);
 
 	const mScale = 0.65;
 	const padding = 3;
@@ -127,21 +130,35 @@
 		aria-label="Minimap"
 	>
 		<defs>
-			<!-- Island hatch pattern (impassable) -->
-			<pattern
-				id="minimap-island-hatch"
-				patternUnits="userSpaceOnUse"
-				width="4"
-				height="4"
-				patternTransform="rotate(45)"
-			>
-				<line x1="0" y1="0" x2="0" y2="4" stroke="rgba(0,200,80,0.25)" stroke-width="1" />
-			</pattern>
-			<!-- High-terrain elevation pattern -->
-			<pattern id="minimap-high-terrain-dots" patternUnits="userSpaceOnUse" width="5" height="5">
-				<circle cx="1.5" cy="1.5" r="0.6" fill="rgba(210,160,60,0.35)" />
-				<circle cx="4" cy="4" r="0.5" fill="rgba(210,160,60,0.25)" />
-			</pattern>
+			{#if gs.map.type === 'land'}
+				<pattern
+					id="minimap-island-hatch"
+					patternUnits="userSpaceOnUse"
+					width="4"
+					height="4"
+					patternTransform="rotate(45)"
+				>
+					<line x1="0" y1="0" x2="0" y2="4" stroke="rgba(45,85,48,0.35)" stroke-width="1" />
+				</pattern>
+				<pattern id="minimap-high-terrain-dots" patternUnits="userSpaceOnUse" width="5" height="5">
+					<circle cx="1.5" cy="1.5" r="0.6" fill="rgba(130,110,70,0.4)" />
+					<circle cx="4" cy="4" r="0.5" fill="rgba(100,85,55,0.3)" />
+				</pattern>
+			{:else}
+				<pattern
+					id="minimap-island-hatch"
+					patternUnits="userSpaceOnUse"
+					width="4"
+					height="4"
+					patternTransform="rotate(45)"
+				>
+					<line x1="0" y1="0" x2="0" y2="4" stroke="rgba(0,200,80,0.25)" stroke-width="1" />
+				</pattern>
+				<pattern id="minimap-high-terrain-dots" patternUnits="userSpaceOnUse" width="5" height="5">
+					<circle cx="1.5" cy="1.5" r="0.6" fill="rgba(210,160,60,0.35)" />
+					<circle cx="4" cy="4" r="0.5" fill="rgba(210,160,60,0.25)" />
+				</pattern>
+			{/if}
 		</defs>
 
 		<!-- Terrain tiles -->
@@ -150,14 +167,14 @@
 			{@const mx = screen.x * mScale + padding}
 			{@const my = screen.y * mScale + padding}
 			{@const fogState = getFogState(tile)}
-			{@const tileFill = fogState === 'black' ? '#0d1a2a' : TERRAIN_FILL[tile.terrain]}
+			{@const tileFill = fogState === 'black' ? palette.fogBlack : palette.fill[tile.terrain]}
 			{@const tileFillOpacity = fogState === 'gray' ? 0.4 : 1}
 			{@const tileStroke =
 				fogState === 'black'
-					? 'rgba(59,130,246,0.06)'
+					? palette.fogBlackStroke
 					: fogState === 'gray'
-						? 'rgba(150,150,220,0.3)'
-						: TERRAIN_STROKE[tile.terrain]}
+						? palette.fogGrayStroke
+						: palette.stroke[tile.terrain]}
 			<polygon
 				points={cornersStr(mx, my, miniHexR)}
 				fill={tileFill}
@@ -238,7 +255,7 @@
 			<polygon
 				points={cornersStr(mx, my, miniHexR - 1.5)}
 				fill="none"
-				stroke="rgba(0,200,80,0.3)"
+				stroke={miniDecor.impRing}
 				stroke-width="0.6"
 				stroke-dasharray="2 2"
 			/>
@@ -248,7 +265,7 @@
 				y1={my - 2.5}
 				x2={mx + 2.5}
 				y2={my + 2.5}
-				stroke="rgba(0,220,100,0.5)"
+				stroke={miniDecor.impX}
 				stroke-width="0.9"
 				stroke-linecap="round"
 			/>
@@ -257,7 +274,7 @@
 				y1={my - 2.5}
 				x2={mx - 2.5}
 				y2={my + 2.5}
-				stroke="rgba(0,220,100,0.5)"
+				stroke={miniDecor.impX}
 				stroke-width="0.9"
 				stroke-linecap="round"
 			/>
@@ -272,14 +289,14 @@
 			<polygon
 				points={cornersStr(mx, my, miniHexR - 1.5)}
 				fill="none"
-				stroke="rgba(210,160,60,0.35)"
+				stroke={miniDecor.cliffRing}
 				stroke-width="0.6"
 			/>
 			<!-- Elevation chevron -->
 			<polyline
 				points="{mx - 2.5},{my + 1.5} {mx},{my - 1.5} {mx + 2.5},{my + 1.5}"
 				fill="none"
-				stroke="rgba(220,180,60,0.55)"
+				stroke={miniDecor.cliffChev}
 				stroke-width="0.8"
 				stroke-linecap="round"
 				stroke-linejoin="round"

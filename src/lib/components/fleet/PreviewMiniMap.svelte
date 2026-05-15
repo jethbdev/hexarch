@@ -12,7 +12,7 @@
 		getRangeRadius,
 		getRangeRingColor
 	} from './PreviewAnimationBridge';
-	import { resolveSkin } from '$lib/skins/registry/SkinRegistry';
+	import { getTerrainPalette } from '$lib/engine/map/terrainPalette';
 	/** All skin components accept at minimum a `size` prop. */
 	type SkinComponent = import('svelte').Component<{ size?: number; [key: string]: unknown }>;
 
@@ -83,17 +83,15 @@
 	// Terrain colors — sea: `HexTile` open + island; land: field + high-terrain rock
 	// ---------------------------------------------------------------------------
 
-	const terrainFill = $derived(
-		isSeaRealm
-			? { open: '#0a1e30', island: '#1a4a28' }
-			: { open: '#172a1d', island: '#2a2218' }
-	);
+	const terrainFill = $derived.by(() => {
+		const p = getTerrainPalette(isSeaRealm ? 'sea' : 'land');
+		return { open: p.fill.open, island: p.fill.island };
+	});
 
-	const terrainStroke = $derived(
-		isSeaRealm
-			? { open: 'rgba(59,130,246,0.1)', island: 'rgba(0,200,80,0.3)' }
-			: { open: 'rgba(72,145,88,0.18)', island: 'rgba(195,150,70,0.34)' }
-	);
+	const terrainStroke = $derived.by(() => {
+		const p = getTerrainPalette(isSeaRealm ? 'sea' : 'land');
+		return { open: p.stroke.open, island: p.stroke.island };
+	});
 
 	function hexKey(hex: HexCoord): string {
 		return `${hex.q},${hex.r}`;
@@ -261,10 +259,10 @@
 				>
 					<line x1="0" y1="0" x2="0" y2="6" stroke="rgba(0,200,80,0.22)" stroke-width="1.5" />
 				</pattern>
-				<!-- Land “impassable” hex — same dot mesh as `EffectsLayer` high terrain. -->
+				<!-- Land “impassable” hex — jungle thicket / stone (match main map land FX) -->
 				<pattern id="preview-land-island-dots" patternUnits="userSpaceOnUse" width="8" height="8">
-					<circle cx="2" cy="2" r="0.8" fill="rgba(210,160,60,0.3)" />
-					<circle cx="6" cy="6" r="0.8" fill="rgba(210,160,60,0.2)" />
+					<circle cx="2" cy="2" r="0.8" fill="rgba(130,110,70,0.32)" />
+					<circle cx="6" cy="6" r="0.8" fill="rgba(100,85,55,0.22)" />
 				</pattern>
 				<filter id="ally-glow" x="-50%" y="-50%" width="200%" height="200%">
 					<feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur" />
@@ -324,7 +322,7 @@
 										hexCorners(tile.center.x, tile.center.y, hexRadius - 2)
 									)}
 									fill="none"
-									stroke="rgba(210,160,60,0.4)"
+									stroke="rgba(120,100,68,0.42)"
 									stroke-width="0.8"
 									stroke-dasharray="3 3"
 									pointer-events="none"

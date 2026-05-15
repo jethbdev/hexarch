@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PRISM CIRCUIT — Skin Line</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a1018;font-family:monospace;color:#22aaff;padding:24px 20px 48px}
+h1{font-size:13px;letter-spacing:4px;color:#22aaff;opacity:0.6;margin-bottom:32px;text-transform:uppercase;border-bottom:1px solid #1a3040;padding-bottom:10px}
+.section{margin-bottom:36px}
+.section-title{font-size:10px;letter-spacing:3px;color:#22aaff;opacity:0.65;margin-bottom:12px;text-transform:uppercase;padding-bottom:5px;border-bottom:1px solid #152030}
+.grid{display:flex;flex-wrap:wrap;gap:10px}
+.unit{display:flex;flex-direction:column;align-items:center;gap:5px;background:#0d1520;border:1px solid #1a3040;border-radius:6px;padding:10px 8px}
+.label{font-size:8px;color:#22aaff;letter-spacing:1.5px;text-align:center;opacity:0.9;margin-top:2px}
+.role{font-size:7px;color:#4a8aab;letter-spacing:0.5px;opacity:0.7}
+.rarity{font-size:8px;letter-spacing:2px;text-transform:uppercase;font-weight:bold;color:#ffaa00}
+.unit-orientations{display:flex;flex-direction:row;gap:12px;align-items:center}
+.orient-label{font-size:7px;letter-spacing:2px;text-align:center;font-weight:bold;margin-top:3px}
+.lore{margin-top:32px;background:#080e16;border:1px solid #1a2a3a;border-radius:6px;padding:16px 20px;font-size:10px;letter-spacing:0.5px;line-height:1.8;color:#7aaa99;max-width:800px}
+.lore-title{font-size:9px;letter-spacing:3px;color:#ffaa00;margin-bottom:8px;text-transform:uppercase}
+
+@keyframes bannerPulse{0%,100%{opacity:0.6}50%{opacity:1}}
+@keyframes discSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes pinkGlow{0%,100%{filter:drop-shadow(0 0 3px #FF2D8A)}50%{filter:drop-shadow(0 0 8px #FF2D8A)}}
+@keyframes cyanPulse{0%,100%{opacity:0.7}50%{opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- SHARED DEFS for glow filters — referenced by all unit SVGs -->
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<filter id="ally-glow" x="-20%" y="-20%" width="140%" height="140%">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/>
+  <feFlood flood-color="#2266ff" flood-opacity="0.85" result="color"/>
+  <feComposite in="color" in2="blur" operator="in" result="glow"/>
+  <feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+<filter id="enemy-glow" x="-20%" y="-20%" width="140%" height="140%">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/>
+  <feFlood flood-color="#ff3322" flood-opacity="0.85" result="color"/>
+  <feComposite in="color" in2="blur" operator="in" result="glow"/>
+  <feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+<filter id="pinkGlowF" x="-30%" y="-30%" width="160%" height="160%">
+  <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="b"/>
+  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>
+</svg>
+
+<!-- ══════════════════════════════════════════════════════
+     BANNER
+══════════════════════════════════════════════════════ -->
+<svg width="600" height="200" viewBox="0 0 600 200" style="display:block;margin-bottom:28px;border-radius:8px">
+  <defs>
+    <linearGradient id="bannerGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d0820"/>
+      <stop offset="40%" stop-color="#16102e"/>
+      <stop offset="100%" stop-color="#0a0e1c"/>
+    </linearGradient>
+    <linearGradient id="prismLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF2D8A" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#FF2D8A"/>
+      <stop offset="60%" stop-color="#00D4FF"/>
+      <stop offset="100%" stop-color="#00D4FF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E8EDF5"/>
+      <stop offset="50%" stop-color="#FF2D8A"/>
+      <stop offset="100%" stop-color="#00D4FF"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="600" height="200" fill="url(#bannerGrad)" rx="8"/>
+  <!-- Grid lines -->
+  <line x1="0" y1="50" x2="600" y2="50" stroke="#E8EDF5" stroke-width="0.3" opacity="0.08"/>
+  <line x1="0" y1="100" x2="600" y2="100" stroke="#E8EDF5" stroke-width="0.3" opacity="0.08"/>
+  <line x1="0" y1="150" x2="600" y2="150" stroke="#E8EDF5" stroke-width="0.3" opacity="0.08"/>
+  <line x1="100" y1="0" x2="100" y2="200" stroke="#E8EDF5" stroke-width="0.3" opacity="0.06"/>
+  <line x1="200" y1="0" x2="200" y2="200" stroke="#E8EDF5" stroke-width="0.3" opacity="0.06"/>
+  <line x1="300" y1="0" x2="300" y2="200" stroke="#E8EDF5" stroke-width="0.3" opacity="0.06"/>
+  <line x1="400" y1="0" x2="400" y2="200" stroke="#E8EDF5" stroke-width="0.3" opacity="0.06"/>
+  <line x1="500" y1="0" x2="500" y2="200" stroke="#E8EDF5" stroke-width="0.3" opacity="0.06"/>
+  <!-- Diagonal accent cuts — chevron language -->
+  <polygon points="0,0 80,0 40,200 0,200" fill="#FF2D8A" opacity="0.04"/>
+  <polygon points="520,0 600,0 600,200 560,200" fill="#00D4FF" opacity="0.04"/>
+  <!-- Large frequency disc — left banner decoration -->
+  <g transform="translate(80,100)">
+    <circle r="55" fill="none" stroke="#E8EDF5" stroke-width="0.8" opacity="0.15"/>
+    <circle r="42" fill="none" stroke="#FF2D8A" stroke-width="1.2" opacity="0.4" style="animation:bannerPulse 2s ease-in-out infinite"/>
+    <circle r="28" fill="none" stroke="#00D4FF" stroke-width="1.5" opacity="0.5" style="animation:bannerPulse 2s ease-in-out infinite 0.4s"/>
+    <circle r="14" fill="none" stroke="#E8EDF5" stroke-width="2" opacity="0.3"/>
+    <circle r="5" fill="#00D4FF" opacity="0.8"/>
+    <!-- Mounting screws -->
+    <circle cx="0" cy="-42" r="2.5" fill="#C0C8DC" opacity="0.6"/>
+    <circle cx="42" cy="0" r="2.5" fill="#C0C8DC" opacity="0.6"/>
+    <circle cx="0" cy="42" r="2.5" fill="#C0C8DC" opacity="0.6"/>
+    <circle cx="-42" cy="0" r="2.5" fill="#C0C8DC" opacity="0.6"/>
+    <!-- Hash lines -->
+    <line x1="-55" y1="0" x2="-5" y2="0" stroke="#E8EDF5" stroke-width="0.5" opacity="0.2"/>
+    <line x1="5" y1="0" x2="55" y2="0" stroke="#E8EDF5" stroke-width="0.5" opacity="0.2"/>
+  </g>
+  <!-- Right banner disc -->
+  <g transform="translate(520,100)">
+    <circle r="45" fill="none" stroke="#E8EDF5" stroke-width="0.6" opacity="0.12"/>
+    <circle r="32" fill="none" stroke="#00D4FF" stroke-width="1" opacity="0.35" style="animation:bannerPulse 2.4s ease-in-out infinite 0.6s"/>
+    <circle r="18" fill="none" stroke="#FF2D8A" stroke-width="1.2" opacity="0.4"/>
+    <circle r="7" fill="none" stroke="#00D4FF" stroke-width="1.5" opacity="0.6"/>
+    <circle r="2.5" fill="#FF2D8A" opacity="0.9"/>
+    <circle cx="0" cy="-32" r="2" fill="#C0C8DC" opacity="0.5"/>
+    <circle cx="32" cy="0" r="2" fill="#C0C8DC" opacity="0.5"/>
+    <circle cx="0" cy="32" r="2" fill="#C0C8DC" opacity="0.5"/>
+    <circle cx="-32" cy="0" r="2" fill="#C0C8DC" opacity="0.5"/>
+  </g>
+  <!-- Prism line sweep -->
+  <rect x="0" y="95" width="600" height="3" fill="url(#prismLine)" opacity="0.9"/>
+  <rect x="0" y="100" width="600" height="1" fill="url(#prismLine)" opacity="0.6"/>
+  <!-- Title text -->
+  <text x="300" y="78" text-anchor="middle" font-family="monospace" font-size="38" font-weight="bold" letter-spacing="10" fill="url(#titleGrad)">PRISM CIRCUIT</text>
+  <!-- Subtitle line -->
+  <text x="300" y="130" text-anchor="middle" font-family="monospace" font-size="9" letter-spacing="5" fill="#C0C8DC" opacity="0.8">CHROMIUM-CERAMIC ACOUSTIC WARFARE DIVISION</text>
+  <!-- Rarity badge -->
+  <rect x="228" y="148" width="144" height="26" rx="4" fill="#1a0e00" stroke="#ffaa00" stroke-width="1"/>
+  <text x="300" y="165" text-anchor="middle" font-family="monospace" font-size="10" font-weight="bold" letter-spacing="4" fill="#ffaa00">⬥ LEGENDARY ⬥</text>
+  <!-- Chevron border decorations -->
+  <polygon points="10,10 30,10 22,190 10,190" fill="none" stroke="#FF2D8A" stroke-width="0.8" opacity="0.3"/>
+  <polygon points="570,10 590,10 590,190 578,190" fill="none" stroke="#00D4FF" stroke-width="0.8" opacity="0.3"/>
+</svg>
+
+<h1>PRISM CIRCUIT — Legendary Bundle</h1>
+
+<!-- ═══════════ SEA UNITS ═══════════ -->
+<div class="section">
+  <div class="section-title">⚓ Sea Units</div>
+  <div class="grid">
+
+    <!-- DESTROYER — PRISM CIRCUIT -->
+    <!-- New design: swept-blade hull with forward-canted prow, low-profile spine ridge,
+         stepped dual-deck aft section, angled forward gun in a wedge housing,
+         frequency disc on central spine block -->
+    <div class="unit">
+      <div class="unit-orientations">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <svg width="140" height="110" viewBox="-70 -55 140 110">
+            <defs>
+              <linearGradient id="hullPC" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#E8EDF5"/>
+                <stop offset="100%" stop-color="#C0C8DC"/>
+              </linearGradient>
+            </defs>
+            <!-- Shadow -->
+            <ellipse cx="0" cy="38" rx="52" ry="6" fill="#0a1840" opacity="0.5"/>
+            <!-- ALLY group -->
+            <g filter="url(#ally-glow)">
+              <!-- Main swept hull — narrow blade shape, forward-pointed -->
+              <polygon points="-52,-5 -52,5 38,10 58,0 38,-10" fill="url(#hullPC)" stroke="#C0C8DC" stroke-width="0.7"/>
+              <!-- Lower hull slab — steps down aft -->
+              <polygon points="-52,5 38,10 58,0 38,15 -52,15" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.5"/>
+              <!-- Forward prow blade — canted wedge -->
+              <polygon points="38,-10 58,0 62,-4 50,-14" fill="#1A1428" stroke="#FF2D8A" stroke-width="0.8"/>
+              <!-- Stern plate -->
+              <polygon points="-52,-5 -52,15 -58,12 -58,-3" fill="#9a9fb0"/>
+              <!-- Spine ridge block — central superstructure -->
+              <polygon points="-18,-5 20,-5 20,-22 -18,-22" fill="#E8EDF5" stroke="#C0C8DC" stroke-width="0.5"/>
+              <!-- Frequency disc on spine -->
+              <circle cx="2" cy="-13" r="7" fill="#1A1428" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="2" cy="-13" r="5.5" fill="none" stroke="#FF2D8A" stroke-width="0.9"/>
+              <circle cx="2" cy="-13" r="3.5" fill="none" stroke="#00D4FF" stroke-width="0.7"/>
+              <circle cx="2" cy="-13" r="1.5" fill="#00D4FF" opacity="0.9"/>
+              <circle cx="2" cy="-20" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="2" cy="-6" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="9" cy="-13" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="-5" cy="-13" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <!-- Aft raised deck with chevron vents -->
+              <polygon points="-18,-5 -10,-5 -10,-14 -18,-14" fill="#D0D5E5" stroke="#C0C8DC" stroke-width="0.4"/>
+              <!-- Chevron vent cuts on hull -->
+              <line x1="-40" y1="-2" x2="-30" y2="-4" stroke="#FF2D8A" stroke-width="0.7" opacity="0.8"/>
+              <line x1="-40" y1="2" x2="-30" y2="0" stroke="#FF2D8A" stroke-width="0.7" opacity="0.8"/>
+              <line x1="-28" y1="-2" x2="-18" y2="-4" stroke="#FF2D8A" stroke-width="0.7" opacity="0.6"/>
+              <!-- Forward angled gun housing — wedge shape replacing old rect bridge -->
+              <polygon points="24,-5 36,-5 44,0 36,4 24,4" fill="#D0D5E5" stroke="#9a9fb0" stroke-width="0.5"/>
+              <!-- Gun barrel — angled forward -->
+              <line x1="40" y1="-2" x2="64" y2="-8" stroke="#1A1428" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="40" y1="-2" x2="64" y2="-8" stroke="#C0C8DC" stroke-width="2" stroke-linecap="round"/>
+              <!-- Mast — forward-swept fork -->
+              <line x1="8" y1="-22" x2="8" y2="-44" stroke="#9a9fb0" stroke-width="1.2"/>
+              <line x1="8" y1="-44" x2="-2" y2="-40" stroke="#00D4FF" stroke-width="0.8" opacity="0.8"/>
+              <line x1="8" y1="-44" x2="18" y2="-40" stroke="#00D4FF" stroke-width="0.8" opacity="0.8"/>
+              <circle cx="8" cy="-44" r="1.5" fill="#00D4FF" opacity="0.9"/>
+              <!-- Waterline stripe -->
+              <line x1="-52" y1="15" x2="58" y2="15" stroke="#FF2D8A" stroke-width="0.8" opacity="0.6"/>
+            </g>
+          </svg>
+          <div class="orient-label" style="color:#2266ff">ALLY</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <svg width="140" height="110" viewBox="-70 -55 140 110" style="transform:scaleX(-1)">
+            <ellipse cx="0" cy="38" rx="52" ry="6" fill="#1a0808" opacity="0.5"/>
+            <g filter="url(#enemy-glow)">
+              <polygon points="-52,-5 -52,5 38,10 58,0 38,-10" fill="url(#hullPC)" stroke="#C0C8DC" stroke-width="0.7"/>
+              <polygon points="-52,5 38,10 58,0 38,15 -52,15" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.5"/>
+              <polygon points="38,-10 58,0 62,-4 50,-14" fill="#1A1428" stroke="#FF2D8A" stroke-width="0.8"/>
+              <polygon points="-52,-5 -52,15 -58,12 -58,-3" fill="#9a9fb0"/>
+              <polygon points="-18,-5 20,-5 20,-22 -18,-22" fill="#E8EDF5" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="2" cy="-13" r="7" fill="#1A1428" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="2" cy="-13" r="5.5" fill="none" stroke="#FF2D8A" stroke-width="0.9"/>
+              <circle cx="2" cy="-13" r="3.5" fill="none" stroke="#00D4FF" stroke-width="0.7"/>
+              <circle cx="2" cy="-13" r="1.5" fill="#00D4FF" opacity="0.9"/>
+              <circle cx="2" cy="-20" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="2" cy="-6" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="9" cy="-13" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="-5" cy="-13" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <polygon points="-18,-5 -10,-5 -10,-14 -18,-14" fill="#D0D5E5" stroke="#C0C8DC" stroke-width="0.4"/>
+              <line x1="-40" y1="-2" x2="-30" y2="-4" stroke="#FF2D8A" stroke-width="0.7" opacity="0.8"/>
+              <line x1="-40" y1="2" x2="-30" y2="0" stroke="#FF2D8A" stroke-width="0.7" opacity="0.8"/>
+              <line x1="-28" y1="-2" x2="-18" y2="-4" stroke="#FF2D8A" stroke-width="0.7" opacity="0.6"/>
+              <polygon points="24,-5 36,-5 44,0 36,4 24,4" fill="#D0D5E5" stroke="#9a9fb0" stroke-width="0.5"/>
+              <line x1="40" y1="-2" x2="64" y2="-8" stroke="#1A1428" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="40" y1="-2" x2="64" y2="-8" stroke="#C0C8DC" stroke-width="2" stroke-linecap="round"/>
+              <line x1="8" y1="-22" x2="8" y2="-44" stroke="#9a9fb0" stroke-width="1.2"/>
+              <line x1="8" y1="-44" x2="-2" y2="-40" stroke="#00D4FF" stroke-width="0.8" opacity="0.8"/>
+              <line x1="8" y1="-44" x2="18" y2="-40" stroke="#00D4FF" stroke-width="0.8" opacity="0.8"/>
+              <circle cx="8" cy="-44" r="1.5" fill="#00D4FF" opacity="0.9"/>
+              <line x1="-52" y1="15" x2="58" y2="15" stroke="#FF2D8A" stroke-width="0.8" opacity="0.6"/>
+            </g>
+          </svg>
+          <div class="orient-label" style="color:#ff3322">ENEMY</div>
+        </div>
+      </div>
+      <div class="label">DESTROYER</div>
+      <div class="rarity">⬥ LEGENDARY</div>
+      <div class="role">fast scout</div>
+    </div>
+
+    <!-- BATTLESHIP — PRISM CIRCUIT -->
+    <!-- New design: broad flat-top flight-deck style upper hull, two twin-barrel
+         wedge turrets fore and aft, angular command citadel amidships with freq disc,
+         stepped hull cross-section with pink stripe bands, no mast — replaced
+         by a forward-raked signal spire with radiating freq rings -->
+    <div class="unit">
+      <div class="unit-orientations">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <svg width="160" height="110" viewBox="-80 -55 160 110">
+            <defs>
+              <linearGradient id="hullPC2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#E8EDF5"/>
+                <stop offset="100%" stop-color="#B8C0D5"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="0" cy="40" rx="68" ry="8" fill="#0a1840" opacity="0.5"/>
+            <g filter="url(#ally-glow)">
+              <!-- Main hull — broad flat-top with chamfered prow -->
+              <polygon points="-68,-8 52,-8 72,0 52,8 -68,8" fill="url(#hullPC2)" stroke="#C0C8DC" stroke-width="0.8"/>
+              <!-- Lower hull belt -->
+              <polygon points="-68,8 52,8 72,18 52,28 -68,28" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.6"/>
+              <!-- Prow blade extension -->
+              <polygon points="52,-8 72,0 78,-5 64,-16" fill="#1A1428" stroke="#FF2D8A" stroke-width="1"/>
+              <!-- Stern -->
+              <polygon points="-68,-8 -68,28 -74,25 -74,-6" fill="#9a9fb0"/>
+              <!-- Upper deck flat surface — white top -->
+              <rect x="-62" y="-16" width="118" height="10" rx="1" fill="#E8EDF5" stroke="#C0C8DC" stroke-width="0.5"/>
+              <!-- Pink stripe line on deck edge -->
+              <line x1="-62" y1="-16" x2="56" y2="-16" stroke="#FF2D8A" stroke-width="1.2" opacity="0.9"/>
+              <!-- Command citadel — hexagonal block amidships -->
+              <polygon points="-8,-8 12,-8 18,-16 12,-24 -8,-24 -14,-16" fill="#D8DEF0" stroke="#C0C8DC" stroke-width="0.7"/>
+              <!-- Frequency disc on citadel -->
+              <circle cx="2" cy="-16" r="6.5" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.5"/>
+              <circle cx="2" cy="-16" r="5" fill="none" stroke="#FF2D8A" stroke-width="1"/>
+              <circle cx="2" cy="-16" r="3" fill="none" stroke="#00D4FF" stroke-width="0.8"/>
+              <circle cx="2" cy="-16" r="1.2" fill="#00D4FF" opacity="0.95"/>
+              <circle cx="2" cy="-22" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="2" cy="-10" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="8" cy="-16" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="-4" cy="-16" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <!-- Fore turret — wedge twin-barrel housing -->
+              <polygon points="30,-8 50,-8 56,-2 50,4 30,4" fill="#D0D5E5" stroke="#9a9fb0" stroke-width="0.6"/>
+              <line x1="48" y1="-4" x2="72" y2="-9" stroke="#1A1428" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="48" y1="-4" x2="72" y2="-9" stroke="#C0C8DC" stroke-width="2" stroke-linecap="round"/>
+              <line x1="48" y1="2" x2="72" y2="-3" stroke="#1A1428" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="48" y1="2" x2="72" y2="-3" stroke="#C0C8DC" stroke-width="2" stroke-linecap="round"/>
+              <!-- Aft turret -->
+              <polygon points="-48,-8 -28,-8 -28,4 -48,4 -54,-2" fill="#D0D5E5" stroke="#9a9fb0" stroke-width="0.6"/>
+              <line x1="-50" y1="-3" x2="-72" y2="-7" stroke="#1A1428" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="-50" y1="-3" x2="-72" y2="-7" stroke="#C0C8DC" stroke-width="2" stroke-linecap="round"/>
+              <line x1="-50" y1="2" x2="-72" y2="-2" stroke="#1A1428" stroke-width="3" stroke-linecap="round"/>
+              <line x1="-50" y1="2" x2="-72" y2="-2" stroke="#C0C8DC" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- Signal spire — forward-raked, replaces mast -->
+              <line x1="15" y1="-24" x2="28" y2="-48" stroke="#C0C8DC" stroke-width="1.5"/>
+              <ellipse cx="28" cy="-42" rx="9" ry="4" fill="none" stroke="#00D4FF" stroke-width="0.9" opacity="0.8"/>
+              <ellipse cx="28" cy="-42" rx="5" ry="2.5" fill="none" stroke="#FF2D8A" stroke-width="0.7" opacity="0.7"/>
+              <circle cx="28" cy="-42" r="1.5" fill="#00D4FF" opacity="0.9"/>
+              <!-- Hull chevron vents -->
+              <line x1="-55" y1="-4" x2="-44" y2="-6" stroke="#FF2D8A" stroke-width="0.8" opacity="0.7"/>
+              <line x1="-55" y1="2" x2="-44" y2="0" stroke="#FF2D8A" stroke-width="0.8" opacity="0.7"/>
+              <!-- Waterline stripe -->
+              <line x1="-68" y1="28" x2="72" y2="28" stroke="#FF2D8A" stroke-width="0.8" opacity="0.5"/>
+              <circle cx="70" cy="9" r="1.8" fill="#00D4FF" opacity="0.9"/>
+            </g>
+          </svg>
+          <div class="orient-label" style="color:#2266ff">ALLY</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <svg width="160" height="110" viewBox="-80 -55 160 110" style="transform:scaleX(-1)">
+            <ellipse cx="0" cy="40" rx="68" ry="8" fill="#1a0808" opacity="0.5"/>
+            <g filter="url(#enemy-glow)">
+              <polygon points="-68,-8 52,-8 72,0 52,8 -68,8" fill="url(#hullPC2)" stroke="#C0C8DC" stroke-width="0.8"/>
+              <polygon points="-68,8 52,8 72,18 52,28 -68,28" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.6"/>
+              <polygon points="52,-8 72,0 78,-5 64,-16" fill="#1A1428" stroke="#FF2D8A" stroke-width="1"/>
+              <polygon points="-68,-8 -68,28 -74,25 -74,-6" fill="#9a9fb0"/>
+              <rect x="-62" y="-16" width="118" height="10" rx="1" fill="#E8EDF5" stroke="#C0C8DC" stroke-width="0.5"/>
+              <line x1="-62" y1="-16" x2="56" y2="-16" stroke="#FF2D8A" stroke-width="1.2" opacity="0.9"/>
+              <polygon points="-8,-8 12,-8 18,-16 12,-24 -8,-24 -14,-16" fill="#D8DEF0" stroke="#C0C8DC" stroke-width="0.7"/>
+              <circle cx="2" cy="-16" r="6.5" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.5"/>
+              <circle cx="2" cy="-16" r="5" fill="none" stroke="#FF2D8A" stroke-width="1"/>
+              <circle cx="2" cy="-16" r="3" fill="none" stroke="#00D4FF" stroke-width="0.8"/>
+              <circle cx="2" cy="-16" r="1.2" fill="#00D4FF" opacity="0.95"/>
+              <circle cx="2" cy="-22" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="2" cy="-10" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="8" cy="-16" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="-4" cy="-16" r="1" fill="#C0C8DC" opacity="0.7"/>
+              <polygon points="30,-8 50,-8 56,-2 50,4 30,4" fill="#D0D5E5" stroke="#9a9fb0" stroke-width="0.6"/>
+              <line x1="48" y1="-4" x2="72" y2="-9" stroke="#1A1428" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="48" y1="-4" x2="72" y2="-9" stroke="#C0C8DC" stroke-width="2" stroke-linecap="round"/>
+              <line x1="48" y1="2" x2="72" y2="-3" stroke="#1A1428" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="48" y1="2" x2="72" y2="-3" stroke="#C0C8DC" stroke-width="2" stroke-linecap="round"/>
+              <polygon points="-48,-8 -28,-8 -28,4 -48,4 -54,-2" fill="#D0D5E5" stroke="#9a9fb0" stroke-width="0.6"/>
+              <line x1="-50" y1="-3" x2="-72" y2="-7" stroke="#1A1428" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="-50" y1="-3" x2="-72" y2="-7" stroke="#C0C8DC" stroke-width="2" stroke-linecap="round"/>
+              <line x1="-50" y1="2" x2="-72" y2="-2" stroke="#1A1428" stroke-width="3" stroke-linecap="round"/>
+              <line x1="-50" y1="2" x2="-72" y2="-2" stroke="#C0C8DC" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="15" y1="-24" x2="28" y2="-48" stroke="#C0C8DC" stroke-width="1.5"/>
+              <ellipse cx="28" cy="-42" rx="9" ry="4" fill="none" stroke="#00D4FF" stroke-width="0.9" opacity="0.8"/>
+              <ellipse cx="28" cy="-42" rx="5" ry="2.5" fill="none" stroke="#FF2D8A" stroke-width="0.7" opacity="0.7"/>
+              <circle cx="28" cy="-42" r="1.5" fill="#00D4FF" opacity="0.9"/>
+              <line x1="-55" y1="-4" x2="-44" y2="-6" stroke="#FF2D8A" stroke-width="0.8" opacity="0.7"/>
+              <line x1="-55" y1="2" x2="-44" y2="0" stroke="#FF2D8A" stroke-width="0.8" opacity="0.7"/>
+              <line x1="-68" y1="28" x2="72" y2="28" stroke="#FF2D8A" stroke-width="0.8" opacity="0.5"/>
+              <circle cx="70" cy="9" r="1.8" fill="#00D4FF" opacity="0.9"/>
+            </g>
+          </svg>
+          <div class="orient-label" style="color:#ff3322">ENEMY</div>
+        </div>
+      </div>
+      <div class="label">BATTLESHIP</div>
+      <div class="rarity">⬥ LEGENDARY</div>
+      <div class="role">heavy damage</div>
+    </div>
+
+    <!-- SUBMARINE — PRISM CIRCUIT -->
+    <!-- New design: tri-lobe pressure hull (three cylindrical sections visible in cross),
+         angled slab fin tower (not a rect conning tower), forward-swept hydroplanes,
+         freq disc on tower face, pink stripe seam lines along hull -->
+    <div class="unit">
+      <div class="unit-orientations">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <svg width="160" height="90" viewBox="-80 -45 160 90">
+            <ellipse cx="0" cy="28" rx="62" ry="6" fill="#0a1840" opacity="0.5"/>
+            <g filter="url(#ally-glow)">
+              <!-- Main pressure hull — elongated lens shape -->
+              <ellipse cx="0" cy="4" rx="62" ry="13" fill="#D8DEF0" stroke="#C0C8DC" stroke-width="0.8"/>
+              <!-- Upper hull dome -->
+              <ellipse cx="0" cy="0" rx="58" ry="10" fill="#E8EDF5" stroke="#C0C8DC" stroke-width="0.5"/>
+              <!-- Lower hull -->
+              <ellipse cx="0" cy="8" rx="58" ry="8" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.5"/>
+              <!-- Hull seam / pink stripe lines -->
+              <line x1="-58" y1="4" x2="58" y2="4" stroke="#FF2D8A" stroke-width="0.8" opacity="0.7"/>
+              <!-- Aft rounded caps -->
+              <ellipse cx="52" cy="4" rx="10" ry="10" fill="#D0D5E5" stroke="#C0C8DC" stroke-width="0.5"/>
+              <ellipse cx="-52" cy="4" rx="10" ry="10" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.5"/>
+              <!-- Angled slab fin tower — forward-swept rhomboid, not rectangular -->
+              <polygon points="-6,-10 10,-10 16,-30 4,-30" fill="#D8DEF0" stroke="#C0C8DC" stroke-width="0.8"/>
+              <!-- Tower leading edge pink highlight -->
+              <line x1="10" y1="-10" x2="16" y2="-30" stroke="#FF2D8A" stroke-width="1.2" opacity="0.9"/>
+              <!-- Frequency disc on tower face -->
+              <circle cx="5" cy="-20" r="7" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.5"/>
+              <circle cx="5" cy="-20" r="5.5" fill="none" stroke="#FF2D8A" stroke-width="0.9"/>
+              <circle cx="5" cy="-20" r="3.5" fill="none" stroke="#00D4FF" stroke-width="0.7"/>
+              <circle cx="5" cy="-20" r="1.5" fill="#00D4FF" opacity="0.9"/>
+              <circle cx="5" cy="-27" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="5" cy="-13" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="12" cy="-20" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="-2" cy="-20" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <!-- Hydroplanes — forward swept fins, replace old rect hatches -->
+              <polygon points="-30,-2 -20,-2 -14,-8 -26,-8" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.5"/>
+              <polygon points="20,-2 30,-2 36,-8 24,-8" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.5"/>
+              <!-- Towed array sonar cable -->
+              <path d="M-58,8 Q-70,12 -75,6" fill="none" stroke="#00D4FF" stroke-width="1" opacity="0.7"/>
+              <circle cx="-75" cy="6" r="1.5" fill="#00D4FF" opacity="0.7"/>
+              <!-- Pink hull stripe marks -->
+              <line x1="-42" y1="-6" x2="-32" y2="-7" stroke="#FF2D8A" stroke-width="0.6" opacity="0.6"/>
+              <line x1="26" y1="-6" x2="36" y2="-7" stroke="#FF2D8A" stroke-width="0.6" opacity="0.6"/>
+            </g>
+          </svg>
+          <div class="orient-label" style="color:#2266ff">ALLY</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <svg width="160" height="90" viewBox="-80 -45 160 90" style="transform:scaleX(-1)">
+            <ellipse cx="0" cy="28" rx="62" ry="6" fill="#1a0808" opacity="0.5"/>
+            <g filter="url(#enemy-glow)">
+              <ellipse cx="0" cy="4" rx="62" ry="13" fill="#D8DEF0" stroke="#C0C8DC" stroke-width="0.8"/>
+              <ellipse cx="0" cy="0" rx="58" ry="10" fill="#E8EDF5" stroke="#C0C8DC" stroke-width="0.5"/>
+              <ellipse cx="0" cy="8" rx="58" ry="8" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.5"/>
+              <line x1="-58" y1="4" x2="58" y2="4" stroke="#FF2D8A" stroke-width="0.8" opacity="0.7"/>
+              <ellipse cx="52" cy="4" rx="10" ry="10" fill="#D0D5E5" stroke="#C0C8DC" stroke-width="0.5"/>
+              <ellipse cx="-52" cy="4" rx="10" ry="10" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.5"/>
+              <polygon points="-6,-10 10,-10 16,-30 4,-30" fill="#D8DEF0" stroke="#C0C8DC" stroke-width="0.8"/>
+              <line x1="10" y1="-10" x2="16" y2="-30" stroke="#FF2D8A" stroke-width="1.2" opacity="0.9"/>
+              <circle cx="5" cy="-20" r="7" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.5"/>
+              <circle cx="5" cy="-20" r="5.5" fill="none" stroke="#FF2D8A" stroke-width="0.9"/>
+              <circle cx="5" cy="-20" r="3.5" fill="none" stroke="#00D4FF" stroke-width="0.7"/>
+              <circle cx="5" cy="-20" r="1.5" fill="#00D4FF" opacity="0.9"/>
+              <circle cx="5" cy="-27" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="5" cy="-13" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="12" cy="-20" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="-2" cy="-20" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <polygon points="-30,-2 -20,-2 -14,-8 -26,-8" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.5"/>
+              <polygon points="20,-2 30,-2 36,-8 24,-8" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.5"/>
+              <path d="M-58,8 Q-70,12 -75,6" fill="none" stroke="#00D4FF" stroke-width="1" opacity="0.7"/>
+              <circle cx="-75" cy="6" r="1.5" fill="#00D4FF" opacity="0.7"/>
+              <line x1="-42" y1="-6" x2="-32" y2="-7" stroke="#FF2D8A" stroke-width="0.6" opacity="0.6"/>
+              <line x1="26" y1="-6" x2="36" y2="-7" stroke="#FF2D8A" stroke-width="0.6" opacity="0.6"/>
+            </g>
+          </svg>
+          <div class="orient-label" style="color:#ff3322">ENEMY</div>
+        </div>
+      </div>
+      <div class="label">SUBMARINE</div>
+      <div class="rarity">⬥ LEGENDARY</div>
+      <div class="role">stealth ambusher</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════ LAND UNITS ═══════════ -->
+<div class="section">
+  <div class="section-title">🪖 Land Units</div>
+  <div class="grid">
+
+    <!-- TANK — PRISM CIRCUIT -->
+    <!-- New design: low-slung angular hull with forward-raked glacis plate,
+         octagonal turret ring with freq disc top, single large-bore gun in
+         cylindrical shroud, track skirts with chevron vent cutouts,
+         no traditional box-on-box construction -->
+    <div class="unit">
+      <div class="unit-orientations">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <svg width="130" height="95" viewBox="-65 -47 130 95">
+            <defs>
+              <linearGradient id="tankPC" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#E8EDF5"/>
+                <stop offset="100%" stop-color="#C0C8DC"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="0" cy="36" rx="56" ry="7" fill="#0a1840" opacity="0.5"/>
+            <g filter="url(#ally-glow)">
+              <!-- Track skirts — wide flat slabs with chevron details -->
+              <rect x="-52" y="8" width="104" height="20" rx="2" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.7"/>
+              <!-- Track chevron vent cuts -->
+              <line x1="-44" y1="11" x2="-36" y2="9" stroke="#FF2D8A" stroke-width="0.8" opacity="0.8"/>
+              <line x1="-44" y1="16" x2="-36" y2="14" stroke="#FF2D8A" stroke-width="0.8" opacity="0.8"/>
+              <line x1="-44" y1="21" x2="-36" y2="19" stroke="#FF2D8A" stroke-width="0.8" opacity="0.7"/>
+              <line x1="28" y1="11" x2="36" y2="9" stroke="#FF2D8A" stroke-width="0.8" opacity="0.8"/>
+              <line x1="28" y1="16" x2="36" y2="14" stroke="#FF2D8A" stroke-width="0.8" opacity="0.8"/>
+              <line x1="28" y1="21" x2="36" y2="19" stroke="#FF2D8A" stroke-width="0.8" opacity="0.7"/>
+              <!-- Road wheels — visible between skirts, flat circles not spheres -->
+              <circle cx="-40" cy="18" r="8" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.8"/>
+              <circle cx="-40" cy="18" r="5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="-14" cy="18" r="8" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.8"/>
+              <circle cx="-14" cy="18" r="5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="12" cy="18" r="8" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.8"/>
+              <circle cx="12" cy="18" r="5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="38" cy="18" r="8" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.8"/>
+              <circle cx="38" cy="18" r="5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <!-- Hull body — angular glacis plate, very low profile -->
+              <polygon points="-50,-2 46,-2 52,4 52,10 -50,10 -54,6" fill="url(#tankPC)" stroke="#C0C8DC" stroke-width="0.7"/>
+              <!-- Glacis plate angle -->
+              <polygon points="46,-2 52,4 60,-6 54,-14" fill="#D0D5E5" stroke="#C0C8DC" stroke-width="0.6"/>
+              <!-- Pink glacis edge highlight -->
+              <line x1="46" y1="-2" x2="60" y2="-6" stroke="#FF2D8A" stroke-width="1.2" opacity="0.9"/>
+              <!-- Octagonal turret body -->
+              <polygon points="-16,-2 18,-2 24,-8 18,-18 -16,-18 -22,-12 -22,-8" fill="#E8EDF5" stroke="#C0C8DC" stroke-width="0.7"/>
+              <!-- Turret top face -->
+              <polygon points="-16,-18 18,-18 22,-14 18,-10 -16,-10 -20,-14" fill="#D8DEF0" stroke="#C0C8DC" stroke-width="0.5"/>
+              <!-- Frequency disc on turret top -->
+              <circle cx="2" cy="-14" r="6" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.5"/>
+              <circle cx="2" cy="-14" r="4.5" fill="none" stroke="#FF2D8A" stroke-width="0.9"/>
+              <circle cx="2" cy="-14" r="2.8" fill="none" stroke="#00D4FF" stroke-width="0.7"/>
+              <circle cx="2" cy="-14" r="1.2" fill="#00D4FF" opacity="0.9"/>
+              <circle cx="2" cy="-20" r="0.9" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="2" cy="-8" r="0.9" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="8" cy="-14" r="0.9" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="-4" cy="-14" r="0.9" fill="#C0C8DC" opacity="0.6"/>
+              <!-- Gun barrel — cylindrical shroud, wider with end cap -->
+              <rect x="20" y="-11" width="44" height="6" rx="3" fill="#D0D5E5" stroke="#9a9fb0" stroke-width="0.6"/>
+              <rect x="20" y="-10" width="44" height="4" rx="2" fill="#E8EDF5" stroke="#C0C8DC" stroke-width="0.4"/>
+              <!-- Muzzle brake ring -->
+              <circle cx="64" cy="-8" r="4" fill="#1A1428" stroke="#C0C8DC" stroke-width="0.8"/>
+              <circle cx="64" cy="-8" r="2" fill="#00D4FF" opacity="0.7"/>
+              <!-- Track links visible top edge -->
+              <line x1="-52" y1="8" x2="52" y2="8" stroke="#9a9fb0" stroke-width="1.5" opacity="0.5"/>
+            </g>
+          </svg>
+          <div class="orient-label" style="color:#2266ff">ALLY</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <svg width="130" height="95" viewBox="-65 -47 130 95" style="transform:scaleX(-1)">
+            <ellipse cx="0" cy="36" rx="56" ry="7" fill="#1a0808" opacity="0.5"/>
+            <g filter="url(#enemy-glow)">
+              <rect x="-52" y="8" width="104" height="20" rx="2" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.7"/>
+              <line x1="-44" y1="11" x2="-36" y2="9" stroke="#FF2D8A" stroke-width="0.8" opacity="0.8"/>
+              <line x1="-44" y1="16" x2="-36" y2="14" stroke="#FF2D8A" stroke-width="0.8" opacity="0.8"/>
+              <line x1="-44" y1="21" x2="-36" y2="19" stroke="#FF2D8A" stroke-width="0.8" opacity="0.7"/>
+              <line x1="28" y1="11" x2="36" y2="9" stroke="#FF2D8A" stroke-width="0.8" opacity="0.8"/>
+              <line x1="28" y1="16" x2="36" y2="14" stroke="#FF2D8A" stroke-width="0.8" opacity="0.8"/>
+              <line x1="28" y1="21" x2="36" y2="19" stroke="#FF2D8A" stroke-width="0.8" opacity="0.7"/>
+              <circle cx="-40" cy="18" r="8" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.8"/>
+              <circle cx="-40" cy="18" r="5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="-14" cy="18" r="8" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.8"/>
+              <circle cx="-14" cy="18" r="5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="12" cy="18" r="8" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.8"/>
+              <circle cx="12" cy="18" r="5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="38" cy="18" r="8" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.8"/>
+              <circle cx="38" cy="18" r="5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <polygon points="-50,-2 46,-2 52,4 52,10 -50,10 -54,6" fill="url(#tankPC)" stroke="#C0C8DC" stroke-width="0.7"/>
+              <polygon points="46,-2 52,4 60,-6 54,-14" fill="#D0D5E5" stroke="#C0C8DC" stroke-width="0.6"/>
+              <line x1="46" y1="-2" x2="60" y2="-6" stroke="#FF2D8A" stroke-width="1.2" opacity="0.9"/>
+              <polygon points="-16,-2 18,-2 24,-8 18,-18 -16,-18 -22,-12 -22,-8" fill="#E8EDF5" stroke="#C0C8DC" stroke-width="0.7"/>
+              <polygon points="-16,-18 18,-18 22,-14 18,-10 -16,-10 -20,-14" fill="#D8DEF0" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="2" cy="-14" r="6" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.5"/>
+              <circle cx="2" cy="-14" r="4.5" fill="none" stroke="#FF2D8A" stroke-width="0.9"/>
+              <circle cx="2" cy="-14" r="2.8" fill="none" stroke="#00D4FF" stroke-width="0.7"/>
+              <circle cx="2" cy="-14" r="1.2" fill="#00D4FF" opacity="0.9"/>
+              <circle cx="2" cy="-20" r="0.9" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="2" cy="-8" r="0.9" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="8" cy="-14" r="0.9" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="-4" cy="-14" r="0.9" fill="#C0C8DC" opacity="0.6"/>
+              <rect x="20" y="-11" width="44" height="6" rx="3" fill="#D0D5E5" stroke="#9a9fb0" stroke-width="0.6"/>
+              <rect x="20" y="-10" width="44" height="4" rx="2" fill="#E8EDF5" stroke="#C0C8DC" stroke-width="0.4"/>
+              <circle cx="64" cy="-8" r="4" fill="#1A1428" stroke="#C0C8DC" stroke-width="0.8"/>
+              <circle cx="64" cy="-8" r="2" fill="#00D4FF" opacity="0.7"/>
+              <line x1="-52" y1="8" x2="52" y2="8" stroke="#9a9fb0" stroke-width="1.5" opacity="0.5"/>
+            </g>
+          </svg>
+          <div class="orient-label" style="color:#ff3322">ENEMY</div>
+        </div>
+      </div>
+      <div class="label">TANK</div>
+      <div class="rarity">⬥ LEGENDARY</div>
+      <div class="role">heavy assault</div>
+    </div>
+
+    <!-- ARTILLERY — PRISM CIRCUIT -->
+    <!-- New design: long wheeled SPG body, large elevated freq-disc radar dish
+         on a rotating boom replaces old turret, barrel is a very long
+         smooth-bore in a triangular mount, hull has stepped deck panels -->
+    <div class="unit">
+      <div class="unit-orientations">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <svg width="140" height="95" viewBox="-70 -47 140 95">
+            <ellipse cx="0" cy="36" rx="62" ry="7" fill="#0a1840" opacity="0.5"/>
+            <g filter="url(#ally-glow)">
+              <!-- Track/wheel base -->
+              <rect x="-55" y="8" width="110" height="20" rx="2" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.6"/>
+              <circle cx="-44" cy="18" r="9" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.7"/>
+              <circle cx="-44" cy="18" r="5.5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="-12" cy="18" r="9" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.7"/>
+              <circle cx="-12" cy="18" r="5.5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="22" cy="18" r="9" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.7"/>
+              <circle cx="22" cy="18" r="5.5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="50" cy="18" r="9" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.7"/>
+              <circle cx="50" cy="18" r="5.5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <!-- Hull body — stepped deck panels -->
+              <polygon points="-52,0 52,0 56,4 56,10 -52,10 -56,6" fill="#E8EDF5" stroke="#C0C8DC" stroke-width="0.7"/>
+              <polygon points="-52,0 -52,10 -34,10 -34,-8 -16,-8 -16,0" fill="#D0D5E5" stroke="#C0C8DC" stroke-width="0.5"/>
+              <!-- Aft equipment box — angular housing for the gun mount -->
+              <polygon points="14,0 50,0 54,4 50,8 14,8 10,4" fill="#D8DEF0" stroke="#C0C8DC" stroke-width="0.6"/>
+              <!-- Gun elevation mechanism — triangular mount -->
+              <polygon points="14,0 30,0 30,-16 20,-16" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.5"/>
+              <!-- Very long smooth-bore barrel — distinctive SPG silhouette -->
+              <line x1="28" y1="-10" x2="68" y2="-32" stroke="#1A1428" stroke-width="6" stroke-linecap="round"/>
+              <line x1="28" y1="-10" x2="68" y2="-32" stroke="#E8EDF5" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="28" y1="-10" x2="68" y2="-32" stroke="#C0C8DC" stroke-width="2" stroke-linecap="round"/>
+              <!-- Muzzle emitter ring -->
+              <circle cx="68" cy="-32" r="3.5" fill="#1A1428" stroke="#FF2D8A" stroke-width="1"/>
+              <circle cx="68" cy="-32" r="1.5" fill="#FF2D8A" opacity="0.9"/>
+              <!-- Freq disc radar boom — replacing old turret dome -->
+              <line x1="-20" y1="-8" x2="-28" y2="-32" stroke="#C0C8DC" stroke-width="1.5"/>
+              <circle cx="-28" cy="-32" r="10" fill="#1A1428" stroke="#C0C8DC" stroke-width="0.7"/>
+              <circle cx="-28" cy="-32" r="8" fill="none" stroke="#FF2D8A" stroke-width="1.2"/>
+              <circle cx="-28" cy="-32" r="5" fill="none" stroke="#00D4FF" stroke-width="1"/>
+              <circle cx="-28" cy="-32" r="2.5" fill="#00D4FF" opacity="0.9"/>
+              <circle cx="-28" cy="-42" r="1.2" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="-28" cy="-22" r="1.2" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="-18" cy="-32" r="1.2" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="-38" cy="-32" r="1.2" fill="#C0C8DC" opacity="0.7"/>
+              <!-- Chevron vents on hull -->
+              <line x1="-10" y1="1" x2="0" y2="-1" stroke="#FF2D8A" stroke-width="0.7" opacity="0.7"/>
+              <line x1="-10" y1="5" x2="0" y2="3" stroke="#FF2D8A" stroke-width="0.7" opacity="0.7"/>
+              <!-- Deck pink stripe -->
+              <line x1="-52" y1="0" x2="52" y2="0" stroke="#FF2D8A" stroke-width="0.6" opacity="0.5"/>
+            </g>
+          </svg>
+          <div class="orient-label" style="color:#2266ff">ALLY</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <svg width="140" height="95" viewBox="-70 -47 140 95" style="transform:scaleX(-1)">
+            <ellipse cx="0" cy="36" rx="62" ry="7" fill="#1a0808" opacity="0.5"/>
+            <g filter="url(#enemy-glow)">
+              <rect x="-55" y="8" width="110" height="20" rx="2" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.6"/>
+              <circle cx="-44" cy="18" r="9" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.7"/>
+              <circle cx="-44" cy="18" r="5.5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="-12" cy="18" r="9" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.7"/>
+              <circle cx="-12" cy="18" r="5.5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="22" cy="18" r="9" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.7"/>
+              <circle cx="22" cy="18" r="5.5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="50" cy="18" r="9" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.7"/>
+              <circle cx="50" cy="18" r="5.5" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <polygon points="-52,0 52,0 56,4 56,10 -52,10 -56,6" fill="#E8EDF5" stroke="#C0C8DC" stroke-width="0.7"/>
+              <polygon points="-52,0 -52,10 -34,10 -34,-8 -16,-8 -16,0" fill="#D0D5E5" stroke="#C0C8DC" stroke-width="0.5"/>
+              <polygon points="14,0 50,0 54,4 50,8 14,8 10,4" fill="#D8DEF0" stroke="#C0C8DC" stroke-width="0.6"/>
+              <polygon points="14,0 30,0 30,-16 20,-16" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.5"/>
+              <line x1="28" y1="-10" x2="68" y2="-32" stroke="#1A1428" stroke-width="6" stroke-linecap="round"/>
+              <line x1="28" y1="-10" x2="68" y2="-32" stroke="#E8EDF5" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="28" y1="-10" x2="68" y2="-32" stroke="#C0C8DC" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="68" cy="-32" r="3.5" fill="#1A1428" stroke="#FF2D8A" stroke-width="1"/>
+              <circle cx="68" cy="-32" r="1.5" fill="#FF2D8A" opacity="0.9"/>
+              <line x1="-20" y1="-8" x2="-28" y2="-32" stroke="#C0C8DC" stroke-width="1.5"/>
+              <circle cx="-28" cy="-32" r="10" fill="#1A1428" stroke="#C0C8DC" stroke-width="0.7"/>
+              <circle cx="-28" cy="-32" r="8" fill="none" stroke="#FF2D8A" stroke-width="1.2"/>
+              <circle cx="-28" cy="-32" r="5" fill="none" stroke="#00D4FF" stroke-width="1"/>
+              <circle cx="-28" cy="-32" r="2.5" fill="#00D4FF" opacity="0.9"/>
+              <circle cx="-28" cy="-42" r="1.2" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="-28" cy="-22" r="1.2" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="-18" cy="-32" r="1.2" fill="#C0C8DC" opacity="0.7"/>
+              <circle cx="-38" cy="-32" r="1.2" fill="#C0C8DC" opacity="0.7"/>
+              <line x1="-10" y1="1" x2="0" y2="-1" stroke="#FF2D8A" stroke-width="0.7" opacity="0.7"/>
+              <line x1="-10" y1="5" x2="0" y2="3" stroke="#FF2D8A" stroke-width="0.7" opacity="0.7"/>
+              <line x1="-52" y1="0" x2="52" y2="0" stroke="#FF2D8A" stroke-width="0.6" opacity="0.5"/>
+            </g>
+          </svg>
+          <div class="orient-label" style="color:#ff3322">ENEMY</div>
+        </div>
+      </div>
+      <div class="label">ARTILLERY</div>
+      <div class="rarity">⬥ LEGENDARY</div>
+      <div class="role">long-range AoE</div>
+    </div>
+
+    <!-- RECON — PRISM CIRCUIT -->
+    <!-- New design: very slim angular scout body, single freq disc replacing
+         radar dish (now integrated into a swept fin mast), open-frame hull
+         with visible chassis rails, fast-attack buggy silhouette -->
+    <div class="unit">
+      <div class="unit-orientations">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <svg width="120" height="90" viewBox="-60 -45 120 90">
+            <ellipse cx="0" cy="30" rx="48" ry="6" fill="#0a1840" opacity="0.5"/>
+            <g filter="url(#ally-glow)">
+              <!-- Slim low chassis -->
+              <polygon points="-44,2 42,2 48,6 42,10 -44,10 -48,6" fill="#E8EDF5" stroke="#C0C8DC" stroke-width="0.7"/>
+              <!-- Prow wedge -->
+              <polygon points="42,2 48,6 54,1 48,-6" fill="#D0D5E5" stroke="#FF2D8A" stroke-width="0.8"/>
+              <line x1="42" y1="2" x2="54" y2="1" stroke="#FF2D8A" stroke-width="1.2" opacity="0.9"/>
+              <!-- Stern flat plate -->
+              <polygon points="-44,2 -44,10 -50,8 -50,4" fill="#9a9fb0"/>
+              <!-- Open-frame chassis rails visible -->
+              <line x1="-38" y1="2" x2="-38" y2="10" stroke="#9a9fb0" stroke-width="1.5"/>
+              <line x1="-16" y1="2" x2="-16" y2="10" stroke="#9a9fb0" stroke-width="1.5"/>
+              <line x1="8" y1="2" x2="8" y2="10" stroke="#9a9fb0" stroke-width="1.5"/>
+              <line x1="30" y1="2" x2="30" y2="10" stroke="#9a9fb0" stroke-width="1.5"/>
+              <!-- Slim scout wheels — smaller diameter -->
+              <circle cx="-38" cy="16" r="7" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.7"/>
+              <circle cx="-38" cy="16" r="4" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="8" cy="16" r="7" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.7"/>
+              <circle cx="8" cy="16" r="4" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="38" cy="16" r="7" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.7"/>
+              <circle cx="38" cy="16" r="4" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <!-- Command pod — small octagonal cabin -->
+              <polygon points="-8,2 16,2 20,-4 16,-12 -8,-12 -12,-6" fill="#D8DEF0" stroke="#C0C8DC" stroke-width="0.6"/>
+              <!-- Freq disc integrated into swept fin mast -->
+              <line x1="8" y1="-12" x2="14" y2="-36" stroke="#C0C8DC" stroke-width="1.5"/>
+              <!-- Swept fin backing -->
+              <polygon points="8,-12 20,-12 14,-36 6,-36" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.5" opacity="0.7"/>
+              <!-- Freq disc on mast -->
+              <circle cx="10" cy="-28" r="7.5" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.5"/>
+              <circle cx="10" cy="-28" r="6" fill="none" stroke="#FF2D8A" stroke-width="1"/>
+              <circle cx="10" cy="-28" r="3.8" fill="none" stroke="#00D4FF" stroke-width="0.9"/>
+              <circle cx="10" cy="-28" r="1.8" fill="#00D4FF" opacity="0.9"/>
+              <circle cx="10" cy="-35" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="10" cy="-21" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="17" cy="-28" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="3" cy="-28" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <!-- Chevron vent on cabin -->
+              <line x1="-6" y1="-2" x2="4" y2="-4" stroke="#FF2D8A" stroke-width="0.7" opacity="0.8"/>
+              <line x1="-6" y1="0" x2="4" y2="-2" stroke="#FF2D8A" stroke-width="0.7" opacity="0.6"/>
+            </g>
+          </svg>
+          <div class="orient-label" style="color:#2266ff">ALLY</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <svg width="120" height="90" viewBox="-60 -45 120 90" style="transform:scaleX(-1)">
+            <ellipse cx="0" cy="30" rx="48" ry="6" fill="#1a0808" opacity="0.5"/>
+            <g filter="url(#enemy-glow)">
+              <polygon points="-44,2 42,2 48,6 42,10 -44,10 -48,6" fill="#E8EDF5" stroke="#C0C8DC" stroke-width="0.7"/>
+              <polygon points="42,2 48,6 54,1 48,-6" fill="#D0D5E5" stroke="#FF2D8A" stroke-width="0.8"/>
+              <line x1="42" y1="2" x2="54" y2="1" stroke="#FF2D8A" stroke-width="1.2" opacity="0.9"/>
+              <polygon points="-44,2 -44,10 -50,8 -50,4" fill="#9a9fb0"/>
+              <line x1="-38" y1="2" x2="-38" y2="10" stroke="#9a9fb0" stroke-width="1.5"/>
+              <line x1="-16" y1="2" x2="-16" y2="10" stroke="#9a9fb0" stroke-width="1.5"/>
+              <line x1="8" y1="2" x2="8" y2="10" stroke="#9a9fb0" stroke-width="1.5"/>
+              <line x1="30" y1="2" x2="30" y2="10" stroke="#9a9fb0" stroke-width="1.5"/>
+              <circle cx="-38" cy="16" r="7" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.7"/>
+              <circle cx="-38" cy="16" r="4" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="8" cy="16" r="7" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.7"/>
+              <circle cx="8" cy="16" r="4" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <circle cx="38" cy="16" r="7" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.7"/>
+              <circle cx="38" cy="16" r="4" fill="#0a0c14" stroke="#C0C8DC" stroke-width="0.5"/>
+              <polygon points="-8,2 16,2 20,-4 16,-12 -8,-12 -12,-6" fill="#D8DEF0" stroke="#C0C8DC" stroke-width="0.6"/>
+              <line x1="8" y1="-12" x2="14" y2="-36" stroke="#C0C8DC" stroke-width="1.5"/>
+              <polygon points="8,-12 20,-12 14,-36 6,-36" fill="#C0C8DC" stroke="#9a9fb0" stroke-width="0.5" opacity="0.7"/>
+              <circle cx="10" cy="-28" r="7.5" fill="#1A1428" stroke="#9a9fb0" stroke-width="0.5"/>
+              <circle cx="10" cy="-28" r="6" fill="none" stroke="#FF2D8A" stroke-width="1"/>
+              <circle cx="10" cy="-28" r="3.8" fill="none" stroke="#00D4FF" stroke-width="0.9"/>
+              <circle cx="10" cy="-28" r="1.8" fill="#00D4FF" opacity="0.9"/>
+              <circle cx="10" cy="-35" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="10" cy="-21" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="17" cy="-28" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <circle cx="3" cy="-28" r="1" fill="#C0C8DC" opacity="0.6"/>
+              <line x1="-6" y1="-2" x2="4" y2="-4" stroke="#FF2D8A" stroke-width="0.7" opacity="0.8"/>
+              <line x1="-6" y1="0" x2="4" y2="-2" stroke="#FF2D8A" stroke-width="0.7" opacity="0.6"/>
+            </g>
+          </svg>
+          <div class="orient-label" style="color:#ff3322">ENEMY</div>
+        </div>
+      </div>
+      <div class="label">RECON</div>
+      <div class="rarity">⬥ LEGENDARY</div>
+      <div class="role">scout / spotter</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- LORE -->
+<div class="lore">
+  <div class="lore-title">// PRISM CIRCUIT — FIELD DOCTRINE</div>
+  The Prism Circuit units were commissioned by the Acoustic Warfare Institute following the discovery that chromium-ceramic composites, when tuned to specific resonant frequencies, could disrupt targeting systems at range. Each vessel carries a Frequency Disc — a high-output resonance emitter machined to tolerances measured in microns, capable of projecting carrier waves or coherent sound-pressure attacks depending on the operational mode. The pearl-white hulls are not camouflage. They are a warning: visible at any range, because the unit does not need to hide. The hot-pink resonance channels running along each hull's chevron-cut ventilation lines are the last thing most commanders see at close engagement distance.
+</div>
+
+</body>
+</html>

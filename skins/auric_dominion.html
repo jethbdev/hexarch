@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0a0e08;font-family:monospace;color:#c8973a;padding:20px 16px 48px;}
+@keyframes goldPulse{0%,100%{opacity:0.7;}50%{opacity:1;}}
+@keyframes gemGlow{0%,100%{opacity:0.6;}50%{opacity:1;}}
+@keyframes bannerShimmer{0%{stop-color:#C8973A;}50%{stop-color:#F5E8C0;}100%{stop-color:#C8973A;}}
+@keyframes rarityGold{0%,100%{color:#ffaa00;text-shadow:0 0 8px #ffaa00aa;}50%{color:#ffe080;text-shadow:0 0 12px #ffe080cc;}}
+.section{margin-bottom:28px;}
+.section-title{font-size:10px;letter-spacing:3px;color:#c8973a;opacity:0.75;margin-bottom:10px;text-transform:uppercase;padding-bottom:5px;border-bottom:1px solid #2a1e0a;}
+.grid{display:flex;flex-wrap:wrap;gap:10px;}
+.unit{display:flex;flex-direction:column;align-items:center;gap:5px;background:#0f0c06;border:1px solid #2a1e0a;border-radius:6px;padding:10px 8px;}
+.label{font-size:8px;color:#c8973a;letter-spacing:1.5px;text-align:center;opacity:0.95;margin-top:2px;}
+.role{font-size:7px;color:#7a5a20;letter-spacing:0.5px;opacity:0.8;}
+.rarity{font-size:8px;letter-spacing:2px;text-transform:uppercase;font-weight:bold;animation:rarityGold 2.5s infinite;}
+.unit-orientations{display:flex;flex-direction:row;gap:10px;align-items:center;}
+.orient-label{font-size:7px;letter-spacing:2px;text-align:center;font-weight:bold;margin-top:3px;}
+.ally-label{color:#2266ff;}
+.enemy-label{color:#ff3322;}
+.lore{margin-top:24px;padding:14px 18px;background:#0f0c06;border:1px solid #2a1e0a;border-radius:6px;font-size:9px;letter-spacing:0.8px;line-height:1.9;color:#8a6a30;font-style:italic;}
+</style>
+</head>
+<body>
+
+<!-- BANNER -->
+<svg height="200" width="600" viewBox="0 0 600 200" style="display:block;margin-bottom:24px;border-radius:8px;" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bannerBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1206"/>
+      <stop offset="40%" style="stop-color:#2a1e08"/>
+      <stop offset="100%" style="stop-color:#0f0c04"/>
+    </linearGradient>
+    <linearGradient id="goldShimmer" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#7a4a10"/>
+      <stop offset="35%" style="stop-color:#C8973A"/>
+      <stop offset="60%" style="stop-color:#F5E8C0;stop-opacity:1"/>
+      <stop offset="100%" style="stop-color:#9a6a20"/>
+    </linearGradient>
+    <linearGradient id="tealbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a6050"/>
+      <stop offset="100%" style="stop-color:#1AA89C"/>
+    </linearGradient>
+    <filter id="goldGlow">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="600" height="200" fill="url(#bannerBg)" rx="8"/>
+  <!-- Decorative border filigree lines -->
+  <rect x="8" y="8" width="584" height="184" fill="none" stroke="#C8973A" stroke-width="0.8" rx="6" opacity="0.5"/>
+  <rect x="14" y="14" width="572" height="172" fill="none" stroke="#C8973A" stroke-width="0.3" rx="4" opacity="0.3"/>
+  <!-- Sun disc emblem left -->
+  <circle cx="60" cy="100" r="38" fill="none" stroke="#C8973A" stroke-width="0.8" opacity="0.4"/>
+  <circle cx="60" cy="100" r="26" fill="none" stroke="#C8973A" stroke-width="0.5" opacity="0.3"/>
+  <circle cx="60" cy="100" r="12" fill="#2a1e08" stroke="#C8973A" stroke-width="1" opacity="0.7"/>
+  <circle cx="60" cy="100" r="5" fill="#C8973A" opacity="0.6"/>
+  <line x1="60" y1="56" x2="60" y2="48" stroke="#C8973A" stroke-width="1.2" opacity="0.6"/>
+  <line x1="60" y1="144" x2="60" y2="152" stroke="#C8973A" stroke-width="1.2" opacity="0.6"/>
+  <line x1="16" y1="100" x2="24" y2="100" stroke="#C8973A" stroke-width="1.2" opacity="0.6"/>
+  <line x1="104" y1="100" x2="96" y2="100" stroke="#C8973A" stroke-width="1.2" opacity="0.6"/>
+  <line x1="33" y1="73" x2="27" y2="67" stroke="#C8973A" stroke-width="1" opacity="0.5"/>
+  <line x1="87" y1="127" x2="93" y2="133" stroke="#C8973A" stroke-width="1" opacity="0.5"/>
+  <line x1="87" y1="73" x2="93" y2="67" stroke="#C8973A" stroke-width="1" opacity="0.5"/>
+  <line x1="33" y1="127" x2="27" y2="133" stroke="#C8973A" stroke-width="1" opacity="0.5"/>
+  <!-- Sun disc right -->
+  <circle cx="540" cy="100" r="38" fill="none" stroke="#C8973A" stroke-width="0.8" opacity="0.4"/>
+  <circle cx="540" cy="100" r="26" fill="none" stroke="#C8973A" stroke-width="0.5" opacity="0.3"/>
+  <circle cx="540" cy="100" r="12" fill="#2a1e08" stroke="#C8973A" stroke-width="1" opacity="0.7"/>
+  <circle cx="540" cy="100" r="5" fill="#C8973A" opacity="0.6"/>
+  <line x1="540" y1="56" x2="540" y2="48" stroke="#C8973A" stroke-width="1.2" opacity="0.6"/>
+  <line x1="540" y1="144" x2="540" y2="152" stroke="#C8973A" stroke-width="1.2" opacity="0.6"/>
+  <line x1="496" y1="100" x2="504" y2="100" stroke="#C8973A" stroke-width="1.2" opacity="0.6"/>
+  <line x1="584" y1="100" x2="576" y2="100" stroke="#C8973A" stroke-width="1.2" opacity="0.6"/>
+  <!-- Decorative swept wing lines top -->
+  <path d="M110,30 Q200,18 300,22 Q400,18 490,30" fill="none" stroke="#C8973A" stroke-width="0.6" opacity="0.4"/>
+  <path d="M110,170 Q200,182 300,178 Q400,182 490,170" fill="none" stroke="#C8973A" stroke-width="0.6" opacity="0.4"/>
+  <!-- Teal gem accent nodes -->
+  <ellipse cx="155" cy="100" rx="5" ry="7" fill="#1AA89C" opacity="0.5"/>
+  <ellipse cx="445" cy="100" rx="5" ry="7" fill="#1AA89C" opacity="0.5"/>
+  <!-- Main title -->
+  <text x="300" y="85" font-family="Georgia, serif" font-size="36" font-weight="bold" fill="url(#goldShimmer)" text-anchor="middle" letter-spacing="8" filter="url(#goldGlow)">AURIC DOMINION</text>
+  <!-- Subtitle -->
+  <text x="300" y="112" font-family="monospace" font-size="11" fill="#8a6a30" text-anchor="middle" letter-spacing="5">CELESTIAL EMPIRE WAR SKINS</text>
+  <!-- Divider line with gem nodes -->
+  <line x1="150" y1="123" x2="448" y2="123" stroke="#C8973A" stroke-width="0.7" opacity="0.5"/>
+  <circle cx="149" cy="123" r="2.5" fill="#1AA89C" opacity="0.8"/>
+  <circle cx="300" cy="123" r="2" fill="#C8973A" opacity="0.7"/>
+  <circle cx="451" cy="123" r="2.5" fill="#1AA89C" opacity="0.8"/>
+  <!-- Rarity badge -->
+  <rect x="240" y="134" width="120" height="22" rx="3" fill="#2a1e08" stroke="#C8973A" stroke-width="0.8"/>
+  <text x="300" y="149" font-family="monospace" font-size="9" fill="#ffaa00" text-anchor="middle" letter-spacing="3" font-weight="bold">✦ LEGENDARY ✦</text>
+</svg>
+
+<!-- SHARED DEFS for glow filters (hidden) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="ally-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/>
+      <feFlood flood-color="#2266ff" flood-opacity="0.85" result="color"/>
+      <feComposite in="color" in2="blur" operator="in" result="glow"/>
+      <feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="enemy-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/>
+      <feFlood flood-color="#ff3322" flood-opacity="0.85" result="color"/>
+      <feComposite in="color" in2="blur" operator="in" result="glow"/>
+      <feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="hull" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#F5F0E8"/>
+      <stop offset="60%" style="stop-color:#D8D0B8"/>
+      <stop offset="100%" style="stop-color:#B8A888"/>
+    </linearGradient>
+    <linearGradient id="hullDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#D8D0B8"/>
+      <stop offset="100%" style="stop-color:#8a7a5a"/>
+    </linearGradient>
+    <linearGradient id="tealGem" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#80E8E0"/>
+      <stop offset="100%" style="stop-color:#0a6050"/>
+    </linearGradient>
+    <linearGradient id="goldFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#E8C870"/>
+      <stop offset="100%" style="stop-color:#8a5a10"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- SEA UNITS -->
+<div class="section">
+  <div class="section-title">⚓ Sea Units — Auric Dominion</div>
+  <div class="grid">
+
+    <!-- DESTROYER: Ivory swept-prow ceremonial patrol hull -->
+    <div class="unit">
+      <div class="unit-orientations">
+        <!-- ALLY -->
+        <div>
+          <svg width="148" height="112" viewBox="-74 -56 148 112">
+            <ellipse cx="0" cy="40" rx="58" ry="7" fill="#0a0e08" opacity="0.5"/>
+            <!-- New swept hull — sharp angled prow, layered armor plates, high stern -->
+            <g filter="url(#ally-glow)">
+              <!-- Main hull body — swept low profile -->
+              <polygon points="-58,0 -48,-10 40,-12 62,-2 58,8 40,14 -48,10" fill="url(#hull)" stroke="#C8973A" stroke-width="0.7"/>
+              <!-- Upper armor plate — raised mid section -->
+              <polygon points="-30,-10 38,-12 54,-2 38,4 -30,4" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.5"/>
+              <!-- Swept bow fin — signature motif -->
+              <polygon points="42,-12 68,-8 62,0 42,-2" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.8"/>
+              <!-- Secondary fin below bow -->
+              <polygon points="44,-2 64,2 58,8 44,6" fill="#C8B898" stroke="#C8973A" stroke-width="0.6"/>
+              <!-- Stern armor fin -->
+              <polygon points="-48,-10 -64,-6 -62,4 -48,10" fill="#C8B898" stroke="#C8973A" stroke-width="0.6"/>
+              <!-- Gold filigree stripe along waterline -->
+              <line x1="-56" y1="2" x2="60" y2="0" stroke="#C8973A" stroke-width="1.2"/>
+              <!-- Swept crystalline command tower (replaces rectangular bridge) -->
+              <polygon points="-18,-12 6,-18 20,-16 16,-8 -18,-8" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.7"/>
+              <!-- Tower crest fin sweep -->
+              <polygon points="6,-18 22,-28 18,-16 6,-16" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.6"/>
+              <!-- Teal gem node on tower -->
+              <ellipse cx="6" cy="-22" rx="3.5" ry="5" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.8" opacity="0.9"/>
+              <!-- Mast — angled swept spire instead of vertical pole -->
+              <line x1="6" y1="-28" x2="-4" y2="-50" stroke="#C8973A" stroke-width="1.4"/>
+              <line x1="6" y1="-28" x2="14" y2="-46" stroke="#C8973A" stroke-width="0.8" opacity="0.6"/>
+              <circle cx="-4" cy="-50" r="2" fill="#1AA89C" opacity="0.9"/>
+              <!-- Fore deck armor block -->
+              <rect x="22" y="-12" width="14" height="8" rx="1" fill="#D8C8A8" stroke="#C8973A" stroke-width="0.5"/>
+              <!-- Forward gun — sweeping barrel style -->
+              <line x1="30" y1="-8" x2="72" y2="-14" stroke="#3A2A12" stroke-width="5" stroke-linecap="round"/>
+              <line x1="30" y1="-8" x2="72" y2="-14" stroke="#C8973A" stroke-width="2" stroke-linecap="round"/>
+              <!-- Gold trim accent dots -->
+              <circle cx="-40" cy="0" r="1.5" fill="#C8973A" opacity="0.8"/>
+              <circle cx="-20" cy="-1" r="1.5" fill="#C8973A" opacity="0.7"/>
+              <circle cx="0" cy="-1" r="1.5" fill="#C8973A" opacity="0.7"/>
+            </g>
+          </svg>
+          <div class="orient-label ally-label">ALLY</div>
+        </div>
+        <!-- ENEMY -->
+        <div>
+          <svg width="148" height="112" viewBox="-74 -56 148 112" style="transform:scaleX(-1)">
+            <ellipse cx="0" cy="40" rx="58" ry="7" fill="#1a0808" opacity="0.5"/>
+            <g filter="url(#enemy-glow)">
+              <polygon points="-58,0 -48,-10 40,-12 62,-2 58,8 40,14 -48,10" fill="url(#hull)" stroke="#C8973A" stroke-width="0.7"/>
+              <polygon points="-30,-10 38,-12 54,-2 38,4 -30,4" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.5"/>
+              <polygon points="42,-12 68,-8 62,0 42,-2" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="44,-2 64,2 58,8 44,6" fill="#C8B898" stroke="#C8973A" stroke-width="0.6"/>
+              <polygon points="-48,-10 -64,-6 -62,4 -48,10" fill="#C8B898" stroke="#C8973A" stroke-width="0.6"/>
+              <line x1="-56" y1="2" x2="60" y2="0" stroke="#C8973A" stroke-width="1.2"/>
+              <polygon points="-18,-12 6,-18 20,-16 16,-8 -18,-8" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.7"/>
+              <polygon points="6,-18 22,-28 18,-16 6,-16" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.6"/>
+              <ellipse cx="6" cy="-22" rx="3.5" ry="5" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.8" opacity="0.9"/>
+              <line x1="6" y1="-28" x2="-4" y2="-50" stroke="#C8973A" stroke-width="1.4"/>
+              <line x1="6" y1="-28" x2="14" y2="-46" stroke="#C8973A" stroke-width="0.8" opacity="0.6"/>
+              <circle cx="-4" cy="-50" r="2" fill="#1AA89C" opacity="0.9"/>
+              <rect x="22" y="-12" width="14" height="8" rx="1" fill="#D8C8A8" stroke="#C8973A" stroke-width="0.5"/>
+              <line x1="30" y1="-8" x2="72" y2="-14" stroke="#3A2A12" stroke-width="5" stroke-linecap="round"/>
+              <line x1="30" y1="-8" x2="72" y2="-14" stroke="#C8973A" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="-40" cy="0" r="1.5" fill="#C8973A" opacity="0.8"/>
+              <circle cx="-20" cy="-1" r="1.5" fill="#C8973A" opacity="0.7"/>
+              <circle cx="0" cy="-1" r="1.5" fill="#C8973A" opacity="0.7"/>
+            </g>
+          </svg>
+          <div class="orient-label enemy-label">ENEMY</div>
+        </div>
+      </div>
+      <div class="label">DESTROYER</div>
+      <div class="role">fast scout</div>
+      <div class="rarity">✦ Legendary ✦</div>
+    </div>
+
+    <!-- BATTLESHIP: Ceremonial capital ship, triple layered hull, cathedral superstructure -->
+    <div class="unit">
+      <div class="unit-orientations">
+        <div>
+          <svg width="168" height="118" viewBox="-84 -59 168 118">
+            <ellipse cx="0" cy="46" rx="74" ry="9" fill="#0a0e08" opacity="0.5"/>
+            <g filter="url(#ally-glow)">
+              <!-- Triple-layered hull — wide base, stepped upper plates -->
+              <polygon points="-72,-4 56,-14 80,0 56,14 -72,4" fill="url(#hull)" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="-64,-4 52,-12 70,0 52,10 -64,4" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.5"/>
+              <!-- Lower hull plate -->
+              <polygon points="-72,4 56,14 80,22 56,30 -72,22" fill="url(#hullDark)" stroke="#C8973A" stroke-width="0.6"/>
+              <!-- Bow feather-sweep armor fins (3 layers, signature motif amplified) -->
+              <polygon points="56,-14 84,-10 78,0 56,-4" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.9"/>
+              <polygon points="58,-4 84,4 76,12 58,10" fill="#C8B898" stroke="#C8973A" stroke-width="0.7"/>
+              <polygon points="56,10 78,16 74,24 56,22" fill="#B8A880" stroke="#C8973A" stroke-width="0.6"/>
+              <!-- Stern swept fin -->
+              <polygon points="-72,-4 -90,0 -88,12 -72,10" fill="#C8B898" stroke="#C8973A" stroke-width="0.7"/>
+              <!-- Gold filigree keel line -->
+              <line x1="-78" y1="0" x2="76" y2="0" stroke="#C8973A" stroke-width="1.4"/>
+              <!-- Cathedral superstructure — arching peaked form -->
+              <polygon points="-20,-14 18,-22 32,-14 28,-6 -20,-6" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.8"/>
+              <!-- Central spire crown -->
+              <polygon points="8,-22 18,-42 24,-22" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.7"/>
+              <!-- Teal gem at spire apex -->
+              <ellipse cx="18" cy="-38" rx="3" ry="4.5" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.9" opacity="0.95"/>
+              <!-- Side arch supports -->
+              <line x1="-20" y1="-14" x2="-24" y2="-38" stroke="#C8973A" stroke-width="1"/>
+              <line x1="32" y1="-14" x2="34" y2="-36" stroke="#C8973A" stroke-width="1"/>
+              <circle cx="-24" cy="-38" r="1.8" fill="#1AA89C" opacity="0.8"/>
+              <circle cx="34" cy="-36" r="1.8" fill="#1AA89C" opacity="0.8"/>
+              <!-- Forward gun battery (swept ceremonial cannons) -->
+              <ellipse cx="-46" cy="0" rx="14" ry="8" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.7"/>
+              <polygon points="-60,-6 -32,-6 -32,-18 -60,-18" fill="#E0D8C0" stroke="#C8973A" stroke-width="0.5"/>
+              <line x1="-54" y1="-4" x2="-90" y2="-8" stroke="#3A2A12" stroke-width="6" stroke-linecap="round"/>
+              <line x1="-54" y1="-4" x2="-90" y2="-8" stroke="#C8973A" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="-52" y1="4" x2="-88" y2="6" stroke="#3A2A12" stroke-width="5" stroke-linecap="round"/>
+              <line x1="-52" y1="4" x2="-88" y2="6" stroke="#C8973A" stroke-width="2" stroke-linecap="round"/>
+              <!-- Aft gun battery -->
+              <ellipse cx="50" cy="0" rx="12" ry="7" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.7"/>
+              <polygon points="38,-6 62,-6 62,-18 38,-18" fill="#E0D8C0" stroke="#C8973A" stroke-width="0.5"/>
+              <line x1="56" y1="-3" x2="92" y2="-7" stroke="#3A2A12" stroke-width="6" stroke-linecap="round"/>
+              <line x1="56" y1="-3" x2="92" y2="-7" stroke="#C8973A" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="54" y1="4" x2="90" y2="6" stroke="#3A2A12" stroke-width="5" stroke-linecap="round"/>
+              <line x1="54" y1="4" x2="90" y2="6" stroke="#C8973A" stroke-width="2" stroke-linecap="round"/>
+              <!-- Teal gem mid-deck node -->
+              <ellipse cx="0" cy="-5" rx="4" ry="6" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.7" opacity="0.8"/>
+            </g>
+          </svg>
+          <div class="orient-label ally-label">ALLY</div>
+        </div>
+        <div>
+          <svg width="168" height="118" viewBox="-84 -59 168 118" style="transform:scaleX(-1)">
+            <ellipse cx="0" cy="46" rx="74" ry="9" fill="#1a0808" opacity="0.5"/>
+            <g filter="url(#enemy-glow)">
+              <polygon points="-72,-4 56,-14 80,0 56,14 -72,4" fill="url(#hull)" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="-64,-4 52,-12 70,0 52,10 -64,4" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.5"/>
+              <polygon points="-72,4 56,14 80,22 56,30 -72,22" fill="url(#hullDark)" stroke="#C8973A" stroke-width="0.6"/>
+              <polygon points="56,-14 84,-10 78,0 56,-4" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.9"/>
+              <polygon points="58,-4 84,4 76,12 58,10" fill="#C8B898" stroke="#C8973A" stroke-width="0.7"/>
+              <polygon points="56,10 78,16 74,24 56,22" fill="#B8A880" stroke="#C8973A" stroke-width="0.6"/>
+              <polygon points="-72,-4 -90,0 -88,12 -72,10" fill="#C8B898" stroke="#C8973A" stroke-width="0.7"/>
+              <line x1="-78" y1="0" x2="76" y2="0" stroke="#C8973A" stroke-width="1.4"/>
+              <polygon points="-20,-14 18,-22 32,-14 28,-6 -20,-6" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="8,-22 18,-42 24,-22" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.7"/>
+              <ellipse cx="18" cy="-38" rx="3" ry="4.5" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.9" opacity="0.95"/>
+              <line x1="-20" y1="-14" x2="-24" y2="-38" stroke="#C8973A" stroke-width="1"/>
+              <line x1="32" y1="-14" x2="34" y2="-36" stroke="#C8973A" stroke-width="1"/>
+              <circle cx="-24" cy="-38" r="1.8" fill="#1AA89C" opacity="0.8"/>
+              <circle cx="34" cy="-36" r="1.8" fill="#1AA89C" opacity="0.8"/>
+              <ellipse cx="-46" cy="0" rx="14" ry="8" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.7"/>
+              <polygon points="-60,-6 -32,-6 -32,-18 -60,-18" fill="#E0D8C0" stroke="#C8973A" stroke-width="0.5"/>
+              <line x1="-54" y1="-4" x2="-90" y2="-8" stroke="#3A2A12" stroke-width="6" stroke-linecap="round"/>
+              <line x1="-54" y1="-4" x2="-90" y2="-8" stroke="#C8973A" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="-52" y1="4" x2="-88" y2="6" stroke="#3A2A12" stroke-width="5" stroke-linecap="round"/>
+              <line x1="-52" y1="4" x2="-88" y2="6" stroke="#C8973A" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="50" cy="0" rx="12" ry="7" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.7"/>
+              <polygon points="38,-6 62,-6 62,-18 38,-18" fill="#E0D8C0" stroke="#C8973A" stroke-width="0.5"/>
+              <line x1="56" y1="-3" x2="92" y2="-7" stroke="#3A2A12" stroke-width="6" stroke-linecap="round"/>
+              <line x1="56" y1="-3" x2="92" y2="-7" stroke="#C8973A" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="54" y1="4" x2="90" y2="6" stroke="#3A2A12" stroke-width="5" stroke-linecap="round"/>
+              <line x1="54" y1="4" x2="90" y2="6" stroke="#C8973A" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="0" cy="-5" rx="4" ry="6" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.7" opacity="0.8"/>
+            </g>
+          </svg>
+          <div class="orient-label enemy-label">ENEMY</div>
+        </div>
+      </div>
+      <div class="label">BATTLESHIP</div>
+      <div class="role">heavy damage</div>
+      <div class="rarity">✦ Legendary ✦</div>
+    </div>
+
+    <!-- DREADNOUGHT: Imperial fortress ship — crown superstructure, four sweep-fin gun turrets -->
+    <div class="unit">
+      <div class="unit-orientations">
+        <div>
+          <svg width="188" height="128" viewBox="-94 -64 188 128">
+            <ellipse cx="0" cy="52" rx="86" ry="10" fill="#0a0e08" opacity="0.55"/>
+            <g filter="url(#ally-glow)">
+              <!-- Massive hull — wider and lower than base, arched upper deck -->
+              <polygon points="-82,-6 64,-18 90,0 64,18 -82,6" fill="url(#hull)" stroke="#C8973A" stroke-width="0.9"/>
+              <!-- Mid deck armor -->
+              <polygon points="-72,-6 58,-16 76,0 58,14 -72,6" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.5"/>
+              <!-- Lower hull ledge -->
+              <polygon points="-82,6 64,18 90,28 64,38 -82,26" fill="url(#hullDark)" stroke="#C8973A" stroke-width="0.7"/>
+              <!-- Bow triple-fin sweep (signature motif, most elaborate here) -->
+              <polygon points="64,-18 96,-14 88,0 64,-6" fill="#D8D0B8" stroke="#C8973A" stroke-width="1"/>
+              <polygon points="66,-6 94,4 86,16 66,12" fill="#C8B898" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="64,12 90,20 84,30 64,28" fill="#B8A870" stroke="#C8973A" stroke-width="0.6"/>
+              <!-- Stern sweep fins -->
+              <polygon points="-82,-6 -100,-2 -98,10 -82,6" fill="#C8B898" stroke="#C8973A" stroke-width="0.7"/>
+              <polygon points="-82,6 -98,12 -96,22 -82,18" fill="#B0A078" stroke="#C8973A" stroke-width="0.6"/>
+              <!-- Gold keel line double-stripe -->
+              <line x1="-88" y1="0" x2="86" y2="0" stroke="#C8973A" stroke-width="1.6"/>
+              <line x1="-86" y1="3" x2="84" y2="3" stroke="#C8973A" stroke-width="0.5" opacity="0.4"/>
+              <!-- Imperial crown superstructure — peaked dome with 3 spires -->
+              <polygon points="-28,-18 -10,-30 10,-34 28,-30 34,-18 28,-10 -28,-10" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.8"/>
+              <!-- Central spire -->
+              <polygon points="0,-34 8,-58 16,-34" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.8"/>
+              <!-- Left spire -->
+              <polygon points="-10,-30 -4,-48 0,-30" fill="#D0C098" stroke="#C8973A" stroke-width="0.6"/>
+              <!-- Right spire -->
+              <polygon points="10,-34 16,-50 22,-34" fill="#D0C098" stroke="#C8973A" stroke-width="0.6"/>
+              <!-- Teal gems at each spire -->
+              <ellipse cx="8" cy="-54" rx="3" ry="4.5" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.9" opacity="0.95"/>
+              <circle cx="-4" cy="-46" r="2.5" fill="#1AA89C" opacity="0.85"/>
+              <circle cx="16" cy="-48" r="2.5" fill="#1AA89C" opacity="0.85"/>
+              <!-- Central superstructure teal gem -->
+              <ellipse cx="8" cy="-20" rx="5" ry="7" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.8" opacity="0.9"/>
+              <!-- Port gun turret — swept circular base -->
+              <ellipse cx="-54" cy="0" rx="16" ry="9" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="-70,-8 -38,-8 -38,-22 -70,-22" fill="#E0D8C0" stroke="#C8973A" stroke-width="0.5"/>
+              <line x1="-66" y1="-4" x2="-100" y2="-8" stroke="#3A2A12" stroke-width="7" stroke-linecap="round"/>
+              <line x1="-66" y1="-4" x2="-100" y2="-8" stroke="#C8973A" stroke-width="3" stroke-linecap="round"/>
+              <line x1="-64" y1="4" x2="-98" y2="6" stroke="#3A2A12" stroke-width="6" stroke-linecap="round"/>
+              <line x1="-64" y1="4" x2="-98" y2="6" stroke="#C8973A" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Starboard gun turret -->
+              <ellipse cx="58" cy="0" rx="14" ry="8" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="44,-7 72,-7 72,-20 44,-20" fill="#E0D8C0" stroke="#C8973A" stroke-width="0.5"/>
+              <line x1="66" y1="-3" x2="100" y2="-8" stroke="#3A2A12" stroke-width="7" stroke-linecap="round"/>
+              <line x1="66" y1="-3" x2="100" y2="-8" stroke="#C8973A" stroke-width="3" stroke-linecap="round"/>
+              <line x1="64" y1="5" x2="98" y2="7" stroke="#3A2A12" stroke-width="6" stroke-linecap="round"/>
+              <line x1="64" y1="5" x2="98" y2="7" stroke="#C8973A" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Flank armor detail blocks -->
+              <rect x="-36" y="-10" width="10" height="10" rx="1" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.4"/>
+              <rect x="18" y="-10" width="10" height="10" rx="1" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.4"/>
+              <rect x="30" y="-10" width="10" height="10" rx="1" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.4"/>
+            </g>
+          </svg>
+          <div class="orient-label ally-label">ALLY</div>
+        </div>
+        <div>
+          <svg width="188" height="128" viewBox="-94 -64 188 128" style="transform:scaleX(-1)">
+            <ellipse cx="0" cy="52" rx="86" ry="10" fill="#1a0808" opacity="0.55"/>
+            <g filter="url(#enemy-glow)">
+              <polygon points="-82,-6 64,-18 90,0 64,18 -82,6" fill="url(#hull)" stroke="#C8973A" stroke-width="0.9"/>
+              <polygon points="-72,-6 58,-16 76,0 58,14 -72,6" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.5"/>
+              <polygon points="-82,6 64,18 90,28 64,38 -82,26" fill="url(#hullDark)" stroke="#C8973A" stroke-width="0.7"/>
+              <polygon points="64,-18 96,-14 88,0 64,-6" fill="#D8D0B8" stroke="#C8973A" stroke-width="1"/>
+              <polygon points="66,-6 94,4 86,16 66,12" fill="#C8B898" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="64,12 90,20 84,30 64,28" fill="#B8A870" stroke="#C8973A" stroke-width="0.6"/>
+              <polygon points="-82,-6 -100,-2 -98,10 -82,6" fill="#C8B898" stroke="#C8973A" stroke-width="0.7"/>
+              <polygon points="-82,6 -98,12 -96,22 -82,18" fill="#B0A078" stroke="#C8973A" stroke-width="0.6"/>
+              <line x1="-88" y1="0" x2="86" y2="0" stroke="#C8973A" stroke-width="1.6"/>
+              <line x1="-86" y1="3" x2="84" y2="3" stroke="#C8973A" stroke-width="0.5" opacity="0.4"/>
+              <polygon points="-28,-18 -10,-30 10,-34 28,-30 34,-18 28,-10 -28,-10" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="0,-34 8,-58 16,-34" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="-10,-30 -4,-48 0,-30" fill="#D0C098" stroke="#C8973A" stroke-width="0.6"/>
+              <polygon points="10,-34 16,-50 22,-34" fill="#D0C098" stroke="#C8973A" stroke-width="0.6"/>
+              <ellipse cx="8" cy="-54" rx="3" ry="4.5" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.9" opacity="0.95"/>
+              <circle cx="-4" cy="-46" r="2.5" fill="#1AA89C" opacity="0.85"/>
+              <circle cx="16" cy="-48" r="2.5" fill="#1AA89C" opacity="0.85"/>
+              <ellipse cx="8" cy="-20" rx="5" ry="7" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.8" opacity="0.9"/>
+              <ellipse cx="-54" cy="0" rx="16" ry="9" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="-70,-8 -38,-8 -38,-22 -70,-22" fill="#E0D8C0" stroke="#C8973A" stroke-width="0.5"/>
+              <line x1="-66" y1="-4" x2="-100" y2="-8" stroke="#3A2A12" stroke-width="7" stroke-linecap="round"/>
+              <line x1="-66" y1="-4" x2="-100" y2="-8" stroke="#C8973A" stroke-width="3" stroke-linecap="round"/>
+              <line x1="-64" y1="4" x2="-98" y2="6" stroke="#3A2A12" stroke-width="6" stroke-linecap="round"/>
+              <line x1="-64" y1="4" x2="-98" y2="6" stroke="#C8973A" stroke-width="2.5" stroke-linecap="round"/>
+              <ellipse cx="58" cy="0" rx="14" ry="8" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="44,-7 72,-7 72,-20 44,-20" fill="#E0D8C0" stroke="#C8973A" stroke-width="0.5"/>
+              <line x1="66" y1="-3" x2="100" y2="-8" stroke="#3A2A12" stroke-width="7" stroke-linecap="round"/>
+              <line x1="66" y1="-3" x2="100" y2="-8" stroke="#C8973A" stroke-width="3" stroke-linecap="round"/>
+              <line x1="64" y1="5" x2="98" y2="7" stroke="#3A2A12" stroke-width="6" stroke-linecap="round"/>
+              <line x1="64" y1="5" x2="98" y2="7" stroke="#C8973A" stroke-width="2.5" stroke-linecap="round"/>
+              <rect x="-36" y="-10" width="10" height="10" rx="1" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.4"/>
+              <rect x="18" y="-10" width="10" height="10" rx="1" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.4"/>
+              <rect x="30" y="-10" width="10" height="10" rx="1" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.4"/>
+            </g>
+          </svg>
+          <div class="orient-label enemy-label">ENEMY</div>
+        </div>
+      </div>
+      <div class="label">DREADNOUGHT</div>
+      <div class="role">siege / massive AoE</div>
+      <div class="rarity">✦ Legendary ✦</div>
+    </div>
+  </div>
+</div>
+
+<!-- LAND UNITS -->
+<div class="section">
+  <div class="section-title">🪖 Land Units — Auric Dominion</div>
+  <div class="grid">
+
+    <!-- TANK: Ceremonial war chariot — curved hull, swept fin side skirts, teal crystal eye -->
+    <div class="unit">
+      <div class="unit-orientations">
+        <div>
+          <svg width="138" height="102" viewBox="-69 -51 138 102">
+            <ellipse cx="0" cy="38" rx="58" ry="8" fill="#0a0e08" opacity="0.5"/>
+            <g filter="url(#ally-glow)">
+              <!-- Hull body — arched top, wider than base, with curved armor profile -->
+              <path d="M-56,8 Q-60,0 -52,-8 L46,-12 Q62,-10 64,0 Q62,10 46,14 L-52,10 Z" fill="url(#hull)" stroke="#C8973A" stroke-width="0.8"/>
+              <!-- Upper deck plate — curved crest -->
+              <path d="M-38,-8 L40,-12 Q54,-8 54,0 Q52,6 38,8 L-38,6 Z" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.5"/>
+              <!-- Bow forward swept fin (signature motif on land units — angled side skirt) -->
+              <polygon points="46,-12 70,-8 66,0 46,-2" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="46,0 66,4 62,12 46,10" fill="#C8B898" stroke="#C8973A" stroke-width="0.6"/>
+              <!-- Rear angled fin -->
+              <polygon points="-52,-8 -68,-4 -66,6 -52,8" fill="#C8B898" stroke="#C8973A" stroke-width="0.6"/>
+              <!-- Track skirts — sculpted plate armor instead of plain bands -->
+              <rect x="-56" y="6" width="112" height="20" rx="2" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.7"/>
+              <line x1="-54" y1="14" x2="54" y2="14" stroke="#C8973A" stroke-width="0.5" opacity="0.5"/>
+              <!-- Gold keel line -->
+              <line x1="-58" y1="0" x2="62" y2="0" stroke="#C8973A" stroke-width="1.1"/>
+              <!-- Dome turret — circular crown form not ellipse like base -->
+              <circle cx="-4" cy="-14" r="17" fill="#E0D8C0" stroke="#C8973A" stroke-width="0.9"/>
+              <circle cx="-4" cy="-14" r="11" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.6"/>
+              <!-- Teal gem eye in turret center -->
+              <ellipse cx="-4" cy="-14" rx="5" ry="7" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.9" opacity="0.9"/>
+              <!-- Swept ceremonial cannon — arching barrel -->
+              <path d="M8,-16 Q28,-24 68,-26" fill="none" stroke="#3A2A12" stroke-width="7" stroke-linecap="round"/>
+              <path d="M8,-16 Q28,-24 68,-26" fill="none" stroke="#C8973A" stroke-width="3" stroke-linecap="round"/>
+              <!-- Turret crown arc detail -->
+              <path d="M-20,-12 Q-4,-28 12,-12" fill="none" stroke="#C8973A" stroke-width="0.8" opacity="0.6"/>
+              <!-- Wheels — sculpted gold-rimmed discs -->
+              <circle cx="-44" cy="22" r="10" fill="#C8B890" stroke="#C8973A" stroke-width="1"/>
+              <circle cx="-44" cy="22" r="5" fill="#3A2A12"/>
+              <circle cx="-44" cy="22" r="2" fill="#C8973A" opacity="0.7"/>
+              <circle cx="0" cy="22" r="10" fill="#C8B890" stroke="#C8973A" stroke-width="1"/>
+              <circle cx="0" cy="22" r="5" fill="#3A2A12"/>
+              <circle cx="0" cy="22" r="2" fill="#C8973A" opacity="0.7"/>
+              <circle cx="44" cy="22" r="10" fill="#C8B890" stroke="#C8973A" stroke-width="1"/>
+              <circle cx="44" cy="22" r="5" fill="#3A2A12"/>
+              <circle cx="44" cy="22" r="2" fill="#C8973A" opacity="0.7"/>
+            </g>
+          </svg>
+          <div class="orient-label ally-label">ALLY</div>
+        </div>
+        <div>
+          <svg width="138" height="102" viewBox="-69 -51 138 102" style="transform:scaleX(-1)">
+            <ellipse cx="0" cy="38" rx="58" ry="8" fill="#1a0808" opacity="0.5"/>
+            <g filter="url(#enemy-glow)">
+              <path d="M-56,8 Q-60,0 -52,-8 L46,-12 Q62,-10 64,0 Q62,10 46,14 L-52,10 Z" fill="url(#hull)" stroke="#C8973A" stroke-width="0.8"/>
+              <path d="M-38,-8 L40,-12 Q54,-8 54,0 Q52,6 38,8 L-38,6 Z" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.5"/>
+              <polygon points="46,-12 70,-8 66,0 46,-2" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="46,0 66,4 62,12 46,10" fill="#C8B898" stroke="#C8973A" stroke-width="0.6"/>
+              <polygon points="-52,-8 -68,-4 -66,6 -52,8" fill="#C8B898" stroke="#C8973A" stroke-width="0.6"/>
+              <rect x="-56" y="6" width="112" height="20" rx="2" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.7"/>
+              <line x1="-54" y1="14" x2="54" y2="14" stroke="#C8973A" stroke-width="0.5" opacity="0.5"/>
+              <line x1="-58" y1="0" x2="62" y2="0" stroke="#C8973A" stroke-width="1.1"/>
+              <circle cx="-4" cy="-14" r="17" fill="#E0D8C0" stroke="#C8973A" stroke-width="0.9"/>
+              <circle cx="-4" cy="-14" r="11" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.6"/>
+              <ellipse cx="-4" cy="-14" rx="5" ry="7" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.9" opacity="0.9"/>
+              <path d="M8,-16 Q28,-24 68,-26" fill="none" stroke="#3A2A12" stroke-width="7" stroke-linecap="round"/>
+              <path d="M8,-16 Q28,-24 68,-26" fill="none" stroke="#C8973A" stroke-width="3" stroke-linecap="round"/>
+              <path d="M-20,-12 Q-4,-28 12,-12" fill="none" stroke="#C8973A" stroke-width="0.8" opacity="0.6"/>
+              <circle cx="-44" cy="22" r="10" fill="#C8B890" stroke="#C8973A" stroke-width="1"/>
+              <circle cx="-44" cy="22" r="5" fill="#3A2A12"/>
+              <circle cx="-44" cy="22" r="2" fill="#C8973A" opacity="0.7"/>
+              <circle cx="0" cy="22" r="10" fill="#C8B890" stroke="#C8973A" stroke-width="1"/>
+              <circle cx="0" cy="22" r="5" fill="#3A2A12"/>
+              <circle cx="0" cy="22" r="2" fill="#C8973A" opacity="0.7"/>
+              <circle cx="44" cy="22" r="10" fill="#C8B890" stroke="#C8973A" stroke-width="1"/>
+              <circle cx="44" cy="22" r="5" fill="#3A2A12"/>
+              <circle cx="44" cy="22" r="2" fill="#C8973A" opacity="0.7"/>
+            </g>
+          </svg>
+          <div class="orient-label enemy-label">ENEMY</div>
+        </div>
+      </div>
+      <div class="label">TANK</div>
+      <div class="role">heavy assault</div>
+      <div class="rarity">✦ Legendary ✦</div>
+    </div>
+
+    <!-- ARTILLERY: Solar siege engine — crescent gun mount, sweeping barrel, crown cab -->
+    <div class="unit">
+      <div class="unit-orientations">
+        <div>
+          <svg width="148" height="102" viewBox="-74 -51 148 102">
+            <ellipse cx="0" cy="38" rx="64" ry="8" fill="#0a0e08" opacity="0.5"/>
+            <g filter="url(#ally-glow)">
+              <!-- Wider hull body with angled front armor -->
+              <path d="M-60,6 Q-64,0 -58,-8 L52,-10 Q66,-8 68,0 Q66,8 52,12 L-58,8 Z" fill="url(#hull)" stroke="#C8973A" stroke-width="0.8"/>
+              <!-- Deck plate -->
+              <path d="M-44,-8 L46,-10 Q58,-6 58,0 Q56,6 46,8 L-44,6 Z" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.5"/>
+              <!-- Bow sweep fin -->
+              <polygon points="52,-10 74,-6 70,0 52,-2" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="52,0 72,4 68,12 52,10" fill="#C8B898" stroke="#C8973A" stroke-width="0.6"/>
+              <!-- Stern fin -->
+              <polygon points="-58,-8 -74,-4 -72,6 -58,6" fill="#C8B898" stroke="#C8973A" stroke-width="0.6"/>
+              <!-- Track skirts -->
+              <rect x="-60" y="6" width="120" height="20" rx="2" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.7"/>
+              <line x1="-58" y1="14" x2="58" y2="14" stroke="#C8973A" stroke-width="0.5" opacity="0.5"/>
+              <line x1="-62" y1="0" x2="66" y2="0" stroke="#C8973A" stroke-width="1.1"/>
+              <!-- Crescent gun mount — curved arc platform replacing turret -->
+              <path d="M-24,-10 Q-8,-26 8,-10" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.8"/>
+              <ellipse cx="-8" cy="-18" rx="14" ry="10" fill="#E0D8C0" stroke="#C8973A" stroke-width="0.7"/>
+              <ellipse cx="-8" cy="-18" rx="8" ry="6" fill="#D8CCA8" stroke="#C8973A" stroke-width="0.5"/>
+              <!-- Teal gem on gun mount -->
+              <ellipse cx="-8" cy="-18" rx="3.5" ry="5" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.8" opacity="0.9"/>
+              <!-- Artillery barrel — dramatically elevated and swept -->
+              <path d="M4,-22 Q24,-38 74,-50" fill="none" stroke="#3A2A12" stroke-width="9" stroke-linecap="round"/>
+              <path d="M4,-22 Q24,-38 74,-50" fill="none" stroke="#C8973A" stroke-width="4" stroke-linecap="round"/>
+              <path d="M6,-18 Q26,-34 72,-46" fill="none" stroke="#E8DFC8" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+              <!-- Cab structure — swept wedge with crest -->
+              <polygon points="-40,-10 -14,-10 -18,-24 -38,-24" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.6"/>
+              <polygon points="-30,-24 -22,-36 -16,-24" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.5"/>
+              <circle cx="-22" cy="-34" r="2" fill="#1AA89C" opacity="0.8"/>
+              <!-- Gold trim dots -->
+              <circle cx="-44" cy="26" r="9" fill="#C8B890" stroke="#C8973A" stroke-width="0.9"/>
+              <circle cx="-44" cy="26" r="5" fill="#3A2A12"/>
+              <circle cx="-44" cy="26" r="2" fill="#C8973A" opacity="0.7"/>
+              <circle cx="-8" cy="26" r="9" fill="#C8B890" stroke="#C8973A" stroke-width="0.9"/>
+              <circle cx="-8" cy="26" r="5" fill="#3A2A12"/>
+              <circle cx="-8" cy="26" r="2" fill="#C8973A" opacity="0.7"/>
+              <circle cx="28" cy="26" r="9" fill="#C8B890" stroke="#C8973A" stroke-width="0.9"/>
+              <circle cx="28" cy="26" r="5" fill="#3A2A12"/>
+              <circle cx="28" cy="26" r="2" fill="#C8973A" opacity="0.7"/>
+            </g>
+          </svg>
+          <div class="orient-label ally-label">ALLY</div>
+        </div>
+        <div>
+          <svg width="148" height="102" viewBox="-74 -51 148 102" style="transform:scaleX(-1)">
+            <ellipse cx="0" cy="38" rx="64" ry="8" fill="#1a0808" opacity="0.5"/>
+            <g filter="url(#enemy-glow)">
+              <path d="M-60,6 Q-64,0 -58,-8 L52,-10 Q66,-8 68,0 Q66,8 52,12 L-58,8 Z" fill="url(#hull)" stroke="#C8973A" stroke-width="0.8"/>
+              <path d="M-44,-8 L46,-10 Q58,-6 58,0 Q56,6 46,8 L-44,6 Z" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.5"/>
+              <polygon points="52,-10 74,-6 70,0 52,-2" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="52,0 72,4 68,12 52,10" fill="#C8B898" stroke="#C8973A" stroke-width="0.6"/>
+              <polygon points="-58,-8 -74,-4 -72,6 -58,6" fill="#C8B898" stroke="#C8973A" stroke-width="0.6"/>
+              <rect x="-60" y="6" width="120" height="20" rx="2" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.7"/>
+              <line x1="-58" y1="14" x2="58" y2="14" stroke="#C8973A" stroke-width="0.5" opacity="0.5"/>
+              <line x1="-62" y1="0" x2="66" y2="0" stroke="#C8973A" stroke-width="1.1"/>
+              <path d="M-24,-10 Q-8,-26 8,-10" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.8"/>
+              <ellipse cx="-8" cy="-18" rx="14" ry="10" fill="#E0D8C0" stroke="#C8973A" stroke-width="0.7"/>
+              <ellipse cx="-8" cy="-18" rx="8" ry="6" fill="#D8CCA8" stroke="#C8973A" stroke-width="0.5"/>
+              <ellipse cx="-8" cy="-18" rx="3.5" ry="5" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.8" opacity="0.9"/>
+              <path d="M4,-22 Q24,-38 74,-50" fill="none" stroke="#3A2A12" stroke-width="9" stroke-linecap="round"/>
+              <path d="M4,-22 Q24,-38 74,-50" fill="none" stroke="#C8973A" stroke-width="4" stroke-linecap="round"/>
+              <path d="M6,-18 Q26,-34 72,-46" fill="none" stroke="#E8DFC8" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+              <polygon points="-40,-10 -14,-10 -18,-24 -38,-24" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.6"/>
+              <polygon points="-30,-24 -22,-36 -16,-24" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.5"/>
+              <circle cx="-22" cy="-34" r="2" fill="#1AA89C" opacity="0.8"/>
+              <circle cx="-44" cy="26" r="9" fill="#C8B890" stroke="#C8973A" stroke-width="0.9"/>
+              <circle cx="-44" cy="26" r="5" fill="#3A2A12"/>
+              <circle cx="-44" cy="26" r="2" fill="#C8973A" opacity="0.7"/>
+              <circle cx="-8" cy="26" r="9" fill="#C8B890" stroke="#C8973A" stroke-width="0.9"/>
+              <circle cx="-8" cy="26" r="5" fill="#3A2A12"/>
+              <circle cx="-8" cy="26" r="2" fill="#C8973A" opacity="0.7"/>
+              <circle cx="28" cy="26" r="9" fill="#C8B890" stroke="#C8973A" stroke-width="0.9"/>
+              <circle cx="28" cy="26" r="5" fill="#3A2A12"/>
+              <circle cx="28" cy="26" r="2" fill="#C8973A" opacity="0.7"/>
+            </g>
+          </svg>
+          <div class="orient-label enemy-label">ENEMY</div>
+        </div>
+      </div>
+      <div class="label">ARTILLERY</div>
+      <div class="role">long-range AoE</div>
+      <div class="rarity">✦ Legendary ✦</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- AMPHIBIOUS -->
+<div class="section">
+  <div class="section-title">🌊⚔️ Amphibious Units — Auric Dominion</div>
+  <div class="grid">
+
+    <!-- MARINE SQUAD: Royal Vanguard — ornate patrol skiff with swept fan-prow -->
+    <div class="unit">
+      <div class="unit-orientations">
+        <div>
+          <svg width="138" height="108" viewBox="-69 -54 138 108">
+            <ellipse cx="0" cy="38" rx="54" ry="7" fill="#0a0e08" opacity="0.5"/>
+            <g filter="url(#ally-glow)">
+              <!-- Skiff hull — narrow and high-sided, fan-prow -->
+              <polygon points="-52,-6 32,-10 58,0 32,10 -52,6" fill="url(#hull)" stroke="#C8973A" stroke-width="0.8"/>
+              <!-- Swept fan prow fins — 3 blade sweep (signature motif, marine) -->
+              <polygon points="32,-10 60,-6 54,0 32,-2" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.9"/>
+              <polygon points="34,-2 60,4 54,12 34,8" fill="#C8B898" stroke="#C8973A" stroke-width="0.7"/>
+              <polygon points="32,8 54,14 50,20 32,16" fill="#B8A878" stroke="#C8973A" stroke-width="0.5"/>
+              <!-- Stern curved fin -->
+              <polygon points="-52,-6 -66,-2 -64,8 -52,6" fill="#C8B898" stroke="#C8973A" stroke-width="0.6"/>
+              <!-- Lower hull tier -->
+              <polygon points="-52,6 32,10 58,18 32,24 -52,20" fill="url(#hullDark)" stroke="#C8973A" stroke-width="0.5"/>
+              <!-- Gold waterline filigree -->
+              <line x1="-56" y1="0" x2="56" y2="0" stroke="#C8973A" stroke-width="1.2"/>
+              <!-- Command pavilion — arched roof structure (no rectangular block) -->
+              <path d="M-30,-10 Q-10,-26 10,-20 L14,-10 Z" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.7"/>
+              <!-- Pavilion crest spire -->
+              <polygon points="-8,-26 -2,-42 4,-26" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.6"/>
+              <ellipse cx="-2" cy="-40" rx="2.5" ry="3.5" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.8" opacity="0.9"/>
+              <!-- Forward gun — sweep style -->
+              <line x1="10" y1="-16" x2="54" y2="-20" stroke="#3A2A12" stroke-width="5" stroke-linecap="round"/>
+              <line x1="10" y1="-16" x2="54" y2="-20" stroke="#C8973A" stroke-width="2" stroke-linecap="round"/>
+              <!-- Soldier silhouettes as gold relief figures (stylized, not circles) -->
+              <rect x="-48" y="-14" width="5" height="10" rx="1" fill="#C8973A" opacity="0.6"/>
+              <rect x="-40" y="-14" width="5" height="10" rx="1" fill="#C8973A" opacity="0.6"/>
+              <rect x="-32" y="-14" width="5" height="10" rx="1" fill="#C8973A" opacity="0.5"/>
+              <!-- Gem node on hull mid -->
+              <ellipse cx="20" cy="-2" rx="3" ry="5" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.7" opacity="0.8"/>
+            </g>
+          </svg>
+          <div class="orient-label ally-label">ALLY</div>
+        </div>
+        <div>
+          <svg width="138" height="108" viewBox="-69 -54 138 108" style="transform:scaleX(-1)">
+            <ellipse cx="0" cy="38" rx="54" ry="7" fill="#1a0808" opacity="0.5"/>
+            <g filter="url(#enemy-glow)">
+              <polygon points="-52,-6 32,-10 58,0 32,10 -52,6" fill="url(#hull)" stroke="#C8973A" stroke-width="0.8"/>
+              <polygon points="32,-10 60,-6 54,0 32,-2" fill="#D8D0B8" stroke="#C8973A" stroke-width="0.9"/>
+              <polygon points="34,-2 60,4 54,12 34,8" fill="#C8B898" stroke="#C8973A" stroke-width="0.7"/>
+              <polygon points="32,8 54,14 50,20 32,16" fill="#B8A878" stroke="#C8973A" stroke-width="0.5"/>
+              <polygon points="-52,-6 -66,-2 -64,8 -52,6" fill="#C8B898" stroke="#C8973A" stroke-width="0.6"/>
+              <polygon points="-52,6 32,10 58,18 32,24 -52,20" fill="url(#hullDark)" stroke="#C8973A" stroke-width="0.5"/>
+              <line x1="-56" y1="0" x2="56" y2="0" stroke="#C8973A" stroke-width="1.2"/>
+              <path d="M-30,-10 Q-10,-26 10,-20 L14,-10 Z" fill="#E8DFC8" stroke="#C8973A" stroke-width="0.7"/>
+              <polygon points="-8,-26 -2,-42 4,-26" fill="#D8C8A0" stroke="#C8973A" stroke-width="0.6"/>
+              <ellipse cx="-2" cy="-40" rx="2.5" ry="3.5" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.8" opacity="0.9"/>
+              <line x1="10" y1="-16" x2="54" y2="-20" stroke="#3A2A12" stroke-width="5" stroke-linecap="round"/>
+              <line x1="10" y1="-16" x2="54" y2="-20" stroke="#C8973A" stroke-width="2" stroke-linecap="round"/>
+              <rect x="-48" y="-14" width="5" height="10" rx="1" fill="#C8973A" opacity="0.6"/>
+              <rect x="-40" y="-14" width="5" height="10" rx="1" fill="#C8973A" opacity="0.6"/>
+              <rect x="-32" y="-14" width="5" height="10" rx="1" fill="#C8973A" opacity="0.5"/>
+              <ellipse cx="20" cy="-2" rx="3" ry="5" fill="url(#tealGem)" stroke="#1AA89C" stroke-width="0.7" opacity="0.8"/>
+            </g>
+          </svg>
+          <div class="orient-label enemy-label">ENEMY</div>
+        </div>
+      </div>
+      <div class="label">MARINE SQUAD</div>
+      <div class="role">flexible assault</div>
+      <div class="rarity">✦ Legendary ✦</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- LORE -->
+<div class="lore">
+  The Auric Dominion collection commemorates the war-regalia of the Solaquetzl Empire — a seafaring civilization that ruled three ocean basins from their ivory-spired capital city, believing their fleet to be literal extensions of the sun-god's will. Each hull is clad in kiln-fired porcelain armor reinforced with burnished gold filigree, and every vessel's power core is anchored by a chrysoprase teal gemstone harvested from deep ocean vents. To face an Auric Dominion warship was, in the empire's cosmology, to face the sun itself descending to judge the unworthy. Their weapons were as much ceremony as destruction — and the distinction was never considered important.
+</div>
+
+</body>
+</html>

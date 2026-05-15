@@ -78,6 +78,7 @@
 		{cx}
 		{cy}
 		{hexRadius}
+		mapType={gs.map.type}
 		fogState={getFogState(tile)}
 		selected={sel}
 		hovered={isHovered(tile)}

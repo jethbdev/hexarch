@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbit SaaS</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --text: #151824;
+      --muted: #6c738c;
+      --line: #e8ebf3;
+      --brand: #4f6cff;
+      --brand-soft: #eef1ff;
+      --ok: #1d9a68;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: 56px 1fr;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #4f6cff, #89a0ff);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .context {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .switcher {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 4px 20px 4px 2px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switcher::after {
+      content: "";
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      margin-top: -2px;
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid #8a92ad;
+      pointer-events: none;
+    }
+
+    .switcher-icon {
+      color: #7b86ad;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .selector {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .selector select {
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 4px 20px 4px 2px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      cursor: pointer;
+      max-width: 240px;
+      text-overflow: ellipsis;
+    }
+
+    .selector::after {
+      content: "";
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      margin-top: -2px;
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid #8a92ad;
+      pointer-events: none;
+    }
+
+    .selector select:focus + .focus-ring {
+      opacity: 1;
+    }
+
+    .focus-ring {
+      position: absolute;
+      inset: -4px -8px;
+      border-radius: 8px;
+      border: 1px solid #ccd4f5;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms ease;
+    }
+
+    .user {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .workspace-layout {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+    }
+
+    .section-title {
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 2px 6px 4px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 2px;
+    }
+
+    .nav button {
+      border: 0;
+      background: transparent;
+      color: #2e344b;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .nav button:hover {
+      background: #f3f5fb;
+    }
+
+    .nav button.active {
+      background: var(--brand-soft);
+      color: #3047cc;
+      font-weight: 600;
+    }
+
+    .side-meta {
+      margin-top: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px;
+      background: #fcfdff;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .content {
+      padding: 28px;
+    }
+
+    .breadcrumb {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .breadcrumb b {
+      color: var(--text);
+    }
+
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -0.3px;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--ok);
+      border: 1px solid #bfe7d5;
+      border-radius: 999px;
+      background: #ecfaf4;
+      padding: 6px 10px;
+      white-space: nowrap;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .card .k {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+    }
+
+    .card .v {
+      display: block;
+      margin-top: 6px;
+      font-size: 20px;
+      font-weight: 650;
+    }
+
+    .panel {
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .panel p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .topbar {
+        height: auto;
+        padding: 10px 14px;
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .topbar-left {
+        width: 100%;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .context {
+        width: 100%;
+      }
+
+      .workspace-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .content {
+        padding: 18px;
+      }
+
+      .title {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="logo"></div>
+          <h1>Orbit SaaS</h1>
+        </div>
+
+        <div class="context">
+          <div id="switcherBtn" class="switcher" role="button" tabindex="0" aria-label="App switcher">
+            <span class="switcher-icon">+</span>
+            <span>Forge</span>
+          </div>
+          <div class="selector">
+            <select id="workspaceSelect" aria-label="Workspace"></select>
+            <span class="focus-ring"></span>
+          </div>
+          <span>/</span>
+          <div class="selector">
+            <select id="projectSelect" aria-label="Project"></select>
+            <span class="focus-ring"></span>
+          </div>
+        </div>
+      </div>
+      <div id="userMeta" class="user"></div>
+    </header>
+
+    <div class="workspace-layout">
+      <aside class="sidebar">
+        <div class="section-title">Navigation</div>
+        <nav id="sidebarNav" class="nav"></nav>
+        <div id="sideMeta" class="side-meta"></div>
+      </aside>
+
+      <main class="content">
+        <div id="breadcrumb" class="breadcrumb"></div>
+        <div class="title-row">
+          <h2 id="pageTitle" class="title"></h2>
+          <div class="status">Member access enabled</div>
+        </div>
+
+        <div id="cards" class="cards"></div>
+
+        <section class="panel">
+          <h3>Design intent</h3>
+          <p>
+            Workspace and project context live in a subtle topbar, while the single sidebar stays focused on
+            project navigation only.
+          </p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const user = {
+      name: "Alex Product",
+      email: "alex@example.com",
+      workspaceIds: ["w1", "w2", "w3"]
+    };
+
+    const workspaces = [
+      {
+        id: "w1",
+        name: "Acme Growth",
+        projects: [
+          { id: "p11", name: "Website Revamp", health: "On Track", mrr: "$12,400", members: 8, nav: ["Overview", "Roadmap", "Releases", "Analytics", "Settings"] },
+          { id: "p12", name: "Referral Program", health: "At Risk", mrr: "$7,250", members: 5, nav: ["Overview", "Campaigns", "Rewards", "Analytics", "Settings"] }
+        ]
+      },
+      {
+        id: "w2",
+        name: "Northwind Labs",
+        projects: [
+          { id: "p21", name: "Mobile App", health: "On Track", mrr: "$19,100", members: 12, nav: ["Overview", "Backlog", "Deployments", "Crash Reports", "Settings"] },
+          { id: "p22", name: "Billing Engine", health: "Behind", mrr: "$9,980", members: 6, nav: ["Overview", "Invoices", "Dunning", "Webhooks", "Settings"] },
+          { id: "p23", name: "Admin Portal", health: "On Track", mrr: "$4,300", members: 4, nav: ["Overview", "Roles", "Audit Logs", "Integrations", "Settings"] }
+        ]
+      },
+      {
+        id: "w3",
+        name: "Helios Team",
+        projects: [
+          { id: "p31", name: "Data Pipeline", health: "On Track", mrr: "$28,000", members: 10, nav: ["Overview", "Pipelines", "Monitoring", "Alerts", "Settings"] }
+        ]
+      }
+    ];
+
+    const workspaceSelect = document.getElementById("workspaceSelect");
+    const projectSelect = document.getElementById("projectSelect");
+    const sidebarNav = document.getElementById("sidebarNav");
+    const sideMeta = document.getElementById("sideMeta");
+    const breadcrumb = document.getElementById("breadcrumb");
+    const pageTitle = document.getElementById("pageTitle");
+    const cards = document.getElementById("cards");
+    const userMeta = document.getElementById("userMeta");
+    const switcherBtn = document.getElementById("switcherBtn");
+
+    const allowedWorkspaces = workspaces.filter((w) => user.workspaceIds.includes(w.id));
+    let activeWorkspaceId = allowedWorkspaces[0].id;
+    let activeProjectId = null;
+    let activeNav = null;
+
+    function getWorkspace() {
+      return allowedWorkspaces.find((w) => w.id === activeWorkspaceId);
+    }
+
+    function getProject() {
+      const ws = getWorkspace();
+      return ws.projects.find((p) => p.id === activeProjectId);
+    }
+
+    function ensureState() {
+      const ws = getWorkspace();
+      if (!activeProjectId || !ws.projects.some((p) => p.id === activeProjectId)) {
+        activeProjectId = ws.projects[0].id;
+      }
+      const project = getProject();
+      if (!activeNav || !project.nav.includes(activeNav)) {
+        activeNav = project.nav[0];
+      }
+    }
+
+    function renderWorkspaceSelect() {
+      workspaceSelect.innerHTML = "";
+      allowedWorkspaces.forEach((w) => {
+        const option = document.createElement("option");
+        option.value = w.id;
+        option.textContent = w.name;
+        workspaceSelect.appendChild(option);
+      });
+      workspaceSelect.value = activeWorkspaceId;
+    }
+
+    function renderProjectSelect() {
+      const ws = getWorkspace();
+      projectSelect.innerHTML = "";
+      ws.projects.forEach((p) => {
+        const option = document.createElement("option");
+        option.value = p.id;
+        option.textContent = p.name;
+        projectSelect.appendChild(option);
+      });
+      projectSelect.value = activeProjectId;
+    }
+
+    function renderNav() {
+      const project = getProject();
+      sidebarNav.innerHTML = "";
+      project.nav.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.textContent = item;
+        btn.className = item === activeNav ? "active" : "";
+        btn.onclick = () => {
+          activeNav = item;
+          render();
+        };
+        sidebarNav.appendChild(btn);
+      });
+    }
+
+    function renderMain() {
+      const ws = getWorkspace();
+      const project = getProject();
+      breadcrumb.innerHTML = "<b>" + ws.name + "</b> / " + project.name + " / " + activeNav;
+      pageTitle.textContent = activeNav;
+      userMeta.textContent = user.name + "  " + "\u2022" + "  " + user.email;
+
+      const stats = [
+        { k: "Status", v: project.health },
+        { k: "MRR", v: project.mrr },
+        { k: "Members", v: String(project.members) },
+        { k: "Project", v: project.name }
+      ];
+
+      cards.innerHTML = "";
+      stats.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = '<span class="k">' + item.k + '</span><span class="v">' + item.v + "</span>";
+        cards.appendChild(card);
+      });
+
+      sideMeta.innerHTML =
+        "<div><b>User:</b> " + user.name + "</div>" +
+        "<div><b>Email:</b> " + user.email + "</div>" +
+        "<div><b>Workspaces:</b> " + user.workspaceIds.length + "</div>" +
+        "<div><b>Projects:</b> " + ws.projects.length + "</div>";
+    }
+
+    function render() {
+      ensureState();
+      renderWorkspaceSelect();
+      renderProjectSelect();
+      renderNav();
+      renderMain();
+    }
+
+    workspaceSelect.addEventListener("change", (e) => {
+      activeWorkspaceId = e.target.value;
+      activeProjectId = null;
+      activeNav = null;
+      render();
+    });
+
+    projectSelect.addEventListener("change", (e) => {
+      activeProjectId = e.target.value;
+      activeNav = null;
+      render();
+    });
+
+    function toggleSwitcherLabel() {
+      const labelNode = switcherBtn.querySelector("span:last-child");
+      labelNode.textContent = labelNode.textContent === "Forge" ? "Core" : "Forge";
+    }
+
+    switcherBtn.addEventListener("click", toggleSwitcherLabel);
+    switcherBtn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleSwitcherLabel();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

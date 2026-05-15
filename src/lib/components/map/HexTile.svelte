@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { hexCorners } from '$lib/engine/map/HexMath';
-	import type { HexTile as HexTileType, TerrainType, FogState } from '$lib/engine/state/types';
+	import { getTerrainPalette } from '$lib/engine/map/terrainPalette';
+	import type { HexTile as HexTileType, FogState, MatchType } from '$lib/engine/state/types';
 
 	interface Props {
 		tile: HexTileType;
@@ -12,30 +13,24 @@
 		hovered: boolean;
 		onHexClick: (q: number, r: number) => void;
 		onHexHover: (q: number, r: number) => void;
+		/** `'land'` → jungle palette; `'sea'` → ocean / reef */
+		mapType?: MatchType;
 	}
 
-	let { tile, cx, cy, hexRadius, fogState, selected, hovered, onHexClick, onHexHover }: Props =
-		$props();
+	let {
+		tile,
+		cx,
+		cy,
+		hexRadius,
+		fogState,
+		selected,
+		hovered,
+		onHexClick,
+		onHexHover,
+		mapType = 'sea'
+	}: Props = $props();
 
-	// ---------------------------------------------------------------------------
-	// Terrain design tokens
-	// ---------------------------------------------------------------------------
-
-	const TERRAIN_FILL: Record<TerrainType, string> = {
-		open: '#0a1e30',
-		island: '#1a4a28',
-		storm: '#3a2a10',
-		current: '#053030',
-		high_terrain: '#2a1a10'
-	};
-
-	const TERRAIN_STROKE: Record<TerrainType, string> = {
-		open: 'rgba(59,130,246,0.1)',
-		island: 'rgba(0,200,80,0.3)',
-		storm: 'rgba(255,160,20,0.3)',
-		current: 'rgba(0,180,220,0.4)',
-		high_terrain: 'rgba(150,100,40,0.35)'
-	};
+	const palette = $derived(getTerrainPalette(mapType));
 
 	// ---------------------------------------------------------------------------
 	// Derived geometry
@@ -48,16 +43,16 @@
 	// Fog-aware colors
 	// ---------------------------------------------------------------------------
 
-	const fill = $derived(fogState === 'black' ? '#0d1a2a' : TERRAIN_FILL[tile.terrain]);
+	const fill = $derived(fogState === 'black' ? palette.fogBlack : palette.fill[tile.terrain]);
 
 	const fillOpacity = $derived(fogState === 'gray' ? 0.4 : 1);
 
 	const stroke = $derived(
 		fogState === 'black'
-			? 'rgba(59,130,246,0.06)'
+			? palette.fogBlackStroke
 			: fogState === 'gray'
-				? 'rgba(150,150,220,0.3)'
-				: TERRAIN_STROKE[tile.terrain]
+				? palette.fogGrayStroke
+				: palette.stroke[tile.terrain]
 	);
 
 	const showBevel = $derived(fogState !== 'black');

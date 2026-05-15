@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lunar Silk Sovereign — Skin Line Spritesheet v2</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #060d18; font-family: monospace; color: #2af; padding: 24px 20px 64px; }
+
+/* ── Legendary shimmer on the whole page ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, #0a1840 0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+}
+
+h1 { font-size: 13px; letter-spacing: 4px; color: #2af; opacity: 0.6; margin-bottom: 32px;
+     text-transform: uppercase; border-bottom: 1px solid #1a3040; padding-bottom: 10px; position: relative; z-index: 1; }
+.banner-wrap { width: 100%; display: flex; justify-content: center; margin-bottom: 28px; position: relative; z-index: 1; }
+.section { margin-bottom: 36px; position: relative; z-index: 1; }
+.section-title { font-size: 10px; letter-spacing: 3px; color: #2af; opacity: 0.65; margin-bottom: 12px;
+                 text-transform: uppercase; padding-bottom: 5px; border-bottom: 1px solid #152030; }
+.grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.unit { display: flex; flex-direction: column; align-items: center; gap: 5px;
+        background: #0d1520; border: 1px solid #1a3040; border-radius: 6px; padding: 10px 8px; min-width: 200px;
+        position: relative; overflow: visible; }
+
+/* Legendary card shimmer border */
+.unit::before {
+  content: '';
+  position: absolute; inset: -1px; border-radius: 7px;
+  background: linear-gradient(135deg, #C9A227 0%, transparent 40%, #7FDFFF 60%, transparent 80%, #C9A227 100%);
+  background-size: 300% 300%;
+  animation: borderShimmer 4s ease infinite;
+  z-index: -1; opacity: 0.6;
+}
+@keyframes borderShimmer {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.unit-orientations { display: flex; flex-direction: row; gap: 12px; align-items: center; }
+.orientation { display: flex; flex-direction: column; align-items: center; }
+.orient-label { font-size: 7px; letter-spacing: 2px; text-align: center; font-weight: bold; margin-top: 3px; }
+.label { font-size: 8px; color: #2af; letter-spacing: 1.5px; text-align: center; opacity: 0.9; margin-top: 2px; }
+.rarity-badge { font-size: 8px; letter-spacing: 2px; text-transform: uppercase; font-weight: bold;
+                color: #ffaa00; margin-top: 2px;
+                text-shadow: 0 0 8px #ffaa0099, 0 0 16px #C9A22766;
+                animation: legendaryPulse 2.5s ease-in-out infinite; }
+@keyframes legendaryPulse {
+  0%, 100% { text-shadow: 0 0 6px #ffaa0099, 0 0 12px #C9A22766; }
+  50%       { text-shadow: 0 0 14px #ffaa00cc, 0 0 28px #C9A227aa, 0 0 40px #7FDFFF44; }
+}
+.role { font-size: 7px; color: #4a8aab; letter-spacing: 0.5px; opacity: 0.7; }
+.lore { margin-top: 36px; padding: 16px 20px; background: #0d1520; border: 1px solid #1a3040;
+        border-radius: 6px; max-width: 800px; position: relative; z-index: 1; }
+.lore p { font-size: 10px; line-height: 1.6; color: #7FDFFF; opacity: 0.85; letter-spacing: 0.3px; }
+
+/* floating dust particles */
+.particle { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+            animation: floatUp linear infinite; }
+@keyframes floatUp {
+  0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 0.4; }
+  100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+}
+
+/* SVG unit animations */
+@keyframes wingPulse {
+  0%, 100% { opacity: 0.85; }
+  50%       { opacity: 1; }
+}
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.6; }
+  50%       { opacity: 1; }
+}
+@keyframes rotateRadar {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes silkFloat {
+  0%, 100% { d: path("M-48,5 Q-64,-5 -76,-2"); }
+  50%       { d: path("M-48,5 Q-64,-8 -76,-4"); }
+}
+@keyframes droneHover {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-2px); }
+}
+</style>
+</head>
+<body>
+
+<!-- Floating legendary dust particles -->
+<script>
+for(let i=0;i<18;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  const size=Math.random()*3+1;
+  const colors=['#C9A227','#7FDFFF','#F0E6D2','#ffaa00'];
+  p.style.cssText=`width:${size}px;height:${size}px;
+    left:${Math.random()*100}vw;
+    background:${colors[Math.floor(Math.random()*colors.length)]};
+    animation-duration:${6+Math.random()*10}s;
+    animation-delay:${Math.random()*10}s;
+    opacity:0.5;`;
+  document.body.appendChild(p);
+}
+</script>
+
+<!-- SHARED SVG DEFS -->
+<svg width="0" height="0" style="position:absolute;">
+<defs>
+  <!-- Ally glow — cool blue -->
+  <filter id="ally-glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/>
+    <feFlood flood-color="#2266ff" flood-opacity="0.9" result="color"/>
+    <feComposite in="color" in2="blur" operator="in" result="glow"/>
+    <feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <!-- Enemy glow — deep crimson -->
+  <filter id="enemy-glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/>
+    <feFlood flood-color="#ff3322" flood-opacity="0.9" result="color"/>
+    <feComposite in="color" in2="blur" operator="in" result="glow"/>
+    <feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <!-- Legendary extra glow - gold halo -->
+  <filter id="legendary-halo" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/>
+    <feFlood flood-color="#C9A227" flood-opacity="0.4" result="color"/>
+    <feComposite in="color" in2="blur" operator="in" result="glow"/>
+    <feMerge><feMergeNode in="glow"/><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <!-- Shimmer gradient for wing veins -->
+  <linearGradient id="wingVein" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#7FDFFF" stop-opacity="0.9"/>
+    <stop offset="50%" stop-color="#F0E6D2" stop-opacity="0.6"/>
+    <stop offset="100%" stop-color="#C9A227" stop-opacity="0.8"/>
+  </linearGradient>
+  <!-- Gold radial for command domes -->
+  <radialGradient id="goldDome" cx="35%" cy="30%">
+    <stop offset="0%" stop-color="#F0E6D2"/>
+    <stop offset="60%" stop-color="#C9A227"/>
+    <stop offset="100%" stop-color="#0B1A2F"/>
+  </radialGradient>
+  <!-- Bioluminescent eye spots -->
+  <radialGradient id="eyeGlow" cx="40%" cy="35%">
+    <stop offset="0%" stop-color="#7FDFFF"/>
+    <stop offset="70%" stop-color="#2266ff" stop-opacity="0.5"/>
+    <stop offset="100%" stop-color="transparent"/>
+  </radialGradient>
+</defs>
+</svg>
+
+<h1>Strategy Game — Lunar Silk Sovereign Skin Line v2</h1>
+
+<!-- BANNER -->
+<div class="banner-wrap">
+<svg width="600" height="200" viewBox="0 0 600 200">
+<defs>
+  <linearGradient id="bannerBg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#060d18"/>
+    <stop offset="40%" stop-color="#0c1a2f"/>
+    <stop offset="100%" stop-color="#060d18"/>
+  </linearGradient>
+  <linearGradient id="bannerWing" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#F0E6D2" stop-opacity="0.18"/>
+    <stop offset="100%" stop-color="#F0E6D2" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="bannerGlow" x="-5%" y="-5%" width="110%" height="110%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="b"/>
+    <feFlood flood-color="#C9A227" flood-opacity="0.35" result="c"/>
+    <feComposite in="c" in2="b" operator="in" result="g"/>
+    <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+<rect x="0" y="0" width="620" height="210" fill="url(#bannerBg)" rx="8"/>
+<!-- outer ring of dust dots -->
+<circle cx="30" cy="30" r="1.2" fill="#C9A227" opacity="0.5"><animate attributeName="opacity" values="0.5;1;0.5" dur="3s" repeatCount="indefinite"/></circle>
+<circle cx="590" cy="180" r="1" fill="#7FDFFF" opacity="0.5"><animate attributeName="opacity" values="0.3;0.9;0.3" dur="4s" repeatCount="indefinite"/></circle>
+<circle cx="60" cy="185" r="0.8" fill="#F0E6D2" opacity="0.4"><animate attributeName="opacity" values="0.4;0.8;0.4" dur="5s" repeatCount="indefinite"/></circle>
+<!-- moth wing flourishes -->
+<path d="M0,0 C55,18 100,55 120,100 C75,65 42,38 0,50 Z" fill="url(#bannerWing)" stroke="#C9A227" stroke-width="0.8" opacity="0.65"/>
+<path d="M620,210 C565,192 520,155 500,110 C545,145 578,172 620,160 Z" fill="url(#bannerWing)" stroke="#C9A227" stroke-width="0.8" opacity="0.65"/>
+<!-- second wing pair -->
+<path d="M0,210 C55,192 100,155 120,110 C75,145 42,172 0,160 Z" fill="url(#bannerWing)" stroke="#C9A227" stroke-width="0.6" opacity="0.4"/>
+<path d="M620,0 C565,18 520,55 500,100 C545,65 578,38 620,50 Z" fill="url(#bannerWing)" stroke="#C9A227" stroke-width="0.6" opacity="0.4"/>
+<!-- central moth emblem -->
+<g filter="url(#bannerGlow)">
+  <ellipse cx="310" cy="102" rx="38" ry="50" fill="#0B1A2F" stroke="#C9A227" stroke-width="1.8"/>
+  <ellipse cx="310" cy="102" rx="26" ry="36" fill="#122540"/>
+  <!-- upper wings -->
+  <path d="M272,102 C248,52 215,28 190,40 C224,64 252,86 272,102" fill="#F0E6D2" opacity="0.7" stroke="#C9A227" stroke-width="0.6"/>
+  <path d="M348,102 C372,52 405,28 430,40 C396,64 368,86 348,102" fill="#F0E6D2" opacity="0.7" stroke="#C9A227" stroke-width="0.6"/>
+  <!-- lower wings -->
+  <path d="M272,102 C248,152 215,176 190,164 C224,140 252,118 272,102" fill="#F0E6D2" opacity="0.7" stroke="#C9A227" stroke-width="0.6"/>
+  <path d="M348,102 C372,152 405,176 430,164 C396,140 368,118 348,102" fill="#F0E6D2" opacity="0.7" stroke="#C9A227" stroke-width="0.6"/>
+  <!-- wing vein lines -->
+  <path d="M272,102 C248,52 215,28 190,40" fill="none" stroke="#7FDFFF" stroke-width="0.7" opacity="0.6"/>
+  <path d="M348,102 C372,52 405,28 430,40" fill="none" stroke="#7FDFFF" stroke-width="0.7" opacity="0.6"/>
+  <path d="M272,102 C248,152 215,176 190,164" fill="none" stroke="#7FDFFF" stroke-width="0.7" opacity="0.6"/>
+  <path d="M348,102 C372,152 405,176 430,164" fill="none" stroke="#7FDFFF" stroke-width="0.7" opacity="0.6"/>
+  <line x1="310" y1="58" x2="310" y2="146" stroke="#7FDFFF" stroke-width="1.4" opacity="0.5"/>
+  <line x1="276" y1="102" x2="344" y2="102" stroke="#7FDFFF" stroke-width="1.4" opacity="0.5"/>
+  <!-- body markings -->
+  <ellipse cx="310" cy="90" rx="4" ry="6" fill="#C9A227" opacity="0.4"/>
+  <circle cx="310" cy="82" r="2.5" fill="#7FDFFF" opacity="0.6"><animate attributeName="opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite"/></circle>
+</g>
+<!-- title text -->
+<text x="310" y="174" font-family="monospace" font-size="21" fill="#F0E6D2" text-anchor="middle" letter-spacing="7" font-weight="bold" filter="url(#bannerGlow)">LUNAR SILK SOVEREIGN</text>
+<text x="310" y="192" font-family="monospace" font-size="9" fill="#C9A227" text-anchor="middle" letter-spacing="3" opacity="0.9">CELESTIAL MOTH EMPIRE  —  LEGENDARY BUNDLE</text>
+<!-- rarity badge -->
+<rect x="258" y="12" width="104" height="26" rx="5" fill="#0B1A2F" stroke="#ffaa00" stroke-width="1.8"/>
+<text x="310" y="30" font-family="monospace" font-size="13" fill="#ffaa00" text-anchor="middle" letter-spacing="3" font-weight="bold">LEGENDARY</text>
+<!-- silk borders -->
+<path d="M22,22 Q310,40 598,22" fill="none" stroke="#C9A227" stroke-width="0.7" opacity="0.5"/>
+<path d="M22,188 Q310,170 598,188" fill="none" stroke="#C9A227" stroke-width="0.7" opacity="0.5"/>
+<!-- animated sparkle dots along border -->
+<circle cx="120" cy="24" r="1.2" fill="#C9A227" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="3s" begin="0.5s" repeatCount="indefinite"/></circle>
+<circle cx="310" cy="40" r="1.5" fill="#7FDFFF" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="2.5s" begin="1s" repeatCount="indefinite"/></circle>
+<circle cx="500" cy="24" r="1.2" fill="#F0E6D2" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="4s" begin="2s" repeatCount="indefinite"/></circle>
+</svg>
+</div>
+
+<!-- ═══════════════ SEA UNITS ═══════════════ -->
+<div class="section">
+<div class="section-title">⚓ Sea Units</div>
+<div class="grid">
+
+<!-- ══ DESTROYER (REFINED) ══ -->
+<div class="unit">
+<div class="unit-orientations">
+
+<!-- ALLY -->
+<div class="orientation">
+<svg width="150" height="120" viewBox="-75 -60 150 120">
+<defs>
+  <linearGradient id="destHull" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#122540"/>
+    <stop offset="100%" stop-color="#0B1A2F"/>
+  </linearGradient>
+</defs>
+<!-- shadow -->
+<ellipse cx="0" cy="44" rx="58" ry="8" fill="#0a1840" opacity="0.45"/>
+<!-- hull — refined organic chitin shape -->
+<path d="M-56,9 Q-22,14 20,11 Q46,9 60,0 Q46,-9 20,-7 Q-22,-4 -56,-9 Z" fill="url(#destHull)" stroke="#C9A227" stroke-width="0.7" filter="url(#legendary-halo)"/>
+<!-- hull midrib -->
+<path d="M-52,-3 Q20,-1 58,0" fill="none" stroke="#C9A227" stroke-width="0.35" opacity="0.45"/>
+<path d="M-52,3 Q20,2 58,0" fill="none" stroke="#C9A227" stroke-width="0.35" opacity="0.35"/>
+<!-- mandible prow -->
+<path d="M60,-2 L74,-12 L68,-5 L74,0 L68,5 L74,12 L60,2 Z" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.6"/>
+<circle cx="74" cy="0" r="1.8" fill="#7FDFFF" opacity="0.9"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.8s" repeatCount="indefinite"/></circle>
+<!-- UPPER wing-sail — large sweeping moth wing, richly detailed -->
+<path d="M10,-7 C28,-26 52,-44 72,-54 C48,-46 24,-38 6,-28 C-10,-20 -16,-10 -10,-7 Z" fill="#F0E6D2" opacity="0.92" stroke="#C9A227" stroke-width="0.6">
+  <animate attributeName="opacity" values="0.88;1;0.88" dur="3s" repeatCount="indefinite"/>
+</path>
+<!-- upper wing secondary blade -->
+<path d="M10,-7 C24,-22 44,-38 62,-48 C40,-40 20,-32 4,-24 C-8,-18 -12,-10 -8,-7 Z" fill="#F0E6D2" opacity="0.65" stroke="#C9A227" stroke-width="0.4"/>
+<!-- upper wing veins -->
+<path d="M10,-7 Q30,-26 56,-48" fill="none" stroke="url(#wingVein)" stroke-width="0.7" opacity="0.8"/>
+<path d="M6,-9 Q22,-28 44,-46" fill="none" stroke="#7FDFFF" stroke-width="0.5" opacity="0.55"/>
+<path d="M14,-8 Q34,-24 58,-42" fill="none" stroke="#C9A227" stroke-width="0.4" opacity="0.5"/>
+<path d="M18,-8 Q38,-20 62,-36" fill="none" stroke="#7FDFFF" stroke-width="0.3" opacity="0.4"/>
+<!-- upper wing eye-spot -->
+<ellipse cx="44" cy="-32" rx="4" ry="5" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5" opacity="0.7"/>
+<circle cx="44" cy="-32" r="2.5" fill="#7FDFFF" opacity="0.5"><animate attributeName="opacity" values="0.3;0.8;0.3" dur="2.5s" repeatCount="indefinite"/></circle>
+<!-- LOWER wing-sail -->
+<path d="M10,7 C28,26 52,44 72,54 C48,46 24,38 6,28 C-10,20 -16,10 -10,7 Z" fill="#F0E6D2" opacity="0.92" stroke="#C9A227" stroke-width="0.6">
+  <animate attributeName="opacity" values="0.88;1;0.88" dur="3s" begin="1.5s" repeatCount="indefinite"/>
+</path>
+<path d="M10,7 C24,22 44,38 62,48 C40,40 20,32 4,24 C-8,18 -12,10 -8,7 Z" fill="#F0E6D2" opacity="0.65" stroke="#C9A227" stroke-width="0.4"/>
+<!-- lower wing veins -->
+<path d="M10,7 Q30,26 56,48" fill="none" stroke="url(#wingVein)" stroke-width="0.7" opacity="0.8"/>
+<path d="M6,9 Q22,28 44,46" fill="none" stroke="#7FDFFF" stroke-width="0.5" opacity="0.55"/>
+<path d="M14,8 Q34,24 58,42" fill="none" stroke="#C9A227" stroke-width="0.4" opacity="0.5"/>
+<!-- lower wing eye-spot -->
+<ellipse cx="44" cy="32" rx="4" ry="5" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5" opacity="0.7"/>
+<circle cx="44" cy="32" r="2.5" fill="#7FDFFF" opacity="0.5"><animate attributeName="opacity" values="0.3;0.8;0.3" dur="2.5s" begin="1.2s" repeatCount="indefinite"/></circle>
+<!-- amber command dome -->
+<ellipse cx="-12" cy="-5" rx="14" ry="9" fill="#C9A227" opacity="0.18" stroke="#C9A227" stroke-width="0.7"/>
+<ellipse cx="-12" cy="-5" rx="10" ry="6" fill="url(#goldDome)" opacity="0.5" stroke="#C9A227" stroke-width="0.4"/>
+<circle cx="-10" cy="-6" r="2" fill="#F0E6D2" opacity="0.7"/>
+<!-- scale markings on hull -->
+<ellipse cx="-36" cy="2" rx="7" ry="3.5" fill="#122540" stroke="#C9A227" stroke-width="0.3"/>
+<ellipse cx="-20" cy="3" rx="7" ry="3.5" fill="#122540" stroke="#C9A227" stroke-width="0.3"/>
+<ellipse cx="-4" cy="2.5" rx="7" ry="3.5" fill="#122540" stroke="#C9A227" stroke-width="0.3"/>
+<ellipse cx="14" cy="1.5" rx="7" ry="3.5" fill="#122540" stroke="#C9A227" stroke-width="0.3"/>
+<ellipse cx="32" cy="0.5" rx="7" ry="3.5" fill="#122540" stroke="#C9A227" stroke-width="0.3"/>
+<!-- silk trail at stern -->
+<path d="M-56,0 Q-70,-10 -78,-7" fill="none" stroke="#F0E6D2" stroke-width="1.2" opacity="0.6"/>
+<path d="M-56,3 Q-70,14 -78,11" fill="none" stroke="#F0E6D2" stroke-width="1.2" opacity="0.6"/>
+<path d="M-54,-3 Q-68,-16 -76,-14" fill="none" stroke="#7FDFFF" stroke-width="0.7" opacity="0.45"/>
+<!-- sparkle highlights -->
+<circle cx="-50" cy="-3" r="1.2" fill="#7FDFFF" opacity="0.7"><animate attributeName="opacity" values="0.4;1;0.4" dur="2.2s" repeatCount="indefinite"/></circle>
+<circle cx="50" cy="-40" r="0.9" fill="#F0E6D2" opacity="0.5"><animate attributeName="opacity" values="0.3;0.9;0.3" dur="3.1s" repeatCount="indefinite"/></circle>
+<circle cx="62" cy="42" r="0.8" fill="#C9A227" opacity="0.5"><animate attributeName="opacity" values="0.3;0.8;0.3" dur="2.8s" begin="1s" repeatCount="indefinite"/></circle>
+<circle cx="-30" cy="-48" r="0.7" fill="#7FDFFF" opacity="0.3"/>
+</svg>
+<div class="orient-label" style="color:#2266ff">ALLY</div>
+</div>
+
+<!-- ENEMY -->
+<div class="orientation">
+<svg width="150" height="120" viewBox="-75 -60 150 120">
+<ellipse cx="0" cy="44" rx="58" ry="8" fill="#1a0808" opacity="0.45"/>
+<g filter="url(#enemy-glow)" transform="scale(-1,1)">
+<path d="M-56,9 Q-22,14 20,11 Q46,9 60,0 Q46,-9 20,-7 Q-22,-4 -56,-9 Z" fill="url(#destHull)" stroke="#C9A227" stroke-width="0.7"/>
+<path d="M-52,-3 Q20,-1 58,0" fill="none" stroke="#C9A227" stroke-width="0.35" opacity="0.45"/>
+<path d="M60,-2 L74,-12 L68,-5 L74,0 L68,5 L74,12 L60,2 Z" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.6"/>
+<circle cx="74" cy="0" r="1.8" fill="#7FDFFF" opacity="0.9"/>
+<path d="M10,-7 C28,-26 52,-44 72,-54 C48,-46 24,-38 6,-28 C-10,-20 -16,-10 -10,-7 Z" fill="#F0E6D2" opacity="0.9" stroke="#C9A227" stroke-width="0.6"/>
+<path d="M10,-7 C24,-22 44,-38 62,-48 C40,-40 20,-32 4,-24 C-8,-18 -12,-10 -8,-7 Z" fill="#F0E6D2" opacity="0.62" stroke="#C9A227" stroke-width="0.4"/>
+<path d="M10,-7 Q30,-26 56,-48" fill="none" stroke="url(#wingVein)" stroke-width="0.7" opacity="0.8"/>
+<path d="M6,-9 Q22,-28 44,-46" fill="none" stroke="#7FDFFF" stroke-width="0.5" opacity="0.55"/>
+<path d="M14,-8 Q34,-24 58,-42" fill="none" stroke="#C9A227" stroke-width="0.4" opacity="0.5"/>
+<ellipse cx="44" cy="-32" rx="4" ry="5" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5" opacity="0.7"/>
+<circle cx="44" cy="-32" r="2.5" fill="#7FDFFF" opacity="0.5"/>
+<path d="M10,7 C28,26 52,44 72,54 C48,46 24,38 6,28 C-10,20 -16,10 -10,7 Z" fill="#F0E6D2" opacity="0.9" stroke="#C9A227" stroke-width="0.6"/>
+<path d="M10,7 C24,22 44,38 62,48 C40,40 20,32 4,24 C-8,18 -12,10 -8,7 Z" fill="#F0E6D2" opacity="0.62" stroke="#C9A227" stroke-width="0.4"/>
+<path d="M10,7 Q30,26 56,48" fill="none" stroke="url(#wingVein)" stroke-width="0.7" opacity="0.8"/>
+<path d="M6,9 Q22,28 44,46" fill="none" stroke="#7FDFFF" stroke-width="0.5" opacity="0.55"/>
+<path d="M14,8 Q34,24 58,42" fill="none" stroke="#C9A227" stroke-width="0.4" opacity="0.5"/>
+<ellipse cx="44" cy="32" rx="4" ry="5" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5" opacity="0.7"/>
+<circle cx="44" cy="32" r="2.5" fill="#7FDFFF" opacity="0.5"/>
+<ellipse cx="-12" cy="-5" rx="14" ry="9" fill="#C9A227" opacity="0.18" stroke="#C9A227" stroke-width="0.7"/>
+<ellipse cx="-12" cy="-5" rx="10" ry="6" fill="url(#goldDome)" opacity="0.5" stroke="#C9A227" stroke-width="0.4"/>
+<circle cx="-10" cy="-6" r="2" fill="#F0E6D2" opacity="0.7"/>
+<ellipse cx="-36" cy="2" rx="7" ry="3.5" fill="#122540" stroke="#C9A227" stroke-width="0.3"/>
+<ellipse cx="-20" cy="3" rx="7" ry="3.5" fill="#122540" stroke="#C9A227" stroke-width="0.3"/>
+<ellipse cx="-4" cy="2.5" rx="7" ry="3.5" fill="#122540" stroke="#C9A227" stroke-width="0.3"/>
+<ellipse cx="14" cy="1.5" rx="7" ry="3.5" fill="#122540" stroke="#C9A227" stroke-width="0.3"/>
+<ellipse cx="32" cy="0.5" rx="7" ry="3.5" fill="#122540" stroke="#C9A227" stroke-width="0.3"/>
+<path d="M-56,0 Q-70,-10 -78,-7" fill="none" stroke="#F0E6D2" stroke-width="1.2" opacity="0.6"/>
+<path d="M-56,3 Q-70,14 -78,11" fill="none" stroke="#F0E6D2" stroke-width="1.2" opacity="0.6"/>
+<circle cx="-50" cy="-3" r="1.2" fill="#7FDFFF" opacity="0.7"/>
+</g>
+</svg>
+<div class="orient-label" style="color:#ff3322">ENEMY</div>
+</div>
+
+</div>
+<div class="label">DESTROYER</div>
+<div class="rarity-badge">Legendary</div>
+<div class="role">fast scout</div>
+</div>
+
+
+<!-- ══ BATTLESHIP ══ -->
+<div class="unit">
+<div class="unit-orientations">
+<div class="orientation">
+<svg width="160" height="110" viewBox="-80 -55 160 110">
+<ellipse cx="0" cy="40" rx="70" ry="9" fill="#0a1840" opacity="0.45" />
+<g filter="url(#ally-glow)">
+<path d="M-72,10 Q-30,15 30,12 Q68,10 76,0 Q68,-10 30,-8 Q-30,-5 -72,-8 Z" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.7"/>
+<line x1="-62" y1="0" x2="62" y2="0" stroke="#C9A227" stroke-width="0.3" opacity="0.4"/>
+<line x1="-58" y1="4" x2="58" y2="4" stroke="#C9A227" stroke-width="0.3" opacity="0.4"/>
+<line x1="-54" y1="-4" x2="54" y2="-4" stroke="#C9A227" stroke-width="0.3" opacity="0.4"/>
+<path d="M-22,-8 C-2,-35 28,-50 68,-52 C38,-48 8,-42 -12,-35 C-28,-28 -32,-18 -28,-8 Z" fill="#F0E6D2" opacity="0.85" stroke="#C9A227" stroke-width="0.6"/>
+<path d="M-18,-8 C2,-25 22,-38 52,-42 C28,-38 2,-32 -12,-28 C-22,-22 -24,-15 -20,-8 Z" fill="#F0E6D2" opacity="0.7" stroke="#C9A227" stroke-width="0.5"/>
+<path d="M-22,8 C-2,35 28,50 68,52 C38,48 8,42 -12,35 C-28,28 -32,18 -28,8 Z" fill="#F0E6D2" opacity="0.85" stroke="#C9A227" stroke-width="0.6"/>
+<path d="M-18,8 C2,25 22,38 52,42 C28,38 2,32 -12,28 C-22,22 -24,15 -20,8 Z" fill="#F0E6D2" opacity="0.7" stroke="#C9A227" stroke-width="0.5"/>
+<path d="M-22,-8 Q8,-25 48,-40" fill="none" stroke="#7FDFFF" stroke-width="0.6" opacity="0.6"/>
+<path d="M-22,8 Q8,25 48,40" fill="none" stroke="#7FDFFF" stroke-width="0.6" opacity="0.6"/>
+<path d="M-18,-8 Q2,-20 22,-32" fill="none" stroke="#7FDFFF" stroke-width="0.5" opacity="0.5"/>
+<path d="M-18,8 Q2,20 22,32" fill="none" stroke="#7FDFFF" stroke-width="0.5" opacity="0.5"/>
+<rect x="-32" y="-22" width="26" height="14" rx="1" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5"/>
+<rect x="-26" y="-30" width="18" height="10" rx="1" fill="#122540" stroke="#C9A227" stroke-width="0.5"/>
+<rect x="-20" y="-38" width="12" height="10" rx="1" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5"/>
+<rect x="-16" y="-44" width="8" height="8" rx="0.5" fill="#C9A227" opacity="0.3"/>
+<path d="M-58,-12 A10,10 0 0,1 -38,-12 A8,8 0 0,0 -58,-12" fill="#C9A227" opacity="0.25" stroke="#C9A227" stroke-width="0.6"/>
+<circle cx="-48" cy="-12" r="3" fill="#7FDFFF" opacity="0.6"><animate attributeName="opacity" values="0.4;0.9;0.4" dur="2.3s" repeatCount="indefinite"/></circle>
+<path d="M38,-12 A10,10 0 0,1 58,-12 A8,8 0 0,0 38,-12" fill="#C9A227" opacity="0.25" stroke="#C9A227" stroke-width="0.6"/>
+<circle cx="48" cy="-12" r="3" fill="#7FDFFF" opacity="0.6"><animate attributeName="opacity" values="0.4;0.9;0.4" dur="3s" repeatCount="indefinite"/></circle>
+<line x1="0" y1="-44" x2="0" y2="-52" stroke="#C9A227" stroke-width="1.5"/>
+<path d="M0,-52 Q10,-50 16,-48 Q10,-46 0,-48" fill="#F0E6D2" opacity="0.8"/>
+<ellipse cx="70" cy="0" rx="4" ry="2" fill="#7FDFFF" opacity="0.5"/>
+<ellipse cx="-70" cy="0" rx="3" ry="2" fill="#7FDFFF" opacity="0.4"/>
+<circle cx="74" cy="-2" r="1" fill="#7FDFFF" opacity="0.7"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.6s" repeatCount="indefinite"/></circle>
+<circle cx="50" cy="-48" r="1" fill="#F0E6D2" opacity="0.3"/>
+<circle cx="60" cy="-42" r="0.8" fill="#7FDFFF" opacity="0.25"/>
+<circle cx="50" cy="48" r="1" fill="#F0E6D2" opacity="0.3"/>
+</g>
+</svg>
+<div class="orient-label" style="color:#2266ff">ALLY</div>
+</div>
+<div class="orientation">
+<svg width="160" height="110" viewBox="-80 -55 160 110">
+<ellipse cx="0" cy="40" rx="70" ry="9" fill="#1a0808" opacity="0.45" />
+<g filter="url(#enemy-glow)" transform="scale(-1,1)">
+<path d="M-72,10 Q-30,15 30,12 Q68,10 76,0 Q68,-10 30,-8 Q-30,-5 -72,-8 Z" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.7"/>
+<line x1="-62" y1="0" x2="62" y2="0" stroke="#C9A227" stroke-width="0.3" opacity="0.4"/>
+<line x1="-58" y1="4" x2="58" y2="4" stroke="#C9A227" stroke-width="0.3" opacity="0.4"/>
+<line x1="-54" y1="-4" x2="54" y2="-4" stroke="#C9A227" stroke-width="0.3" opacity="0.4"/>
+<path d="M-22,-8 C-2,-35 28,-50 68,-52 C38,-48 8,-42 -12,-35 C-28,-28 -32,-18 -28,-8 Z" fill="#F0E6D2" opacity="0.85" stroke="#C9A227" stroke-width="0.6"/>
+<path d="M-18,-8 C2,-25 22,-38 52,-42 C28,-38 2,-32 -12,-28 C-22,-22 -24,-15 -20,-8 Z" fill="#F0E6D2" opacity="0.7" stroke="#C9A227" stroke-width="0.5"/>
+<path d="M-22,8 C-2,35 28,50 68,52 C38,48 8,42 -12,35 C-28,28 -32,18 -28,8 Z" fill="#F0E6D2" opacity="0.85" stroke="#C9A227" stroke-width="0.6"/>
+<path d="M-18,8 C2,25 22,38 52,42 C28,38 2,32 -12,28 C-22,22 -24,15 -20,8 Z" fill="#F0E6D2" opacity="0.7" stroke="#C9A227" stroke-width="0.5"/>
+<path d="M-22,-8 Q8,-25 48,-40" fill="none" stroke="#7FDFFF" stroke-width="0.6" opacity="0.6"/>
+<path d="M-22,8 Q8,25 48,40" fill="none" stroke="#7FDFFF" stroke-width="0.6" opacity="0.6"/>
+<path d="M-18,-8 Q2,-20 22,-32" fill="none" stroke="#7FDFFF" stroke-width="0.5" opacity="0.5"/>
+<path d="M-18,8 Q2,20 22,32" fill="none" stroke="#7FDFFF" stroke-width="0.5" opacity="0.5"/>
+<rect x="-32" y="-22" width="26" height="14" rx="1" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5"/>
+<rect x="-26" y="-30" width="18" height="10" rx="1" fill="#122540" stroke="#C9A227" stroke-width="0.5"/>
+<rect x="-20" y="-38" width="12" height="10" rx="1" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5"/>
+<rect x="-16" y="-44" width="8" height="8" rx="0.5" fill="#C9A227" opacity="0.3"/>
+<path d="M-58,-12 A10,10 0 0,1 -38,-12 A8,8 0 0,0 -58,-12" fill="#C9A227" opacity="0.25" stroke="#C9A227" stroke-width="0.6"/>
+<circle cx="-48" cy="-12" r="3" fill="#7FDFFF" opacity="0.6"/>
+<path d="M38,-12 A10,10 0 0,1 58,-12 A8,8 0 0,0 38,-12" fill="#C9A227" opacity="0.25" stroke="#C9A227" stroke-width="0.6"/>
+<circle cx="48" cy="-12" r="3" fill="#7FDFFF" opacity="0.6"/>
+<line x1="0" y1="-44" x2="0" y2="-52" stroke="#C9A227" stroke-width="1.5"/>
+<path d="M0,-52 Q10,-50 16,-48 Q10,-46 0,-48" fill="#F0E6D2" opacity="0.8"/>
+<ellipse cx="70" cy="0" rx="4" ry="2" fill="#7FDFFF" opacity="0.5"/>
+<circle cx="74" cy="-2" r="1" fill="#7FDFFF" opacity="0.7"/>
+</g>
+</svg>
+<div class="orient-label" style="color:#ff3322">ENEMY</div>
+</div>
+</div>
+<div class="label">BATTLESHIP</div>
+<div class="rarity-badge">Legendary</div>
+<div class="role">heavy damage</div>
+</div>
+
+
+<!-- ══ SUBMARINE (REFINED) ══ -->
+<div class="unit">
+<div class="unit-orientations">
+
+<!-- ALLY -->
+<div class="orientation">
+<svg width="170" height="100" viewBox="-85 -50 170 100">
+<defs>
+  <radialGradient id="subGlow" cx="50%" cy="40%">
+    <stop offset="0%" stop-color="#122540"/>
+    <stop offset="70%" stop-color="#0B1A2F"/>
+    <stop offset="100%" stop-color="#060d18"/>
+  </radialGradient>
+</defs>
+<!-- shadow -->
+<ellipse cx="0" cy="32" rx="68" ry="8" fill="#0a1840" opacity="0.4"/>
+<!-- outer chrysalis hull — refined, more oval -->
+<ellipse cx="2" cy="4" rx="54" ry="24" fill="url(#subGlow)" stroke="#C9A227" stroke-width="1.0" filter="url(#legendary-halo)"/>
+<ellipse cx="2" cy="4" rx="48" ry="20" fill="#0f1c30"/>
+<!-- ribbed gold banding — 6 bands -->
+<path d="M-44,-12 Q2,-16 48,-12" fill="none" stroke="#C9A227" stroke-width="1.8" opacity="0.9"/>
+<path d="M-50,0 Q2,4 50,0" fill="none" stroke="#C9A227" stroke-width="2.4" opacity="0.8"/>
+<path d="M-44,16 Q2,20 48,16" fill="none" stroke="#C9A227" stroke-width="1.8" opacity="0.9"/>
+<path d="M-36,-20 Q2,-24 36,-20" fill="none" stroke="#C9A227" stroke-width="1.2" opacity="0.7"/>
+<path d="M-36,24 Q2,28 36,24" fill="none" stroke="#C9A227" stroke-width="1.2" opacity="0.7"/>
+<path d="M-20,-26 Q2,-28 22,-26" fill="none" stroke="#C9A227" stroke-width="0.8" opacity="0.5"/>
+<path d="M-20,30 Q2,32 22,30" fill="none" stroke="#C9A227" stroke-width="0.8" opacity="0.5"/>
+<!-- chitin scale texture inside bands -->
+<ellipse cx="-24" cy="4" rx="8" ry="4" fill="#122540" stroke="#C9A227" stroke-width="0.3" opacity="0.6"/>
+<ellipse cx="0" cy="4" rx="8" ry="4" fill="#122540" stroke="#C9A227" stroke-width="0.3" opacity="0.6"/>
+<ellipse cx="24" cy="4" rx="8" ry="4" fill="#122540" stroke="#C9A227" stroke-width="0.3" opacity="0.6"/>
+<!-- upper fin-wing — larger with layered detail -->
+<path d="M14,4 C32,-8 52,-20 68,-26 C50,-18 32,-10 18,-2 Z" fill="#F0E6D2" opacity="0.75" stroke="#C9A227" stroke-width="0.5">
+  <animate attributeName="opacity" values="0.65;0.85;0.65" dur="3.5s" repeatCount="indefinite"/>
+</path>
+<path d="M14,4 C28,-6 46,-16 60,-20 C44,-14 28,-8 16,-2 Z" fill="#F0E6D2" opacity="0.5" stroke="#C9A227" stroke-width="0.3"/>
+<path d="M14,4 Q38,-8 62,-20" fill="none" stroke="url(#wingVein)" stroke-width="0.6" opacity="0.7"/>
+<path d="M18,4 Q40,-6 58,-16" fill="none" stroke="#7FDFFF" stroke-width="0.4" opacity="0.5"/>
+<!-- lower fin-wing -->
+<path d="M14,4 C32,16 52,28 68,34 C50,26 32,18 18,10 Z" fill="#F0E6D2" opacity="0.75" stroke="#C9A227" stroke-width="0.5">
+  <animate attributeName="opacity" values="0.65;0.85;0.65" dur="3.5s" begin="1.75s" repeatCount="indefinite"/>
+</path>
+<path d="M14,4 C28,14 46,24 60,28 C44,22 28,16 16,10 Z" fill="#F0E6D2" opacity="0.5" stroke="#C9A227" stroke-width="0.3"/>
+<path d="M14,4 Q38,16 62,28" fill="none" stroke="url(#wingVein)" stroke-width="0.6" opacity="0.7"/>
+<!-- periscope — elegant gold pillar -->
+<line x1="-8" y1="-20" x2="-8" y2="-44" stroke="#C9A227" stroke-width="2.5"/>
+<line x1="-8" y1="-20" x2="-8" y2="-44" stroke="#F0E6D2" stroke-width="1" opacity="0.6"/>
+<!-- periscope top ornament -->
+<ellipse cx="-8" cy="-46" rx="5" ry="3" fill="#0B1A2F" stroke="#C9A227" stroke-width="1"/>
+<circle cx="-8" cy="-46" r="2.5" fill="#7FDFFF" opacity="0.8"><animate attributeName="opacity" values="0.5;1;0.5" dur="2s" repeatCount="indefinite"/></circle>
+<ellipse cx="-8" cy="-46" rx="12" ry="6" fill="none" stroke="#7FDFFF" stroke-width="0.8" opacity="0.5"><animate attributeName="opacity" values="0.3;0.7;0.3" dur="2s" repeatCount="indefinite"/></ellipse>
+<!-- cross-arms on periscope -->
+<line x1="-8" y1="-42" x2="-18" y2="-38" stroke="#7FDFFF" stroke-width="0.9" opacity="0.7"/>
+<line x1="-8" y1="-42" x2="2" y2="-38" stroke="#7FDFFF" stroke-width="0.9" opacity="0.7"/>
+<!-- bioluminescent eye-spots — 3 pairs -->
+<circle cx="-30" cy="4" r="5" fill="#7FDFFF" opacity="0.12"/>
+<circle cx="-30" cy="4" r="2.5" fill="#7FDFFF" opacity="0.55"><animate attributeName="opacity" values="0.35;0.8;0.35" dur="3s" repeatCount="indefinite"/></circle>
+<circle cx="2" cy="-8" r="4" fill="#7FDFFF" opacity="0.1"/>
+<circle cx="2" cy="-8" r="2" fill="#7FDFFF" opacity="0.45"><animate attributeName="opacity" values="0.25;0.7;0.25" dur="2.5s" begin="0.8s" repeatCount="indefinite"/></circle>
+<circle cx="30" cy="4" r="5" fill="#7FDFFF" opacity="0.12"/>
+<circle cx="30" cy="4" r="2.5" fill="#7FDFFF" opacity="0.55"><animate attributeName="opacity" values="0.35;0.8;0.35" dur="3.8s" begin="1.6s" repeatCount="indefinite"/></circle>
+<!-- silk propulsion ribbons at stern — 3 flowing tails -->
+<path d="M-52,4 Q-68,-8 -82,-5" fill="none" stroke="#F0E6D2" stroke-width="1.8" opacity="0.65"/>
+<path d="M-52,7 Q-68,18 -82,15" fill="none" stroke="#F0E6D2" stroke-width="1.8" opacity="0.65"/>
+<path d="M-50,0 Q-66,-16 -80,-14" fill="none" stroke="#7FDFFF" stroke-width="1.0" opacity="0.5"/>
+<!-- silk ribbon tips — glowing knots -->
+<circle cx="-82" cy="-5" r="1.5" fill="#C9A227" opacity="0.7"><animate attributeName="opacity" values="0.5;1;0.5" dur="2.2s" repeatCount="indefinite"/></circle>
+<circle cx="-82" cy="15" r="1.5" fill="#C9A227" opacity="0.7"><animate attributeName="opacity" values="0.5;1;0.5" dur="2.2s" begin="1.1s" repeatCount="indefinite"/></circle>
+<!-- hull bow tip -->
+<path d="M52,-6 Q62,-2 56,0 Q62,2 52,6 Z" fill="#C9A227" opacity="0.5" stroke="#C9A227" stroke-width="0.4"/>
+<circle cx="62" cy="0" r="1.8" fill="#7FDFFF" opacity="0.8"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.6s" repeatCount="indefinite"/></circle>
+<!-- dust sparkles -->
+<circle cx="-66" cy="-10" r="0.9" fill="#7FDFFF" opacity="0.35"><animate attributeName="opacity" values="0.2;0.7;0.2" dur="3s" repeatCount="indefinite"/></circle>
+<circle cx="54" cy="-18" r="0.8" fill="#F0E6D2" opacity="0.3"/>
+<circle cx="58" cy="22" r="0.7" fill="#C9A227" opacity="0.35"><animate attributeName="opacity" values="0.2;0.6;0.2" dur="4s" repeatCount="indefinite"/></circle>
+</svg>
+<div class="orient-label" style="color:#2266ff">ALLY</div>
+</div>
+
+<!-- ENEMY -->
+<div class="orientation">
+<svg width="170" height="100" viewBox="-85 -50 170 100">
+<ellipse cx="0" cy="32" rx="68" ry="8" fill="#1a0808" opacity="0.4"/>
+<g filter="url(#enemy-glow)" transform="scale(-1,1)">
+<ellipse cx="2" cy="4" rx="54" ry="24" fill="url(#subGlow)" stroke="#C9A227" stroke-width="1.0"/>
+<ellipse cx="2" cy="4" rx="48" ry="20" fill="#0f1c30"/>
+<path d="M-44,-12 Q2,-16 48,-12" fill="none" stroke="#C9A227" stroke-width="1.8" opacity="0.9"/>
+<path d="M-50,0 Q2,4 50,0" fill="none" stroke="#C9A227" stroke-width="2.4" opacity="0.8"/>
+<path d="M-44,16 Q2,20 48,16" fill="none" stroke="#C9A227" stroke-width="1.8" opacity="0.9"/>
+<path d="M-36,-20 Q2,-24 36,-20" fill="none" stroke="#C9A227" stroke-width="1.2" opacity="0.7"/>
+<path d="M-36,24 Q2,28 36,24" fill="none" stroke="#C9A227" stroke-width="1.2" opacity="0.7"/>
+<path d="M-20,-26 Q2,-28 22,-26" fill="none" stroke="#C9A227" stroke-width="0.8" opacity="0.5"/>
+<path d="M-20,30 Q2,32 22,30" fill="none" stroke="#C9A227" stroke-width="0.8" opacity="0.5"/>
+<ellipse cx="-24" cy="4" rx="8" ry="4" fill="#122540" stroke="#C9A227" stroke-width="0.3" opacity="0.6"/>
+<ellipse cx="0" cy="4" rx="8" ry="4" fill="#122540" stroke="#C9A227" stroke-width="0.3" opacity="0.6"/>
+<ellipse cx="24" cy="4" rx="8" ry="4" fill="#122540" stroke="#C9A227" stroke-width="0.3" opacity="0.6"/>
+<path d="M14,4 C32,-8 52,-20 68,-26 C50,-18 32,-10 18,-2 Z" fill="#F0E6D2" opacity="0.73" stroke="#C9A227" stroke-width="0.5"/>
+<path d="M14,4 C28,-6 46,-16 60,-20 C44,-14 28,-8 16,-2 Z" fill="#F0E6D2" opacity="0.5" stroke="#C9A227" stroke-width="0.3"/>
+<path d="M14,4 Q38,-8 62,-20" fill="none" stroke="url(#wingVein)" stroke-width="0.6" opacity="0.7"/>
+<path d="M14,4 C32,16 52,28 68,34 C50,26 32,18 18,10 Z" fill="#F0E6D2" opacity="0.73" stroke="#C9A227" stroke-width="0.5"/>
+<path d="M14,4 C28,14 46,24 60,28 C44,22 28,16 16,10 Z" fill="#F0E6D2" opacity="0.5" stroke="#C9A227" stroke-width="0.3"/>
+<path d="M14,4 Q38,16 62,28" fill="none" stroke="url(#wingVein)" stroke-width="0.6" opacity="0.7"/>
+<line x1="-8" y1="-20" x2="-8" y2="-44" stroke="#C9A227" stroke-width="2.5"/>
+<line x1="-8" y1="-20" x2="-8" y2="-44" stroke="#F0E6D2" stroke-width="1" opacity="0.6"/>
+<ellipse cx="-8" cy="-46" rx="5" ry="3" fill="#0B1A2F" stroke="#C9A227" stroke-width="1"/>
+<circle cx="-8" cy="-46" r="2.5" fill="#7FDFFF" opacity="0.8"/>
+<ellipse cx="-8" cy="-46" rx="12" ry="6" fill="none" stroke="#7FDFFF" stroke-width="0.8" opacity="0.5"/>
+<line x1="-8" y1="-42" x2="-18" y2="-38" stroke="#7FDFFF" stroke-width="0.9" opacity="0.7"/>
+<line x1="-8" y1="-42" x2="2" y2="-38" stroke="#7FDFFF" stroke-width="0.9" opacity="0.7"/>
+<circle cx="-30" cy="4" r="5" fill="#7FDFFF" opacity="0.12"/>
+<circle cx="-30" cy="4" r="2.5" fill="#7FDFFF" opacity="0.55"/>
+<circle cx="30" cy="4" r="5" fill="#7FDFFF" opacity="0.12"/>
+<circle cx="30" cy="4" r="2.5" fill="#7FDFFF" opacity="0.55"/>
+<path d="M-52,4 Q-68,-8 -82,-5" fill="none" stroke="#F0E6D2" stroke-width="1.8" opacity="0.65"/>
+<path d="M-52,7 Q-68,18 -82,15" fill="none" stroke="#F0E6D2" stroke-width="1.8" opacity="0.65"/>
+<path d="M-50,0 Q-66,-16 -80,-14" fill="none" stroke="#7FDFFF" stroke-width="1.0" opacity="0.5"/>
+<circle cx="-82" cy="-5" r="1.5" fill="#C9A227" opacity="0.7"/>
+<circle cx="-82" cy="15" r="1.5" fill="#C9A227" opacity="0.7"/>
+<path d="M52,-6 Q62,-2 56,0 Q62,2 52,6 Z" fill="#C9A227" opacity="0.5"/>
+<circle cx="62" cy="0" r="1.8" fill="#7FDFFF" opacity="0.8"/>
+</g>
+</svg>
+<div class="orient-label" style="color:#ff3322">ENEMY</div>
+</div>
+
+</div>
+<div class="label">SUBMARINE</div>
+<div class="rarity-badge">Legendary</div>
+<div class="role">stealth ambusher</div>
+</div>
+
+</div>
+</div>
+
+
+<!-- ═══════════════ LAND UNITS ═══════════════ -->
+<div class="section">
+<div class="section-title">🪖 Land Units</div>
+<div class="grid">
+
+<!-- TANK -->
+<div class="unit">
+<div class="unit-orientations">
+<div class="orientation">
+<svg width="130" height="95" viewBox="-65 -47 130 95">
+<ellipse cx="0" cy="34" rx="55" ry="8" fill="#0a1840" opacity="0.45" />
+<g filter="url(#ally-glow)">
+<ellipse cx="-6" cy="2" rx="34" ry="16" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.7"/>
+<ellipse cx="-6" cy="2" rx="26" ry="12" fill="#0f1c30"/>
+<path d="M-32,-2 Q-6,6 18,-2 Q-6,-10 -32,-2 Z" fill="#122540" stroke="#C9A227" stroke-width="0.4"/>
+<path d="M-26,4 Q-6,10 12,4 Q-6,-2 -26,4 Z" fill="#122540" stroke="#C9A227" stroke-width="0.4"/>
+<path d="M-6,-8 C-26,-20 -46,-26 -56,-22 C-42,-18 -26,-12 -16,-8 Z" fill="#F0E6D2" opacity="0.8" stroke="#C9A227" stroke-width="0.5"/>
+<path d="M-6,12 C-26,24 -46,30 -56,26 C-42,22 -26,16 -16,12 Z" fill="#F0E6D2" opacity="0.8" stroke="#C9A227" stroke-width="0.5"/>
+<path d="M-6,-8 Q-26,-14 -46,-20" fill="none" stroke="#7FDFFF" stroke-width="0.4" opacity="0.5"/>
+<path d="M-6,12 Q-26,18 -46,24" fill="none" stroke="#7FDFFF" stroke-width="0.4" opacity="0.5"/>
+<line x1="-26" y1="-8" x2="-46" y2="-25" stroke="#0B1A2F" stroke-width="4" stroke-linecap="round"/>
+<line x1="-26" y1="-8" x2="-46" y2="-25" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="-46" cy="-25" r="3" fill="#C9A227" opacity="0.5"/>
+<line x1="-26" y1="12" x2="-46" y2="29" stroke="#0B1A2F" stroke-width="4" stroke-linecap="round"/>
+<line x1="-26" y1="12" x2="-46" y2="29" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="-46" cy="29" r="3" fill="#C9A227" opacity="0.5"/>
+<line x1="14" y1="-8" x2="34" y2="-25" stroke="#0B1A2F" stroke-width="4" stroke-linecap="round"/>
+<line x1="14" y1="-8" x2="34" y2="-25" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="34" cy="-25" r="3" fill="#C9A227" opacity="0.5"/>
+<line x1="14" y1="12" x2="34" y2="29" stroke="#0B1A2F" stroke-width="4" stroke-linecap="round"/>
+<line x1="14" y1="12" x2="34" y2="29" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="34" cy="29" r="3" fill="#C9A227" opacity="0.5"/>
+<circle cx="-26" cy="-8" r="2" fill="#C9A227" opacity="0.4"/>
+<circle cx="-26" cy="12" r="2" fill="#C9A227" opacity="0.4"/>
+<circle cx="14" cy="-8" r="2" fill="#C9A227" opacity="0.4"/>
+<circle cx="14" cy="12" r="2" fill="#C9A227" opacity="0.4"/>
+<path d="M18,0 Q34,-5 48,-3 Q58,-2 54,0 Q58,2 48,3 Q34,5 18,0" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.6"/>
+<ellipse cx="54" cy="0" rx="4" ry="3" fill="#7FDFFF" opacity="0.5"/>
+<circle cx="58" cy="0" r="1.5" fill="#7FDFFF" opacity="0.9"><animate attributeName="opacity" values="0.5;1;0.5" dur="2s" repeatCount="indefinite"/></circle>
+<ellipse cx="-18" cy="-12" rx="10" ry="7" fill="#122540" stroke="#C9A227" stroke-width="0.5"/>
+<circle cx="-18" cy="-12" r="5" fill="#0B1A2F"/>
+<circle cx="-18" cy="-12" r="2.5" fill="#7FDFFF" opacity="0.7"/>
+<circle cx="-16" cy="-13" r="1" fill="#F0E6D2" opacity="0.8"/>
+<ellipse cx="28" cy="2" rx="12" ry="8" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5"/>
+<path d="M36,2 Q46,-2 50,0 Q46,6 36,2" fill="#F0E6D2" opacity="0.6"/>
+<circle cx="38" cy="2" r="2" fill="#7FDFFF" opacity="0.4"/>
+</g>
+</svg>
+<div class="orient-label" style="color:#2266ff">ALLY</div>
+</div>
+<div class="orientation">
+<svg width="130" height="95" viewBox="-65 -47 130 95">
+<ellipse cx="0" cy="34" rx="55" ry="8" fill="#1a0808" opacity="0.45" />
+<g filter="url(#enemy-glow)" transform="scale(-1,1)">
+<ellipse cx="-6" cy="2" rx="34" ry="16" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.7"/>
+<ellipse cx="-6" cy="2" rx="26" ry="12" fill="#0f1c30"/>
+<path d="M-32,-2 Q-6,6 18,-2 Q-6,-10 -32,-2 Z" fill="#122540" stroke="#C9A227" stroke-width="0.4"/>
+<path d="M-26,4 Q-6,10 12,4 Q-6,-2 -26,4 Z" fill="#122540" stroke="#C9A227" stroke-width="0.4"/>
+<path d="M-6,-8 C-26,-20 -46,-26 -56,-22 C-42,-18 -26,-12 -16,-8 Z" fill="#F0E6D2" opacity="0.8" stroke="#C9A227" stroke-width="0.5"/>
+<path d="M-6,12 C-26,24 -46,30 -56,26 C-42,22 -26,16 -16,12 Z" fill="#F0E6D2" opacity="0.8" stroke="#C9A227" stroke-width="0.5"/>
+<path d="M-6,-8 Q-26,-14 -46,-20" fill="none" stroke="#7FDFFF" stroke-width="0.4" opacity="0.5"/>
+<path d="M-6,12 Q-26,18 -46,24" fill="none" stroke="#7FDFFF" stroke-width="0.4" opacity="0.5"/>
+<line x1="-26" y1="-8" x2="-46" y2="-25" stroke="#0B1A2F" stroke-width="4" stroke-linecap="round"/>
+<line x1="-26" y1="-8" x2="-46" y2="-25" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="-46" cy="-25" r="3" fill="#C9A227" opacity="0.5"/>
+<line x1="-26" y1="12" x2="-46" y2="29" stroke="#0B1A2F" stroke-width="4" stroke-linecap="round"/>
+<line x1="-26" y1="12" x2="-46" y2="29" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="-46" cy="29" r="3" fill="#C9A227" opacity="0.5"/>
+<line x1="14" y1="-8" x2="34" y2="-25" stroke="#0B1A2F" stroke-width="4" stroke-linecap="round"/>
+<line x1="14" y1="-8" x2="34" y2="-25" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="34" cy="-25" r="3" fill="#C9A227" opacity="0.5"/>
+<line x1="14" y1="12" x2="34" y2="29" stroke="#0B1A2F" stroke-width="4" stroke-linecap="round"/>
+<line x1="14" y1="12" x2="34" y2="29" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="34" cy="29" r="3" fill="#C9A227" opacity="0.5"/>
+<circle cx="-26" cy="-8" r="2" fill="#C9A227" opacity="0.4"/>
+<circle cx="-26" cy="12" r="2" fill="#C9A227" opacity="0.4"/>
+<circle cx="14" cy="-8" r="2" fill="#C9A227" opacity="0.4"/>
+<circle cx="14" cy="12" r="2" fill="#C9A227" opacity="0.4"/>
+<path d="M18,0 Q34,-5 48,-3 Q58,-2 54,0 Q58,2 48,3 Q34,5 18,0" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.6"/>
+<ellipse cx="54" cy="0" rx="4" ry="3" fill="#7FDFFF" opacity="0.5"/>
+<circle cx="58" cy="0" r="1.5" fill="#7FDFFF" opacity="0.9"/>
+<ellipse cx="-18" cy="-12" rx="10" ry="7" fill="#122540" stroke="#C9A227" stroke-width="0.5"/>
+<circle cx="-18" cy="-12" r="5" fill="#0B1A2F"/>
+<circle cx="-18" cy="-12" r="2.5" fill="#7FDFFF" opacity="0.7"/>
+<circle cx="-16" cy="-13" r="1" fill="#F0E6D2" opacity="0.8"/>
+<ellipse cx="28" cy="2" rx="12" ry="8" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5"/>
+<path d="M36,2 Q46,-2 50,0 Q46,6 36,2" fill="#F0E6D2" opacity="0.6"/>
+<circle cx="38" cy="2" r="2" fill="#7FDFFF" opacity="0.4"/>
+</g>
+</svg>
+<div class="orient-label" style="color:#ff3322">ENEMY</div>
+</div>
+</div>
+<div class="label">TANK</div>
+<div class="rarity-badge">Legendary</div>
+<div class="role">heavy assault</div>
+</div>
+
+</div>
+</div>
+
+
+<!-- ═══════════════ AMPHIBIOUS UNITS ═══════════════ -->
+<div class="section">
+<div class="section-title">🌊⚔️ Amphibious Units</div>
+<div class="grid">
+
+<!-- ══ DRONE (replaces Marine Squad) ══ -->
+<div class="unit">
+<div class="unit-orientations">
+
+<!-- ALLY -->
+<div class="orientation">
+<svg width="130" height="105" viewBox="-65 -52 130 105">
+<defs>
+  <radialGradient id="droneCore" cx="50%" cy="40%">
+    <stop offset="0%" stop-color="#1a3a5a"/>
+    <stop offset="60%" stop-color="#0B1A2F"/>
+    <stop offset="100%" stop-color="#060d18"/>
+  </radialGradient>
+</defs>
+<!-- shadow -->
+<ellipse cx="0" cy="38" rx="48" ry="7" fill="#0a1840" opacity="0.4"/>
+
+<!-- ── MAIN DRONE BODY — moth-chitin hexagonal frame ── -->
+<!-- outer hex frame -->
+<path d="M-22,0 L-11,-18 L11,-18 L22,0 L11,18 L-11,18 Z" fill="url(#droneCore)" stroke="#C9A227" stroke-width="0.9" filter="url(#legendary-halo)"/>
+<!-- inner hex -->
+<path d="M-14,0 L-7,-12 L7,-12 L14,0 L7,12 L-7,12 Z" fill="#0f1c30" stroke="#C9A227" stroke-width="0.5"/>
+<!-- gold rib lines across hex -->
+<line x1="-22" y1="0" x2="22" y2="0" stroke="#C9A227" stroke-width="0.4" opacity="0.5"/>
+<line x1="-11" y1="-18" x2="11" y2="18" stroke="#C9A227" stroke-width="0.4" opacity="0.4"/>
+<line x1="11" y1="-18" x2="-11" y2="18" stroke="#C9A227" stroke-width="0.4" opacity="0.4"/>
+<!-- core sensor eye — pulsing -->
+<circle cx="0" cy="0" r="6" fill="#122540" stroke="#C9A227" stroke-width="0.6"/>
+<circle cx="0" cy="0" r="3.5" fill="url(#eyeGlow)" opacity="0.9"/>
+<circle cx="0" cy="0" r="1.8" fill="#7FDFFF" opacity="0.95">
+  <animate attributeName="opacity" values="0.6;1;0.6" dur="1.4s" repeatCount="indefinite"/>
+  <animate attributeName="r" values="1.5;2.2;1.5" dur="1.4s" repeatCount="indefinite"/>
+</circle>
+<circle cx="-1" cy="-1" r="0.8" fill="#F0E6D2" opacity="0.8"/>
+<!-- outer sensor ring -->
+<circle cx="0" cy="0" r="9" fill="none" stroke="#7FDFFF" stroke-width="0.5" opacity="0.4">
+  <animate attributeName="opacity" values="0.2;0.6;0.2" dur="2s" repeatCount="indefinite"/>
+</circle>
+<circle cx="0" cy="0" r="18" fill="none" stroke="#C9A227" stroke-width="0.3" opacity="0.2">
+  <animate attributeName="opacity" values="0.1;0.35;0.1" dur="3s" repeatCount="indefinite"/>
+</circle>
+
+<!-- ── UPPER-LEFT MOTH WING ── -->
+<path d="M-11,-18 C-28,-34 -46,-44 -56,-38 C-42,-30 -26,-22 -14,-14 Z" fill="#F0E6D2" opacity="0.88" stroke="#C9A227" stroke-width="0.6">
+  <animate attributeName="opacity" values="0.75;0.95;0.75" dur="2.8s" repeatCount="indefinite"/>
+</path>
+<!-- upper-left inner wing blade -->
+<path d="M-11,-18 C-24,-30 -40,-38 -50,-33 C-38,-26 -24,-19 -14,-14 Z" fill="#F0E6D2" opacity="0.55" stroke="#C9A227" stroke-width="0.3"/>
+<!-- wing veins -->
+<path d="M-12,-16 Q-32,-28 -50,-36" fill="none" stroke="url(#wingVein)" stroke-width="0.6" opacity="0.8"/>
+<path d="M-14,-15 Q-34,-24 -52,-30" fill="none" stroke="#7FDFFF" stroke-width="0.4" opacity="0.55"/>
+<!-- eye spot upper-left -->
+<ellipse cx="-36" cy="-28" rx="3.5" ry="4" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5" opacity="0.8"/>
+<circle cx="-36" cy="-28" r="2" fill="#7FDFFF" opacity="0.6">
+  <animate attributeName="opacity" values="0.3;0.9;0.3" dur="3s" repeatCount="indefinite"/>
+</circle>
+
+<!-- ── UPPER-RIGHT MOTH WING ── -->
+<path d="M11,-18 C28,-34 46,-44 56,-38 C42,-30 26,-22 14,-14 Z" fill="#F0E6D2" opacity="0.88" stroke="#C9A227" stroke-width="0.6">
+  <animate attributeName="opacity" values="0.75;0.95;0.75" dur="2.8s" begin="1.4s" repeatCount="indefinite"/>
+</path>
+<path d="M11,-18 C24,-30 40,-38 50,-33 C38,-26 24,-19 14,-14 Z" fill="#F0E6D2" opacity="0.55" stroke="#C9A227" stroke-width="0.3"/>
+<path d="M12,-16 Q32,-28 50,-36" fill="none" stroke="url(#wingVein)" stroke-width="0.6" opacity="0.8"/>
+<path d="M14,-15 Q34,-24 52,-30" fill="none" stroke="#7FDFFF" stroke-width="0.4" opacity="0.55"/>
+<ellipse cx="36" cy="-28" rx="3.5" ry="4" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5" opacity="0.8"/>
+<circle cx="36" cy="-28" r="2" fill="#7FDFFF" opacity="0.6">
+  <animate attributeName="opacity" values="0.3;0.9;0.3" dur="3s" begin="1.5s" repeatCount="indefinite"/>
+</circle>
+
+<!-- ── LOWER-LEFT MOTH WING ── -->
+<path d="M-11,18 C-28,34 -46,44 -56,38 C-42,30 -26,22 -14,14 Z" fill="#F0E6D2" opacity="0.82" stroke="#C9A227" stroke-width="0.6">
+  <animate attributeName="opacity" values="0.7;0.92;0.7" dur="3.2s" begin="0.7s" repeatCount="indefinite"/>
+</path>
+<path d="M-11,18 C-24,30 -40,38 -50,33 C-38,26 -24,19 -14,14 Z" fill="#F0E6D2" opacity="0.5" stroke="#C9A227" stroke-width="0.3"/>
+<path d="M-12,16 Q-32,28 -50,36" fill="none" stroke="url(#wingVein)" stroke-width="0.6" opacity="0.8"/>
+<path d="M-14,15 Q-34,24 -52,30" fill="none" stroke="#7FDFFF" stroke-width="0.4" opacity="0.55"/>
+<ellipse cx="-36" cy="28" rx="3.5" ry="4" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5" opacity="0.8"/>
+<circle cx="-36" cy="28" r="2" fill="#7FDFFF" opacity="0.55"><animate attributeName="opacity" values="0.3;0.8;0.3" dur="3.4s" repeatCount="indefinite"/></circle>
+
+<!-- ── LOWER-RIGHT MOTH WING ── -->
+<path d="M11,18 C28,34 46,44 56,38 C42,30 26,22 14,14 Z" fill="#F0E6D2" opacity="0.82" stroke="#C9A227" stroke-width="0.6">
+  <animate attributeName="opacity" values="0.7;0.92;0.7" dur="3.2s" begin="2.1s" repeatCount="indefinite"/>
+</path>
+<path d="M11,18 C24,30 40,38 50,33 C38,26 24,19 14,14 Z" fill="#F0E6D2" opacity="0.5" stroke="#C9A227" stroke-width="0.3"/>
+<path d="M12,16 Q32,28 50,36" fill="none" stroke="url(#wingVein)" stroke-width="0.6" opacity="0.8"/>
+<path d="M14,15 Q34,24 52,30" fill="none" stroke="#7FDFFF" stroke-width="0.4" opacity="0.55"/>
+<ellipse cx="36" cy="28" rx="3.5" ry="4" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5" opacity="0.8"/>
+<circle cx="36" cy="28" r="2" fill="#7FDFFF" opacity="0.55"><animate attributeName="opacity" values="0.3;0.8;0.3" dur="3.4s" begin="1.7s" repeatCount="indefinite"/></circle>
+
+<!-- ── ARM STRUTS — 4 thin chitin rods connecting body to wing roots ── -->
+<line x1="-14" y1="-14" x2="-11" y2="-18" stroke="#C9A227" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="14" y1="-14" x2="11" y2="-18" stroke="#C9A227" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="-14" y1="14" x2="-11" y2="18" stroke="#C9A227" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="14" y1="14" x2="11" y2="18" stroke="#C9A227" stroke-width="1.6" stroke-linecap="round"/>
+<!-- strut joints — gold nodes -->
+<circle cx="-11" cy="-18" r="2.2" fill="#C9A227" opacity="0.7"/>
+<circle cx="11" cy="-18" r="2.2" fill="#C9A227" opacity="0.7"/>
+<circle cx="-11" cy="18" r="2.2" fill="#C9A227" opacity="0.7"/>
+<circle cx="11" cy="18" r="2.2" fill="#C9A227" opacity="0.7"/>
+
+<!-- ── FORWARD STINGER CANNON — crystalline silk-thread emitter ── -->
+<path d="M22,0 Q32,-2 40,0 Q32,2 22,0" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.7"/>
+<line x1="36" y1="0" x2="48" y2="0" stroke="#C9A227" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="36" y1="0" x2="48" y2="0" stroke="#7FDFFF" stroke-width="0.8" stroke-linecap="round" opacity="0.6"/>
+<!-- crystal tip -->
+<polygon points="46,-2 54,0 46,2" fill="#7FDFFF" opacity="0.9"/>
+<circle cx="54" cy="0" r="1.8" fill="#7FDFFF" opacity="0.95">
+  <animate attributeName="opacity" values="0.5;1;0.5" dur="1.2s" repeatCount="indefinite"/>
+</circle>
+<!-- silk vein on barrel -->
+<path d="M38,-1 Q43,0 48,0" fill="none" stroke="#F0E6D2" stroke-width="0.5" opacity="0.5"/>
+
+<!-- ── ANTENNA PAIR — top ── -->
+<line x1="-4" y1="-18" x2="-8" y2="-40" stroke="#C9A227" stroke-width="0.9" opacity="0.8"/>
+<line x1="4" y1="-18" x2="8" y2="-40" stroke="#C9A227" stroke-width="0.9" opacity="0.8"/>
+<!-- antenna tips — glowing knobs -->
+<circle cx="-8" cy="-40" r="1.8" fill="#7FDFFF" opacity="0.9">
+  <animate attributeName="opacity" values="0.4;1;0.4" dur="1.8s" repeatCount="indefinite"/>
+</circle>
+<circle cx="8" cy="-40" r="1.8" fill="#7FDFFF" opacity="0.9">
+  <animate attributeName="opacity" values="0.4;1;0.4" dur="1.8s" begin="0.9s" repeatCount="indefinite"/>
+</circle>
+<!-- antenna curl ornament -->
+<path d="M-8,-40 Q-12,-44 -8,-46 Q-4,-44 -6,-40" fill="none" stroke="#C9A227" stroke-width="0.6" opacity="0.7"/>
+<path d="M8,-40 Q12,-44 8,-46 Q4,-44 6,-40" fill="none" stroke="#C9A227" stroke-width="0.6" opacity="0.7"/>
+
+<!-- dust sparkles -->
+<circle cx="-50" cy="-32" r="0.9" fill="#F0E6D2" opacity="0.4"><animate attributeName="opacity" values="0.2;0.7;0.2" dur="3.5s" repeatCount="indefinite"/></circle>
+<circle cx="52" cy="-28" r="0.8" fill="#C9A227" opacity="0.4"><animate attributeName="opacity" values="0.2;0.6;0.2" dur="2.8s" begin="1s" repeatCount="indefinite"/></circle>
+<circle cx="-48" cy="32" r="0.7" fill="#7FDFFF" opacity="0.35"><animate attributeName="opacity" values="0.2;0.6;0.2" dur="4s" begin="2s" repeatCount="indefinite"/></circle>
+<circle cx="50" cy="30" r="0.8" fill="#F0E6D2" opacity="0.3"/>
+</svg>
+<div class="orient-label" style="color:#2266ff">ALLY</div>
+</div>
+
+<!-- ENEMY -->
+<div class="orientation">
+<svg width="130" height="105" viewBox="-65 -52 130 105">
+<ellipse cx="0" cy="38" rx="48" ry="7" fill="#1a0808" opacity="0.4"/>
+<g filter="url(#enemy-glow)" transform="scale(-1,1)">
+<!-- main hex body -->
+<path d="M-22,0 L-11,-18 L11,-18 L22,0 L11,18 L-11,18 Z" fill="url(#droneCore)" stroke="#C9A227" stroke-width="0.9"/>
+<path d="M-14,0 L-7,-12 L7,-12 L14,0 L7,12 L-7,12 Z" fill="#0f1c30" stroke="#C9A227" stroke-width="0.5"/>
+<line x1="-22" y1="0" x2="22" y2="0" stroke="#C9A227" stroke-width="0.4" opacity="0.5"/>
+<line x1="-11" y1="-18" x2="11" y2="18" stroke="#C9A227" stroke-width="0.4" opacity="0.4"/>
+<line x1="11" y1="-18" x2="-11" y2="18" stroke="#C9A227" stroke-width="0.4" opacity="0.4"/>
+<circle cx="0" cy="0" r="6" fill="#122540" stroke="#C9A227" stroke-width="0.6"/>
+<circle cx="0" cy="0" r="3.5" fill="url(#eyeGlow)" opacity="0.9"/>
+<circle cx="0" cy="0" r="1.8" fill="#7FDFFF" opacity="0.95"/>
+<circle cx="-1" cy="-1" r="0.8" fill="#F0E6D2" opacity="0.8"/>
+<circle cx="0" cy="0" r="9" fill="none" stroke="#7FDFFF" stroke-width="0.5" opacity="0.4"/>
+<!-- wings -->
+<path d="M-11,-18 C-28,-34 -46,-44 -56,-38 C-42,-30 -26,-22 -14,-14 Z" fill="#F0E6D2" opacity="0.86" stroke="#C9A227" stroke-width="0.6"/>
+<path d="M-11,-18 C-24,-30 -40,-38 -50,-33 C-38,-26 -24,-19 -14,-14 Z" fill="#F0E6D2" opacity="0.52" stroke="#C9A227" stroke-width="0.3"/>
+<path d="M-12,-16 Q-32,-28 -50,-36" fill="none" stroke="url(#wingVein)" stroke-width="0.6" opacity="0.8"/>
+<ellipse cx="-36" cy="-28" rx="3.5" ry="4" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5" opacity="0.8"/>
+<circle cx="-36" cy="-28" r="2" fill="#7FDFFF" opacity="0.6"/>
+<path d="M11,-18 C28,-34 46,-44 56,-38 C42,-30 26,-22 14,-14 Z" fill="#F0E6D2" opacity="0.86" stroke="#C9A227" stroke-width="0.6"/>
+<path d="M11,-18 C24,-30 40,-38 50,-33 C38,-26 24,-19 14,-14 Z" fill="#F0E6D2" opacity="0.52" stroke="#C9A227" stroke-width="0.3"/>
+<path d="M12,-16 Q32,-28 50,-36" fill="none" stroke="url(#wingVein)" stroke-width="0.6" opacity="0.8"/>
+<ellipse cx="36" cy="-28" rx="3.5" ry="4" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5" opacity="0.8"/>
+<circle cx="36" cy="-28" r="2" fill="#7FDFFF" opacity="0.6"/>
+<path d="M-11,18 C-28,34 -46,44 -56,38 C-42,30 -26,22 -14,14 Z" fill="#F0E6D2" opacity="0.8" stroke="#C9A227" stroke-width="0.6"/>
+<path d="M-12,16 Q-32,28 -50,36" fill="none" stroke="url(#wingVein)" stroke-width="0.6" opacity="0.8"/>
+<ellipse cx="-36" cy="28" rx="3.5" ry="4" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5" opacity="0.8"/>
+<circle cx="-36" cy="28" r="2" fill="#7FDFFF" opacity="0.55"/>
+<path d="M11,18 C28,34 46,44 56,38 C42,30 26,22 14,14 Z" fill="#F0E6D2" opacity="0.8" stroke="#C9A227" stroke-width="0.6"/>
+<path d="M12,16 Q32,28 50,36" fill="none" stroke="url(#wingVein)" stroke-width="0.6" opacity="0.8"/>
+<ellipse cx="36" cy="28" rx="3.5" ry="4" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.5" opacity="0.8"/>
+<circle cx="36" cy="28" r="2" fill="#7FDFFF" opacity="0.55"/>
+<!-- struts -->
+<line x1="-14" y1="-14" x2="-11" y2="-18" stroke="#C9A227" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="14" y1="-14" x2="11" y2="-18" stroke="#C9A227" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="-14" y1="14" x2="-11" y2="18" stroke="#C9A227" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="14" y1="14" x2="11" y2="18" stroke="#C9A227" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="-11" cy="-18" r="2.2" fill="#C9A227" opacity="0.7"/>
+<circle cx="11" cy="-18" r="2.2" fill="#C9A227" opacity="0.7"/>
+<circle cx="-11" cy="18" r="2.2" fill="#C9A227" opacity="0.7"/>
+<circle cx="11" cy="18" r="2.2" fill="#C9A227" opacity="0.7"/>
+<!-- cannon -->
+<path d="M22,0 Q32,-2 40,0 Q32,2 22,0" fill="#0B1A2F" stroke="#C9A227" stroke-width="0.7"/>
+<line x1="36" y1="0" x2="48" y2="0" stroke="#C9A227" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="36" y1="0" x2="48" y2="0" stroke="#7FDFFF" stroke-width="0.8" stroke-linecap="round" opacity="0.6"/>
+<polygon points="46,-2 54,0 46,2" fill="#7FDFFF" opacity="0.9"/>
+<circle cx="54" cy="0" r="1.8" fill="#7FDFFF" opacity="0.95"/>
+<!-- antennae -->
+<line x1="-4" y1="-18" x2="-8" y2="-40" stroke="#C9A227" stroke-width="0.9" opacity="0.8"/>
+<line x1="4" y1="-18" x2="8" y2="-40" stroke="#C9A227" stroke-width="0.9" opacity="0.8"/>
+<circle cx="-8" cy="-40" r="1.8" fill="#7FDFFF" opacity="0.9"/>
+<circle cx="8" cy="-40" r="1.8" fill="#7FDFFF" opacity="0.9"/>
+<path d="M-8,-40 Q-12,-44 -8,-46 Q-4,-44 -6,-40" fill="none" stroke="#C9A227" stroke-width="0.6" opacity="0.7"/>
+<path d="M8,-40 Q12,-44 8,-46 Q4,-44 6,-40" fill="none" stroke="#C9A227" stroke-width="0.6" opacity="0.7"/>
+</g>
+</svg>
+<div class="orient-label" style="color:#ff3322">ENEMY</div>
+</div>
+
+</div>
+<div class="label">DRONE</div>
+<div class="rarity-badge">Legendary</div>
+<div class="role">fast scout / harasser</div>
+</div>
+
+</div>
+</div>
+
+
+<!-- LORE -->
+<div class="lore">
+<p>From the lunar workshops of the Silk Sovereign, these war-machines emerge not as crude steel, but as living chitin armored in moth-scale plating and ivory silk. Each vessel carries the blessing of the Lunar Moth — its wings a shield, its gaze a beacon through the dark. The <em>Interceptor</em> shears through the void on mirrored wing-sails; the <em>Chrysalis</em> spirals beneath the waves wearing ribbed gold bands; the <em>Scout Drone</em> hovers on four trembling wings, its crystalline eye cataloguing all. To face them is to be mesmerized by beauty, then struck by celestial fire.</p>
+</div>
+
+</body>
+</html>

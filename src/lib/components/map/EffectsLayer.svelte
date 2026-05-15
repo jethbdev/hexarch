@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { hexToScreen, hexCorners } from '$lib/engine/map/HexMath';
-	import type { HexTile, GamePhase } from '$lib/engine/state/types';
+	import type { HexTile, GamePhase, MatchType } from '$lib/engine/state/types';
 
 	interface Props {
 		tiles: HexTile[];
@@ -8,9 +8,35 @@
 		/** Kept for MapRoot API; effects draw for the full tile list in every phase. */
 		phase?: GamePhase;
 		currentPlayer?: number;
+		/** `'land'` → jungle hatch / cliff dots; `'sea'` → reef / sand */
+		mapType?: MatchType;
 	}
 
-	let { tiles, hexRadius, phase: _phase = 'battle', currentPlayer: _player = 0 }: Props = $props();
+	let {
+		tiles,
+		hexRadius,
+		phase: _phase = 'battle',
+		currentPlayer: _player = 0,
+		mapType = 'sea'
+	}: Props = $props();
+
+	const fxDecor = $derived(
+		mapType === 'land'
+			? {
+					impRing: 'rgba(52,92,55,0.38)',
+					impX: 'rgba(68,115,72,0.52)',
+					cliffRing: 'rgba(120,100,68,0.38)',
+					cliffChev: 'rgba(150,130,85,0.52)',
+					cliffChevSoft: 'rgba(130,112,78,0.36)'
+				}
+			: {
+					impRing: 'rgba(0,200,80,0.3)',
+					impX: 'rgba(0,220,100,0.5)',
+					cliffRing: 'rgba(210,160,60,0.35)',
+					cliffChev: 'rgba(220,180,60,0.55)',
+					cliffChevSoft: 'rgba(220,180,60,0.35)'
+				}
+	);
 
 	// ---------------------------------------------------------------------------
 	// Derived tile sets (full map — setup used to hide mid-map effects; terrain stays readable)
@@ -70,22 +96,36 @@
 		<path d="M0,0 L4,2 L0,4 Z" fill="rgba(0,180,220,0.5)" />
 	</marker>
 
-	<!-- Island hatch pattern (impassable) -->
-	<pattern
-		id="island-hatch"
-		patternUnits="userSpaceOnUse"
-		width="6"
-		height="6"
-		patternTransform="rotate(45)"
-	>
-		<line x1="0" y1="0" x2="0" y2="6" stroke="rgba(0,200,80,0.22)" stroke-width="1.5" />
-	</pattern>
-
-	<!-- High-terrain elevation pattern -->
-	<pattern id="high-terrain-dots" patternUnits="userSpaceOnUse" width="8" height="8">
-		<circle cx="2" cy="2" r="0.8" fill="rgba(210,160,60,0.3)" />
-		<circle cx="6" cy="6" r="0.8" fill="rgba(210,160,60,0.2)" />
-	</pattern>
+	<!-- Island hatch + cliff dots (ids stable; pattern art swaps by map type) -->
+	{#if mapType === 'land'}
+		<pattern
+			id="island-hatch"
+			patternUnits="userSpaceOnUse"
+			width="6"
+			height="6"
+			patternTransform="rotate(45)"
+		>
+			<line x1="0" y1="0" x2="0" y2="6" stroke="rgba(42,78,46,0.28)" stroke-width="1.5" />
+		</pattern>
+		<pattern id="high-terrain-dots" patternUnits="userSpaceOnUse" width="8" height="8">
+			<circle cx="2" cy="2" r="0.8" fill="rgba(130,110,70,0.32)" />
+			<circle cx="6" cy="6" r="0.8" fill="rgba(100,85,55,0.22)" />
+		</pattern>
+	{:else}
+		<pattern
+			id="island-hatch"
+			patternUnits="userSpaceOnUse"
+			width="6"
+			height="6"
+			patternTransform="rotate(45)"
+		>
+			<line x1="0" y1="0" x2="0" y2="6" stroke="rgba(0,200,80,0.22)" stroke-width="1.5" />
+		</pattern>
+		<pattern id="high-terrain-dots" patternUnits="userSpaceOnUse" width="8" height="8">
+			<circle cx="2" cy="2" r="0.8" fill="rgba(210,160,60,0.3)" />
+			<circle cx="6" cy="6" r="0.8" fill="rgba(210,160,60,0.2)" />
+		</pattern>
+	{/if}
 </defs>
 
 <!-- ── Radar rings ── -->
@@ -212,7 +252,7 @@
 	<polygon
 		points={cornersStr(cx, cy, hexRadius - 2)}
 		fill="none"
-		stroke="rgba(0,200,80,0.3)"
+		stroke={fxDecor.impRing}
 		stroke-width="0.8"
 		stroke-dasharray="3 3"
 		pointer-events="none"
@@ -223,7 +263,7 @@
 		y1={cy - 4}
 		x2={cx + 4}
 		y2={cy + 4}
-		stroke="rgba(0,220,100,0.5)"
+		stroke={fxDecor.impX}
 		stroke-width="1.2"
 		stroke-linecap="round"
 		pointer-events="none"
@@ -233,7 +273,7 @@
 		y1={cy - 4}
 		x2={cx - 4}
 		y2={cy + 4}
-		stroke="rgba(0,220,100,0.5)"
+		stroke={fxDecor.impX}
 		stroke-width="1.2"
 		stroke-linecap="round"
 		pointer-events="none"
@@ -251,7 +291,7 @@
 	<polygon
 		points={cornersStr(cx, cy, hexRadius - 2)}
 		fill="none"
-		stroke="rgba(210,160,60,0.35)"
+		stroke={fxDecor.cliffRing}
 		stroke-width="0.8"
 		pointer-events="none"
 	/>
@@ -259,7 +299,7 @@
 	<polyline
 		points="{cx - 5},{cy + 3} {cx},{cy - 3} {cx + 5},{cy + 3}"
 		fill="none"
-		stroke="rgba(220,180,60,0.55)"
+		stroke={fxDecor.cliffChev}
 		stroke-width="1.2"
 		stroke-linecap="round"
 		stroke-linejoin="round"
@@ -269,7 +309,7 @@
 	<polyline
 		points="{cx - 3},{cy - 1} {cx},{cy - 6} {cx + 3},{cy - 1}"
 		fill="none"
-		stroke="rgba(220,180,60,0.35)"
+		stroke={fxDecor.cliffChevSoft}
 		stroke-width="0.9"
 		stroke-linecap="round"
 		stroke-linejoin="round"

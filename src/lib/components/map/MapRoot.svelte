@@ -364,6 +364,7 @@
 		<EffectsLayer
 			{tiles}
 			hexRadius={gs.map.hexRadius}
+			mapType={gs.map.type}
 			phase={gs.turn.phase}
 			currentPlayer={gs.turn.currentPlayer}
 		/>

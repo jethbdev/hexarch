@@ -1,0 +1,6 @@
+{
+  "name": "Hex Naval Tactics",
+  "description": "Turn-based hex-grid 2.5D naval tactics game in Three.js with full roster, protocols, fog of war, and tactical terrain.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

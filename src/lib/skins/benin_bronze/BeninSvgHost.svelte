@@ -9,7 +9,7 @@
 	}
 
 	let { size = 32, aspect = 1, markup }: Props = $props();
-	const h = Math.max(1, Math.round(size * aspect));
+	let h = $derived(Math.max(1, Math.round(size * aspect)));
 
 	let host: HTMLDivElement | undefined = $state();
 

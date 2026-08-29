@@ -18,22 +18,22 @@ export type TerrainPalette = {
 
 const SEA: TerrainPalette = {
 	fill: {
-		open: '#0a1e30',
+		open: '#061524',
 		island: '#1a4a28',
-		storm: '#3a2a10',
-		current: '#053030',
+		storm: '#091420',
+		current: '#03333d',
 		high_terrain: '#2a1a10'
 	},
 	stroke: {
-		open: 'rgba(59,130,246,0.1)',
+		open: 'rgba(56,189,248,0.18)',
 		island: 'rgba(0,200,80,0.3)',
-		storm: 'rgba(255,160,20,0.3)',
+		storm: 'rgba(56,189,248,0.42)',
 		current: 'rgba(0,180,220,0.4)',
 		high_terrain: 'rgba(150,100,40,0.35)'
 	},
-	fogBlack: '#0d1a2a',
+	fogBlack: '#040d18',
 	fogGrayStroke: 'rgba(150,150,220,0.3)',
-	fogBlackStroke: 'rgba(59,130,246,0.06)'
+	fogBlackStroke: 'rgba(56,189,248,0.06)'
 };
 
 /** Land / jungle — mossy clears, stone ridges, impassable thickets, monsoon cells */

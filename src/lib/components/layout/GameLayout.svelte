@@ -3,7 +3,7 @@
 	import RightPanel from '$lib/components/panels/RightPanel.svelte';
 	import TopBar from '$lib/components/ui/TopBar.svelte';
 	import BottomBar from '$lib/components/panels/BottomBar.svelte';
-	import MapRoot from '$lib/components/map/MapRoot.svelte';
+	import MapRoot3D from '$lib/components/map/MapRoot3D.svelte';
 	import ProtocolSelectionOverlay from '$lib/components/overlays/ProtocolSelectionOverlay.svelte';
 </script>
 
@@ -17,7 +17,7 @@
 		<TopBar />
 		<div class="map-area">
 			<div class="map-frame">
-				<MapRoot />
+				<MapRoot3D />
 			</div>
 		</div>
 		<BottomBar />

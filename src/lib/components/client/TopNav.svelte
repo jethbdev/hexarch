@@ -93,12 +93,13 @@
 		align-items: center;
 		padding: 0 18px;
 		gap: 14px;
-		background: linear-gradient(180deg, var(--panel), #0a0d0f);
+		background: linear-gradient(180deg, var(--panel), #10161e);
 		border-bottom: 1px solid var(--line);
 		position: relative;
 		z-index: 100;
-		box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+		box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.5);
 	}
+
 	.topbar::after {
 		content: '';
 		position: absolute;

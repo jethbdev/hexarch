@@ -1,17 +1,23 @@
 /* ═══════════════════════════════════════════════════════
    Design Tokens — Command Protocol Design System
+   (Titanium Slate & Brushed Silver Palette)
    ═══════════════════════════════════════════════════════ */
 :root {
-	/* Core Palette */
-	--bg: #08090b;
-	--panel: #0e1215;
-	--panel-2: #12171a;
-	--panel-dev: #141210;
-	--line: rgba(235, 240, 245, 0.055);
-	--line-strong: rgba(235, 240, 245, 0.14);
-	--ink: #eef3f4;
-	--ink-dim: #8b969c;
-	--ink-faint: #4c565b;
+	/* Core Palette — Titanium Slate & Gunmetal */
+	--bg: #0d131a;
+	--panel: #151c24;
+	--panel-2: #1c2633;
+	--panel-silver: #263342;
+	--panel-dev: #1a1714;
+	
+	/* Machined Silver & Seam Lines */
+	--silver: #c5d1dc;
+	--silver-bright: #ece8e1;
+	--line: rgba(190, 215, 240, 0.12);
+	--line-strong: rgba(190, 215, 240, 0.24);
+	--ink: #ece8e1;
+	--ink-dim: #94a3b1;
+	--ink-faint: #566472;
 
 	/* High-Contrast Tactical Accents */
 	--cyan: #3ee6ff;
@@ -29,7 +35,7 @@
 	--bg-deep: var(--bg);
 	--bg-panel: var(--panel);
 	--bg-card: var(--panel-2);
-	--bg-raised: #141b20;
+	--bg-raised: var(--panel-silver);
 	--primary: var(--cyan);
 	--primary-light: #8ff2ff;
 	--primary-dim: #22c7e0;
@@ -50,12 +56,13 @@
 	--font-mono: var(--f-mono);
 	--font-title: var(--f-head);
 	--panel-shadow:
-		0 12px 28px -14px rgba(0, 0, 0, 0.65),
-		0 0 0 1px rgba(62, 230, 255, 0.05),
-		inset 0 1px 0 rgba(255, 255, 255, 0.025);
+		0 12px 28px -14px rgba(0, 0, 0, 0.55),
+		0 0 0 1px rgba(190, 215, 240, 0.08),
+		inset 0 1px 0 rgba(255, 255, 255, 0.05);
 	--glow-primary: 0 0 16px rgba(62, 230, 255, 0.4), 0 0 40px rgba(62, 230, 255, 0.15);
 	--glow-red: 0 0 16px rgba(255, 70, 85, 0.4), 0 0 40px rgba(255, 70, 85, 0.15);
 }
+
 
 /* ═══════════════════════════════════════════════════════
    Reset & Base
@@ -151,13 +158,14 @@ a {
 }
 
 .panel {
-	background: linear-gradient(155deg, var(--panel) 0%, #0a0d0f 100%);
+	background: linear-gradient(155deg, var(--panel) 0%, #10161e 100%);
 	border: 1px solid var(--line);
 	position: relative;
 	box-shadow:
-		0 12px 28px -14px rgba(0, 0, 0, 0.65),
-		inset 0 1px 0 rgba(255, 255, 255, 0.025);
+		0 12px 28px -14px rgba(0, 0, 0, 0.55),
+		inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
+
 
 .panel::before {
 	content: '';

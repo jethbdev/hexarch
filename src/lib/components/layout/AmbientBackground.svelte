@@ -1,4 +1,7 @@
 <div class="ambient-bg" aria-hidden="true">
+	<!-- Titanium Slate Ambient Depth Gradient -->
+	<div class="titanium-depth"></div>
+
 	<!-- Hexagonal Grid SVG Layer -->
 	<svg class="hex-svg" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
 		<defs>
@@ -46,7 +49,6 @@
 			</mask>
 		</defs>
 
-
 		<!-- Render Cyan Honeycomb (Top-Left quadrant) -->
 		<rect width="100%" height="100%" fill="url(#hex-grid-cyan)" mask="url(#mask-hex-tl)" />
 
@@ -70,6 +72,15 @@
 		z-index: 0;
 		pointer-events: none;
 		overflow: hidden;
+		background: radial-gradient(circle at 50% 30%, #131a24 0%, #0d131a 100%);
+	}
+
+	.titanium-depth {
+		position: absolute;
+		inset: 0;
+		background:
+			radial-gradient(ellipse 70% 50% at 50% 50%, rgba(30, 43, 58, 0.4) 0%, transparent 80%),
+			linear-gradient(180deg, rgba(197, 209, 220, 0.03) 0%, transparent 30%, rgba(0, 0, 0, 0.25) 100%);
 	}
 
 	.hex-svg {
@@ -83,14 +94,14 @@
 		position: absolute;
 		border-radius: 50%;
 		filter: blur(90px);
-		opacity: 0.3;
+		opacity: 0.35;
 	}
 	.ambient-bg .orb-cyan {
 		width: 480px;
 		height: 480px;
 		left: -160px;
 		top: -180px;
-		background: radial-gradient(circle, rgba(62, 230, 255, 0.1), transparent 70%);
+		background: radial-gradient(circle, rgba(62, 230, 255, 0.12), transparent 70%);
 		animation: orbFloat 30s ease-in-out infinite;
 	}
 	.ambient-bg .orb-red {
@@ -98,7 +109,7 @@
 		height: 440px;
 		right: -180px;
 		bottom: -160px;
-		background: radial-gradient(circle, rgba(255, 70, 85, 0.08), transparent 70%);
+		background: radial-gradient(circle, rgba(255, 70, 85, 0.09), transparent 70%);
 		animation: orbFloat 34s ease-in-out infinite reverse;
 	}
 	.ambient-bg .orb-amber {
@@ -106,7 +117,7 @@
 		height: 340px;
 		right: 12%;
 		top: -140px;
-		background: radial-gradient(circle, rgba(255, 176, 32, 0.05), transparent 70%);
+		background: radial-gradient(circle, rgba(255, 176, 32, 0.06), transparent 70%);
 		animation: orbFloat 38s ease-in-out infinite;
 	}
 
@@ -141,4 +152,5 @@
 		}
 	}
 </style>
+
 

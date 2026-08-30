@@ -41,8 +41,10 @@
 	<PageHeader
 		title={bundle.name.toUpperCase()}
 		sub="{unitSkinInfos.length} SKINS"
-		backHref="/shop"
+		backHref="/client/shop"
+		backLabel="COMMISSARY"
 	/>
+
 
 	<div class="ibody">
 		<div class="bdet-hero" style="background:{bundle.colorHex ?? '#1a1a2e'};">

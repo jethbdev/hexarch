@@ -72,7 +72,13 @@
 
 {#if unit}
 	<div class="unit-dossier-page">
-		<PageHeader title={unit.name} sub="{unit.role} // HULL DOSSIER & DRYDOCK" backHref="/client/fleet" />
+		<PageHeader
+			title={unit.name}
+			sub="{unit.role} // HULL DOSSIER & DRYDOCK"
+			backHref="/client/fleet"
+			backLabel="FLEET HANGAR"
+		/>
+
 
 		<div class="dossier-layout">
 			<!-- Left/Center Stage: Vessel Inspection & Telemetry -->

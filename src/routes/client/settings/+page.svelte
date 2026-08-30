@@ -63,40 +63,40 @@
 						<div class="ph-avatar">{(profile?.callsign ?? 'U').charAt(0)}</div>
 						<div class="ph-info">
 							<div class="ph-name">{profile?.callsign ?? 'Commander'}</div>
-							<div class="ph-rank">{profile?.rankTier?.name ?? 'Ensign'}</div>
+							<div class="ph-rank">◈ {profile?.rankTier?.name?.toUpperCase() ?? 'ENSIGN'} // TIER 1</div>
 							<div class="ph-stats">
 								<div class="ph-stat">
-									<div class="ph-stat-val">#{profile?.rr ?? 0}</div>
-									<div class="ph-stat-key">RANK</div>
+									<div class="ph-stat-val hi-cyan">#{profile?.rr ?? 0}</div>
+									<div class="ph-stat-key">GLOBAL RANK</div>
 								</div>
 								<div class="ph-stat">
-									<div class="ph-stat-val">{profile?.rr ?? 0} RR</div>
+									<div class="ph-stat-val hi-amber">{profile?.rr ?? 0} RR</div>
 									<div class="ph-stat-key">RATING</div>
 								</div>
 								<div class="ph-stat">
-									<div class="ph-stat-val">{profile?.wins ?? 0}</div>
-									<div class="ph-stat-key">WINS</div>
+									<div class="ph-stat-val hi-green">{profile?.wins ?? 0}</div>
+									<div class="ph-stat-key">VICTORIES</div>
 								</div>
 								<div class="ph-stat">
-									<div class="ph-stat-val">{profile?.level ?? 1}</div>
-									<div class="ph-stat-key">LEVEL</div>
+									<div class="ph-stat-val hi-purple">LVL {profile?.level ?? 1}</div>
+									<div class="ph-stat-key">CLEARANCE</div>
 								</div>
 							</div>
 						</div>
 					</div>
 
-					<div class="blk-title" style="margin-top: 24px;">COMMAND IDENTITY</div>
+					<div class="blk-title" style="margin-top: 24px;">COMMAND IDENTITY & CLEARANCE</div>
 					<div class="s-row">
 						<div class="s-label">CALLSIGN</div>
 						<span class="s-readonly">{profile?.callsign ?? 'Commander'}</span>
 					</div>
 					<div class="s-row">
-						<div class="s-label">EMAIL</div>
-						<span class="s-readonly">{user?.email ?? ''}</span>
+						<div class="s-label">SEC-NET ID</div>
+						<span class="s-readonly">{user?.email ?? 'commander@fleet.hex'}</span>
 					</div>
 					<div class="s-row">
-						<div class="s-label">REGION / NODE</div>
-						<span class="s-readonly">{profile?.region ?? 'APAC-01'}</span>
+						<div class="s-label">THEATRE NODE</div>
+						<span class="s-readonly">{profile?.region ?? 'APAC-01 (PACIFIC STRAIT)'}</span>
 					</div>
 				{:else}
 					{#each sectionData.rows as row (row.key ?? row.label)}
@@ -152,7 +152,7 @@
 											rangeState[k] = Number(e.currentTarget.value);
 										}}
 									/>
-									<span class="range-val">{rangeState[k] ?? row.val}</span>
+									<span class="range-val">{rangeState[k] ?? row.val}%</span>
 								</div>
 							</div>
 						{:else if row.type === 'keybind'}
@@ -209,12 +209,12 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		padding: 7px 10px;
+		padding: 8px 12px;
 		border: 1px solid transparent;
 		background: transparent;
 		font-family: var(--f-head);
 		font-size: 11px;
-		font-weight: 600;
+		font-weight: 700;
 		letter-spacing: 0.5px;
 		color: var(--ink-dim);
 		cursor: pointer;
@@ -232,6 +232,7 @@
 		background: rgba(62, 230, 255, 0.1);
 		border-color: var(--cyan);
 		color: var(--cyan);
+		box-shadow: 0 0 10px rgba(62, 230, 255, 0.2);
 	}
 
 	.snav-ico {
@@ -240,15 +241,15 @@
 
 	.scontent {
 		flex: 1;
-		padding: 24px 32px;
+		padding: 24px 36px;
 		overflow-y: auto;
+		max-width: 800px;
 	}
 
 	.blk-title {
-		font-family: var(--f-head);
-		font-size: 14px;
-		font-weight: 700;
-		letter-spacing: 1px;
+		font-family: var(--f-display);
+		font-size: 18px;
+		letter-spacing: 1.5px;
 		text-transform: uppercase;
 		margin-bottom: 20px;
 		color: var(--ink);
@@ -258,7 +259,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 12px 0;
+		padding: 14px 0;
 		border-bottom: 1px solid var(--line);
 	}
 
@@ -268,7 +269,7 @@
 
 	.s-label {
 		font-family: var(--f-head);
-		font-size: 12px;
+		font-size: 13px;
 		font-weight: 700;
 		color: var(--ink);
 		letter-spacing: 0.5px;
@@ -283,20 +284,21 @@
 
 	.s-readonly {
 		font-family: var(--f-mono);
-		font-size: 10.5px;
+		font-size: 11px;
 		color: var(--cyan);
+		font-weight: 600;
 	}
 
 	.tog-sw {
-		width: 36px;
-		height: 18px;
+		width: 40px;
+		height: 20px;
 		background: var(--panel-2);
 		border: 1px solid var(--line-strong);
-		border-radius: 9px;
 		position: relative;
 		cursor: pointer;
 		transition: all 0.15s;
 		padding: 0;
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 	}
 
 	.tog-sw.on {
@@ -308,15 +310,15 @@
 		position: absolute;
 		top: 2px;
 		left: 2px;
-		width: 12px;
-		height: 12px;
+		width: 14px;
+		height: 14px;
 		background: var(--ink-dim);
-		border-radius: 50%;
 		transition: transform 0.15s;
+		clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
 	}
 
 	.tog-sw.on .tog-knob {
-		transform: translateX(18px);
+		transform: translateX(20px);
 		background: var(--cyan);
 		box-shadow: 0 0 8px var(--cyan);
 	}
@@ -324,9 +326,9 @@
 	.sel-inp {
 		background: var(--panel-2);
 		border: 1px solid var(--line-strong);
-		padding: 5px 12px;
+		padding: 6px 14px;
 		font-family: var(--f-mono);
-		font-size: 9.5px;
+		font-size: 10px;
 		color: var(--ink);
 		cursor: pointer;
 		outline: none;
@@ -336,22 +338,22 @@
 	.range-wrap {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 12px;
 	}
 
 	.rng-inp {
 		appearance: none;
 		background: var(--panel-2);
-		height: 4px;
-		width: 140px;
+		height: 6px;
+		width: 160px;
 		cursor: pointer;
 		border: 1px solid var(--line);
 	}
 
 	.rng-inp::-webkit-slider-thumb {
 		appearance: none;
-		width: 12px;
-		height: 12px;
+		width: 14px;
+		height: 14px;
 		background: var(--cyan);
 		cursor: pointer;
 		box-shadow: 0 0 8px var(--cyan);
@@ -359,17 +361,18 @@
 
 	.range-val {
 		font-family: var(--f-mono);
-		font-size: 9.5px;
+		font-size: 10px;
 		color: var(--cyan);
-		width: 30px;
+		width: 36px;
 		text-align: right;
+		font-weight: 700;
 	}
 
 	.kb-row {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 10px 0;
+		padding: 12px 0;
 		border-bottom: 1px solid var(--line);
 	}
 
@@ -379,7 +382,7 @@
 
 	.kb-label {
 		font-family: var(--f-head);
-		font-size: 12px;
+		font-size: 13px;
 		font-weight: 700;
 		color: var(--ink);
 	}
@@ -387,55 +390,59 @@
 	.kb-key {
 		font-family: var(--f-mono);
 		font-size: 10px;
-		padding: 4px 10px;
-		border: 1px solid var(--line-strong);
-		background: var(--panel-2);
+		font-weight: 700;
+		padding: 4px 12px;
+		border: 1px solid var(--cyan);
+		background: rgba(62, 230, 255, 0.1);
 		color: var(--cyan);
 		clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
+		box-shadow: 0 0 8px rgba(62, 230, 255, 0.2);
 	}
 
 	.profile-hero {
 		display: flex;
 		align-items: center;
-		gap: 16px;
-		padding: 16px 20px;
+		gap: 20px;
+		padding: 18px 22px;
 		background: var(--panel);
 		border: 1px solid var(--line);
 		margin-bottom: 20px;
 	}
 
 	.ph-avatar {
-		width: 56px;
-		height: 56px;
+		width: 64px;
+		height: 64px;
 		background: var(--panel-2);
 		border: 1px solid var(--cyan);
 		display: grid;
 		place-items: center;
-		font-size: 24px;
+		font-size: 28px;
 		color: var(--cyan);
 		font-family: var(--f-display);
 		flex-shrink: 0;
-		box-shadow: 0 0 16px rgba(62, 230, 255, 0.25);
+		box-shadow: 0 0 18px rgba(62, 230, 255, 0.3);
 		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 	}
 
 	.ph-info {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: 3px;
+		flex: 1;
 	}
 
 	.ph-name {
 		font-family: var(--f-display);
-		font-size: 20px;
+		font-size: 24px;
 		letter-spacing: 1.5px;
 		text-transform: uppercase;
 		color: var(--ink);
+		line-height: 1;
 	}
 
 	.ph-rank {
 		font-family: var(--f-mono);
-		font-size: 9px;
+		font-size: 9.5px;
 		color: var(--purple);
 		letter-spacing: 1px;
 		text-transform: uppercase;
@@ -445,20 +452,34 @@
 		display: grid;
 		grid-template-columns: repeat(4, 1fr);
 		gap: 12px;
-		margin-top: 8px;
+		margin-top: 10px;
+		padding-top: 10px;
+		border-top: 1px solid var(--line);
+	}
+
+	.ph-stat {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
 	}
 
 	.ph-stat-val {
-		color: var(--primary);
+		font-family: var(--f-head);
+		font-size: 13px;
+		font-weight: 700;
 	}
 
 	.ph-stat-key {
-		font-family: var(--font-mono);
-		font-size: 7px;
-		color: var(--text-dim);
-		letter-spacing: 0.1em;
-		margin-top: 1px;
+		font-family: var(--f-mono);
+		font-size: 7.5px;
+		color: var(--ink-dim);
+		letter-spacing: 0.5px;
 	}
+
+	.hi-cyan { color: var(--cyan); }
+	.hi-amber { color: var(--amber); }
+	.hi-green { color: var(--green); }
+	.hi-purple { color: var(--purple); }
 
 	.sr-only {
 		position: absolute;
@@ -472,3 +493,4 @@
 		border-width: 0;
 	}
 </style>
+

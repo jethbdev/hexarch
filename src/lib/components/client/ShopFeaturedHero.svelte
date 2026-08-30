@@ -31,17 +31,29 @@
 	<div class="fh-big-text" style="color:{bundle.textColor || 'var(--ink)'};">
 		{bundle.name.toUpperCase()}
 	</div>
-	<div class="fh-badge">★ FEATURED DEAL</div>
-	<div class="fh-disc-badge">{bundle.disc}</div>
+	
+	<div class="fh-header-tags">
+		<div class="fh-badge">★ LIMITED SUPPLY DROP</div>
+		<div class="fh-disc-badge">{bundle.disc}</div>
+	</div>
+
 	<div class="fh-info">
+		<div class="fh-meta-row">
+			<span class="fh-tag">// REQUISITION BUNDLE</span>
+			<span class="fh-timer">48H WINDOW</span>
+		</div>
 		<div class="fh-name" style="color:{bundle.textColor || 'var(--ink)'};">{bundle.name}</div>
 		<div class="fh-desc">{bundle.desc}</div>
+		
 		<div class="fh-price-row">
 			<div class="fh-price">
 				<span class="fh-old">{formatInt(bundle.price)} CR</span>
 				<span class="fh-new">{formatInt(bundle.sale)} CR</span>
 			</div>
-			<button class="cta-btn fh-view-btn" onclick={handleNavigate}>VIEW BUNDLE</button>
+			<button class="cta-btn fh-view-btn" onclick={handleNavigate}>
+				<span>REQUISITION BUNDLE</span>
+				<span>›</span>
+			</button>
 		</div>
 	</div>
 </div>
@@ -51,99 +63,114 @@
 		flex: 1;
 		position: relative;
 		cursor: pointer;
-		border: 1px solid rgba(255, 176, 32, 0.3);
-		min-height: 150px;
+		border: 1px solid rgba(255, 176, 32, 0.35);
+		min-height: 180px;
 		display: flex;
 		flex-direction: column;
 		justify-content: flex-end;
-		transition: all 0.18s;
+		transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+		overflow: hidden;
+		padding: 18px 20px;
 	}
 
 	.featured-hero:hover {
 		border-color: var(--amber);
-		box-shadow: 0 0 28px rgba(255, 176, 32, 0.2);
+		box-shadow: 0 0 32px rgba(255, 176, 32, 0.3);
 		transform: translateY(-2px);
 	}
 
 	.fh-glow {
 		position: absolute;
 		inset: 0;
-		opacity: 0.22;
+		opacity: 0.25;
 		pointer-events: none;
 		z-index: 0;
 	}
 
 	.fh-big-text {
 		position: absolute;
-		top: 50%;
+		top: 45%;
 		left: 50%;
-		transform: translate(-50%, -54%);
+		transform: translate(-50%, -50%);
 		font-family: var(--f-display);
-		font-size: 54px;
+		font-size: 64px;
 		font-weight: 900;
-		letter-spacing: 0.18em;
+		letter-spacing: 4px;
 		text-transform: uppercase;
-		opacity: 0.15;
+		opacity: 0.12;
 		white-space: nowrap;
 		pointer-events: none;
 		z-index: 1;
 	}
 
-	.fh-badge {
+	.fh-header-tags {
 		position: absolute;
-		top: 12px;
-		left: 12px;
-		z-index: 3;
+		top: 14px;
+		left: 14px;
+		right: 14px;
 		display: flex;
+		justify-content: space-between;
 		align-items: center;
-		gap: 5px;
-		padding: 3px 8px;
+		z-index: 5;
+	}
+
+	.fh-badge {
 		font-family: var(--f-mono);
-		font-size: 8.5px;
+		font-size: 8px;
+		font-weight: 700;
 		letter-spacing: 1px;
-		background: rgba(255, 176, 32, 0.18);
-		border: 1px solid rgba(255, 176, 32, 0.5);
+		padding: 3px 8px;
+		background: rgba(255, 176, 32, 0.2);
+		border: 1px solid var(--amber);
 		color: var(--amber);
-		text-transform: uppercase;
 		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+		box-shadow: 0 0 10px rgba(255, 176, 32, 0.3);
 	}
 
 	.fh-disc-badge {
-		position: absolute;
-		top: 12px;
-		right: 12px;
-		z-index: 3;
-		padding: 4px 10px;
-		font-family: var(--f-head);
-		font-size: 13px;
-		font-weight: 700;
-		background: rgba(62, 255, 163, 0.15);
-		border: 1px solid rgba(62, 255, 163, 0.4);
-		color: var(--green);
-		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+		font-family: var(--f-display);
+		font-size: 16px;
+		letter-spacing: 1px;
+		padding: 2px 8px;
+		background: var(--red);
+		color: #fff;
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+		box-shadow: 0 0 12px rgba(255, 70, 85, 0.4);
 	}
 
 	.fh-info {
 		position: relative;
-		z-index: 2;
-		padding: 14px 18px;
-		background: linear-gradient(0deg, rgba(8, 9, 11, 0.85) 0%, transparent 100%);
+		z-index: 5;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
 	}
+
+	.fh-meta-row {
+		display: flex;
+		justify-content: space-between;
+		font-family: var(--f-mono);
+		font-size: 7.5px;
+		color: var(--ink-dim);
+		letter-spacing: 1px;
+	}
+
+	.fh-tag { color: var(--amber); font-weight: 700; }
 
 	.fh-name {
 		font-family: var(--f-display);
-		font-size: 22px;
-		letter-spacing: 1.5px;
-		text-transform: uppercase;
+		font-size: 28px;
+		letter-spacing: 2px;
 		line-height: 1;
+		text-shadow: 0 0 20px rgba(255, 176, 32, 0.4);
 	}
 
 	.fh-desc {
 		font-family: var(--f-mono);
 		font-size: 8.5px;
 		color: var(--ink-dim);
-		margin-top: 3px;
-		letter-spacing: 0.5px;
+		line-height: 1.35;
+		max-width: 500px;
 	}
 
 	.fh-price-row {
@@ -151,32 +178,40 @@
 		align-items: center;
 		justify-content: space-between;
 		margin-top: 8px;
+		padding-top: 8px;
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
 	}
 
 	.fh-price {
-		font-family: var(--f-mono);
-		font-size: 11px;
 		display: flex;
-		align-items: center;
+		align-items: baseline;
 		gap: 8px;
 	}
 
 	.fh-old {
+		font-family: var(--f-mono);
+		font-size: 10px;
 		color: var(--ink-faint);
 		text-decoration: line-through;
-		font-size: 9.5px;
 	}
 
 	.fh-new {
+		font-family: var(--f-display);
+		font-size: 22px;
+		letter-spacing: 1px;
 		color: var(--amber);
-		font-size: 14px;
-		font-weight: 700;
+		text-shadow: 0 0 12px rgba(255, 176, 32, 0.5);
 	}
 
 	.fh-view-btn {
-		padding: 6px 14px;
-		font-size: 12px;
-		letter-spacing: 1px;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 18px;
+		font-size: 14px;
+		letter-spacing: 1.5px;
+		background: linear-gradient(135deg, var(--amber), #e09010);
+		color: #04080c;
+		font-weight: 700;
 	}
 </style>
-

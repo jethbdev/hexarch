@@ -53,7 +53,7 @@
 </script>
 
 <div class="inbox-page">
-	<PageHeader title="INBOX" sub="{totalCount} MESSAGES · {unreadCount} UNREAD" />
+	<PageHeader title="SUBSPACE COMMUNICATIONS" sub="{totalCount} TRANSMISSIONS RECORDED · {unreadCount} UNREAD" />
 
 	<div class="inbox-layout">
 		<div class="inbox-sidebar">
@@ -94,7 +94,7 @@
 	}
 
 	.inbox-sidebar {
-		width: 300px;
+		width: 320px;
 		border-right: 1px solid var(--line);
 		flex-shrink: 0;
 		display: flex;
@@ -112,11 +112,11 @@
 
 	.ixtab {
 		flex: 1;
-		padding: 5px;
+		padding: 6px 4px;
 		border: 1px solid var(--line-strong);
 		font-family: var(--f-head);
 		font-size: 10px;
-		font-weight: 600;
+		font-weight: 700;
 		letter-spacing: 1px;
 		text-transform: uppercase;
 		color: var(--ink-dim);
@@ -143,3 +143,4 @@
 		overflow-y: auto;
 	}
 </style>
+

@@ -10,21 +10,45 @@
 
 {#if msg}
 	<div class="inbox-reader">
+		<!-- Classified Header Banner -->
+		<div class="classified-header">
+			<div class="ch-left">
+				<span class="ch-stamp">RESTRICTED // LEVEL 4 CLEARANCE</span>
+				<span class="ch-origin">ORIGIN: FLEET SEC-NET // NODE 09</span>
+			</div>
+			<div class="ch-hash">HEX-SIG: #8F4C2A90</div>
+		</div>
+
 		<div class="msg-hdr">
-			<div class="msg-subject">{msg.subject}</div>
+			<h2 class="msg-subject">{msg.subject}</h2>
 			<div class="msg-meta">
-				<span>FROM: {msg.sender}</span>
-				<span>TIMESTAMP: {msg.time}</span>
+				<div class="meta-field">
+					<span class="mf-label">TRANSMITTER:</span>
+					<span class="mf-val hi-cyan">{msg.sender}</span>
+				</div>
+				<div class="meta-field">
+					<span class="mf-label">TIMESTAMP:</span>
+					<span class="mf-val">{msg.time}</span>
+				</div>
+				<div class="meta-field">
+					<span class="mf-label">STATUS:</span>
+					<span class="mf-val hi-green">DECRYPTED & VERIFIED</span>
+				</div>
 			</div>
 		</div>
+
 		<div class="msg-body">
 			{@html msg.body}
 		</div>
+
 		{#if msg.actions?.length}
 			<div class="msg-actions">
 				{#each msg.actions as action, i (i)}
 					<button class="mbtn" class:mbtn-p={i === 0} class:mbtn-g={i !== 0}>
-						{action}
+						<span>{action}</span>
+						{#if i === 0}
+							<span>›</span>
+						{/if}
 					</button>
 				{/each}
 			</div>
@@ -33,16 +57,18 @@
 {:else}
 	<div class="inbox-reader inbox-empty">
 		<div class="empty-icon">✉</div>
-		<div class="empty-text">SELECT TRANSMISSION TO INSPECT</div>
+		<div class="empty-text">SELECT SECURE TRANSMISSION TO DECRYPT</div>
 	</div>
 {/if}
 
 <style>
 	.inbox-reader {
 		flex: 1;
-		padding: 24px 28px;
+		padding: 24px 32px;
 		overflow-y: auto;
 		background: var(--bg);
+		display: flex;
+		flex-direction: column;
 	}
 
 	.inbox-empty {
@@ -67,68 +93,134 @@
 		text-transform: uppercase;
 	}
 
-	.msg-hdr {
-		margin-bottom: 20px;
-		padding-bottom: 14px;
-		border-bottom: 1px solid var(--line);
-	}
-
-	.msg-subject {
-		font-family: var(--f-display);
-		font-size: 22px;
-		letter-spacing: 1.5px;
-		color: var(--ink);
-		margin-bottom: 6px;
-	}
-
-	.msg-meta {
+	.classified-header {
 		display: flex;
-		gap: 16px;
+		justify-content: space-between;
+		align-items: center;
+		padding: 6px 12px;
+		background: rgba(255, 70, 85, 0.08);
+		border: 1px solid rgba(255, 70, 85, 0.3);
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+		margin-bottom: 18px;
+	}
+
+	.ch-left {
+		display: flex;
+		gap: 14px;
+	}
+
+	.ch-stamp {
 		font-family: var(--f-mono);
-		font-size: 9px;
+		font-size: 8px;
+		font-weight: 700;
+		color: var(--red);
+		letter-spacing: 1px;
+	}
+
+	.ch-origin {
+		font-family: var(--f-mono);
+		font-size: 8px;
 		color: var(--ink-dim);
 		letter-spacing: 0.5px;
 	}
 
-	.msg-body {
+	.ch-hash {
 		font-family: var(--f-mono);
-		font-size: 11px;
-		line-height: 1.7;
+		font-size: 8px;
+		color: var(--ink-faint);
+	}
+
+	.msg-hdr {
+		margin-bottom: 20px;
+		padding-bottom: 16px;
+		border-bottom: 1px solid var(--line);
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.msg-subject {
+		font-family: var(--f-display);
+		font-size: 26px;
+		letter-spacing: 1.5px;
+		color: var(--ink);
+		margin: 0;
+		line-height: 1.1;
+	}
+
+	.msg-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 20px;
+		padding-top: 4px;
+	}
+
+	.meta-field {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		letter-spacing: 0.5px;
+	}
+
+	.mf-label {
 		color: var(--ink-dim);
 	}
 
+	.mf-val {
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	.hi-cyan { color: var(--cyan); }
+	.hi-green { color: var(--green); }
+
+	.msg-body {
+		font-family: var(--f-mono);
+		font-size: 11.5px;
+		line-height: 1.8;
+		color: var(--ink);
+		max-width: 760px;
+	}
+
 	.msg-body :global(p) {
-		margin-bottom: 12px;
+		margin-bottom: 14px;
 	}
 
 	.msg-body :global(strong) {
-		color: var(--ink);
+		color: var(--cyan);
 	}
 
 	.msg-body :global(.msg-hl) {
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		padding: 10px 14px;
-		background: rgba(62, 230, 255, 0.06);
-		border: 1px solid rgba(62, 230, 255, 0.2);
-		margin: 14px 0;
+		padding: 12px 16px;
+		background: rgba(62, 230, 255, 0.08);
+		border: 1px solid rgba(62, 230, 255, 0.3);
+		margin: 16px 0;
 		font-family: var(--f-mono);
-		font-size: 10px;
+		font-size: 10.5px;
 		color: var(--cyan);
 		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 	}
 
 	.msg-actions {
 		display: flex;
-		gap: 8px;
-		margin-top: 20px;
+		gap: 12px;
+		margin-top: 24px;
+		padding-top: 16px;
+		border-top: 1px solid var(--line);
 	}
 
 	.mbtn {
-		padding: 8px 18px;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 10px 22px;
 		font-family: var(--f-head);
-		font-size: 11px;
+		font-size: 12px;
 		font-weight: 700;
 		letter-spacing: 1px;
 		transition: all 0.15s;
@@ -138,14 +230,16 @@
 	}
 
 	.mbtn-p {
-		background: rgba(62, 230, 255, 0.12);
-		border: 1px solid rgba(62, 230, 255, 0.4);
+		background: linear-gradient(135deg, rgba(62, 230, 255, 0.2), rgba(62, 230, 255, 0.05));
+		border: 1px solid var(--cyan);
 		color: var(--cyan);
+		box-shadow: 0 0 14px rgba(62, 230, 255, 0.2);
 	}
 
 	.mbtn-p:hover {
-		background: rgba(62, 230, 255, 0.22);
-		box-shadow: 0 0 14px rgba(62, 230, 255, 0.25);
+		background: var(--cyan);
+		color: #04080c;
+		box-shadow: 0 0 20px rgba(62, 230, 255, 0.4);
 	}
 
 	.mbtn-g {
@@ -159,4 +253,5 @@
 		color: var(--ink);
 	}
 </style>
+
 

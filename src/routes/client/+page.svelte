@@ -72,11 +72,25 @@
 			<span class="season-badge">SEASON 0{profile?.rankTier?.season?.number ?? 4}</span>
 			<span class="season-title">{profile?.rankTier?.season?.name?.toUpperCase() ?? 'IRON DEPTHS'}</span>
 		</div>
+		<div class="rank-dossier-pill">
+			<span class="rd-icon">◈</span>
+			<div class="rd-info">
+				<span class="rd-tier">{profile?.rankTier?.name?.toUpperCase() ?? 'ENSIGN'}</span>
+				<span class="rd-rr">{profile?.rr ?? 0} RR</span>
+			</div>
+			<div class="rd-bar">
+				<div
+					class="rd-fill"
+					style="width: {Math.min(100, Math.max(0, (((profile?.rr ?? 0) - (profile?.rankTier?.minRR ?? 0)) / Math.max(1, (profile?.rankTier?.maxRR ?? 299) - (profile?.rankTier?.minRR ?? 0))) * 100))}%"
+				></div>
+			</div>
+		</div>
 		<div class="theatre-status">
 			<StatusDot status="online" pulse />
-			<span class="online-count">1,247 FLEET UNITS ONLINE</span>
+			<span class="online-count">1,247 ONLINE</span>
 		</div>
 	</header>
+
 
 	<!-- Center Cinematic Flagship Hero -->
 	<main class="hero-stage">
@@ -291,6 +305,57 @@
 		text-shadow: 0 0 12px rgba(255, 176, 32, 0.4);
 	}
 
+	.rank-dossier-pill {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 4px 12px;
+		background: rgba(176, 107, 255, 0.08);
+		border: 1px solid rgba(176, 107, 255, 0.3);
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+	}
+
+	.rd-icon {
+		font-size: 12px;
+		color: var(--purple);
+		text-shadow: 0 0 8px var(--purple);
+	}
+
+	.rd-info {
+		display: flex;
+		align-items: baseline;
+		gap: 6px;
+	}
+
+	.rd-tier {
+		font-family: var(--f-display);
+		font-size: 15px;
+		letter-spacing: 1px;
+		color: var(--purple);
+		line-height: 1;
+	}
+
+	.rd-rr {
+		font-family: var(--f-mono);
+		font-size: 8px;
+		font-weight: 700;
+		color: var(--ink-dim);
+	}
+
+	.rd-bar {
+		width: 48px;
+		height: 3px;
+		background: rgba(255, 255, 255, 0.1);
+		border-radius: 1px;
+		overflow: hidden;
+	}
+
+	.rd-fill {
+		height: 100%;
+		background: var(--purple);
+		box-shadow: 0 0 6px var(--purple);
+	}
+
 	.theatre-status {
 		display: flex;
 		align-items: center;
@@ -305,6 +370,7 @@
 		color: var(--ink);
 		font-weight: 600;
 	}
+
 
 	/* ════ HERO STAGE ════ */
 	.hero-stage {

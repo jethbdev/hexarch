@@ -29,7 +29,7 @@
 	const podiumOrder = $derived([top3[1], top3[0], top3[2]]);
 	const podiumClasses = ['p2', 'p1', 'p3'];
 	const podiumColors = ['#c0c0c0', 'var(--amber)', '#cd7f32'];
-	const podiumHeights = ['44px', '64px', '34px'];
+	const podiumHeights = ['56px', '80px', '44px'];
 
 	const myRR = $derived(profile?.rr ?? 0);
 	const distanceTop5 = $derived(
@@ -47,27 +47,31 @@
 	<div class="ibody">
 		<div class="lb-layout">
 			<div class="lb-main">
-				<div class="podium">
-					{#each podiumOrder as entry, i (i)}
-						{#if entry}
-							<div class="podium-slot">
-								<div class="pod-avatar {podiumClasses[i]}">
-									{entry.name.charAt(0)}
-								</div>
-								<div class="pod-name">{entry.name}</div>
-								<div class="pod-pts">{formatInt(entry.rr ?? entry.pts ?? 0)} RR</div>
-								<div class="pod-block {podiumClasses[i]}" style="height: {podiumHeights[i]}">
-									<div class="pod-rank-num" style="color: {podiumColors[i]}">
-										{#if entry.rank === 1}
-											🏆
-										{:else}
-											#{entry.rank}
-										{/if}
+				<!-- Holographic Podium -->
+				<div class="podium-section panel clip-sm">
+					<div class="pod-sec-tag">// TOP FLEET ACES</div>
+					<div class="podium">
+						{#each podiumOrder as entry, i (i)}
+							{#if entry}
+								<div class="podium-slot {podiumClasses[i]}">
+									<div class="pod-avatar {podiumClasses[i]}">
+										{entry.name.charAt(0)}
+									</div>
+									<div class="pod-name">{entry.name}</div>
+									<div class="pod-pts">{formatInt(entry.rr ?? entry.pts ?? 0)} RR</div>
+									<div class="pod-block {podiumClasses[i]}" style="height: {podiumHeights[i]}">
+										<div class="pod-rank-num" style="color: {podiumColors[i]}">
+											{#if entry.rank === 1}
+												🏆 #1
+											{:else}
+												#{entry.rank}
+											{/if}
+										</div>
 									</div>
 								</div>
-							</div>
-						{/if}
-					{/each}
+							{/if}
+						{/each}
+					</div>
 				</div>
 
 				<div class="lb-table-wrap">
@@ -92,7 +96,7 @@
 					<Divider label="RANK GAP" />
 					<LeaderboardRow
 						rank={you.rank}
-						name={you.name + ' (You)'}
+						name={you.name}
 						wins={you.wins}
 						rate={you.rate ?? '0%'}
 						pts={you.rr ?? you.pts ?? 0}
@@ -100,6 +104,7 @@
 					/>
 				</div>
 			</div>
+
 
 			<div class="lb-sidebar">
 				<div class="lb-sidebar-card panel clip-sm accent-cyan">
@@ -178,14 +183,34 @@
 	}
 
 	/* ── Podium ── */
+	.podium-section {
+		padding: 16px 20px 0;
+		background:
+			radial-gradient(ellipse at center top, rgba(255, 176, 32, 0.08), transparent 70%),
+			var(--panel);
+		border: 1px solid var(--line);
+		margin-bottom: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.pod-sec-tag {
+		font-family: var(--f-mono);
+		font-size: 8px;
+		font-weight: 700;
+		color: var(--amber);
+		letter-spacing: 1.5px;
+	}
+
 	.podium {
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
-		gap: 14px;
-		margin-bottom: 24px;
+		gap: 20px;
 		padding: 0 10px;
 	}
+
 
 	.podium-slot {
 		display: flex;

@@ -14,35 +14,44 @@
 </script>
 
 <div class="lb-row clip-sm" class:you>
-	<span class="lb-num" class:you-num={you}>#{rank}</span>
-	<span class="lb-name">{name}</span>
+	<div class="lb-rank-col">
+		<span class="lb-num" class:you-num={you}>#{rank}</span>
+	</div>
+	<div class="lb-player-col">
+		<span class="lb-name">{name}</span>
+		{#if you}
+			<span class="you-badge">YOU</span>
+		{/if}
+	</div>
 	<span class="lb-wins">{wins}W</span>
 	<span class="lb-rate">{rate}</span>
-	<span class="lb-pts">{formatInt(pts)} RR</span>
+	<span class="lb-pts">{formatInt(pts)} <i class="rr-tag">RR</i></span>
 </div>
 
 <style>
 	.lb-row {
 		display: flex;
 		align-items: center;
-		padding: 9px 14px;
+		padding: 10px 16px;
 		border: 1px solid var(--line);
 		margin-bottom: 4px;
 		background: var(--panel);
-		transition: all 0.14s;
+		transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 		position: relative;
-		cursor: pointer;
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 	}
 
 	.lb-row:hover {
 		border-color: var(--cyan);
 		background: var(--panel-2);
-		transform: translateX(2px);
+		transform: translateX(3px);
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
 	}
 
 	.lb-row.you {
 		border-color: var(--cyan);
 		background: rgba(62, 230, 255, 0.08);
+		box-shadow: 0 0 14px rgba(62, 230, 255, 0.2);
 	}
 
 	.lb-row.you::before {
@@ -56,54 +65,87 @@
 		box-shadow: 0 0 8px var(--cyan);
 	}
 
+	.lb-rank-col {
+		width: 50px;
+		flex-shrink: 0;
+	}
+
 	.lb-num {
 		font-family: var(--f-display);
-		font-size: 16px;
+		font-size: 18px;
 		letter-spacing: 1px;
 		color: var(--ink-dim);
-		width: 48px;
-		flex-shrink: 0;
 	}
 
 	.lb-num.you-num {
 		color: var(--cyan);
+		text-shadow: 0 0 8px var(--cyan);
+	}
+
+	.lb-player-col {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-width: 0;
 	}
 
 	.lb-name {
-		flex: 1;
 		font-family: var(--f-head);
-		font-size: 12px;
+		font-size: 13px;
 		font-weight: 700;
 		letter-spacing: 0.5px;
 		color: var(--ink);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.you-badge {
+		font-family: var(--f-mono);
+		font-size: 7.5px;
+		font-weight: 700;
+		letter-spacing: 1px;
+		padding: 1px 5px;
+		background: var(--cyan);
+		color: #04080c;
+		border-radius: 1px;
 	}
 
 	.lb-wins {
 		font-family: var(--f-mono);
-		font-size: 10px;
+		font-size: 10.5px;
 		color: var(--ink-dim);
-		width: 55px;
+		width: 60px;
 		text-align: right;
 		flex-shrink: 0;
 	}
 
 	.lb-rate {
 		font-family: var(--f-mono);
-		font-size: 10px;
+		font-size: 10.5px;
 		color: var(--green);
-		width: 55px;
+		width: 60px;
 		text-align: right;
 		flex-shrink: 0;
 	}
 
 	.lb-pts {
 		font-family: var(--f-mono);
-		font-size: 11px;
+		font-size: 12px;
 		color: var(--amber);
-		width: 90px;
+		width: 95px;
 		text-align: right;
 		flex-shrink: 0;
 		font-weight: 700;
 	}
+
+	.rr-tag {
+		font-style: normal;
+		font-size: 8px;
+		color: var(--ink-dim);
+		letter-spacing: 0.5px;
+	}
 </style>
+
 

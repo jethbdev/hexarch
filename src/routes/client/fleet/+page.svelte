@@ -47,12 +47,13 @@
 		height: 100%;
 		overflow: hidden;
 		background: var(--bg);
+		position: relative;
 	}
 
 	.filter-bar {
 		display: flex;
 		align-items: center;
-		padding: 8px 20px;
+		padding: 8px 24px;
 		border-bottom: 1px solid var(--line);
 		background: var(--panel-2);
 		flex-shrink: 0;
@@ -61,13 +62,14 @@
 	.ibody {
 		flex: 1;
 		overflow-y: auto;
-		padding: 18px 20px;
+		padding: 20px 24px;
 	}
 
 	.fleet-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-		gap: 12px;
+		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+		gap: 16px;
 	}
 </style>
+
 

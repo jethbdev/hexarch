@@ -18,7 +18,6 @@
 	import VanguardProtocol from '$lib/protocols/VanguardProtocol.svelte';
 
 	let activeFilter = $state<string>('all');
-	let equippedProtocolId = $state<ProtocolId>('blitz');
 
 	const PROTOCOL_COMPONENTS: Record<ProtocolId, typeof BlitzProtocol> = {
 		blitz: BlitzProtocol,
@@ -40,38 +39,23 @@
 	);
 
 	const totalCount = $derived(PROTOCOLS.length);
-	const equippedProtocol = $derived(PROTOCOLS.find((p) => p.id === equippedProtocolId) ?? PROTOCOLS[0]);
 </script>
 
 <div class="protocols-page">
-	<PageHeader title="STRATEGIC PROTOCOLS" sub="{totalCount} COMBAT DOCTRINES AVAILABLE" />
+	<PageHeader
+		title="STRATEGIC PROTOCOLS"
+		sub="{totalCount} COMBAT DOCTRINES // IN-MATCH DRAFT CODEX"
+	/>
 
-	<!-- Active Doctrine Status Banner -->
-	<div class="active-doctrine-banner">
-		<div class="adb-left">
-			<div class="adb-icon">
-				<svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
-					<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-				</svg>
-			</div>
-			<div class="adb-info">
-				<div class="adb-meta">
-					<StatusDot status="online" pulse />
-					<span class="adb-tag">ACTIVE FLEET DOCTRINE</span>
-					<span class="adb-cat">// {equippedProtocol.category.toUpperCase()}</span>
-				</div>
-				<h2 class="adb-title">{equippedProtocol.name}</h2>
-			</div>
+	<!-- In-Match Draft Notice Ticker -->
+	<div class="draft-notice-bar">
+		<div class="dnb-left">
+			<StatusDot status="online" pulse />
+			<span class="dnb-tag">FIELD MANUAL NOTICE:</span>
+			<span class="dnb-text">Strategic Protocols are selected and drafted dynamically during match tactical deployment phases.</span>
 		</div>
-		<div class="adb-right">
-			<div class="adb-modifier">
-				<span class="mod-lbl">TACTICAL MODIFIER</span>
-				<span class="mod-val hi-cyan">{equippedProtocol.heroModifier}</span>
-			</div>
-			<div class="adb-timing">
-				<span class="mod-lbl">ACTIVE WINDOW</span>
-				<span class="mod-val">{equippedProtocol.timing}</span>
-			</div>
+		<div class="dnb-right">
+			<span class="dnb-hint">CLICK ANY DOCTRINE TO INSPECT SIMULATION TELEMETRY ›</span>
 		</div>
 	</div>
 
@@ -85,23 +69,14 @@
 		<div class="protocols-grid">
 			{#each filteredProtocols as proto (proto.id)}
 				{@const Comp = PROTOCOL_COMPONENTS[proto.id]}
-				<div
-					class="protocol-item-wrap"
-					class:is-equipped={proto.id === equippedProtocolId}
-					onclick={() => (equippedProtocolId = proto.id)}
-					role="button"
-					tabindex="0"
-					onkeydown={(e) => {
-						if (e.key === 'Enter' || e.key === ' ') equippedProtocolId = proto.id;
-					}}
-				>
-					{#if proto.id === equippedProtocolId}
-						<div class="equipped-tag">
-							<span>◈ EQUIPPED</span>
+				<a href="/client/protocols/{proto.id}" class="protocol-card-link">
+					<div class="protocol-item-wrap">
+						<div class="inspect-hover-badge">
+							<span>INSPECT DOCTRINE ›</span>
 						</div>
-					{/if}
-					<Comp />
-				</div>
+						<Comp />
+					</div>
+				</a>
 			{/each}
 		</div>
 	</div>
@@ -117,98 +92,45 @@
 		position: relative;
 	}
 
-	/* Active Banner */
-	.active-doctrine-banner {
+	/* In-Match Draft Notice Ticker */
+	.draft-notice-bar {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		padding: 10px 24px;
-		background: linear-gradient(90deg, rgba(62, 230, 255, 0.08), rgba(14, 18, 21, 0.8));
+		padding: 9px 24px;
+		background: var(--panel);
 		border-bottom: 1px solid var(--line);
 		flex-shrink: 0;
-	}
-
-	.adb-left {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-	}
-
-	.adb-icon {
-		width: 38px;
-		height: 38px;
-		display: grid;
-		place-items: center;
-		background: rgba(62, 230, 255, 0.12);
-		border: 1px solid var(--cyan);
-		box-shadow: 0 0 14px rgba(62, 230, 255, 0.3);
-		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
-	}
-	.adb-icon svg { width: 22px; height: 22px; }
-
-	.adb-info {
-		display: flex;
-		flex-direction: column;
-		gap: 1px;
-	}
-
-	.adb-meta {
-		display: flex;
-		align-items: center;
-		gap: 6px;
 		font-family: var(--f-mono);
-		font-size: 8px;
-		letter-spacing: 1px;
 	}
 
-	.adb-tag {
+	.dnb-left {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 8.5px;
+	}
+
+	.dnb-tag {
 		color: var(--cyan);
 		font-weight: 700;
-	}
-
-	.adb-cat {
-		color: var(--ink-dim);
-	}
-
-	.adb-title {
-		font-family: var(--f-display);
-		font-size: 24px;
-		letter-spacing: 2px;
-		color: var(--ink);
-		margin: 0;
-		line-height: 1;
-		text-shadow: 0 0 16px rgba(62, 230, 255, 0.35);
-	}
-
-	.adb-right {
-		display: flex;
-		align-items: center;
-		gap: 24px;
-	}
-
-	.adb-modifier, .adb-timing {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		text-align: right;
-	}
-
-	.mod-lbl {
-		font-family: var(--f-mono);
-		font-size: 7.5px;
-		color: var(--ink-dim);
 		letter-spacing: 1px;
 	}
 
-	.mod-val {
-		font-family: var(--f-head);
-		font-size: 13px;
-		font-weight: 700;
-		letter-spacing: 0.5px;
-		color: var(--ink);
+	.dnb-text {
+		color: var(--ink-dim);
+		letter-spacing: 0.3px;
 	}
 
-	.hi-cyan { color: var(--cyan); }
+	.dnb-right {
+		font-size: 8px;
+	}
+
+	.dnb-hint {
+		color: var(--silver);
+		letter-spacing: 1px;
+		font-weight: 700;
+	}
 
 	/* Filter Bar */
 	.filter-bar {
@@ -233,35 +155,49 @@
 		justify-items: center;
 	}
 
+	.protocol-card-link {
+		text-decoration: none;
+		color: inherit;
+		display: block;
+	}
+
 	.protocol-item-wrap {
 		position: relative;
 		cursor: pointer;
-		transition: transform 0.2s ease;
+		transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.22s ease;
 	}
 
 	.protocol-item-wrap:hover {
-		transform: translateY(-4px);
+		transform: translateY(-5px);
+		filter: drop-shadow(0 0 16px rgba(62, 230, 255, 0.35));
 	}
 
-	.protocol-item-wrap.is-equipped {
-		filter: drop-shadow(0 0 16px rgba(62, 230, 255, 0.3));
-	}
-
-	.equipped-tag {
+	.inspect-hover-badge {
 		position: absolute;
-		top: -8px;
-		right: 12px;
-		z-index: 15;
-		font-family: var(--f-mono);
-		font-size: 8px;
+		bottom: 14px;
+		left: 50%;
+		transform: translateX(-50%) translateY(6px);
+		z-index: 20;
+		background: var(--cyan);
+		color: #04080c;
+		font-family: var(--f-head);
+		font-size: 10px;
 		font-weight: 700;
 		letter-spacing: 1px;
-		color: #04080c;
-		background: var(--cyan);
-		padding: 2px 8px;
-		clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
-		box-shadow: 0 0 10px var(--cyan);
+		padding: 3px 10px;
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+		box-shadow: 0 0 12px var(--cyan);
+		opacity: 0;
+		pointer-events: none;
+		transition: all 0.18s ease;
+		white-space: nowrap;
+	}
+
+	.protocol-item-wrap:hover .inspect-hover-badge {
+		opacity: 1;
+		transform: translateX(-50%) translateY(0);
 	}
 </style>
+
 
 

@@ -32,12 +32,12 @@
 	const navItems = $derived([
 		{ icon: '⚓', label: 'Fleet', path: '/client/fleet', badge: 0 },
 		{ icon: '◆', label: 'Protocols', path: '/client/protocols', badge: 0 },
-		{ icon: '◈', label: 'Customize', path: '/client/customize', badge: 0 },
 		{ icon: '⬡', label: 'Shop', path: '/client/shop', badge: 0 },
 		{ icon: '▲', label: 'Leaderboard', path: '/client/leaderboard', badge: 0 },
 		{ icon: '✉', label: 'Inbox', path: '/client/inbox', badge: inboxUnread },
 		{ icon: '⚙', label: 'Settings', path: '/client/settings', badge: 0 }
 	]);
+
 </script>
 
 <nav class="topbar">

@@ -1,687 +1,703 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
 	import PageHeader from '$lib/components/client/PageHeader.svelte';
-	import { Chip } from '$lib/components/primitives';
 	import { UNIT_SKIN_MAP } from '$lib/data/unit-skins';
 	import AbilityPreviewPanel from '$lib/components/fleet/AbilityPreviewPanel.svelte';
 	import { slugToUnitType } from '$lib/components/fleet/PreviewAnimationController';
 	import { resolveSkin, hasSkin } from '$lib/skins/registry/SkinRegistry';
+	import SkinCard from '$lib/components/client/SkinCard.svelte';
+	import StatusDot from '$lib/components/primitives/StatusDot.svelte';
 
 	let { data }: { data: any } = $props();
 	const unit = $derived(data?.unit);
-
-	type SkinSlide = { id: string; label: string; detail: string };
+	const dbSkins = $derived(data?.skins ?? []);
+	const equippedSkinId = $derived(data?.equippedSkinId);
 
 	const cat = $derived((unit?.category ?? 'SEA').toLowerCase());
-	const chipColor = $derived(
-		cat === 'land' ? 'green' : cat === 'amphibious' ? 'orange' : 'default'
-	);
-
-	const catLabel = $derived(cat.toUpperCase());
-
-	const ability = $derived(unit?.ability);
-
 	const unitType = $derived(unit?.slug ? slugToUnitType(unit.slug) : undefined);
 
-	const skinSlides = $derived.by((): SkinSlide[] => {
-		if (!unitType) {
-			return [{ id: 'default', label: 'Standard', detail: 'Fleet livery' }];
-		}
-		const slides: SkinSlide[] = [
-			{ id: 'default', label: 'Standard', detail: 'Fleet livery' }
-		];
-		if (hasSkin(unitType, 'blue', 'benin_bronze')) {
-			slides.push({
+	// Assemble complete skins list (combining DB skins and procedural skin packs)
+	const allAvailableSkins = $derived.by(() => {
+		const list: any[] = [];
+		// Default standard issue
+		list.push({
+			id: 'default',
+			name: 'Standard Issue',
+			rarity: 'common',
+			icon: '⚓',
+			unitId: unit?.id,
+			desc: 'Standard naval fleet camouflage and military markings.'
+		});
+
+		if (unitType && hasSkin(unitType, 'blue', 'benin_bronze')) {
+			list.push({
 				id: 'benin_bronze',
-				label: 'Benin Bronze',
-				detail: 'Amber bronze line — knotwork & cast motifs'
+				name: 'Benin Bronze',
+				rarity: 'epic',
+				icon: '🛡️',
+				unitId: unit?.id,
+				desc: 'Amber bronze hull plating with traditional cast motifs.'
 			});
 		}
-		return slides;
+
+		for (const s of dbSkins) {
+			if (!list.some((existing) => existing.id === s.id || existing.name === s.name)) {
+				list.push(s);
+			}
+		}
+		return list;
 	});
 
-	let skinCarouselIndex = $state(0);
+	let selectedSkinIdx = $state(0);
+	const activeSkin = $derived(allAvailableSkins[selectedSkinIdx] ?? allAvailableSkins[0]);
 
-	$effect(() => {
-		void unit?.id;
-		skinCarouselIndex = 0;
-	});
-
-	$effect(() => {
-		const n = skinSlides.length;
-		if (n > 0 && skinCarouselIndex >= n) skinCarouselIndex = 0;
-	});
-
-	const currentSkinSlide = $derived(skinSlides[skinCarouselIndex] ?? skinSlides[0]);
-	const selectedSkinPack = $derived(currentSkinSlide?.id ?? 'default');
-
+	// Resolve the visual component to display in the drydock viewport
 	const displaySkinComponent = $derived.by(() => {
 		if (!unit) return undefined;
-		if (unitType) return resolveSkin(unitType, 'blue', selectedSkinPack);
+		const skinId = activeSkin?.id ?? 'default';
+		if (unitType && (skinId === 'benin_bronze' || skinId === 'default')) {
+			return resolveSkin(unitType, 'blue', skinId);
+		}
 		return UNIT_SKIN_MAP[unit.slug];
 	});
 
-	function prevSkinSlide() {
-		const n = skinSlides.length;
-		if (n < 2) return;
-		skinCarouselIndex = (skinCarouselIndex - 1 + n) % n;
-	}
-
-	function nextSkinSlide() {
-		const n = skinSlides.length;
-		if (n < 2) return;
-		skinCarouselIndex = (skinCarouselIndex + 1) % n;
-	}
-
-	// Defer preview panel until after hydration — `$effect` can flip too early and mismatch SSR HTML.
 	let mounted = $state(false);
 	onMount(() => {
 		mounted = true;
 	});
 
-	function handleBack() {
-		goto('/client/fleet');
-	}
+	const presets = ['ALPHA SQUADRON', 'BRAVO FLEET', 'DELTA TACTICAL', 'OMEGA BLACK OPS'];
 </script>
 
 {#if unit}
-	<div class="unit-detail">
-		<PageHeader title={unit.name} sub={unit.role} backHref="/client/fleet" />
+	<div class="unit-dossier-page">
+		<PageHeader title={unit.name} sub="{unit.role} // HULL DOSSIER & DRYDOCK" backHref="/client/fleet" />
 
-		<div class="ud-body">
-			<section class="ud-summary" aria-label="Unit overview">
-				<aside class="ud-aside">
-					<div
-						class="ud-skin-container"
-						class:sea={cat === 'sea'}
-						class:land={cat === 'land'}
-						class:amphibious={cat === 'amphibious'}
-					>
+		<div class="dossier-layout">
+			<!-- Left/Center Stage: Vessel Inspection & Telemetry -->
+			<div class="dossier-main">
+				<!-- Top Telemetry Bar -->
+				<div class="vessel-tag-bar">
+					<div class="vtb-left">
+						<span class="vtb-prefix">// CLASSIFICATION</span>
+						<span class="vtb-cat cat-{cat}">{unit.category?.toUpperCase() ?? 'SEA'}</span>
+						<span class="vtb-name">{unit.name}</span>
+					</div>
+					<div class="vtb-right">
+						<StatusDot status="online" pulse />
+						<span class="vtb-status">DRYDOCK STATUS: OPERATIONAL</span>
+					</div>
+				</div>
+
+				<!-- Center Stage: Illuminated Radar Pedestal -->
+				<div class="drydock-viewport">
+					<div class="vp-grid"></div>
+					<div class="vp-scan"></div>
+					<div class="vp-reticle tl">+</div>
+					<div class="vp-reticle tr">+</div>
+					<div class="vp-reticle bl">+</div>
+					<div class="vp-reticle br">+</div>
+
+					<div class="vp-pedestal">
+						<div class="ped-ring r1"></div>
+						<div class="ped-ring r2"></div>
+					</div>
+
+					<div class="vp-model">
 						{#if displaySkinComponent}
 							{@const SkinComp = displaySkinComponent}
-							<SkinComp size={140} />
-						{:else}
-							<div class="ud-skin-fallback" aria-hidden="true">—</div>
+							<SkinComp size={160} />
 						{/if}
 					</div>
-					<div class="ud-skin-livery" aria-label="Unit livery">
-						<div class="ud-skin-livery-head">
-							<span class="ud-skin-livery-label">Livery</span>
-							{#if skinSlides.length > 1}
-								<div class="ud-skin-livery-nav">
-									<button
-										type="button"
-										class="ud-skin-livery-btn"
-										onclick={prevSkinSlide}
-										aria-label="Previous livery variant"
-									>
-										‹
-									</button>
-									<button
-										type="button"
-										class="ud-skin-livery-btn"
-										onclick={nextSkinSlide}
-										aria-label="Next livery variant"
-									>
-										›
-									</button>
-								</div>
-							{/if}
-						</div>
-						<span class="ud-skin-livery-val">{currentSkinSlide?.label ?? ''}</span>
-						<p class="ud-skin-livery-detail">{currentSkinSlide?.detail ?? ''}</p>
-					</div>
-					<div class="ud-skin-label">
-						<span class="ud-name">{unit.name}</span>
-						<Chip color={chipColor}>{catLabel}</Chip>
-					</div>
-				</aside>
 
-				<div class="ud-main-col">
-					<div class="ud-stats">
-						<h3 class="ud-section-title">COMBAT STATS</h3>
-						<div class="ud-stats-grid">
-							<div class="ud-stat">
-								<span class="ud-stat-label">HP</span>
-								<div class="ud-stat-bar-wrap">
-									<div
-										class="ud-stat-bar ud-stat-hp"
-										style="width: {Math.min(100, ((unit.hpStat ?? 0) / 255) * 100)}%"
-									></div>
+					<div class="vp-callout">
+						<span class="co-tag">ACTIVE PREVIEW</span>
+						<span class="co-val">{activeSkin?.name ?? 'Standard Issue'}</span>
+					</div>
+				</div>
+
+				<!-- Stats & Ability Split -->
+				<div class="dossier-specs-grid">
+					<!-- Combat Stats -->
+					<div class="spec-panel combat-stats-panel panel clip-sm">
+						<div class="sp-hdr">
+							<span class="sp-tag">// COMBAT SPECIFICATIONS</span>
+							<span class="sp-val">MAX EFFICIENCY</span>
+						</div>
+						<div class="stats-rows">
+							<div class="stat-row">
+								<span class="sr-lbl">HULL INTEGRITY</span>
+								<div class="sr-bar-wrap">
+									<div class="sr-bar bg-green" style="width: {Math.min(100, ((unit.hpStat ?? unit.stats?.hp ?? 100) / 200) * 100)}%"></div>
 								</div>
-								<span class="ud-stat-val">{unit.hpStat ?? 0}</span>
+								<span class="sr-val hi-green">{unit.hpStat ?? unit.stats?.hp ?? 100} HP</span>
 							</div>
-							<div class="ud-stat">
-								<span class="ud-stat-label">MOVE</span>
-								<div class="ud-stat-bar-wrap">
-									<div
-										class="ud-stat-bar ud-stat-move"
-										style="width: {((unit.movRange ?? 0) / 6) * 100}%"
-									></div>
+							<div class="stat-row">
+								<span class="sr-lbl">PROPULSION SPEED</span>
+								<div class="sr-bar-wrap">
+									<div class="sr-bar bg-cyan" style="width: {((unit.movRange ?? unit.stats?.move ?? 2) / 6) * 100}%"></div>
 								</div>
-								<span class="ud-stat-val">{unit.movRange ?? 0}</span>
+								<span class="sr-val hi-cyan">{unit.movRange ?? unit.stats?.move ?? 2} HEX</span>
 							</div>
-							<div class="ud-stat">
-								<span class="ud-stat-label">RANGE</span>
-								<div class="ud-stat-bar-wrap">
-									<div
-										class="ud-stat-bar ud-stat-range"
-										style="width: {((unit.atkRange ?? 0) / 6) * 100}%"
-									></div>
+							<div class="stat-row">
+								<span class="sr-lbl">FIRING RANGE</span>
+								<div class="sr-bar-wrap">
+									<div class="sr-bar bg-amber" style="width: {((unit.atkRange ?? unit.stats?.range ?? 1) / 6) * 100}%"></div>
 								</div>
-								<span class="ud-stat-val">{unit.atkRange ?? 0}</span>
+								<span class="sr-val hi-amber">{unit.atkRange ?? unit.stats?.range ?? 1} HEX</span>
 							</div>
-							<div class="ud-stat">
-								<span class="ud-stat-label">ATK</span>
-								<div class="ud-stat-bar-wrap">
-									<div
-										class="ud-stat-bar ud-stat-dmg"
-										style="width: {((unit.atkStat ?? 0) / 10) * 100}%"
-									></div>
+							<div class="stat-row">
+								<span class="sr-lbl">ARMAMENT DAMAGE</span>
+								<div class="sr-bar-wrap">
+									<div class="sr-bar bg-red" style="width: {((unit.atkStat ?? unit.stats?.atk ?? 35) / 100) * 100}%"></div>
 								</div>
-								<span class="ud-stat-val">{unit.atkStat ?? 0}</span>
-							</div>
-							<div class="ud-stat ud-stat--full">
-								<span class="ud-stat-label">DEF</span>
-								<div class="ud-stat-bar-wrap">
-									<div
-										class="ud-stat-bar ud-stat-vision"
-										style="width: {((unit.defStat ?? 0) / 10) * 100}%"
-									></div>
-								</div>
-								<span class="ud-stat-val">{unit.defStat ?? 0}</span>
+								<span class="sr-val hi-red">{unit.atkStat ?? unit.stats?.atk ?? 35} ATK</span>
 							</div>
 						</div>
 					</div>
 
-					<div class="ud-ability">
-						<h3 class="ud-section-title">ABILITY</h3>
-						{#if ability}
-							<div class="ud-ability-card">
-								<div class="ud-ability-header">
-									<span class="ud-ability-name">{ability.name}</span>
-									<span class="ud-ability-type">{ability.type ?? ''}</span>
+					<!-- Tactical Ability Panel -->
+					<div class="spec-panel ability-spec-panel panel clip-sm">
+						<div class="sp-hdr">
+							<span class="sp-tag">// TACTICAL ENGAGEMENT MODULE</span>
+							<span class="sp-type">{unit.ability?.type ?? 'ACTIVE'}</span>
+						</div>
+						{#if unit.ability}
+							<div class="ab-content">
+								<div class="ab-name-row">
+									<span class="ab-icon">⚡</span>
+									<span class="ab-name">{unit.ability.name}</span>
 								</div>
-								{#if ability.description}
-									<p class="ud-ability-desc">{ability.description}</p>
-								{:else}
-									<p class="ud-ability-desc ud-ability-desc--empty">Description pending</p>
+								<p class="ab-desc">{unit.ability.description}</p>
+								{#if mounted}
+									<div class="ab-interactive-preview">
+										<AbilityPreviewPanel ability={unit.ability} unitSlug={unit.slug} />
+									</div>
 								{/if}
-								<div class="ud-ability-cooldown">
-									<span class="ud-cooldown-label">COOLDOWN</span>
-									<span class="ud-cooldown-val">{ability.cooldown ?? 0} rounds</span>
-								</div>
 							</div>
 						{:else}
-							<div class="ud-ability-card">
-								<p class="ud-ability-desc ud-ability-desc--empty">No ability data</p>
-							</div>
+							<div class="ab-none">STANDARD WEAPONS PACKAGE ONLY</div>
 						{/if}
 					</div>
 				</div>
-			</section>
+			</div>
 
-			<section class="ud-preview-host" aria-label="Ability preview">
-				{#if mounted && unitType}
-					<AbilityPreviewPanel {unitType} skinKey={selectedSkinPack} />
-				{:else}
-					<div class="ud-preview-box">
-						<span class="ud-preview-label">LOADING PREVIEW…</span>
+			<!-- Right Stage: Livery & Camouflage Wardrobe (Valorant Style) -->
+			<aside class="dossier-wardrobe">
+				<div class="dw-header">
+					<div class="dwh-title-wrap">
+						<span class="dwh-tag">// LIVERY WARDROBE</span>
+						<h3 class="dwh-title">CAMOUFLAGE SCHEMES</h3>
 					</div>
-				{/if}
-			</section>
+					<span class="dwh-count">{allAvailableSkins.length} REGISTERED</span>
+				</div>
+
+				<!-- Skins Grid -->
+				<div class="wardrobe-grid">
+					{#each allAvailableSkins as skin, i (skin.id ?? i)}
+						<SkinCard
+							{skin}
+							equipped={skin.id === (equippedSkinId ?? 'default')}
+							active={selectedSkinIdx === i}
+							onclick={() => (selectedSkinIdx = i)}
+						/>
+					{/each}
+				</div>
+
+				<!-- Active Skin Dossier & Equip CTA -->
+				<div class="dw-equip-box panel clip-sm accent-cyan">
+					<div class="dweb-top">
+						<div class="dweb-name">{activeSkin?.name ?? 'Standard Issue'}</div>
+						<div class="dweb-rar rar-{activeSkin?.rarity?.toLowerCase() ?? 'common'}">
+							// {activeSkin?.rarity?.toUpperCase() ?? 'COMMON'} TIER
+						</div>
+					</div>
+					<p class="dweb-desc">{activeSkin?.desc ?? 'Official combat fleet casing and markings.'}</p>
+
+					<form method="POST" action="?/equip" use:enhance class="equip-form">
+						<input type="hidden" name="unitId" value={unit.id} />
+						<input type="hidden" name="skinId" value={activeSkin?.id ?? 'default'} />
+						<button class="cta-btn equip-btn" type="submit">
+							<span>APPLY TO HULL</span>
+							<span class="equip-arrow">›</span>
+						</button>
+					</form>
+				</div>
+
+				<!-- Tactical Presets -->
+				<div class="dw-presets">
+					<span class="dwp-tag">TACTICAL SQUADRON LOADOUTS</span>
+					<div class="dwp-grid">
+						{#each presets as preset (preset)}
+							<button class="ghost-btn dwp-btn" onclick={() => console.log('preset', preset)}>
+								{preset}
+							</button>
+						{/each}
+					</div>
+				</div>
+			</aside>
 		</div>
 	</div>
 {:else}
-	<div class="unit-detail">
+	<div class="unit-dossier-page">
 		<PageHeader title="NOT FOUND" backHref="/client/fleet" />
-		<div class="ud-body">
-			<p class="ud-notfound">Unit not found.</p>
+		<div class="dossier-main">
+			<p class="ab-none">Vessel registry not found.</p>
 		</div>
 	</div>
 {/if}
 
 <style>
-	.unit-detail {
+	.unit-dossier-page {
 		display: flex;
 		flex-direction: column;
 		height: 100%;
-		min-height: 0;
 		overflow: hidden;
+		background: var(--bg);
 	}
 
-	.ud-body {
+	.dossier-layout {
 		flex: 1;
-		min-height: 0;
+		display: flex;
 		overflow: hidden;
-		padding: 10px 16px 12px;
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
 	}
 
-	.ud-summary {
-		display: grid;
-		grid-template-columns: 172px minmax(0, 1fr);
-		gap: 14px 18px;
-		flex-shrink: 0;
-		align-items: start;
-	}
-
-	.ud-aside {
-		display: flex;
-		flex-direction: column;
-		align-items: stretch;
-		gap: 8px;
-		min-width: 0;
-	}
-
-	.ud-main-col {
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-		min-width: 0;
-	}
-
-	.ud-preview-host {
+	/* ── Main Left/Center Stage ── */
+	.dossier-main {
 		flex: 1;
-		min-height: 0;
-		display: flex;
-		flex-direction: column;
-		overflow: hidden;
-	}
-
-	/* Fit ability preview into remaining viewport without page scroll */
-	.ud-preview-host :global(.ability-preview-panel) {
-		flex: 1;
-		min-height: 0;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.ud-preview-host :global(.panel-body) {
-		flex: 1;
-		min-height: 0;
-		overflow: hidden;
-		padding: 8px 10px;
-		gap: 10px;
-	}
-
-	.ud-preview-host :global(.map-column) {
-		min-height: 0;
-	}
-
-	.ud-preview-host :global(.preview-mini-map .map-frame) {
-		min-height: 0;
-	}
-
-	.ud-preview-host :global(.preview-mini-map .hex-svg) {
-		min-height: 0;
-	}
-
-	.ud-preview-host :global(.desc-column) {
-		min-height: 0;
-		overflow: hidden;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.ud-preview-host :global(.desc-prose) {
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 4;
-		overflow: hidden;
-		font-size: 11px;
-		line-height: 1.45;
-	}
-
-	.ud-preview-host :global(.desc-details) {
-		flex: 1;
-		min-height: 0;
 		overflow-y: auto;
-		scrollbar-width: thin;
+		padding: 16px 24px;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
 	}
 
-	.ud-skin-container {
+	.vessel-tag-bar {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 8px 14px;
+		background: var(--panel-2);
+		border: 1px solid var(--line);
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+	}
+
+	.vtb-left {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.vtb-prefix {
+		font-family: var(--f-mono);
+		font-size: 8px;
+		color: var(--ink-dim);
+		letter-spacing: 1px;
+	}
+
+	.vtb-cat {
+		font-family: var(--f-mono);
+		font-size: 8px;
+		font-weight: 700;
+		padding: 2px 6px;
+		border: 1px solid;
+		clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
+	}
+	.cat-sea { color: var(--cyan); border-color: var(--cyan); background: rgba(62, 230, 255, 0.1); }
+	.cat-land { color: var(--green); border-color: var(--green); background: rgba(62, 255, 163, 0.1); }
+	.cat-amphibious { color: var(--amber); border-color: var(--amber); background: rgba(255, 176, 32, 0.1); }
+
+	.vtb-name {
+		font-family: var(--f-display);
+		font-size: 16px;
+		letter-spacing: 1px;
+		color: var(--ink);
+	}
+
+	.vtb-right {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		color: var(--ink-dim);
+		letter-spacing: 1px;
+	}
+
+	/* ── Drydock Viewport ── */
+	.drydock-viewport {
 		width: 100%;
-		height: 118px;
+		height: 220px;
+		background:
+			radial-gradient(circle at center, rgba(62, 230, 255, 0.08), transparent 70%),
+			#05080b;
+		border: 1px solid var(--line);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: linear-gradient(135deg, rgba(59, 130, 246, 0.06), rgba(0, 0, 0, 0.25));
-		border: 1px solid var(--border-dim);
-		border-radius: 4px;
 		position: relative;
 		overflow: hidden;
+		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 	}
 
-	.ud-skin-fallback {
-		font-size: 28px;
-		color: var(--text-dim);
-		opacity: 0.35;
+	.vp-grid {
+		position: absolute;
+		inset: 0;
+		background-image:
+			linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+		background-size: 16px 16px;
+		pointer-events: none;
 	}
 
-	.ud-skin-livery {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		padding: 6px 6px 6px;
-		border-radius: 3px;
-		border: 1px solid rgba(59, 130, 246, 0.1);
-		background: rgba(0, 0, 0, 0.18);
-	}
-
-	.ud-skin-livery-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 8px;
-	}
-
-	.ud-skin-livery-nav {
-		display: flex;
-		gap: 4px;
-	}
-
-	.ud-skin-livery-btn {
-		flex: 0 0 24px;
-		height: 22px;
-		padding: 0;
-		border-radius: 2px;
-		border: 1px solid var(--border-dim);
-		background: rgba(0, 0, 0, 0.35);
-		color: var(--primary-light);
-		font-size: 14px;
-		line-height: 1;
-		cursor: pointer;
-	}
-
-	.ud-skin-livery-btn:hover {
-		background: rgba(59, 130, 246, 0.12);
-		border-color: rgba(59, 130, 246, 0.35);
-	}
-
-	.ud-skin-livery-label {
-		font-family: var(--font-mono);
-		font-size: 8px;
-		font-weight: 600;
-		letter-spacing: 0.18em;
-		text-transform: uppercase;
-		color: var(--text-dim);
-	}
-
-	.ud-skin-livery-val {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--text);
-	}
-
-	.ud-skin-livery-detail {
-		margin: 0;
-		font-size: 8px;
-		line-height: 1.35;
-		color: var(--text-dim);
-	}
-
-	.ud-skin-container::before {
-		content: '';
+	.vp-scan {
 		position: absolute;
 		inset: 0;
 		background: repeating-linear-gradient(
 			0deg,
 			transparent,
-			transparent 4px,
-			rgba(0, 0, 0, 0.04) 5px
+			transparent 2px,
+			rgba(0, 0, 0, 0.2) 2px,
+			rgba(0, 0, 0, 0.2) 4px
 		);
 		pointer-events: none;
 	}
 
-	.ud-skin-container.land {
-		background: linear-gradient(135deg, rgba(34, 238, 136, 0.06), rgba(0, 0, 0, 0.25));
+	.vp-reticle {
+		position: absolute;
+		font-family: var(--f-mono);
+		font-size: 11px;
+		color: rgba(62, 230, 255, 0.35);
+		line-height: 1;
+		pointer-events: none;
+	}
+	.vp-reticle.tl { top: 8px; left: 10px; }
+	.vp-reticle.tr { top: 8px; right: 10px; }
+	.vp-reticle.bl { bottom: 8px; left: 10px; }
+	.vp-reticle.br { bottom: 8px; right: 10px; }
+
+	.vp-pedestal {
+		position: absolute;
+		width: 240px;
+		height: 80px;
+		border-radius: 50%;
+		bottom: 16px;
+		transform: rotateX(74deg);
+		border: 1px solid rgba(62, 230, 255, 0.35);
+		box-shadow: 0 0 24px rgba(62, 230, 255, 0.25);
+		pointer-events: none;
 	}
 
-	.ud-skin-container.amphibious {
-		background: linear-gradient(135deg, rgba(249, 115, 22, 0.06), rgba(0, 0, 0, 0.25));
+	.vp-model {
+		position: relative;
+		z-index: 5;
+		filter: drop-shadow(0 0 24px rgba(62, 230, 255, 0.4));
+		animation: float-slow 4s ease-in-out infinite alternate;
 	}
 
-	.ud-skin-label {
+	@keyframes float-slow {
+		from { transform: translateY(-4px); }
+		to { transform: translateY(4px); }
+	}
+
+	.vp-callout {
+		position: absolute;
+		bottom: 10px;
+		left: 14px;
 		display: flex;
-		align-items: center;
-		gap: 10px;
+		flex-direction: column;
+		gap: 2px;
+		z-index: 6;
 	}
 
-	.ud-name {
-		font-family: var(--font-title);
-		font-size: 14px;
+	.co-tag {
+		font-family: var(--f-mono);
+		font-size: 7px;
+		color: var(--cyan);
+		letter-spacing: 1px;
 		font-weight: 700;
-		letter-spacing: 0.12em;
+	}
+
+	.co-val {
+		font-family: var(--f-head);
+		font-size: 12px;
+		font-weight: 700;
+		color: var(--ink);
+		letter-spacing: 0.5px;
 		text-transform: uppercase;
-		color: var(--text);
 	}
 
-	.ud-section-title {
-		font-family: var(--font-mono);
-		font-size: 8px;
-		font-weight: 600;
-		letter-spacing: 0.2em;
-		text-transform: uppercase;
-		color: var(--text-dim);
-		margin: 0 0 6px;
-		padding-bottom: 3px;
-		border-bottom: 1px solid var(--border-dim);
-	}
-
-	.ud-stats {
-		background: linear-gradient(160deg, rgba(59, 130, 246, 0.04), rgba(0, 0, 0, 0.2));
-		border: 1px solid rgba(59, 130, 246, 0.1);
-		border-radius: 3px;
-		padding: 8px 10px;
-	}
-
-	.ud-stats-grid {
+	/* ── Specs & Ability Split ── */
+	.dossier-specs-grid {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 5px 10px;
+		gap: 16px;
 	}
 
-	.ud-stat--full {
-		grid-column: 1 / -1;
-	}
-
-	.ud-stat {
+	.spec-panel {
+		background: var(--panel);
+		border: 1px solid var(--line);
+		padding: 14px;
 		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.sp-hdr {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding-bottom: 6px;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.sp-tag {
+		font-family: var(--f-mono);
+		font-size: 8px;
+		font-weight: 700;
+		color: var(--cyan);
+		letter-spacing: 1px;
+	}
+
+	.sp-val, .sp-type {
+		font-family: var(--f-mono);
+		font-size: 7.5px;
+		color: var(--ink-dim);
+		letter-spacing: 0.5px;
+	}
+
+	.stats-rows {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.stat-row {
+		display: grid;
+		grid-template-columns: 100px 1fr 60px;
 		align-items: center;
 		gap: 10px;
 	}
 
-	.ud-stat-label {
-		font-family: var(--font-mono);
-		font-size: 7px;
-		font-weight: 600;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--text-dim);
-		width: 40px;
-		flex-shrink: 0;
+	.sr-lbl {
+		font-family: var(--f-mono);
+		font-size: 8px;
+		color: var(--ink-dim);
+		letter-spacing: 0.5px;
 	}
 
-	.ud-stat-bar-wrap {
-		flex: 1;
-		height: 5px;
-		border-radius: 3px;
-		background: rgba(255, 255, 255, 0.04);
+	.sr-bar-wrap {
+		height: 4px;
+		background: rgba(255, 255, 255, 0.08);
+		border-radius: 1px;
 		overflow: hidden;
 	}
 
-	.ud-stat-bar {
+	.sr-bar {
 		height: 100%;
-		border-radius: 3px;
-		transition: width 0.4s ease;
 	}
 
-	.ud-stat-hp {
-		background: linear-gradient(90deg, #16a34a, var(--green));
-	}
+	.bg-green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+	.bg-cyan { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+	.bg-amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+	.bg-red { background: var(--red); box-shadow: 0 0 6px var(--red); }
 
-	.ud-stat-move {
-		background: linear-gradient(90deg, #2563eb, #60a5fa);
-	}
-
-	.ud-stat-range {
-		background: linear-gradient(90deg, #d97706, #f59e0b);
-	}
-
-	.ud-stat-dmg {
-		background: linear-gradient(90deg, var(--red), #ff6b85);
-	}
-
-	.ud-stat-vision {
-		background: linear-gradient(90deg, #7c3aed, #a78bfa);
-	}
-
-	.ud-stat-val {
-		font-family: var(--font-mono);
-		font-size: 10px;
-		font-weight: 600;
-		color: var(--text);
-		width: 36px;
+	.sr-val {
+		font-family: var(--f-mono);
+		font-size: 9px;
+		font-weight: 700;
 		text-align: right;
-		flex-shrink: 0;
 	}
 
-	.ud-ability {
-		display: flex;
-		flex-direction: column;
-		gap: 0;
-	}
+	.hi-green { color: var(--green); }
+	.hi-cyan { color: var(--cyan); }
+	.hi-amber { color: var(--amber); }
+	.hi-red { color: var(--red); }
 
-	.ud-ability-card {
-		background: linear-gradient(160deg, rgba(59, 130, 246, 0.06), rgba(0, 0, 0, 0.25));
-		border: 1px solid rgba(59, 130, 246, 0.12);
-		border-radius: 3px;
-		padding: 8px 10px;
+	/* Ability Panel */
+	.ab-content {
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
 	}
 
-	.ud-ability-header {
+	.ab-name-row {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 8px;
+		gap: 6px;
 	}
 
-	.ud-ability-name {
-		font-family: var(--font-title);
+	.ab-icon {
+		font-size: 11px;
+		color: var(--cyan);
+	}
+
+	.ab-name {
+		font-family: var(--f-head);
 		font-size: 12px;
 		font-weight: 700;
-		letter-spacing: 0.08em;
+		letter-spacing: 0.5px;
+		color: var(--ink);
 		text-transform: uppercase;
-		color: var(--primary);
 	}
 
-	.ud-ability-type {
-		font-family: var(--font-mono);
+	.ab-desc {
+		font-family: var(--f-mono);
 		font-size: 8px;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: var(--text-dim);
-		padding: 2px 7px;
-		border: 1px solid var(--border-dim);
-		border-radius: 2px;
-		background: rgba(59, 130, 246, 0.06);
-	}
-
-	.ud-ability-desc {
-		font-size: 11px;
-		color: var(--text-muted);
-		line-height: 1.45;
+		color: var(--ink-dim);
+		line-height: 1.4;
 		margin: 0;
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 3;
-		overflow: hidden;
 	}
 
-	.ud-ability-desc--empty {
-		font-style: italic;
-		opacity: 0.5;
+	.ab-interactive-preview {
+		margin-top: 6px;
 	}
 
-	.ud-ability-cooldown {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding-top: 6px;
-		border-top: 1px solid rgba(59, 130, 246, 0.08);
-	}
-
-	.ud-cooldown-label {
-		font-family: var(--font-mono);
+	.ab-none {
+		font-family: var(--f-mono);
 		font-size: 8px;
-		font-weight: 600;
-		letter-spacing: 0.15em;
+		color: var(--ink-faint);
+		text-align: center;
+		padding: 20px 0;
+	}
+
+	/* ── Right Stage: Wardrobe Rail ── */
+	.dossier-wardrobe {
+		width: 320px;
+		border-left: 1px solid var(--line);
+		background: var(--panel);
+		flex-shrink: 0;
+		padding: 16px;
+		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+
+	.dw-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		padding-bottom: 8px;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.dwh-title-wrap {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.dwh-tag {
+		font-family: var(--f-mono);
+		font-size: 8px;
+		font-weight: 700;
+		color: var(--cyan);
+		letter-spacing: 1px;
+	}
+
+	.dwh-title {
+		font-family: var(--f-display);
+		font-size: 20px;
+		letter-spacing: 1.5px;
+		color: var(--ink);
+		margin: 0;
+		line-height: 1;
+	}
+
+	.dwh-count {
+		font-family: var(--f-mono);
+		font-size: 8px;
+		color: var(--ink-dim);
+		letter-spacing: 1px;
+	}
+
+	.wardrobe-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 10px;
+	}
+
+	.dw-equip-box {
+		padding: 12px;
+		background: var(--panel-2);
+		border: 1px solid var(--line);
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.dweb-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+	}
+
+	.dweb-name {
+		font-family: var(--f-head);
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.5px;
 		text-transform: uppercase;
-		color: var(--text-dim);
+		color: var(--ink);
 	}
 
-	.ud-cooldown-val {
-		font-family: var(--font-mono);
-		font-size: 11px;
-		font-weight: 600;
-		color: var(--primary);
+	.dweb-rar {
+		font-family: var(--f-mono);
+		font-size: 7.5px;
+		letter-spacing: 0.5px;
+		text-transform: uppercase;
 	}
 
-	.ud-preview-box {
+	.dweb-desc {
+		font-family: var(--f-mono);
+		font-size: 8px;
+		color: var(--ink-dim);
+		line-height: 1.35;
+		margin: 0;
+	}
+
+	.equip-form {
+		margin-top: 4px;
+	}
+
+	.equip-btn {
 		width: 100%;
-		flex: 1;
-		min-height: 0;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 1px dashed rgba(59, 130, 246, 0.15);
-		border-radius: 3px;
-		background: rgba(0, 0, 0, 0.15);
-		position: relative;
-		overflow: hidden;
+		gap: 8px;
+		padding: 10px;
+		font-size: 13px;
+		letter-spacing: 1.5px;
 	}
 
-	.ud-preview-box::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: repeating-linear-gradient(
-			45deg,
-			transparent,
-			transparent 8px,
-			rgba(59, 130, 246, 0.02) 9px
-		);
-		pointer-events: none;
+	.dw-presets {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding-top: 8px;
+		border-top: 1px solid var(--line);
 	}
 
-	.ud-preview-label {
-		font-family: var(--font-mono);
-		font-size: 10px;
-		letter-spacing: 0.25em;
-		text-transform: uppercase;
-		color: var(--text-dim);
-		opacity: 0.35;
-		position: relative;
-		z-index: 1;
+	.dwp-tag {
+		font-family: var(--f-mono);
+		font-size: 7.5px;
+		color: var(--ink-dim);
+		letter-spacing: 1px;
 	}
 
-	.ud-notfound {
-		text-align: center;
-		color: var(--text-dim);
-		font-family: var(--font-mono);
-		font-size: 12px;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		padding: 40px 0;
+	.dwp-grid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 4px;
+	}
+
+	.dwp-btn {
+		padding: 6px 10px;
+		font-size: 8.5px;
+		letter-spacing: 0.5px;
+		text-align: left;
 	}
 </style>

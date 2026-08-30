@@ -1,14 +1,12 @@
 <script lang="ts">
-	import SeasonCard from '$lib/components/client/SeasonCard.svelte';
-	import RankCard from '$lib/components/client/RankCard.svelte';
-	import StatsCard from '$lib/components/client/StatsCard.svelte';
 	import MatchRow from '$lib/components/client/MatchRow.svelte';
 	import StatusDot from '$lib/components/primitives/StatusDot.svelte';
+	import ProgressBar from '$lib/components/primitives/ProgressBar.svelte';
 	import { formatDate } from '$lib/format';
 
 	let { data }: { data: any } = $props();
 	const profile = $derived(data?.profile);
-	const stats = $derived(data?.stats);
+	const stats = $derived(data?.stats ?? { wins: 0, losses: 0, totalMatches: 0, winStreak: 0, avgTurns: 0, rr: 0 });
 	const matches = $derived(data?.matches ?? []);
 
 	let gameMode = $state<'RANKED' | 'CASUAL' | 'TRAINING'>('RANKED');
@@ -23,8 +21,9 @@
 			hull: 100,
 			speed: '32 KTS',
 			range: '4 TILES',
-			armament: '3× 460mm HEAVY RAILGUN + 8× VLS MISSILE SILOS',
-			special: 'POINT DEFENSE MATRIX // OVERCHARGE'
+			armament: '3× 460mm HEAVY RAILGUN + 8× VLS MISSILES',
+			special: 'POINT DEFENSE OVERCHARGE',
+			color: 'var(--cyan)'
 		},
 		{
 			id: 'carrier',
@@ -34,8 +33,9 @@
 			hull: 100,
 			speed: '30 KTS',
 			range: 'GLOBAL',
-			armament: '24× COMBAT STRIKE DRONES + 4× DUAL CIWS TURRETS',
-			special: 'AIR SUPREMACY // RECON SWEEP'
+			armament: '24× COMBAT DRONES + 4× DUAL CIWS',
+			special: 'AIR SUPREMACY RECON',
+			color: 'var(--cyan)'
 		},
 		{
 			id: 'destroyer',
@@ -45,8 +45,9 @@
 			hull: 100,
 			speed: '38 KTS',
 			range: '3 TILES',
-			armament: '2× 127mm RAPID CANNON + 6× HARPOON MISSILES',
-			special: 'ACTIVE SONAR PING // HIGH MOBILITY'
+			armament: '2× 127mm RAPID CANNON + 6× HARPOONS',
+			special: 'ACTIVE SONAR PING',
+			color: 'var(--cyan)'
 		},
 		{
 			id: 'submarine',
@@ -56,8 +57,9 @@
 			hull: 100,
 			speed: '26 KTS',
 			range: '2 TILES',
-			armament: '6× 533mm HEAVY GUIDED TORPEDOES',
-			special: 'ACOUSTIC CLOAK // AMBUSH STRIKE'
+			armament: '6× 533mm GUIDED TORPEDOES',
+			special: 'ACOUSTIC AMBUSH CLOAK',
+			color: 'var(--purple)'
 		},
 		{
 			id: 'hacker',
@@ -67,8 +69,9 @@
 			hull: 100,
 			speed: '34 KTS',
 			range: '3 TILES',
-			armament: 'PHASED ION PULSAR + BROADBAND JAMMING ARRAY',
-			special: 'COOLDOWN DISRUPTION // SYSTEM LOCK'
+			armament: 'PHASED ION PULSAR + JAMMING ARRAY',
+			special: 'SYSTEM COOLDOWN LOCK',
+			color: 'var(--green)'
 		}
 	];
 
@@ -81,315 +84,356 @@
 	function nextShip() {
 		activeShipIndex = (activeShipIndex + 1) % flagshipRoster.length;
 	}
+
+	const winRate = $derived(
+		stats.totalMatches > 0 ? Math.round((stats.wins / stats.totalMatches) * 100) : 0
+	);
 </script>
 
 <div class="main-body">
-	<!-- LEFT COLUMN: COMMANDER DOSSIER & COMBAT RECORD -->
-	<div class="left-panel">
-		<SeasonCard
-			season={profile?.rankTier?.season?.number ?? 4}
-			name={profile?.rankTier?.season?.name ?? 'Iron Depths'}
-			endsIn={'28d'}
-		/>
-		<RankCard
-			tier={profile?.rankTier?.sortOrder ?? 0}
-			name={profile?.rankTier?.name ?? 'Ensign'}
-			rr={profile?.rr ?? 0}
-			rrNext={profile?.rankTier?.maxRR ?? 299}
-			rrPrev={profile?.rankTier?.minRR ?? 0}
-		/>
-		<StatsCard stats={stats ?? { wins: 0, losses: 0, totalMatches: 0, winStreak: 0, avgTurns: 0, rr: 0 }} />
-	</div>
-
-	<!-- CENTER COLUMN: FLAGSHIP SHOWCASE & COMBAT OPERATIONS -->
-	<div class="center-panel panel clip accent-cyan">
-		<!-- Top HUD strip -->
-		<div class="hud-strip">
-			<div class="hud-pill">
-				<span class="hp-key">THEATRE // SECTOR</span>
-				<span class="hp-val">PACIFIC STRAIT // SECTOR 04</span>
-			</div>
-			<div class="hud-pill">
+	<!-- ════ LEFT COLUMN: UNIFIED COMMANDER DOSSIER ════ -->
+	<aside class="left-column panel clip-sm accent-cyan">
+		<!-- Season Header -->
+		<div class="dossier-section">
+			<div class="sec-micro-tag">SEASON 0{profile?.rankTier?.season?.number ?? 4} // ACTIVE</div>
+			<div class="dossier-season-name">{profile?.rankTier?.season?.name?.toUpperCase() ?? 'IRON DEPTHS'}</div>
+			<div class="season-timer-row">
 				<StatusDot status="online" pulse />
-				<span class="hp-key">FLEET NETWORK</span>
-				<span class="hp-val">1,247 ONLINE</span>
-			</div>
-			<div class="hud-spc"></div>
-			<div class="hud-pill latency-pill">
-				<span class="hp-key">PING</span>
-				<span class="hp-val hi-green">18ms (APAC-01)</span>
+				<span class="timer-val">28d REMAINING</span>
 			</div>
 		</div>
 
-		<!-- Holographic Flagship Showcase -->
-		<div class="flagship-stage">
-			<!-- Background Radar Coordinate Grid -->
-			<div class="stage-grid"></div>
-			<div class="stage-scanline"></div>
+		<div class="panel-divider"></div>
 
-			<!-- Header Ship Name & Serial -->
-			<div class="stage-header">
-				<div class="ship-id-wrap">
-					<span class="ship-serial">[ {currentShip.serial} ]</span>
-					<h2 class="ship-name">{currentShip.name}</h2>
-					<span class="ship-class">{currentShip.class}</span>
+		<!-- Commander Rank -->
+		<div class="dossier-section">
+			<div class="sec-micro-tag">COMMANDER RANK</div>
+			<div class="dossier-rank-row">
+				<span class="dossier-rank-title">{profile?.rankTier?.name?.toUpperCase() ?? 'ENSIGN'}</span>
+				<span class="dossier-rr-tag">{profile?.rr ?? 0} RR</span>
+			</div>
+			<div class="rank-bar-wrap">
+				<ProgressBar value={profile?.rr ?? 0} max={profile?.rankTier?.maxRR ?? 299} color="cyan" height={4} />
+				<div class="rank-thresholds">
+					<span>{profile?.rankTier?.minRR ?? 0} RR</span>
+					<span>{(profile?.rankTier?.maxRR ?? 299) - (profile?.rr ?? 0)} RR TO NEXT</span>
 				</div>
-				<div class="ship-readiness">
-					<span class="readiness-dot"></span>
-					<span>FLEET READINESS: OPTIMAL</span>
+			</div>
+		</div>
+
+		<div class="panel-divider"></div>
+
+		<!-- Combat Telemetry Grid -->
+		<div class="dossier-section flex-1">
+			<div class="sec-micro-tag">COMBAT TELEMETRY</div>
+			<div class="telemetry-grid">
+				<div class="t-cell">
+					<span class="t-val">{stats.totalMatches}</span>
+					<span class="t-lbl">MATCHES</span>
+				</div>
+				<div class="t-cell">
+					<span class="t-val hi-green">{stats.wins}</span>
+					<span class="t-lbl">VICTORIES</span>
+				</div>
+				<div class="t-cell">
+					<span class="t-val hi-red">{stats.losses}</span>
+					<span class="t-lbl">DEFEATS</span>
+				</div>
+				<div class="t-cell">
+					<span class="t-val hi-cyan">{winRate}%</span>
+					<span class="t-lbl">WIN RATE</span>
+				</div>
+				<div class="t-cell">
+					<span class="t-val hi-amber">{stats.winStreak}W</span>
+					<span class="t-lbl">WIN STREAK</span>
+				</div>
+				<div class="t-cell">
+					<span class="t-val">{stats.avgTurns}</span>
+					<span class="t-lbl">AVG TURNS</span>
+				</div>
+			</div>
+		</div>
+	</aside>
+
+	<!-- ════ CENTER COLUMN: FLAGSHIP COMMAND DECK ════ -->
+	<main class="center-column panel clip accent-cyan">
+		<!-- Top Bar: Theatre & Fleet Network -->
+		<div class="command-topbar">
+			<div class="topbar-pill">
+				<span class="tb-key">THEATRE // SECTOR</span>
+				<span class="tb-val">PACIFIC STRAIT // SECTOR 04</span>
+			</div>
+			<div class="topbar-pill">
+				<StatusDot status="online" pulse />
+				<span class="tb-key">FLEET NETWORK</span>
+				<span class="tb-val">1,247 COMMANDERS ACTIVE</span>
+			</div>
+			<div class="topbar-spacer"></div>
+			<div class="topbar-pill">
+				<span class="tb-key">SERVER</span>
+				<span class="tb-val hi-green">APAC-01 (18ms)</span>
+			</div>
+		</div>
+
+		<!-- Central Warship Stage -->
+		<div class="warship-stage">
+			<div class="stage-bg-grid"></div>
+
+			<!-- Top Vessel Title Bar with Compact Switcher -->
+			<div class="vessel-header">
+				<div class="vessel-title-block">
+					<div class="vessel-serial-row">
+						<span class="vessel-serial">[ {currentShip.serial} ]</span>
+						<span class="vessel-class">{currentShip.class}</span>
+					</div>
+					<h1 class="vessel-name">{currentShip.name}</h1>
+				</div>
+
+				<!-- Sleek Compact Ship Switcher -->
+				<div class="vessel-nav-cluster">
+					<button class="vessel-arrow" aria-label="Previous ship" onclick={prevShip}>‹</button>
+					<div class="vessel-pips">
+						{#each flagshipRoster as _, i (i)}
+							<button
+								class="vessel-pip"
+								class:active={i === activeShipIndex}
+								onclick={() => (activeShipIndex = i)}
+							></button>
+						{/each}
+					</div>
+					<button class="vessel-arrow" aria-label="Next ship" onclick={nextShip}>›</button>
 				</div>
 			</div>
 
-			<!-- Centered Holographic Ship Blueprint Silhouette -->
-			<div class="hologram-viewport">
+			<!-- Central Warship Graphic Showcase -->
+			<div class="vessel-viewport">
 				<!-- Rotating circular radar pedestal -->
-				<div class="radar-pedestal">
+				<div class="vessel-pedestal">
 					<div class="pedestal-ring r1"></div>
 					<div class="pedestal-ring r2"></div>
-					<div class="pedestal-sweep"></div>
 				</div>
 
-				<!-- Warship SVG Graphic -->
-				<div class="warship-svg-container">
+				<!-- Warship SVG Artwork -->
+				<div class="vessel-graphic">
 					{#if currentShip.id === 'dreadnought'}
-						<svg viewBox="0 0 320 120" fill="none" class="ship-svg">
-							<path d="M20 70 L60 48 L250 48 L290 62 L300 70 L290 78 L250 92 L60 92 Z" fill="rgba(62, 230, 255, 0.12)" stroke="var(--cyan)" stroke-width="1.8" />
-							<path d="M80 34 L170 34 L185 48 L70 48 Z" fill="rgba(62, 230, 255, 0.2)" stroke="var(--cyan)" stroke-width="1.5" />
-							<rect x="100" y="20" width="50" height="14" fill="rgba(62, 230, 255, 0.25)" stroke="var(--cyan)" stroke-width="1.5" />
-							<rect x="120" y="8" width="12" height="12" fill="var(--cyan)" opacity="0.6" />
+						<svg viewBox="0 0 380 130" fill="none" class="ship-vector">
+							<path d="M20 75 L65 48 L300 48 L350 65 L365 75 L350 85 L300 102 L65 102 Z" fill="rgba(62, 230, 255, 0.12)" stroke="var(--cyan)" stroke-width="1.8" />
+							<path d="M90 32 L200 32 L220 48 L80 48 Z" fill="rgba(62, 230, 255, 0.2)" stroke="var(--cyan)" stroke-width="1.5" />
+							<rect x="120" y="16" width="60" height="16" fill="rgba(62, 230, 255, 0.3)" stroke="var(--cyan)" stroke-width="1.5" />
+							<rect x="145" y="4" width="14" height="12" fill="var(--cyan)" opacity="0.8" />
 							<!-- Turrets -->
-							<circle cx="210" cy="58" r="8" fill="rgba(62, 230, 255, 0.4)" stroke="var(--cyan)" stroke-width="1.5" />
-							<line x1="210" y1="58" x2="255" y2="58" stroke="var(--cyan)" stroke-width="3" stroke-linecap="round" />
-							<circle cx="240" cy="62" r="7" fill="rgba(62, 230, 255, 0.4)" stroke="var(--cyan)" stroke-width="1.5" />
-							<line x1="240" y1="62" x2="280" y2="62" stroke="var(--cyan)" stroke-width="2.5" stroke-linecap="round" />
-							<circle cx="50" cy="70" r="7" fill="rgba(62, 230, 255, 0.4)" stroke="var(--cyan)" stroke-width="1.5" />
-							<line x1="50" y1="70" x2="15" y2="70" stroke="var(--cyan)" stroke-width="2.5" stroke-linecap="round" />
+							<circle cx="250" cy="60" r="10" fill="rgba(62, 230, 255, 0.5)" stroke="var(--cyan)" stroke-width="1.5" />
+							<line x1="250" y1="60" x2="310" y2="60" stroke="var(--cyan)" stroke-width="3.5" stroke-linecap="round" />
+							<circle cx="290" cy="65" r="8" fill="rgba(62, 230, 255, 0.5)" stroke="var(--cyan)" stroke-width="1.5" />
+							<line x1="290" y1="65" x2="340" y2="65" stroke="var(--cyan)" stroke-width="3" stroke-linecap="round" />
+							<circle cx="55" cy="75" r="8" fill="rgba(62, 230, 255, 0.5)" stroke="var(--cyan)" stroke-width="1.5" />
+							<line x1="55" y1="75" x2="15" y2="75" stroke="var(--cyan)" stroke-width="3" stroke-linecap="round" />
 						</svg>
 					{:else if currentShip.id === 'carrier'}
-						<svg viewBox="0 0 320 120" fill="none" class="ship-svg">
-							<path d="M15 72 L35 52 L285 52 L305 72 L285 88 L35 88 Z" fill="rgba(62, 230, 255, 0.12)" stroke="var(--cyan)" stroke-width="1.8" />
-							<line x1="40" y1="70" x2="280" y2="70" stroke="var(--cyan)" stroke-width="1.2" stroke-dasharray="8 4" opacity="0.7" />
-							<rect x="210" y="30" width="40" height="22" fill="rgba(62, 230, 255, 0.25)" stroke="var(--cyan)" stroke-width="1.5" />
-							<line x1="230" y1="30" x2="230" y2="12" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" />
-							<path d="M70 62 L85 56 L95 62 Z" fill="var(--cyan)" opacity="0.8" />
-							<path d="M120 62 L135 56 L145 62 Z" fill="var(--cyan)" opacity="0.8" />
-							<path d="M170 62 L185 56 L195 62 Z" fill="var(--cyan)" opacity="0.8" />
+						<svg viewBox="0 0 380 130" fill="none" class="ship-vector">
+							<path d="M15 75 L40 50 L340 50 L365 75 L340 98 L40 98 Z" fill="rgba(62, 230, 255, 0.12)" stroke="var(--cyan)" stroke-width="1.8" />
+							<line x1="45" y1="74" x2="335" y2="74" stroke="var(--cyan)" stroke-width="1.5" stroke-dasharray="10 5" opacity="0.8" />
+							<rect x="250" y="24" width="50" height="26" fill="rgba(62, 230, 255, 0.3)" stroke="var(--cyan)" stroke-width="1.5" />
+							<line x1="275" y1="24" x2="275" y2="4" stroke="var(--cyan)" stroke-width="2.5" stroke-linecap="round" />
+							<path d="M80 64 L100 56 L112 64 Z" fill="var(--cyan)" opacity="0.85" />
+							<path d="M140 64 L160 56 L172 64 Z" fill="var(--cyan)" opacity="0.85" />
+							<path d="M200 64 L220 56 L232 64 Z" fill="var(--cyan)" opacity="0.85" />
 						</svg>
 					{:else if currentShip.id === 'destroyer'}
-						<svg viewBox="0 0 320 120" fill="none" class="ship-svg">
-							<path d="M25 70 L65 54 L255 54 L295 70 L255 86 L65 86 Z" fill="rgba(62, 230, 255, 0.12)" stroke="var(--cyan)" stroke-width="1.8" />
-							<rect x="90" y="38" width="80" height="16" fill="rgba(62, 230, 255, 0.2)" stroke="var(--cyan)" stroke-width="1.5" />
-							<polygon points="120,38 130,22 140,38" fill="rgba(62, 230, 255, 0.3)" stroke="var(--cyan)" stroke-width="1.5" />
-							<circle cx="230" cy="62" r="6" fill="rgba(62, 230, 255, 0.4)" stroke="var(--cyan)" stroke-width="1.5" />
-							<line x1="230" y1="62" x2="265" y2="62" stroke="var(--cyan)" stroke-width="2.5" stroke-linecap="round" />
+						<svg viewBox="0 0 380 130" fill="none" class="ship-vector">
+							<path d="M25 75 L75 52 L310 52 L355 75 L310 95 L75 95 Z" fill="rgba(62, 230, 255, 0.12)" stroke="var(--cyan)" stroke-width="1.8" />
+							<rect x="110" y="34" width="100" height="18" fill="rgba(62, 230, 255, 0.25)" stroke="var(--cyan)" stroke-width="1.5" />
+							<polygon points="150,34 160,16 170,34" fill="rgba(62, 230, 255, 0.4)" stroke="var(--cyan)" stroke-width="1.5" />
+							<circle cx="280" cy="65" r="8" fill="rgba(62, 230, 255, 0.5)" stroke="var(--cyan)" stroke-width="1.5" />
+							<line x1="280" y1="65" x2="325" y2="65" stroke="var(--cyan)" stroke-width="3" stroke-linecap="round" />
 						</svg>
 					{:else if currentShip.id === 'submarine'}
-						<svg viewBox="0 0 320 120" fill="none" class="ship-svg">
-							<path d="M30 70 C30 50 70 52 140 52 L260 52 C295 52 300 70 300 70 C300 70 295 88 260 88 L140 88 C70 88 30 90 30 70 Z" fill="rgba(176, 107, 255, 0.12)" stroke="var(--purple)" stroke-width="1.8" />
-							<rect x="140" y="32" width="35" height="20" rx="2" fill="rgba(176, 107, 255, 0.25)" stroke="var(--purple)" stroke-width="1.5" />
-							<line x1="155" y1="32" x2="155" y2="16" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" />
-							<line x1="162" y1="32" x2="162" y2="20" stroke="var(--purple)" stroke-width="1.5" stroke-linecap="round" />
-							<!-- Sonar ripple -->
-							<circle cx="280" cy="70" r="14" stroke="var(--purple)" stroke-width="1" stroke-dasharray="4 3" opacity="0.6" />
+						<svg viewBox="0 0 380 130" fill="none" class="ship-vector">
+							<path d="M35 75 C35 50 85 52 170 52 L315 52 C355 52 365 75 365 75 C365 75 355 98 315 98 L170 98 C85 98 35 100 35 75 Z" fill="rgba(176, 107, 255, 0.12)" stroke="var(--purple)" stroke-width="1.8" />
+							<rect x="170" y="28" width="40" height="24" rx="2" fill="rgba(176, 107, 255, 0.3)" stroke="var(--purple)" stroke-width="1.5" />
+							<line x1="188" y1="28" x2="188" y2="8" stroke="var(--purple)" stroke-width="2.5" stroke-linecap="round" />
+							<line x1="198" y1="28" x2="198" y2="14" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" />
+							<circle cx="335" cy="75" r="16" stroke="var(--purple)" stroke-width="1.2" stroke-dasharray="5 3" opacity="0.7" />
 						</svg>
 					{:else}
-						<svg viewBox="0 0 320 120" fill="none" class="ship-svg">
-							<path d="M20 70 L60 50 L260 50 L295 70 L260 90 L60 90 Z" fill="rgba(62, 255, 163, 0.12)" stroke="var(--green)" stroke-width="1.8" />
-							<rect x="100" y="36" width="70" height="14" fill="rgba(62, 255, 163, 0.2)" stroke="var(--green)" stroke-width="1.5" />
-							<circle cx="135" cy="24" r="8" fill="rgba(62, 255, 163, 0.4)" stroke="var(--green)" stroke-width="1.5" />
-							<line x1="135" y1="24" x2="160" y2="12" stroke="var(--green)" stroke-width="2" stroke-linecap="round" />
+						<svg viewBox="0 0 380 130" fill="none" class="ship-vector">
+							<path d="M25 75 L75 50 L320 50 L360 75 L320 100 L75 100 Z" fill="rgba(62, 255, 163, 0.12)" stroke="var(--green)" stroke-width="1.8" />
+							<rect x="120" y="32" width="90" height="18" fill="rgba(62, 255, 163, 0.25)" stroke="var(--green)" stroke-width="1.5" />
+							<circle cx="165" cy="18" r="10" fill="rgba(62, 255, 163, 0.5)" stroke="var(--green)" stroke-width="1.5" />
+							<line x1="165" y1="18" x2="195" y2="4" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" />
 						</svg>
 					{/if}
 				</div>
-
-				<!-- Left and Right Vessel Navigation -->
-				<button class="stage-nav nav-l" aria-label="Previous flagship" onclick={prevShip}>‹</button>
-				<button class="stage-nav nav-r" aria-label="Next flagship" onclick={nextShip}>›</button>
 			</div>
 
-			<!-- Live Telemetry Specs Grid -->
-			<div class="ship-specs-bar">
-				<div class="spec-cell">
-					<span class="sc-key">ARMAMENT</span>
-					<span class="sc-val">{currentShip.armament}</span>
+			<!-- Sleek Telemetry Strip -->
+			<div class="vessel-telemetry-bar">
+				<div class="v-telemetry-item">
+					<span class="v-key">ARMAMENT //</span>
+					<span class="v-val">{currentShip.armament}</span>
 				</div>
-				<div class="spec-cell">
-					<span class="sc-key">DOCTRINE SPECIAL</span>
-					<span class="sc-val hi-cyan">{currentShip.special}</span>
+				<div class="v-telemetry-item">
+					<span class="v-key">SPECIAL //</span>
+					<span class="v-val hi-cyan">{currentShip.special}</span>
 				</div>
-				<div class="spec-cell-small">
-					<span class="sc-key">SPEED</span>
-					<span class="sc-val">{currentShip.speed}</span>
-				</div>
-				<div class="spec-cell-small">
-					<span class="sc-key">RANGE</span>
-					<span class="sc-val">{currentShip.range}</span>
+				<div class="v-telemetry-item">
+					<span class="v-key">SPEED //</span>
+					<span class="v-val">{currentShip.speed}</span>
 				</div>
 			</div>
 		</div>
 
-		<!-- Tactical Combat Modes Selector -->
-		<div class="mode-select-deck">
-			<button
-				class="mode-card"
-				class:active={gameMode === 'RANKED'}
-				onclick={() => (gameMode = 'RANKED')}
-			>
-				<div class="mc-accent"></div>
-				<div class="mc-header">
-					<span class="mc-tag">COMPETITIVE</span>
-					<span class="mc-pips">◆◆◆</span>
-				</div>
-				<div class="mc-title">RANKED FLEET OPS</div>
-				<div class="mc-desc">High-stakes matchmaking. Rating rewards and seasonal progression.</div>
-			</button>
+		<!-- Integrated Mode Switcher & Deploy Action Bar -->
+		<div class="command-action-footer">
+			<!-- Mode Tabs -->
+			<div class="mode-tab-bar">
+				<button
+					class="mode-tab"
+					class:active={gameMode === 'RANKED'}
+					onclick={() => (gameMode = 'RANKED')}
+				>
+					<span class="mt-pill">COMPETITIVE</span>
+					<span class="mt-title">RANKED OPERATIONS</span>
+				</button>
+				<button
+					class="mode-tab"
+					class:active={gameMode === 'CASUAL'}
+					onclick={() => (gameMode = 'CASUAL')}
+				>
+					<span class="mt-pill">UNRANKED</span>
+					<span class="mt-title">CASUAL SKIRMISH</span>
+				</button>
+				<button
+					class="mode-tab"
+					class:active={gameMode === 'TRAINING'}
+					onclick={() => (gameMode = 'TRAINING')}
+				>
+					<span class="mt-pill">TACTICS</span>
+					<span class="mt-title">COMBAT ACADEMY</span>
+				</button>
+			</div>
 
-			<button
-				class="mode-card"
-				class:active={gameMode === 'CASUAL'}
-				onclick={() => (gameMode = 'CASUAL')}
-			>
-				<div class="mc-accent"></div>
-				<div class="mc-header">
-					<span class="mc-tag">UNRANKED</span>
-					<span class="mc-pips">◆◇◇</span>
-				</div>
-				<div class="mc-title">CASUAL SKIRMISH</div>
-				<div class="mc-desc">Fast-paced engagement. Test new doctrines and fleet formations.</div>
-			</button>
+			<!-- Deploy CTA Row -->
+			<div class="deploy-row">
+				<a href="/tutorial" class="cta-btn deploy-main-btn">
+					<span>DEPLOY TO SECTOR</span>
+					<span class="deploy-icon">›</span>
+				</a>
 
-			<button
-				class="mode-card"
-				class:active={gameMode === 'TRAINING'}
-				onclick={() => (gameMode = 'TRAINING')}
-			>
-				<div class="mc-accent"></div>
-				<div class="mc-header">
-					<span class="mc-tag">SIMULATION</span>
-					<span class="mc-pips">◇◇◇</span>
-				</div>
-				<div class="mc-title">COMBAT ACADEMY</div>
-				<div class="mc-desc">AI tactical scenarios, training drills, and system trials.</div>
-			</button>
-		</div>
-
-		<!-- Main Deploy Action Bar -->
-		<div class="action-bar">
-			<a href="/tutorial" class="cta-btn deploy-cta">
-				<span>DEPLOY TO SECTOR</span>
-				<span class="deploy-arrow">›</span>
-			</a>
-			<div class="ab-info">
-				<div class="ab-stat">
-					<span class="ab-stat-val">0:42</span>
-					<span class="ab-stat-key">AVG QUEUE</span>
-				</div>
-				<div class="ab-sep"></div>
-				<div class="ab-stat">
-					<span class="ab-stat-val">1,247</span>
-					<span class="ab-stat-key">COMMANDERS</span>
-				</div>
-				<div class="ab-sep"></div>
-				<div class="ab-stat">
-					<span class="ab-stat-val">89</span>
-					<span class="ab-stat-key">IN QUEUE</span>
+				<div class="queue-telemetry">
+					<div class="q-stat">
+						<span class="q-val">0:42</span>
+						<span class="q-lbl">AVG QUEUE</span>
+					</div>
+					<div class="q-sep"></div>
+					<div class="q-stat">
+						<span class="q-val">89</span>
+						<span class="q-lbl">IN QUEUE</span>
+					</div>
+					<div class="q-sep"></div>
+					<div class="q-stat">
+						<span class="q-val hi-green">~0:35</span>
+						<span class="q-lbl">EST. WAIT</span>
+					</div>
 				</div>
 			</div>
-			<div class="find-match-info">
-				<span class="fmi-lbl">EST. WAIT</span>
-				<span class="fmi-time">~0:35</span>
-			</div>
 		</div>
-	</div>
+	</main>
 
-	<!-- RIGHT COLUMN: DOCTRINE & OPERATIONAL FEED -->
-	<div class="right-panel">
-		<!-- Equipped Protocol Card -->
-		<div class="protocol-equipped-card panel clip-sm accent-cyan">
+	<!-- ════ RIGHT COLUMN: UNIFIED DIRECTIVES & LOGS ════ -->
+	<aside class="right-column panel clip-sm accent-red">
+		<!-- Equipped Doctrine -->
+		<div class="intel-section">
 			<div class="sec-header">
-				<span class="blk-title">STRATEGIC DOCTRINE</span>
-				<a href="/client/protocols" class="sec-link">CHANGE ›</a>
+				<span class="sec-micro-tag">STRATEGIC DOCTRINE</span>
+				<a href="/client/protocols" class="sec-action-link">CHANGE ›</a>
 			</div>
-			<div class="eq-body">
-				<div class="eq-icon-badge">
+			<div class="doctrine-box">
+				<div class="doc-icon-wrap">
 					<svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
 						<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
 					</svg>
 				</div>
-				<div class="eq-info">
-					<div class="eq-name">BLITZ PROTOCOL</div>
-					<div class="eq-mod hi-cyan">+1 MOVE DISTANCE</div>
-					<div class="eq-cond">ROUNDS 1–2 // GLOBAL FLEET</div>
+				<div class="doc-info">
+					<div class="doc-name">BLITZ PROTOCOL</div>
+					<div class="doc-bonus hi-cyan">+1 MOVE DISTANCE</div>
+					<div class="doc-timing">ROUNDS 1–2 // GLOBAL FLEET</div>
 				</div>
 			</div>
 		</div>
 
-		<!-- Daily Combat Directives (Bounties) -->
-		<div class="bounties-card panel clip-sm">
+		<div class="panel-divider"></div>
+
+		<!-- Daily Combat Directives -->
+		<div class="intel-section">
 			<div class="sec-header">
-				<span class="blk-title">COMBAT DIRECTIVES</span>
-				<span class="timer-badge">24H RESET</span>
+				<span class="sec-micro-tag">COMBAT DIRECTIVES</span>
+				<span class="timer-tag">24H RESET</span>
 			</div>
-			<div class="bounty-list">
-				<div class="bounty-item">
-					<div class="bounty-top">
-						<span class="b-desc">Sink 3 Submarines in Ranked</span>
-						<span class="b-reward hi-cyan">+250 CR</span>
+			<div class="directives-list">
+				<div class="directive-box">
+					<div class="dir-top">
+						<span class="dir-text">Sink 3 Submarines</span>
+						<span class="dir-reward hi-cyan">+250 CR</span>
 					</div>
-					<div class="b-bar"><div class="b-fill" style="width: 33%"></div></div>
+					<div class="dir-bar"><div class="dir-fill" style="width: 33%"></div></div>
 				</div>
-				<div class="bounty-item">
-					<div class="bounty-top">
-						<span class="b-desc">Win 2 Fleet Skirmishes</span>
-						<span class="b-reward hi-amber">+100 XP</span>
+				<div class="directive-box">
+					<div class="dir-top">
+						<span class="dir-text">Win 2 Fleet Skirmishes</span>
+						<span class="dir-reward hi-amber">+100 XP</span>
 					</div>
-					<div class="b-bar"><div class="b-fill" style="width: 50%"></div></div>
+					<div class="dir-bar"><div class="dir-fill" style="width: 50%"></div></div>
 				</div>
-				<div class="bounty-item">
-					<div class="bounty-top">
-						<span class="b-desc">Use 5 Scan Abilities</span>
-						<span class="b-reward hi-green">+150 CR</span>
+				<div class="directive-box">
+					<div class="dir-top">
+						<span class="dir-text">Use 5 Scan Abilities</span>
+						<span class="dir-reward hi-green">+150 CR</span>
 					</div>
-					<div class="b-bar"><div class="b-fill" style="width: 60%"></div></div>
+					<div class="dir-bar"><div class="dir-fill" style="width: 60%"></div></div>
 				</div>
 			</div>
 		</div>
 
-		<!-- Recent Engagements Feed -->
-		<div class="matches-card panel clip-sm accent-red">
+		<div class="panel-divider"></div>
+
+		<!-- Operational History -->
+		<div class="intel-section flex-1">
 			<div class="sec-header">
-				<span class="blk-title">OPERATIONAL LOGS</span>
-				<span class="log-count">{matches.length} RECENT</span>
+				<span class="sec-micro-tag">OPERATIONAL LOGS</span>
+				<span class="timer-tag">{matches.length} RECENT</span>
 			</div>
 			{#if matches.length > 0}
-				{#each matches as match (match.id)}
-					<MatchRow
-						result={match.result ?? 'DRAW'}
-						map={match.map}
-						opponent={match.opponent}
-						turns={match.turns ?? 0}
-						rr={match.rrDelta ?? 0}
-						time={formatDate(match.date)}
-					/>
-				{/each}
+				<div class="logs-scroll">
+					{#each matches as match (match.id)}
+						<MatchRow
+							result={match.result ?? 'DRAW'}
+							map={match.map}
+							opponent={match.opponent}
+							turns={match.turns ?? 0}
+							rr={match.rrDelta ?? 0}
+							time={formatDate(match.date)}
+						/>
+					{/each}
+				</div>
 			{:else}
-				<div class="empty-logs-box">
-					<div class="empty-radar">📡</div>
-					<div class="empty-title">NO RECENT ENGAGEMENTS</div>
-					<div class="empty-sub">Deploy to Sector 04 to commence combat telemetry and record combat logs.</div>
+				<div class="logs-empty-card">
+					<span class="empty-icon">📡</span>
+					<span class="empty-head">MAIDEN VOYAGE READY</span>
+					<span class="empty-sub">Deploy to Sector 04 to commence telemetry recording.</span>
 				</div>
 			{/if}
 		</div>
-	</div>
+	</aside>
 </div>
 
 <style>
-	/* ═══ 3-COLUMN LAYOUT ═══ */
+	/* ════ 3-COLUMN PILLAR LAYOUT ════ */
 	.main-body {
 		display: grid;
-		grid-template-columns: 250px 1fr 280px;
-		gap: 10px;
-		padding: 10px 14px;
+		grid-template-columns: 240px 1fr 270px;
+		gap: 12px;
+		padding: 12px 16px;
 		height: calc(100vh - 56px);
 		min-height: 0;
 		overflow: hidden;
@@ -397,105 +441,233 @@
 		box-sizing: border-box;
 	}
 
-	/* ═══ LEFT PANEL ═══ */
-	.left-panel {
+	/* ════ UNIFIED LEFT & RIGHT PANELS ════ */
+	.left-column,
+	.right-column {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
-		min-height: 0;
-		overflow-y: auto;
-	}
-
-	/* ═══ CENTER PANEL ═══ */
-	.center-panel {
-		display: flex;
-		flex-direction: column;
-		min-height: 0;
 		background: var(--panel);
 		border: 1px solid var(--line);
+		padding: 14px;
+		min-height: 0;
 		overflow: hidden;
-		position: relative;
 	}
 
-	/* Top HUD strip */
-	.hud-strip {
+	.dossier-section,
+	.intel-section {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.flex-1 {
+		flex: 1;
+		min-height: 0;
+	}
+
+	.panel-divider {
+		height: 1px;
+		background: var(--line);
+		margin: 10px 0;
+		flex-shrink: 0;
+	}
+
+	.sec-micro-tag {
+		font-family: var(--f-mono);
+		font-size: 8px;
+		font-weight: 700;
+		letter-spacing: 1.5px;
+		color: var(--ink-faint);
+		text-transform: uppercase;
+	}
+
+	.sec-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.sec-action-link {
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		font-weight: 700;
+		color: var(--cyan);
+		text-decoration: none;
+		letter-spacing: 1px;
+	}
+	.sec-action-link:hover {
+		text-decoration: underline;
+	}
+
+	.timer-tag {
+		font-family: var(--f-mono);
+		font-size: 8px;
+		color: var(--ink-dim);
+	}
+
+	/* Left Panel Styles */
+	.dossier-season-name {
+		font-family: var(--f-display);
+		font-size: 22px;
+		letter-spacing: 1.5px;
+		color: var(--amber);
+		line-height: 1;
+		text-shadow: 0 0 14px rgba(255, 176, 32, 0.35);
+	}
+
+	.season-timer-row {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		font-family: var(--f-mono);
+		font-size: 9.5px;
+		color: var(--ink-dim);
+	}
+
+	.timer-val {
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	.dossier-rank-row {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+	}
+
+	.dossier-rank-title {
+		font-family: var(--f-display);
+		font-size: 24px;
+		letter-spacing: 1.5px;
+		color: var(--purple);
+		line-height: 1;
+		text-shadow: 0 0 14px rgba(176, 107, 255, 0.4);
+	}
+
+	.dossier-rr-tag {
+		font-family: var(--f-mono);
+		font-size: 11px;
+		font-weight: 700;
+		color: var(--purple);
+	}
+
+	.rank-bar-wrap {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		margin-top: 2px;
+	}
+
+	.rank-thresholds {
+		display: flex;
+		justify-content: space-between;
+		font-family: var(--f-mono);
+		font-size: 7.5px;
+		color: var(--ink-faint);
+	}
+
+	.telemetry-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 6px;
+		margin-top: 4px;
+	}
+
+	.t-cell {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding: 6px 4px;
+		background: var(--panel-2);
+		border: 1px solid var(--line);
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+	}
+
+	.t-val {
+		font-family: var(--f-head);
+		font-size: 13px;
+		font-weight: 700;
+		color: var(--ink);
+		line-height: 1;
+	}
+
+	.t-lbl {
+		font-family: var(--f-mono);
+		font-size: 7px;
+		letter-spacing: 0.8px;
+		color: var(--ink-dim);
+		margin-top: 2px;
+	}
+
+	/* ════ CENTER COLUMN: COMMAND BRIDGE ════ */
+	.center-column {
+		display: flex;
+		flex-direction: column;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.command-topbar {
 		display: flex;
 		align-items: center;
 		gap: 10px;
 		padding: 8px 16px;
 		border-bottom: 1px solid var(--line);
 		flex-shrink: 0;
-		background: linear-gradient(180deg, rgba(62, 230, 255, 0.04), transparent);
+		background: linear-gradient(180deg, rgba(62, 230, 255, 0.03), transparent);
 	}
 
-	.hud-pill {
+	.topbar-pill {
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		padding: 4px 10px;
+		padding: 3px 8px;
 		border: 1px solid var(--line);
 		background: var(--panel-2);
 		font-family: var(--f-mono);
-		font-size: 8.5px;
+		font-size: 8px;
 		letter-spacing: 1px;
 		color: var(--ink-dim);
-		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+		clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
 	}
 
-	.hud-pill .hp-val {
+	.tb-val {
 		color: var(--ink);
 		font-weight: 700;
 	}
 
-	.latency-pill .hi-green {
-		color: var(--green);
-	}
-
-	.hud-spc {
+	.topbar-spacer {
 		flex: 1;
 	}
 
-	/* ═══ FLAGSHIP STAGE ═══ */
-	.flagship-stage {
+	/* Warship Stage */
+	.warship-stage {
 		flex: 1;
 		min-height: 0;
 		display: flex;
 		flex-direction: column;
 		position: relative;
 		overflow: hidden;
+		padding: 16px 24px 12px;
 		background:
 			radial-gradient(ellipse 70% 60% at 50% 50%, rgba(62, 230, 255, 0.05), transparent 75%),
 			linear-gradient(180deg, #090c0f 0%, #06080a 100%);
-		padding: 14px 20px 10px;
 	}
 
-	.stage-grid {
+	.stage-bg-grid {
 		position: absolute;
 		inset: 0;
 		background-image:
-			linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-			linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+			linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
 		background-size: 24px 24px;
 		pointer-events: none;
-		opacity: 0.6;
 	}
 
-	.stage-scanline {
-		position: absolute;
-		left: 0;
-		right: 0;
-		height: 20px;
-		background: linear-gradient(180deg, transparent, rgba(62, 230, 255, 0.15), transparent);
-		animation: scanSweep 6s linear infinite;
-		pointer-events: none;
-	}
-
-	@keyframes scanSweep {
-		0% { top: -20px; }
-		100% { top: 100%; }
-	}
-
-	.stage-header {
+	.vessel-header {
 		display: flex;
 		justify-content: space-between;
 		align-items: flex-start;
@@ -503,13 +675,13 @@
 		z-index: 5;
 	}
 
-	.ship-id-wrap {
+	.vessel-serial-row {
 		display: flex;
-		flex-direction: column;
-		gap: 2px;
+		align-items: center;
+		gap: 8px;
 	}
 
-	.ship-serial {
+	.vessel-serial {
 		font-family: var(--f-mono);
 		font-size: 9px;
 		font-weight: 700;
@@ -517,49 +689,76 @@
 		letter-spacing: 1.5px;
 	}
 
-	.ship-name {
+	.vessel-class {
+		font-family: var(--f-mono);
+		font-size: 8px;
+		letter-spacing: 1px;
+		color: var(--ink-dim);
+	}
+
+	.vessel-name {
 		font-family: var(--f-display);
-		font-size: 28px;
+		font-size: 32px;
 		letter-spacing: 2px;
 		color: var(--ink);
-		margin: 0;
+		margin: 2px 0 0;
 		line-height: 1;
-		text-shadow: 0 0 20px rgba(62, 230, 255, 0.4);
+		text-shadow: 0 0 24px rgba(62, 230, 255, 0.4);
 	}
 
-	.ship-class {
-		font-family: var(--f-mono);
-		font-size: 8.5px;
-		letter-spacing: 1.5px;
-		color: var(--ink-dim);
-		text-transform: uppercase;
-	}
-
-	.ship-readiness {
+	.vessel-nav-cluster {
 		display: flex;
 		align-items: center;
-		gap: 6px;
-		font-family: var(--f-mono);
-		font-size: 8.5px;
-		font-weight: 700;
-		letter-spacing: 1px;
-		color: var(--green);
-		background: rgba(62, 255, 163, 0.08);
-		border: 1px solid rgba(62, 255, 163, 0.25);
+		gap: 8px;
+		background: rgba(14, 18, 21, 0.8);
+		border: 1px solid var(--line);
 		padding: 4px 8px;
-		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 	}
 
-	.readiness-dot {
-		width: 5px;
-		height: 5px;
-		background: var(--green);
-		box-shadow: 0 0 6px var(--green);
+	.vessel-arrow {
+		width: 24px;
+		height: 24px;
+		display: grid;
+		place-items: center;
+		background: none;
+		border: 1px solid var(--line-strong);
+		color: var(--ink-dim);
+		cursor: pointer;
+		font-size: 16px;
+		transition: all 0.15s;
+		clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
+	}
+
+	.vessel-arrow:hover {
+		color: var(--cyan);
+		border-color: var(--cyan);
+	}
+
+	.vessel-pips {
+		display: flex;
+		gap: 4px;
+	}
+
+	.vessel-pip {
+		width: 6px;
+		height: 6px;
+		background: var(--line-strong);
+		border: none;
+		padding: 0;
+		cursor: pointer;
 		clip-path: polygon(1px 0, 100% 0, 100% calc(100% - 1px), calc(100% - 1px) 100%, 0 100%, 0 1px);
+		transition: all 0.15s;
 	}
 
-	/* Viewport center */
-	.hologram-viewport {
+	.vessel-pip.active {
+		width: 14px;
+		background: var(--cyan);
+		box-shadow: 0 0 6px var(--cyan);
+	}
+
+	/* Vessel Viewport */
+	.vessel-viewport {
 		flex: 1;
 		min-height: 0;
 		position: relative;
@@ -568,362 +767,191 @@
 		justify-content: center;
 	}
 
-	.radar-pedestal {
+	.vessel-pedestal {
 		position: absolute;
-		width: 380px;
+		width: 440px;
 		height: 140px;
 		border-radius: 50%;
-		border: 1px solid rgba(62, 230, 255, 0.2);
-		bottom: 10px;
-		transform: rotateX(70deg);
+		border: 1px solid rgba(62, 230, 255, 0.18);
+		bottom: 15px;
+		transform: rotateX(72deg);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		pointer-events: none;
-		box-shadow: 0 0 30px rgba(62, 230, 255, 0.15);
+		box-shadow: 0 0 40px rgba(62, 230, 255, 0.12);
 	}
 
 	.pedestal-ring {
 		position: absolute;
 		border-radius: 50%;
-		border: 1px dashed rgba(62, 230, 255, 0.3);
+		border: 1px dashed rgba(62, 230, 255, 0.25);
 	}
-	.pedestal-ring.r1 { width: 75%; height: 75%; }
-	.pedestal-ring.r2 { width: 50%; height: 50%; }
+	.pedestal-ring.r1 { width: 70%; height: 70%; }
+	.pedestal-ring.r2 { width: 45%; height: 45%; }
 
-	.warship-svg-container {
+	.vessel-graphic {
 		position: relative;
 		z-index: 6;
-		width: 80%;
-		max-width: 440px;
+		width: 82%;
+		max-width: 520px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		filter: drop-shadow(0 0 24px rgba(62, 230, 255, 0.35));
-		animation: shipFloat 4s ease-in-out infinite;
+		filter: drop-shadow(0 0 28px rgba(62, 230, 255, 0.35));
+		animation: floatShip 4.5s ease-in-out infinite;
 	}
 
-	@keyframes shipFloat {
+	@keyframes floatShip {
 		0%, 100% { transform: translateY(0px); }
 		50% { transform: translateY(-8px); }
 	}
 
-	.ship-svg {
+	.ship-vector {
 		width: 100%;
 		height: auto;
 	}
 
-	.stage-nav {
-		position: absolute;
-		top: 50%;
-		transform: translateY(-50%);
-		z-index: 10;
-		width: 36px;
-		height: 70px;
-		background: var(--panel-2);
-		border: 1px solid var(--line-strong);
-		color: var(--ink-dim);
-		font-size: 24px;
-		display: grid;
-		place-items: center;
-		cursor: pointer;
-		clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
-		transition: all 0.15s ease;
-	}
-	.stage-nav:hover {
-		color: var(--cyan);
-		border-color: var(--cyan);
-		box-shadow: 0 0 16px rgba(62, 230, 255, 0.35);
-	}
-	.stage-nav.nav-l { left: 0; }
-	.stage-nav.nav-r { right: 0; }
-
-	/* Ship specs bar */
-	.ship-specs-bar {
-		display: grid;
-		grid-template-columns: 2fr 2fr 1fr 1fr;
-		gap: 8px;
+	/* Telemetry Strip */
+	.vessel-telemetry-bar {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
 		position: relative;
 		z-index: 6;
 		padding-top: 8px;
 		border-top: 1px solid var(--line);
+		gap: 16px;
 	}
 
-	.spec-cell, .spec-cell-small {
+	.v-telemetry-item {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+	}
+
+	.v-key {
+		color: var(--ink-dim);
+		letter-spacing: 1px;
+	}
+
+	.v-val {
+		color: var(--ink);
+		font-weight: 700;
+	}
+
+	/* Command Action Footer */
+	.command-action-footer {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
-		background: rgba(14, 18, 21, 0.7);
-		border: 1px solid var(--line);
-		padding: 6px 10px;
-		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
-	}
-
-	.sc-key {
-		font-family: var(--f-mono);
-		font-size: 7.5px;
-		letter-spacing: 1px;
-		color: var(--ink-dim);
-		text-transform: uppercase;
-	}
-
-	.sc-val {
-		font-family: var(--f-head);
-		font-size: 10px;
-		font-weight: 700;
-		color: var(--ink);
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.hi-cyan { color: var(--cyan); }
-	.hi-amber { color: var(--amber); }
-	.hi-green { color: var(--green); }
-
-	/* ═══ MODE SELECTION DECK ═══ */
-	.mode-select-deck {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 8px;
-		padding: 10px 16px;
 		background: #080a0c;
 		border-top: 1px solid var(--line);
 		flex-shrink: 0;
 	}
 
-	.mode-card {
+	/* Mode Tabs */
+	.mode-tab-bar {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		border-bottom: 1px solid var(--line);
+	}
+
+	.mode-tab {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
-		padding: 10px 12px;
+		align-items: center;
+		gap: 2px;
+		padding: 8px 12px;
 		background: var(--panel-2);
-		border: 1px solid var(--line);
-		clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+		border: none;
+		border-right: 1px solid var(--line);
 		cursor: pointer;
-		position: relative;
-		text-align: left;
 		transition: all 0.15s ease;
+		position: relative;
+	}
+	.mode-tab:last-child {
+		border-right: none;
 	}
 
-	.mode-card:hover {
-		border-color: var(--line-strong);
-		transform: translateY(-2px);
+	.mode-tab:hover {
+		background: rgba(255, 255, 255, 0.03);
 	}
 
-	.mode-card.active {
-		border-color: var(--cyan);
+	.mode-tab.active {
 		background: rgba(62, 230, 255, 0.08);
-		box-shadow: 0 0 16px rgba(62, 230, 255, 0.2);
 	}
 
-	.mc-accent {
+	.mode-tab.active::after {
+		content: '';
 		position: absolute;
-		top: 0;
-		left: 8px;
-		right: 8px;
+		bottom: 0;
+		left: 0;
+		right: 0;
 		height: 2px;
-		background: transparent;
-	}
-
-	.mode-card.active .mc-accent {
 		background: var(--cyan);
 		box-shadow: 0 0 8px var(--cyan);
 	}
 
-	.mc-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-	}
-
-	.mc-tag {
+	.mt-pill {
 		font-family: var(--f-mono);
 		font-size: 7.5px;
 		font-weight: 700;
 		letter-spacing: 1px;
 		color: var(--ink-dim);
 	}
-
-	.mode-card.active .mc-tag {
+	.mode-tab.active .mt-pill {
 		color: var(--cyan);
 	}
 
-	.mc-pips {
-		font-size: 8px;
-		color: var(--ink-dim);
-	}
-
-	.mode-card.active .mc-pips {
-		color: var(--cyan);
-	}
-
-	.mc-title {
+	.mt-title {
 		font-family: var(--f-display);
-		font-size: 16px;
-		letter-spacing: 1px;
+		font-size: 15px;
+		letter-spacing: 1.5px;
 		color: var(--ink);
-		margin: 0;
 	}
 
-	.mc-desc {
-		font-family: var(--f-mono);
-		font-size: 8px;
-		color: var(--ink-dim);
-		line-height: 1.35;
-	}
-
-	/* ═══ ACTION BAR ═══ */
-	.action-bar {
-		flex-shrink: 0;
-		border-top: 1px solid var(--line);
-		background: var(--panel);
-		padding: 12px 18px;
+	/* Deploy Row */
+	.deploy-row {
 		display: flex;
 		align-items: center;
+		justify-content: space-between;
+		padding: 12px 18px;
 		gap: 16px;
+		background: var(--panel);
 	}
 
-	.deploy-cta {
+	.deploy-main-btn {
 		display: flex;
 		align-items: center;
 		gap: 10px;
 		padding: 12px 28px;
 		font-size: 18px;
 		letter-spacing: 2px;
-		flex-shrink: 0;
 		text-decoration: none;
+		flex-shrink: 0;
 	}
 
-	.deploy-arrow {
+	.deploy-icon {
 		font-size: 16px;
 		opacity: 0.7;
 	}
 
-	.ab-info {
-		flex: 1;
+	.queue-telemetry {
 		display: flex;
-		gap: 20px;
+		align-items: center;
+		gap: 16px;
 	}
 
-	.ab-stat {
-		display: flex;
-		flex-direction: column;
-		gap: 1px;
-	}
-
-	.ab-stat-val {
-		font-family: var(--f-display);
-		font-size: 16px;
-		letter-spacing: 1px;
-		color: var(--ink);
-	}
-
-	.ab-stat-key {
-		font-family: var(--f-mono);
-		font-size: 8px;
-		color: var(--ink-dim);
-		letter-spacing: 1px;
-		text-transform: uppercase;
-	}
-
-	.ab-sep {
-		width: 1px;
-		height: 24px;
-		background: var(--line);
-		flex-shrink: 0;
-		align-self: center;
-	}
-
-	.find-match-info {
+	.q-stat {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-end;
-		font-family: var(--f-mono);
-		font-size: 8.5px;
-		letter-spacing: 1px;
-		text-transform: uppercase;
-	}
-
-	.fmi-lbl { color: var(--ink-dim); }
-	.fmi-time {
-		color: var(--green);
-		font-weight: 700;
-		font-size: 12px;
-		margin-top: 1px;
-	}
-
-	/* ═══ RIGHT PANEL ═══ */
-	.right-panel {
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-		min-height: 0;
-		overflow: hidden;
-	}
-
-	.sec-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-bottom: 8px;
-	}
-
-	.sec-link {
-		font-family: var(--f-mono);
-		font-size: 8.5px;
-		font-weight: 700;
-		color: var(--cyan);
-		text-decoration: none;
-		letter-spacing: 1px;
-	}
-
-	.sec-link:hover {
-		text-decoration: underline;
-	}
-
-	.timer-badge, .log-count {
-		font-family: var(--f-mono);
-		font-size: 8px;
-		color: var(--ink-dim);
-		letter-spacing: 1px;
-	}
-
-	/* Protocol Equipped Card */
-	.protocol-equipped-card {
-		padding: 12px 14px;
-		background: var(--panel);
-		border: 1px solid var(--line);
-		flex-shrink: 0;
-	}
-
-	.eq-body {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-	}
-
-	.eq-icon-badge {
-		width: 36px;
-		height: 36px;
-		display: grid;
-		place-items: center;
-		background: rgba(62, 230, 255, 0.1);
-		border: 1px solid var(--cyan);
-		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
-		box-shadow: 0 0 12px rgba(62, 230, 255, 0.3);
-		flex-shrink: 0;
-	}
-	.eq-icon-badge svg { width: 20px; height: 20px; }
-
-	.eq-info {
-		display: flex;
-		flex-direction: column;
 		gap: 1px;
-		min-width: 0;
 	}
 
-	.eq-name {
+	.q-val {
 		font-family: var(--f-display);
 		font-size: 16px;
 		letter-spacing: 1px;
@@ -931,91 +959,134 @@
 		line-height: 1;
 	}
 
-	.eq-mod {
-		font-family: var(--f-head);
-		font-size: 10px;
-		font-weight: 700;
-	}
-
-	.eq-cond {
+	.q-lbl {
 		font-family: var(--f-mono);
 		font-size: 7.5px;
 		color: var(--ink-dim);
+		letter-spacing: 1px;
+		text-transform: uppercase;
 	}
 
-	/* Directives / Bounties */
-	.bounties-card {
-		padding: 12px 14px;
-		background: var(--panel);
+	.q-sep {
+		width: 1px;
+		height: 20px;
+		background: var(--line);
+	}
+
+	/* ════ RIGHT COLUMN STYLES ════ */
+	.doctrine-box {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 8px 10px;
+		background: var(--panel-2);
 		border: 1px solid var(--line);
+		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+	}
+
+	.doc-icon-wrap {
+		width: 32px;
+		height: 32px;
+		display: grid;
+		place-items: center;
+		background: rgba(62, 230, 255, 0.1);
+		border: 1px solid var(--cyan);
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 		flex-shrink: 0;
 	}
+	.doc-icon-wrap svg { width: 18px; height: 18px; }
 
-	.bounty-list {
+	.doc-info {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 1px;
+		min-width: 0;
 	}
 
-	.bounty-item {
+	.doc-name {
+		font-family: var(--f-display);
+		font-size: 16px;
+		letter-spacing: 1px;
+		color: var(--ink);
+		line-height: 1;
+	}
+
+	.doc-bonus {
+		font-family: var(--f-head);
+		font-size: 9.5px;
+		font-weight: 700;
+	}
+
+	.doc-timing {
+		font-family: var(--f-mono);
+		font-size: 7px;
+		color: var(--ink-dim);
+	}
+
+	.directives-list {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.directive-box {
 		display: flex;
 		flex-direction: column;
 		gap: 3px;
+		padding: 6px 8px;
+		background: var(--panel-2);
+		border: 1px solid var(--line);
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 	}
 
-	.bounty-top {
+	.dir-top {
 		display: flex;
 		justify-content: space-between;
 		font-family: var(--f-mono);
-		font-size: 8.5px;
+		font-size: 8px;
 	}
 
-	.b-desc { color: var(--ink); }
-	.b-reward { font-weight: 700; }
+	.dir-text { color: var(--ink); }
+	.dir-reward { font-weight: 700; }
 
-	.b-bar {
+	.dir-bar {
 		height: 3px;
 		background: rgba(255, 255, 255, 0.06);
 		border-radius: 1px;
 		overflow: hidden;
 	}
 
-	.b-fill {
+	.dir-fill {
 		height: 100%;
 		background: var(--cyan);
 		box-shadow: 0 0 6px rgba(62, 230, 255, 0.5);
 	}
 
-	/* Matches Card */
-	.matches-card {
-		padding: 12px 14px;
-		background: var(--panel);
-		border: 1px solid var(--line);
-		position: relative;
-		overflow: hidden;
+	.logs-scroll {
 		flex: 1;
 		min-height: 0;
+		overflow-y: auto;
 		display: flex;
 		flex-direction: column;
+		gap: 4px;
 	}
 
-	.empty-logs-box {
+	.logs-empty-card {
 		flex: 1;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 		text-align: center;
-		gap: 6px;
-		padding: 12px 8px;
+		gap: 4px;
+		padding: 10px;
 		border: 1px dashed var(--line-strong);
 		background: rgba(14, 18, 21, 0.4);
 		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
-		margin-top: 4px;
 	}
 
-	.empty-radar { font-size: 22px; }
-	.empty-title {
+	.empty-icon { font-size: 20px; }
+	.empty-head {
 		font-family: var(--f-head);
 		font-size: 10px;
 		font-weight: 700;
@@ -1024,10 +1095,16 @@
 	}
 	.empty-sub {
 		font-family: var(--f-mono);
-		font-size: 8px;
+		font-size: 7.5px;
 		color: var(--ink-faint);
-		line-height: 1.4;
+		line-height: 1.35;
 	}
+
+	.hi-cyan { color: var(--cyan); }
+	.hi-amber { color: var(--amber); }
+	.hi-green { color: var(--green); }
+	.hi-red { color: var(--red); }
 </style>
+
 
 

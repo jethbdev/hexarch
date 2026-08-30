@@ -15,6 +15,13 @@
 	const myUserId = $derived(data?.userId);
 
 	let activeTab = $state<'leaderboard' | 'tiers'>('leaderboard');
+	let trackContainer = $state<HTMLDivElement | null>(null);
+
+	function scrollTrack(delta: number) {
+		if (trackContainer) {
+			trackContainer.scrollBy({ left: delta, behavior: 'smooth' });
+		}
+	}
 
 	onMount(() => {
 		const paramTab = $page.url.searchParams.get('tab');
@@ -212,7 +219,7 @@
 			</div>
 
 		{:else}
-			<!-- ── Tab 2: Rank Tiers & Required RR Matrix ── -->
+			<!-- ── Tab 2: Rank Tiers & Required RR Matrix (Scrollable 1-Line Row) ── -->
 			<div class="tiers-codex-layout">
 				<!-- Top Player Tier Progression Header Banner -->
 				<div class="my-tier-banner panel clip-sm accent-cyan">
@@ -250,8 +257,20 @@
 					</div>
 				</div>
 
-				<!-- 8-Tier Codex Matrix Grid -->
-				<div class="tiers-grid">
+				<!-- Track Header & Scroll Buttons -->
+				<div class="tiers-track-header">
+					<div class="tth-left">
+						<span class="tth-tag">// COMPETITIVE RANK ROADMAP</span>
+						<span class="tth-sub">LINEAR PROGRESSION: TIER 01 ENSIGN → TIER 08 GRAND ADMIRAL</span>
+					</div>
+					<div class="tth-controls">
+						<button class="track-nav-btn" onclick={() => scrollTrack(-320)} title="Scroll Left">‹</button>
+						<button class="track-nav-btn" onclick={() => scrollTrack(320)} title="Scroll Right">›</button>
+					</div>
+				</div>
+
+				<!-- 8-Tier Horizontal Scrollable Track -->
+				<div class="tiers-track-container" bind:this={trackContainer}>
 					{#each RANK_TIERS as tier (tier.id)}
 						{@const isCurrent = currentTier.id === tier.id}
 						{@const isAchieved = myRR >= tier.minRR && !isCurrent}
@@ -270,7 +289,7 @@
 								{:else if isAchieved}
 									<span class="tc-status-pill achieved">✓ ACHIEVED</span>
 								{:else}
-									<span class="tc-status-pill locked">🔒 REQUIRES +{tier.minRR - myRR} RR</span>
+									<span class="tc-status-pill locked">🔒 +{tier.minRR - myRR} RR</span>
 								{/if}
 							</div>
 
@@ -590,12 +609,12 @@
 	.dist-gap { font-family: var(--f-mono); font-size: 10px; color: var(--red); }
 
 	/* ═════════════════════════════════════════════════════════
-	   ── TAB 2: RANK TIERS & RR MATRIX ──
+	   ── TAB 2: RANK TIERS & RR MATRIX (1-Line Scrollable) ──
 	   ═════════════════════════════════════════════════════════ */
 	.tiers-codex-layout {
 		display: flex;
 		flex-direction: column;
-		gap: 20px;
+		gap: 16px;
 	}
 
 	/* Top My Tier Header */
@@ -603,7 +622,7 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		padding: 18px 24px;
+		padding: 16px 24px;
 		background: linear-gradient(90deg, rgba(62, 230, 255, 0.08), rgba(21, 28, 36, 0.95));
 		border: 1px solid var(--line);
 		gap: 24px;
@@ -635,7 +654,7 @@
 
 	.mtb-name {
 		font-family: var(--f-display);
-		font-size: 26px;
+		font-size: 24px;
 		letter-spacing: 2px;
 		color: var(--ink);
 		margin: 0;
@@ -677,7 +696,7 @@
 
 	.mrr-val {
 		font-family: var(--f-display);
-		font-size: 24px;
+		font-size: 22px;
 		color: var(--ink);
 		line-height: 1;
 	}
@@ -730,14 +749,99 @@
 		transition: width 0.3s ease;
 	}
 
-	/* 8-Tier Codex Matrix Grid */
-	.tiers-grid {
+	/* ── Track Header & Scroll Buttons ── */
+	.tiers-track-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 4px 2px;
+	}
+
+	.tth-left {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.tth-tag {
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		font-weight: 700;
+		color: var(--cyan);
+		letter-spacing: 1.5px;
+	}
+
+	.tth-sub {
+		font-family: var(--f-mono);
+		font-size: 8px;
+		color: var(--ink-dim);
+		letter-spacing: 1px;
+	}
+
+	.tth-controls {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.track-nav-btn {
+		width: 32px;
+		height: 32px;
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-		gap: 16px;
+		place-items: center;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		color: var(--ink);
+		font-family: var(--f-display);
+		font-size: 18px;
+		cursor: pointer;
+		transition: all 0.15s ease;
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+	}
+
+	.track-nav-btn:hover {
+		border-color: var(--cyan);
+		color: var(--cyan);
+		background: var(--panel-2);
+		box-shadow: 0 0 12px rgba(62, 230, 255, 0.3);
+	}
+
+	/* ── 1-Line Scrollable Track ── */
+	.tiers-track-container {
+		display: flex;
+		gap: 14px;
+		overflow-x: auto;
+		overflow-y: hidden;
+		padding: 4px 2px 14px 2px;
+		scroll-snap-type: x mandatory;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.tiers-track-container::-webkit-scrollbar {
+		height: 6px;
+	}
+
+	.tiers-track-container::-webkit-scrollbar-track {
+		background: var(--panel-2);
+		border: 1px solid var(--line);
+		border-radius: 3px;
+	}
+
+	.tiers-track-container::-webkit-scrollbar-thumb {
+		background: var(--line-strong);
+		border-radius: 3px;
+	}
+
+	.tiers-track-container::-webkit-scrollbar-thumb:hover {
+		background: var(--cyan);
 	}
 
 	.tier-card {
+		flex: 0 0 280px;
+		width: 280px;
+		min-width: 280px;
+		max-width: 280px;
+		scroll-snap-align: start;
 		padding: 16px;
 		background: var(--panel);
 		border: 1px solid var(--line);

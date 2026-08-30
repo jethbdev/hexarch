@@ -1,9 +1,9 @@
 <script lang="ts">
 	import PageHeader from '$lib/components/client/PageHeader.svelte';
 	import FilterTabs from '$lib/components/client/FilterTabs.svelte';
-	import StatusDot from '$lib/components/primitives/StatusDot.svelte';
 	import { PROTOCOLS, PROTOCOL_CATEGORIES } from '$lib/data/protocols';
 	import type { ProtocolId } from '$lib/engine/state/types';
+
 
 	// Protocol card components
 	import BlitzProtocol from '$lib/protocols/BlitzProtocol.svelte';
@@ -44,20 +44,8 @@
 <div class="protocols-page">
 	<PageHeader
 		title="STRATEGIC PROTOCOLS"
-		sub="{totalCount} COMBAT DOCTRINES // IN-MATCH DRAFT CODEX"
+		sub="{totalCount} COMBAT DOCTRINES AVAILABLE"
 	/>
-
-	<!-- In-Match Draft Notice Ticker -->
-	<div class="draft-notice-bar">
-		<div class="dnb-left">
-			<StatusDot status="online" pulse />
-			<span class="dnb-tag">FIELD MANUAL NOTICE:</span>
-			<span class="dnb-text">Strategic Protocols are selected and drafted dynamically during match tactical deployment phases.</span>
-		</div>
-		<div class="dnb-right">
-			<span class="dnb-hint">CLICK ANY DOCTRINE TO INSPECT SIMULATION TELEMETRY ›</span>
-		</div>
-	</div>
 
 	<!-- Category Filter Bar -->
 	<div class="filter-bar">
@@ -92,46 +80,6 @@
 		position: relative;
 	}
 
-	/* In-Match Draft Notice Ticker */
-	.draft-notice-bar {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: 9px 24px;
-		background: var(--panel);
-		border-bottom: 1px solid var(--line);
-		flex-shrink: 0;
-		font-family: var(--f-mono);
-	}
-
-	.dnb-left {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		font-size: 8.5px;
-	}
-
-	.dnb-tag {
-		color: var(--cyan);
-		font-weight: 700;
-		letter-spacing: 1px;
-	}
-
-	.dnb-text {
-		color: var(--ink-dim);
-		letter-spacing: 0.3px;
-	}
-
-	.dnb-right {
-		font-size: 8px;
-	}
-
-	.dnb-hint {
-		color: var(--silver);
-		letter-spacing: 1px;
-		font-weight: 700;
-	}
-
 	/* Filter Bar */
 	.filter-bar {
 		display: flex;
@@ -141,6 +89,7 @@
 		background: var(--panel-2);
 		flex-shrink: 0;
 	}
+
 
 	.ibody {
 		flex: 1;

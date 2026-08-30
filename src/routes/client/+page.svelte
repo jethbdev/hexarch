@@ -74,20 +74,24 @@
 			<span class="season-badge">SEASON 0{profile?.rankTier?.season?.number ?? 4}</span>
 			<span class="season-title">{profile?.rankTier?.season?.name?.toUpperCase() ?? 'IRON DEPTHS'}</span>
 		</div>
-		<div class="rank-dossier-pill">
-			<RankIcon rank={profile?.rankTier?.name ?? 'Ensign'} size="sm" />
-			<div class="rd-info">
-				<span class="rd-tier">{profile?.rankTier?.name?.toUpperCase() ?? 'ENSIGN'}</span>
-				<span class="rd-rr">{profile?.rr ?? 0} RR</span>
-			</div>
+		<a href="/client/leaderboard?tab=tiers" class="rank-dossier-link" title="View All Rank Tiers & Required RR">
+			<div class="rank-dossier-pill">
+				<RankIcon rank={profile?.rankTier?.name ?? 'Ensign'} size="sm" />
+				<div class="rd-info">
+					<span class="rd-tier">{profile?.rankTier?.name?.toUpperCase() ?? 'ENSIGN'}</span>
+					<span class="rd-rr">{profile?.rr ?? 0} RR</span>
+				</div>
 
-			<div class="rd-bar">
-				<div
-					class="rd-fill"
-					style="width: {Math.min(100, Math.max(0, (((profile?.rr ?? 0) - (profile?.rankTier?.minRR ?? 0)) / Math.max(1, (profile?.rankTier?.maxRR ?? 299) - (profile?.rankTier?.minRR ?? 0))) * 100))}%"
-				></div>
+				<div class="rd-bar">
+					<div
+						class="rd-fill"
+						style="width: {Math.min(100, Math.max(0, (((profile?.rr ?? 0) - (profile?.rankTier?.minRR ?? 0)) / Math.max(1, (profile?.rankTier?.maxRR ?? 299) - (profile?.rankTier?.minRR ?? 0))) * 100))}%"
+					></div>
+				</div>
+				<span class="rd-view-hint">›</span>
 			</div>
-		</div>
+		</a>
+
 		<div class="theatre-status">
 			<StatusDot status="online" pulse />
 			<span class="online-count">1,247 ONLINE</span>
@@ -308,6 +312,13 @@
 		text-shadow: 0 0 12px rgba(255, 176, 32, 0.4);
 	}
 
+	.rank-dossier-link {
+		text-decoration: none;
+		color: inherit;
+		display: block;
+		cursor: pointer;
+	}
+
 	.rank-dossier-pill {
 		display: flex;
 		align-items: center;
@@ -316,12 +327,26 @@
 		background: rgba(176, 107, 255, 0.08);
 		border: 1px solid rgba(176, 107, 255, 0.3);
 		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+		transition: all 0.15s ease;
 	}
 
-	.rd-icon {
-		font-size: 12px;
+	.rank-dossier-link:hover .rank-dossier-pill {
+		background: rgba(176, 107, 255, 0.18);
+		border-color: var(--purple);
+		box-shadow: 0 0 14px rgba(176, 107, 255, 0.35);
+		transform: translateY(-1px);
+	}
+
+	.rd-view-hint {
+		font-family: var(--f-mono);
+		font-size: 11px;
 		color: var(--purple);
-		text-shadow: 0 0 8px var(--purple);
+		font-weight: 700;
+		transition: transform 0.15s ease;
+	}
+
+	.rank-dossier-link:hover .rd-view-hint {
+		transform: translateX(2px);
 	}
 
 	.rd-info {
@@ -352,6 +377,7 @@
 		border-radius: 1px;
 		overflow: hidden;
 	}
+
 
 	.rd-fill {
 		height: 100%;

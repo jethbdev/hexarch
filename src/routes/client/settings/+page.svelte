@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { SETTINGS_NAV, SETTINGS_CONTENT } from '$lib/data/player';
 	import PageHeader from '$lib/components/client/PageHeader.svelte';
+	import RankIcon from '$lib/components/primitives/RankIcon.svelte';
 	import { signOut } from '$lib/auth-client';
+
 
 	let { data }: { data: any } = $props();
 	const profile = $derived(data?.profile);
@@ -68,10 +70,16 @@
 				{#if activeSection === 'Profile'}
 					<!-- Profile hero card -->
 					<div class="profile-hero panel clip-sm accent-cyan">
-						<div class="ph-avatar">{(profile?.callsign ?? 'U').charAt(0)}</div>
+						<div class="ph-avatar">
+							<RankIcon rank={profile?.rankTier?.name ?? 'Ensign'} size="lg" />
+						</div>
 						<div class="ph-info">
 							<div class="ph-name">{profile?.callsign ?? 'Commander'}</div>
-							<div class="ph-rank">◈ {profile?.rankTier?.name?.toUpperCase() ?? 'ENSIGN'} // TIER 1</div>
+							<div class="ph-rank">
+								<RankIcon rank={profile?.rankTier?.name ?? 'Ensign'} size="xs" />
+								<span>{profile?.rankTier?.name?.toUpperCase() ?? 'ENSIGN'} // TIER 1</span>
+							</div>
+
 							<div class="ph-stats">
 								<div class="ph-stat">
 									<div class="ph-stat-val hi-cyan">#{profile?.rr ?? 0}</div>

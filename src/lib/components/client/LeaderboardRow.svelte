@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { formatInt } from '$lib/format';
+	import RankIcon from '$lib/components/primitives/RankIcon.svelte';
 
 	interface Props {
 		rank: number;
@@ -7,10 +8,11 @@
 		wins: number;
 		rate: string;
 		pts: number;
+		tier?: string;
 		you?: boolean;
 	}
 
-	let { rank, name, wins, rate, pts, you = false }: Props = $props();
+	let { rank, name, wins, rate, pts, tier = 'Ensign', you = false }: Props = $props();
 </script>
 
 <div class="lb-row clip-sm" class:you>
@@ -18,15 +20,18 @@
 		<span class="lb-num" class:you-num={you}>#{rank}</span>
 	</div>
 	<div class="lb-player-col">
+		<RankIcon rank={tier} size="xs" />
 		<span class="lb-name">{name}</span>
 		{#if you}
 			<span class="you-badge">YOU</span>
 		{/if}
 	</div>
+
 	<span class="lb-wins">{wins}W</span>
 	<span class="lb-rate">{rate}</span>
 	<span class="lb-pts">{formatInt(pts)} <i class="rr-tag">RR</i></span>
 </div>
+
 
 <style>
 	.lb-row {

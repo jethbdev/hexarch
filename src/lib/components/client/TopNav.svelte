@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { formatInt } from '$lib/format';
 	import NavButton from './NavButton.svelte';
+	import RankIcon from '$lib/components/primitives/RankIcon.svelte';
 
 	interface Props {
 		playerName: string;
@@ -25,7 +26,6 @@
 		inboxUnread,
 		activePath
 	}: Props = $props();
-
 
 	const xpPct = $derived(Math.max(0, Math.min(100, (xpCurrent / xpMax) * 100)));
 
@@ -52,6 +52,7 @@
 	</div>
 
 	<div class="player-block">
+		<RankIcon rank={playerRank} size="sm" />
 		<div class="pinfo">
 			<div class="pname">{playerName}</div>
 			<div class="prank">{playerRank} · LVL {playerLevel}</div>
@@ -60,6 +61,7 @@
 			<div class="xpf" style="width: {xpPct}%;"></div>
 		</div>
 	</div>
+
 
 	<div class="curr-wrap">
 		<span class="curr"><i>◆</i> {formatInt(credits)} CR</span>

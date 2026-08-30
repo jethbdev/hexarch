@@ -2,6 +2,7 @@
 	import { Divider } from '$lib/components/primitives';
 	import LeaderboardRow from '$lib/components/client/LeaderboardRow.svelte';
 	import PageHeader from '$lib/components/client/PageHeader.svelte';
+	import RankIcon from '$lib/components/primitives/RankIcon.svelte';
 	import { formatInt } from '$lib/format';
 
 	let { data }: { data: any } = $props();
@@ -18,20 +19,21 @@
 			rank: 0,
 			name: profile?.callsign ?? 'You',
 			wins: profile?.wins ?? 0,
+			losses: profile?.losses ?? 0,
+			rr: profile?.rr ?? 0,
+			tier: profile?.rankTier?.name ?? 'Ensign',
 			rate: profile?.totalMatches
 				? `${Math.round((profile.wins / profile.totalMatches) * 100)}%`
-				: '0%',
-			pts: profile?.rr ?? 0,
-			you: true
+				: '0%'
 		}
 	);
 
 	const podiumOrder = $derived([top3[1], top3[0], top3[2]]);
-	const podiumClasses = ['p2', 'p1', 'p3'];
-	const podiumColors = ['#c0c0c0', 'var(--amber)', '#cd7f32'];
-	const podiumHeights = ['56px', '80px', '44px'];
+	const podiumHeights = ['110px', '140px', '85px'];
+	const podiumColors = ['var(--silver)', 'var(--amber)', '#cd7f32'];
+	const podiumClasses = ['second', 'first', 'third'];
 
-	const myRR = $derived(profile?.rr ?? 0);
+	const myRR = $derived(profile?.rr ?? you.rr ?? you.pts ?? 0);
 	const distanceTop5 = $derived(
 		lb
 			.filter((e: any) => e.userId !== myUserId && e.rank <= 5)
@@ -42,11 +44,12 @@
 	);
 </script>
 
-<div class="page">
-	<PageHeader title="GLOBAL COMMAND LEADERBOARD" sub="FLEET STANDINGS // SEASON 04" />
-	<div class="ibody">
-		<div class="lb-layout">
-			<div class="lb-main">
+<div class="lb-page">
+	<PageHeader title="GLOBAL LEADERBOARD" sub="FLEET COMMAND CLASSIFIED STANDINGS" />
+
+	<div class="lb-body">
+		<div class="lb-main-col">
+			<div class="lb-content">
 				<!-- Holographic Podium -->
 				<div class="podium-section panel clip-sm">
 					<div class="pod-sec-tag">// TOP FLEET ACES</div>
@@ -55,7 +58,7 @@
 							{#if entry}
 								<div class="podium-slot {podiumClasses[i]}">
 									<div class="pod-avatar {podiumClasses[i]}">
-										{entry.name.charAt(0)}
+										<RankIcon rank={entry.tier} size="md" />
 									</div>
 									<div class="pod-name">{entry.name}</div>
 									<div class="pod-pts">{formatInt(entry.rr ?? entry.pts ?? 0)} RR</div>
@@ -91,6 +94,7 @@
 								? `${Math.round((entry.wins / (entry.wins + entry.losses)) * 100)}%`
 								: '0%'}
 							pts={entry.rr ?? entry.pts ?? 0}
+							tier={entry.tier}
 						/>
 					{/each}
 					<Divider label="RANK GAP" />
@@ -100,6 +104,7 @@
 						wins={you.wins}
 						rate={you.rate ?? '0%'}
 						pts={you.rr ?? you.pts ?? 0}
+						tier={you.tier}
 						you={true}
 					/>
 				</div>
@@ -110,8 +115,9 @@
 				<div class="lb-sidebar-card panel clip-sm accent-cyan">
 					<div class="blk-title">YOUR STANDING</div>
 					<div class="my-rank-display">
+						<RankIcon rank={profile?.rankTier?.name ?? you.tier ?? 'Ensign'} size="lg" />
 						<div class="mrd-pos">#{you.rank || '—'}</div>
-						<div class="mrd-label">GLOBAL FLEET RANK</div>
+						<div class="mrd-label">{profile?.rankTier?.name?.toUpperCase() ?? 'ENSIGN'} // GLOBAL RANK</div>
 						<div style="height: 6px"></div>
 						<div class="mrd-pts">{formatInt(myRR)} RR</div>
 						<div class="mrd-ptslabel">RATING POINTS</div>

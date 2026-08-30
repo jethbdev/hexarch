@@ -1,8 +1,10 @@
 <script lang="ts">
 	import StatusDot from '$lib/components/primitives/StatusDot.svelte';
+	import RankIcon from '$lib/components/primitives/RankIcon.svelte';
 
 	let { data }: { data: any } = $props();
 	const profile = $derived(data?.profile);
+
 
 	let gameMode = $state<'RANKED' | 'CASUAL' | 'TRAINING'>('RANKED');
 	let activeShipIndex = $state(0);
@@ -73,11 +75,12 @@
 			<span class="season-title">{profile?.rankTier?.season?.name?.toUpperCase() ?? 'IRON DEPTHS'}</span>
 		</div>
 		<div class="rank-dossier-pill">
-			<span class="rd-icon">◈</span>
+			<RankIcon rank={profile?.rankTier?.name ?? 'Ensign'} size="sm" />
 			<div class="rd-info">
 				<span class="rd-tier">{profile?.rankTier?.name?.toUpperCase() ?? 'ENSIGN'}</span>
 				<span class="rd-rr">{profile?.rr ?? 0} RR</span>
 			</div>
+
 			<div class="rd-bar">
 				<div
 					class="rd-fill"

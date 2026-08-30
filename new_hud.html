@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>COMMAND PROTOCOL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08090b;
+    --panel:#0e1215;
+    --panel-2:#12171a;
+    --panel-dev:#141210;
+    --line:rgba(235,240,245,.055);
+    --line-strong:rgba(235,240,245,.14);
+    --ink:#eef3f4;
+    --ink-dim:#8b969c;
+    --ink-faint:#4c565b;
+    --cyan:#3ee6ff;
+    --red:#ff4655;
+    --amber:#ffb020;
+    --green:#3effa3;
+    --purple:#b06bff;
+    --f-display:'Bebas Neue',sans-serif;
+    --f-head:'Chakra Petch',sans-serif;
+    --f-mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;width:100%;color:var(--ink);font-family:var(--f-mono);overflow:hidden;letter-spacing:.2px;background:var(--bg);}
+  body::before{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:9999; opacity:.5;
+    background-image:repeating-linear-gradient(0deg, rgba(255,255,255,.015) 0px, rgba(255,255,255,.015) 1px, transparent 1px, transparent 3px);
+    mix-blend-mode:overlay;
+  }
+  body::after{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:9998;
+    background:radial-gradient(ellipse 90% 80% at 50% 50%, transparent 65%, rgba(0,0,0,.4) 100%);
+  }
+
+  /* ---- ambient world backdrop: sits behind every screen, shows through panel gaps ---- */
+  .ambient-bg{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .ambient-bg .grid{ position:absolute; width:640px; height:560px; left:-100px; top:-100px;
+    background-image:
+      repeating-linear-gradient(60deg, transparent 0 38px, rgba(62,230,255,.05) 38px 39px),
+      repeating-linear-gradient(-60deg, transparent 0 38px, rgba(62,230,255,.05) 38px 39px);
+    -webkit-mask-image: radial-gradient(circle at 22% 20%, black 0%, transparent 68%);
+    mask-image: radial-gradient(circle at 22% 20%, black 0%, transparent 68%);
+    animation: gridDrift 46s linear infinite;
+  }
+  .ambient-bg .grid-br{ position:absolute; width:640px; height:560px; right:-100px; bottom:-100px;
+    background-image:
+      repeating-linear-gradient(60deg, transparent 0 38px, rgba(255,70,85,.035) 38px 39px),
+      repeating-linear-gradient(-60deg, transparent 0 38px, rgba(255,70,85,.035) 38px 39px);
+    -webkit-mask-image: radial-gradient(circle at 78% 80%, black 0%, transparent 68%);
+    mask-image: radial-gradient(circle at 78% 80%, black 0%, transparent 68%);
+    animation: gridDrift 52s linear infinite reverse;
+  }
+  @keyframes gridDrift{ 0%{ transform:translate(0,0); } 100%{ transform:translate(38px,38px); } }
+  .ambient-bg .orb{ position:absolute; border-radius:50%; filter:blur(90px); opacity:.3; }
+  .ambient-bg .orb-cyan{ width:480px; height:480px; left:-160px; top:-180px; background:radial-gradient(circle, rgba(62,230,255,.09), transparent 70%); animation:orbFloat 30s ease-in-out infinite; }
+  .ambient-bg .orb-red{ width:440px; height:440px; right:-180px; bottom:-160px; background:radial-gradient(circle, rgba(255,70,85,.07), transparent 70%); animation:orbFloat 34s ease-in-out infinite reverse; }
+  .ambient-bg .orb-amber{ width:340px; height:340px; right:12%; top:-140px; background:radial-gradient(circle, rgba(255,176,32,.04), transparent 70%); animation:orbFloat 38s ease-in-out infinite; }
+  @keyframes orbFloat{ 0%,100%{ transform:translate(0,0) scale(1); } 50%{ transform:translate(30px,20px) scale(1.05); } }
+  .ambient-bg .scan{ position:absolute; left:0; right:0; height:1px; top:-1px; opacity:.15;
+    background:linear-gradient(90deg, transparent, rgba(62,230,255,.9), transparent);
+    box-shadow:0 0 12px 1px rgba(62,230,255,.35);
+    animation:vScan 14s linear infinite; }
+  @keyframes vScan{ 0%{ top:-1px; } 100%{ top:100%; } }
+
+  ::-webkit-scrollbar{width:6px;height:6px;} ::-webkit-scrollbar-thumb{background:var(--line-strong);}
+  button{font-family:inherit;}
+  a{text-decoration:none;}
+  .clip{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);}
+  .clip-sm{clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);}
+  .panel{ background:linear-gradient(155deg, var(--panel) 0%, #0a0d0f 100%); border:1px solid var(--line); position:relative;
+    box-shadow: 0 12px 28px -14px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.025); }
+  .panel::before{ content:''; position:absolute; top:0; left:14px; right:14px; height:2px; background:var(--line-strong); opacity:0; }
+  /* default (unclipped) panel: real right angles on all 4 corners */
+  .panel::after{ content:''; position:absolute; inset:7px; pointer-events:none; opacity:.5;
+    background:
+      linear-gradient(var(--line-strong),var(--line-strong)) top left / 12px 1px no-repeat,
+      linear-gradient(var(--line-strong),var(--line-strong)) top left / 1px 12px no-repeat,
+      linear-gradient(var(--line-strong),var(--line-strong)) top right / 12px 1px no-repeat,
+      linear-gradient(var(--line-strong),var(--line-strong)) top right / 1px 12px no-repeat,
+      linear-gradient(var(--line-strong),var(--line-strong)) bottom left / 12px 1px no-repeat,
+      linear-gradient(var(--line-strong),var(--line-strong)) bottom left / 1px 12px no-repeat,
+      linear-gradient(var(--line-strong),var(--line-strong)) bottom right / 12px 1px no-repeat,
+      linear-gradient(var(--line-strong),var(--line-strong)) bottom right / 1px 12px no-repeat;
+  }
+  /* .clip chamfers the top-left and bottom-right corners, so only draw brackets on the
+     two corners that are still true right angles: top-right and bottom-left */
+  .panel.clip::after{
+    background:
+      linear-gradient(var(--line-strong),var(--line-strong)) top right / 12px 1px no-repeat,
+      linear-gradient(var(--line-strong),var(--line-strong)) top right / 1px 12px no-repeat,
+      linear-gradient(var(--line-strong),var(--line-strong)) bottom left / 12px 1px no-repeat,
+      linear-gradient(var(--line-strong),var(--line-strong)) bottom left / 1px 12px no-repeat;
+  }
+  .accent-cyan::before{ opacity:1; background:var(--cyan); box-shadow:0 0 8px rgba(62,230,255,.5); animation:accentPulse 3.2s ease-in-out infinite; }
+  .accent-red::before{ opacity:1; background:var(--red); box-shadow:0 0 8px rgba(255,70,85,.5); animation:accentPulse 3.2s ease-in-out infinite; }
+  .accent-amber::before{ opacity:1; background:var(--amber); box-shadow:0 0 8px rgba(255,176,32,.4); animation:accentPulse 3.2s ease-in-out infinite; }
+  @keyframes accentPulse{ 0%,100%{ filter:brightness(1); } 50%{ filter:brightness(1.35); } }
+  .blk-title{ font-family:var(--f-mono); font-size:9px; letter-spacing:2.5px; color:var(--ink-faint); text-transform:uppercase; padding-bottom:7px; border-bottom:1px solid var(--line); margin-bottom:9px; display:flex; align-items:center; gap:6px; }
+  .blk-title::before{ content:''; width:5px; height:5px; background:var(--ink-faint); box-shadow:0 0 6px currentColor; flex:none; }
+
+  /* ---- generic CTA ---- */
+  .cta-btn{ background:linear-gradient(100deg,var(--cyan),#22c7e0); color:#041318; border:none; font-family:var(--f-display);
+    letter-spacing:2px; font-size:17px; padding:12px 0; cursor:pointer; clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+    transition:filter .15s, transform .15s; position:relative; overflow:hidden; box-shadow:0 6px 20px -6px rgba(62,230,255,.55); }
+  .cta-btn:hover{ filter:brightness(1.12); transform:translateY(-1px); }
+  .cta-btn:active{ transform:translateY(0); }
+  .cta-btn::after{ content:''; position:absolute; top:0; bottom:0; left:-60%; width:40%;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform:skewX(-20deg);
+    animation:ctaSheen 3.4s ease-in-out infinite; }
+  @keyframes ctaSheen{ 0%{ left:-60%; } 35%{ left:130%; } 100%{ left:130%; } }
+  .cta-btn.small{ font-size:13px; padding:9px 20px; }
+  .ghost-btn{ background:transparent; border:1px solid var(--line-strong); color:var(--ink-dim); font-family:var(--f-mono); font-size:10px; letter-spacing:1.5px; padding:9px 16px; cursor:pointer; transition:.15s; }
+  .ghost-btn:hover{ color:var(--ink); border-color:var(--cyan); box-shadow:0 0 12px rgba(62,230,255,.25); }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+  }
+
+  /* ==================================================== SCREENS */
+  .screen{ position:fixed; inset:0; display:none; }
+  .screen.active{ display:flex; }
+  .center-screen.active{ align-items:center; justify-content:center; }
+  .bg-glow{ position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(900px 500px at 20% 10%, rgba(62,230,255,.09), transparent 60%),
+      radial-gradient(900px 500px at 80% 90%, rgba(255,70,85,.07), transparent 60%);
+  }
+  .build-tag{ position:absolute; bottom:14px; right:18px; font-size:9px; color:var(--ink-faint); letter-spacing:1px; z-index:2; }
+  .build-tag::before{ content:'●'; color:var(--green); margin-right:6px; font-size:7px; vertical-align:1px; animation:accentPulse 2s ease-in-out infinite; }
+
+  /* ---- LOGIN ---- */
+  .login-card{ width:380px; padding:38px 34px; display:flex; flex-direction:column; gap:22px; z-index:2;
+    box-shadow: 0 30px 70px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(62,230,255,.05), inset 0 1px 0 rgba(255,255,255,.03); }
+  .shield-lg{ width:52px; height:52px; margin:0 auto; position:relative; }
+  .shield-lg::before, .shield-lg::after{ content:''; position:absolute; left:50%; top:50%; border:1px solid rgba(62,230,255,.35);
+    border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; }
+  .shield-lg::before{ width:78px; height:78px; animation:ringPulse 3s ease-out infinite; }
+  .shield-lg::after{ width:78px; height:78px; animation:ringPulse 3s ease-out infinite 1.5s; }
+  @keyframes ringPulse{ 0%{ width:52px; height:52px; opacity:.9; } 100%{ width:100px; height:100px; opacity:0; } }
+  .shield-lg svg{ width:100%; height:100%; filter:drop-shadow(0 0 10px rgba(62,230,255,.45)); position:relative; z-index:1; }
+  .login-title{ font-family:var(--f-display); font-size:30px; text-align:center; letter-spacing:2px; margin-top:12px;
+    text-shadow:0 0 22px rgba(62,230,255,.35); }
+  .login-sub{ font-family:var(--f-mono); font-size:9px; letter-spacing:3px; text-align:center; color:var(--ink-faint); margin-top:4px; text-transform:uppercase; }
+  .login-sub::before, .login-sub::after{ content:'—'; color:var(--line-strong); margin:0 8px; }
+  .login-form{ display:flex; flex-direction:column; gap:14px; }
+  .login-form label{ display:flex; flex-direction:column; gap:6px; font-size:9px; letter-spacing:2px; color:var(--ink-faint); text-transform:uppercase; }
+  .login-form input{ background:var(--panel-2); border:1px solid var(--line-strong); color:var(--ink); font-family:var(--f-mono); font-size:12px; padding:11px 12px; transition:border-color .15s, box-shadow .15s; }
+  .login-form input:focus{ outline:none; border-color:var(--cyan); box-shadow:0 0 0 3px rgba(62,230,255,.12); }
+  .login-row{ display:flex; justify-content:space-between; align-items:center; font-size:10px; color:var(--ink-dim); }
+  .check{ display:flex; align-items:center; gap:7px; cursor:pointer; }
+  .check input{ accent-color:var(--cyan); }
+  .link-muted{ color:var(--ink-dim); font-size:9.5px; }
+  .link-muted:hover{ color:var(--ink); }
+  .link-cyan{ color:var(--cyan); }
+  .login-foot{ text-align:center; font-size:10px; color:var(--ink-dim); }
+  .login-err{ font-size:9.5px; color:var(--red); text-align:center; min-height:12px; }
+
+  /* ---- START / SPLASH ---- */
+  .start-wrap{ z-index:2; display:flex; flex-direction:column; align-items:center; cursor:pointer; }
+  .start-title{ font-family:var(--f-display); font-size:68px; line-height:.85; text-align:center; letter-spacing:5px;
+    text-shadow:0 0 40px rgba(62,230,255,.18); animation:titleRise .7s cubic-bezier(.2,.8,.2,1) both; }
+  .start-title span{ color:var(--cyan); text-shadow:0 0 26px rgba(62,230,255,.65); }
+  @keyframes titleRise{ 0%{ opacity:0; transform:translateY(14px) scale(.98); letter-spacing:10px; } 100%{ opacity:1; transform:translateY(0) scale(1); letter-spacing:5px; } }
+  .start-sub{ font-family:var(--f-mono); font-size:10px; letter-spacing:5px; color:var(--ink-faint); text-align:center; margin-top:16px; text-transform:uppercase; }
+  .loader{ width:320px; height:4px; background:rgba(255,255,255,.08); margin-top:46px; overflow:hidden; position:relative; }
+  .loader-bar{ height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),#8ff2ff); box-shadow:0 0 10px rgba(62,230,255,.7); transition:width .06s linear; }
+  .loader-label{ margin-top:12px; font-family:var(--f-mono); font-size:9.5px; letter-spacing:2px; color:var(--ink-dim); text-align:center; text-transform:uppercase; }
+  .start-skip{ margin-top:34px; font-size:9px; letter-spacing:2px; color:var(--ink-faint); text-transform:uppercase; animation:softBlink 2.4s ease-in-out infinite; }
+  @keyframes softBlink{ 0%,100%{ opacity:.55; } 50%{ opacity:1; } }
+
+  /* ---- MAIN MENU ---- */
+  #screen-menu{ flex-direction:column; }
+  .topbar{ height:64px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 22px; border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, var(--panel), #0a0d0f); position:relative; z-index:3; box-shadow:0 8px 24px -12px rgba(0,0,0,.6); }
+  .topbar::after{ content:''; position:absolute; left:0; right:0; bottom:-1px; height:1px; background:linear-gradient(90deg, transparent, rgba(62,230,255,.4), transparent); }
+  .brand{ font-family:var(--f-display); font-size:20px; letter-spacing:2px; display:flex; align-items:center; gap:10px; }
+  .brand .shield{ width:24px; height:24px; filter:drop-shadow(0 0 6px rgba(62,230,255,.5)); }
+  .brand .shield svg{ width:100%; height:100%; }
+  .curr-wrap{ display:flex; align-items:center; gap:18px; }
+  .curr{ font-family:var(--f-mono); font-size:12px; color:var(--ink); display:flex; align-items:center; gap:6px; background:var(--panel-2); border:1px solid var(--line); padding:6px 12px; clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px); }
+  .curr i{ font-style:normal; color:var(--cyan); text-shadow:0 0 8px rgba(62,230,255,.6); }
+  .curr.amber i{ color:var(--amber); text-shadow:0 0 8px rgba(255,176,32,.6); }
+  .icon-btn{ background:transparent; border:1px solid var(--line-strong); color:var(--ink-dim); font-size:9.5px; letter-spacing:1.5px; padding:8px 14px; cursor:pointer; transition:.15s; }
+  .icon-btn:hover{ color:var(--ink); border-color:var(--red); box-shadow:0 0 12px rgba(255,70,85,.3); }
+
+  .menu-body{ flex:1; display:grid; grid-template-columns:270px 1fr 300px; gap:16px; padding:16px; overflow:hidden; }
+  .menu-profile{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:28px 20px; }
+  .menu-profile .shield{ width:46px; height:46px; margin-bottom:14px; filter:drop-shadow(0 0 12px rgba(62,230,255,.45)); }
+  .menu-profile .shield svg{ width:100%; height:100%; }
+  .profile-name{ font-family:var(--f-display); font-size:20px; letter-spacing:1px; text-shadow:0 0 16px rgba(62,230,255,.2); }
+  .profile-rank{ font-family:var(--f-mono); font-size:9px; letter-spacing:1.5px; color:var(--ink-dim); margin-top:4px; text-transform:uppercase; }
+  .rank-track{ width:100%; height:5px; background:rgba(255,255,255,.08); margin-top:20px; position:relative; overflow:hidden; }
+  .rank-fill{ height:100%; background:linear-gradient(90deg,var(--cyan),#8ff2ff); box-shadow:0 0 6px rgba(62,230,255,.5); position:relative; overflow:hidden; }
+  .rank-fill::after{ content:''; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); width:40%; animation:ctaSheen 2.6s ease-in-out infinite; }
+  .rank-label{ font-family:var(--f-mono); font-size:9px; color:var(--ink-faint); margin-top:8px; letter-spacing:.5px; }
+  .profile-stats{ width:100%; margin-top:24px; display:flex; flex-direction:column; }
+  .profile-stat-row{ display:flex; justify-content:space-between; font-size:10.5px; padding:7px 0; border-bottom:1px solid var(--line); }
+  .profile-stat-row .k{ color:var(--ink-dim); }
+  .profile-stat-row .v{ font-weight:600; }
+
+  .menu-nav{ display:flex; flex-direction:column; justify-content:center; gap:12px; }
+  .menu-btn{ text-align:left; background:var(--panel-2); border:1px solid var(--line); border-left:3px solid transparent; padding:18px 22px; cursor:pointer; color:var(--ink); position:relative; overflow:hidden; transition:background .15s, border-color .15s, transform .15s; }
+  .menu-btn::before{ content:''; position:absolute; inset:0; background:linear-gradient(90deg, rgba(62,230,255,.12), transparent 60%); opacity:0; transition:opacity .2s; }
+  .menu-btn:hover{ border-left-color:var(--line-strong); background:#161c20; transform:translateX(2px); }
+  .menu-btn:hover::before{ opacity:1; }
+  .menu-btn.primary{ border-left-color:var(--cyan); background:rgba(62,230,255,.07); box-shadow:0 0 24px -8px rgba(62,230,255,.45); }
+  .menu-btn.primary:hover{ background:rgba(62,230,255,.11); }
+  .menu-btn-t{ display:block; font-family:var(--f-display); font-size:23px; letter-spacing:1.5px; position:relative; }
+  .menu-btn-s{ display:block; font-family:var(--f-mono); font-size:9.5px; color:var(--ink-dim); letter-spacing:.5px; margin-top:3px; text-transform:uppercase; position:relative; }
+  .menu-btn.disabled{ cursor:default; opacity:.55; }
+  .menu-btn.disabled:hover{ transform:none; }
+  .soon-tag{ position:absolute; top:12px; right:14px; font-family:var(--f-mono); font-size:8px; letter-spacing:1.5px; color:var(--amber); border:1px solid rgba(255,176,32,.4); padding:2px 6px; }
+
+  .menu-news{ padding:16px; overflow-y:auto; }
+  .news-item{ font-size:10.5px; color:var(--ink-dim); padding:9px 0; border-bottom:1px solid var(--line); line-height:1.5; position:relative; padding-left:12px; }
+  .news-item::before{ content:''; position:absolute; left:0; top:13px; width:5px; height:5px; background:var(--red); box-shadow:0 0 6px rgba(255,70,85,.6); }
+  .news-item b{ color:var(--ink); }
+
+  /* ---- SHOP ---- */
+  #screen-shop{ flex-direction:column; }
+  .shop-body{ flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:16px; }
+  .shop-featured{ padding:16px 18px; }
+  .feat-row{ display:flex; align-items:center; gap:20px; }
+  .feat-icon{ width:70px; height:70px; flex:none; background:radial-gradient(circle at 40% 35%, rgba(255,176,32,.14), var(--panel-2) 70%); display:flex; align-items:center; justify-content:center; border:1px solid rgba(255,176,32,.25); }
+  .feat-icon svg{ width:38px; height:38px; stroke:var(--amber); fill:none; filter:drop-shadow(0 0 8px rgba(255,176,32,.5)); }
+  .feat-info{ flex:1; }
+  .feat-name{ font-family:var(--f-head); font-weight:700; font-size:15px; letter-spacing:.5px; }
+  .feat-desc{ font-family:var(--f-mono); font-size:10px; color:var(--ink-dim); margin-top:5px; max-width:520px; line-height:1.5; }
+  .feat-price{ font-family:var(--f-mono); font-size:12px; color:var(--amber); margin-top:8px; }
+  .feat-price i{ font-style:normal; }
+
+  .shop-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px; }
+  .shop-card{ background:linear-gradient(160deg,var(--panel-2),#0c1013); border:1px solid var(--line); border-left:3px solid var(--line-strong); padding:14px; display:flex; flex-direction:column; gap:10px; transition:transform .18s, box-shadow .18s, border-color .18s; }
+  .shop-card:hover{ transform:translateY(-3px); }
+  .shop-card.r-common{ border-left-color:var(--ink-faint); }
+  .shop-card.r-rare{ border-left-color:var(--cyan); }
+  .shop-card.r-rare:hover{ box-shadow:0 14px 28px -14px rgba(62,230,255,.5); border-color:rgba(62,230,255,.3); }
+  .shop-card.r-epic{ border-left-color:var(--purple); }
+  .shop-card.r-epic:hover{ box-shadow:0 14px 28px -14px rgba(176,107,255,.5); border-color:rgba(176,107,255,.3); }
+  .shop-card.r-legendary{ border-left-color:var(--amber); position:relative; }
+  .shop-card.r-legendary:hover{ box-shadow:0 14px 28px -14px rgba(255,176,32,.55); border-color:rgba(255,176,32,.35); }
+  .shop-card.r-legendary::after{ content:''; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(115deg, transparent 40%, rgba(255,176,32,.08) 50%, transparent 60%); background-size:220% 220%;
+    animation:legendaryShine 4s linear infinite; }
+  @keyframes legendaryShine{ 0%{ background-position:120% 0; } 100%{ background-position:-20% 100%; } }
+  .shop-card-icon{ height:64px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.03); }
+  .shop-card-icon svg{ width:32px; height:32px; stroke:var(--ink-dim); fill:none; transition:stroke .18s; }
+  .r-rare:hover .shop-card-icon svg{ stroke:var(--cyan); }
+  .r-epic:hover .shop-card-icon svg{ stroke:var(--purple); }
+  .r-legendary:hover .shop-card-icon svg{ stroke:var(--amber); }
+  .shop-card-rarity{ font-family:var(--f-mono); font-size:8px; letter-spacing:1.5px; text-transform:uppercase; }
+  .r-common .shop-card-rarity{ color:var(--ink-faint); }
+  .r-rare .shop-card-rarity{ color:var(--cyan); }
+  .r-epic .shop-card-rarity{ color:var(--purple); }
+  .r-legendary .shop-card-rarity{ color:var(--amber); }
+  .shop-card-name{ font-family:var(--f-head); font-weight:600; font-size:12px; letter-spacing:.4px; text-transform:uppercase; }
+  .shop-card-foot{ display:flex; justify-content:space-between; align-items:center; margin-top:auto; }
+  .shop-card-price{ font-family:var(--f-mono); font-size:11px; color:var(--ink); }
+  .buy-btn{ background:var(--panel); border:1px solid var(--line-strong); color:var(--ink-dim); font-size:9px; letter-spacing:1px; padding:6px 10px; cursor:pointer; transition:.15s; }
+  .buy-btn:hover{ color:var(--cyan); border-color:var(--cyan); box-shadow:0 0 10px rgba(62,230,255,.35); }
+  .owned-tag{ font-size:9px; letter-spacing:1px; color:var(--green); text-shadow:0 0 6px rgba(62,255,163,.5); }
+
+  /* ==================================================== BATTLE SCREEN */
+  #screen-battle .app{
+    display:grid; height:100vh; width:100vw;
+    grid-template-columns: 236px 1fr 260px 246px;
+    grid-template-rows: 82px minmax(0,1fr) 78px;
+    grid-template-areas:
+      "p1 top p2 dev-h"
+      "fleet map intel dev"
+      "foot legend actions dev";
+    gap:8px; padding:8px;
+  }
+  .p1{ grid-area:p1; display:flex; align-items:center; gap:12px; padding:0 16px; }
+  .p2-wrap{ grid-area:p2; display:flex; align-items:center; gap:12px; padding:0 16px; justify-content:flex-end; text-align:right; }
+  .p2-wrap > div{ order:-1; }
+  .shield{ flex:none; display:flex; align-items:center; justify-content:center; opacity:.9; }
+  .cmd-name{ font-family:var(--f-display); font-size:21px; line-height:.85; letter-spacing:1.5px; text-transform:uppercase; }
+  .cmd-sub{ font-family:var(--f-mono); font-size:9px; letter-spacing:1.2px; text-transform:uppercase; color:var(--ink-dim); margin-top:4px; }
+  .cmd-xp{ font-family:var(--f-mono); font-size:10px; letter-spacing:.5px; color:var(--amber); margin-top:4px; }
+  .cmd-xp i{ font-style:normal; }
+
+  .top{ grid-area:top; display:flex; align-items:center; justify-content:space-between; padding:0 26px; }
+  .top .side{ display:flex; align-items:center; gap:20px; }
+  .top .lbl{ font-family:var(--f-mono); font-size:9px; letter-spacing:2px; color:var(--ink-faint); text-transform:uppercase; }
+  .top .val{ font-family:var(--f-head); font-weight:600; font-size:12.5px; margin-top:2px; }
+  .top .apts{ display:flex; gap:4px; margin-top:4px; }
+  .apdot{ width:15px; height:5px; background:rgba(255,255,255,.08); clip-path:polygon(3px 0,100% 0,100% 100%,0 100%); transition:.2s; }
+  .apdot.on{ background:var(--cyan); box-shadow:0 0 6px rgba(62,230,255,.55); }
+  .apdot.on.red{ background:var(--red); box-shadow:0 0 6px rgba(255,70,85,.55); }
+  .rnd-center{ text-align:center; }
+  .rnd-center .n{ font-family:var(--f-display); font-size:34px; line-height:.8; letter-spacing:3px; text-shadow:0 0 20px rgba(62,230,255,.25); }
+  .rnd-center .badge{ font-family:var(--f-mono); font-size:8.5px; letter-spacing:4px; color:var(--ink-faint); margin:4px 0; text-transform:uppercase; }
+  .rnd-center .timer{ font-family:var(--f-display); font-size:18px; letter-spacing:1px; color:var(--amber); text-shadow:0 0 14px rgba(255,176,32,.5); animation:accentPulse 1s ease-in-out infinite; }
+
+  .dev-h{ grid-area:dev-h; display:flex; align-items:center; justify-content:space-between; padding:0 16px; background:var(--panel-dev); }
+  .dev-h .t{ font-family:var(--f-mono); font-weight:600; font-size:10.5px; letter-spacing:2.5px; color:var(--ink-dim); }
+  .dev-h .b{ font-family:var(--f-mono); font-size:8.5px; letter-spacing:1px; background:rgba(255,176,32,.1); color:var(--amber); border:1px solid rgba(255,176,32,.4); padding:2px 6px; }
+
+  .fleet{ grid-area:fleet; display:flex; flex-direction:column; overflow:hidden; min-height:0; }
+  .fleet-scroll{ overflow-y:auto; padding:12px; flex:1; display:flex; flex-direction:column; gap:6px; }
+  .sec-label{ font-family:var(--f-mono); font-size:9px; letter-spacing:2.5px; color:var(--ink-faint); text-transform:uppercase; padding:2px 2px 8px; border-bottom:1px solid var(--line); margin-bottom:4px; }
+  .unit-card{ background:var(--panel-2); border-left:3px solid transparent; padding:9px 11px; cursor:pointer; transition:.15s; display:flex; gap:11px; align-items:center; }
+  .unit-card:hover{ background:#161c20; border-left-color:var(--line-strong); transform:translateX(2px); }
+  .unit-card.sel{ border-left-color:var(--cyan); background:rgba(62,230,255,.06); box-shadow:0 0 18px -6px rgba(62,230,255,.4), inset 0 0 0 1px rgba(62,230,255,.15); }
+  .unit-ico{ width:24px;height:24px;flex:none;display:flex;align-items:center;justify-content:center; }
+  .unit-ico svg{ width:19px;height:19px;stroke:var(--ink-dim);fill:none; transition:.15s; }
+  .unit-card.sel .unit-ico svg{ stroke:var(--cyan); filter:drop-shadow(0 0 6px rgba(62,230,255,.6)); }
+  .unit-body{ flex:1; min-width:0; }
+  .unit-top-row{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; }
+  .unit-name{ font-family:var(--f-head); font-weight:600; font-size:11.5px; letter-spacing:.6px; text-transform:uppercase; }
+  .unit-hp{ font-family:var(--f-mono); font-size:9px; color:var(--ink-dim); }
+  .hp-track{ position:relative; height:4px; background:rgba(255,255,255,.07); margin-bottom:7px; overflow:hidden; }
+  .hp-track::after{ content:''; position:absolute; inset:0; background-image:repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(0,0,0,.55) calc(10% - 1px) 10%); pointer-events:none; }
+  .hp-fill{ height:100%; background:linear-gradient(90deg,var(--cyan),#8ff2ff); box-shadow:0 0 6px rgba(62,230,255,.5); transition:width .3s; }
+  .unit-stats{ display:flex; gap:5px; }
+  .unit-stats span{ font-family:var(--f-mono); font-size:8px; letter-spacing:.3px; color:var(--ink-dim); border:1px solid var(--line); padding:2px 6px; }
+
+  .minimap-wrap{ padding:12px; border-top:1px solid var(--line); }
+  .minimap-title{ font-family:var(--f-mono); font-size:9px; letter-spacing:2.5px; color:var(--ink-faint); text-transform:uppercase; margin-bottom:7px; }
+  .minimap-placeholder{ width:100%; height:100px; background:#07090b; border:1px solid var(--line); position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .minimap-placeholder .mp-grid{ position:absolute; inset:0; background-image:
+      repeating-linear-gradient(0deg, transparent 0 11px, rgba(62,230,255,.05) 11px 12px),
+      repeating-linear-gradient(90deg, transparent 0 11px, rgba(62,230,255,.05) 11px 12px); }
+  .minimap-placeholder::after{ content:''; position:absolute; left:0; right:0; height:24px; top:-24px; pointer-events:none;
+    background:linear-gradient(180deg, transparent, rgba(62,230,255,.12), transparent); animation:sweep 4s linear infinite; }
+  .minimap-placeholder span{ font-family:var(--f-mono); font-size:8.5px; letter-spacing:1.5px; color:var(--ink-faint); z-index:1; animation:softBlink 2.2s ease-in-out infinite; }
+
+  /* ---- map placeholder ---- */
+  .map{ grid-area:map; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .map-placeholder{ position:absolute; inset:0; background:#0a0e11; overflow:hidden; }
+  .hex-pattern{ position:absolute; inset:-2px;
+    background-image:
+      repeating-linear-gradient(60deg, transparent 0 38px, rgba(62,230,255,.045) 38px 39px),
+      repeating-linear-gradient(-60deg, transparent 0 38px, rgba(62,230,255,.045) 38px 39px),
+      repeating-linear-gradient(0deg, transparent 0 38px, rgba(255,255,255,.03) 38px 39px);
+  }
+  .map-sweep{ position:absolute; left:0; right:0; height:120px; top:-120px;
+    background:linear-gradient(180deg, transparent, rgba(62,230,255,.09), transparent);
+    animation:sweep 5s linear infinite; }
+  @keyframes sweep{ 0%{ top:-120px; } 100%{ top:100%; } }
+  .map-placeholder-label{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; z-index:2; }
+  .mp-t{ font-family:var(--f-display); font-size:30px; letter-spacing:4px; color:var(--ink-dim); text-shadow:0 0 30px rgba(62,230,255,.15); }
+  .mp-s{ font-family:var(--f-mono); font-size:9.5px; letter-spacing:2px; color:var(--ink-faint); text-transform:uppercase; }
+  .mp-coord{ margin-top:14px; font-family:var(--f-mono); font-size:9px; color:var(--ink-faint); letter-spacing:1px; border:1px solid var(--line); padding:5px 12px; }
+  .back-to-menu{ position:absolute; top:14px; left:14px; z-index:5; font-family:var(--f-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--ink-dim); background:rgba(10,14,17,.85); border:1px solid var(--line-strong); padding:8px 14px; cursor:pointer; clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px); }
+  .back-to-menu{ transition:.15s; }
+  .back-to-menu:hover{ color:var(--cyan); border-color:var(--cyan); box-shadow:0 0 14px rgba(62,230,255,.35); }
+
+  .intel{ grid-area:intel; display:flex; flex-direction:column; overflow-y:auto; padding:14px; gap:16px; min-height:0; }
+  .enemy-card{ display:flex; gap:9px; align-items:flex-start; background:var(--panel-2); border-left:3px solid var(--red); padding:8px 10px; margin-bottom:5px; transition:.15s; }
+  .enemy-card:hover{ background:#1a1315; box-shadow:0 0 14px -6px rgba(255,70,85,.4); }
+  .enemy-mark{ width:17px;height:17px;flex:none;background:rgba(255,70,85,.12);color:var(--red);font-family:var(--f-mono);font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center; box-shadow:0 0 8px rgba(255,70,85,.35); }
+  .enemy-name{ font-family:var(--f-head); font-weight:600; font-size:11px; letter-spacing:.4px; text-transform:uppercase; }
+  .enemy-sub{ font-family:var(--f-mono); font-size:9px; color:var(--ink-dim); margin-top:2px; }
+  .enemy-coord{ margin-left:auto; font-family:var(--f-mono); font-size:9.5px; color:var(--ink-faint); }
+
+  .stat-row{ display:flex; justify-content:space-between; font-family:var(--f-mono); font-size:10.5px; padding:6px 0; border-bottom:1px solid var(--line); }
+  .stat-row .k{ color:var(--ink-dim); letter-spacing:.5px; }
+  .stat-row .v{ font-weight:600; }
+
+  .log-item{ padding:6px 0; border-bottom:1px solid var(--line); font-family:var(--f-mono); font-size:10px; }
+  .log-t{ color:var(--ink-faint); font-size:8.5px; margin-right:7px; }
+  .log-txt b{ color:var(--ink); }
+  .log-red{ color:var(--red); }
+  .log-amber{ color:var(--amber); }
+
+  .dev{ grid-area:dev; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:15px; grid-row: 2 / span 2; background:var(--panel-dev); border-color:rgba(255,176,32,.12); font-size:10.5px; min-height:0; }
+  .dev .blk-title{ color:rgba(255,176,32,.55); }
+  .tabrow{ display:flex; gap:4px; }
+  .tab{ flex:1; text-align:center; font-family:var(--f-mono); font-weight:600; font-size:9.5px; letter-spacing:1px; padding:7px 0; border:1px solid var(--line); color:var(--ink-dim); cursor:pointer; transition:.15s; }
+  .tab.active{ background:var(--amber); color:#241a05; border-color:var(--amber); box-shadow:0 0 14px rgba(255,176,32,.4); }
+  .btnrow{ display:flex; gap:5px; flex-wrap:wrap; }
+  .mini-btn{ font-family:var(--f-mono); font-size:9.5px; letter-spacing:.4px; padding:6px 9px; border:1px solid var(--line-strong); color:var(--ink-dim); background:var(--panel-2); cursor:pointer; transition:.15s; }
+  .mini-btn:hover{ color:var(--ink); border-color:var(--ink-dim); }
+  .mini-btn.active{ color:var(--amber); border-color:var(--amber); box-shadow:0 0 10px rgba(255,176,32,.3); }
+  select{ width:100%; background:var(--panel-2); border:1px solid var(--line-strong); color:var(--ink); font-family:var(--f-mono); font-size:10px; padding:6px 8px; }
+  .skin-row{ display:flex; justify-content:space-between; align-items:center; font-size:9.5px; padding:4px 0; }
+  .skin-row .k{ color:var(--ink-dim); }
+  .skin-row select{ width:96px; padding:3px 5px; font-size:9px; }
+  .dev .check{ font-size:10px; color:var(--ink-dim); padding:3px 0; }
+  .dev .check input{ accent-color:var(--amber); }
+  .p12{ display:flex; gap:5px; }
+  .p12 .mini-btn{ flex:1; }
+
+  .foot{ grid-area:foot; display:flex; }
+  .end-turn{ flex:1; background:linear-gradient(100deg,var(--cyan),#22c7e0); color:#041318; border:none; font-family:var(--f-display); letter-spacing:2.5px; font-size:21px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; transition:filter .15s, transform .1s; position:relative; overflow:hidden; box-shadow:0 0 26px -6px rgba(62,230,255,.6); }
+  .end-turn:hover{ filter:brightness(1.12); }
+  .end-turn:active{ transform:scale(.99); }
+  .end-turn::after{ content:''; position:absolute; top:0; bottom:0; left:-50%; width:30%; background:linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent); transform:skewX(-20deg); animation:ctaSheen 3s ease-in-out infinite; }
+  .end-turn small{ font-family:var(--f-mono); font-size:8.5px; font-weight:500; letter-spacing:1.5px; opacity:.75; }
+
+  .legend{ grid-area:legend; display:flex; align-items:center; gap:18px; padding:0 18px; overflow-x:auto; }
+  .leg-item{ display:flex; align-items:center; gap:7px; font-family:var(--f-mono); font-size:9.5px; letter-spacing:.3px; color:var(--ink-dim); white-space:nowrap; text-transform:uppercase; }
+  .sw{ width:10px;height:10px; }
+
+  .actions{ grid-area:actions; display:flex; flex-direction:column; justify-content:center; padding:0 18px; border-left:3px solid var(--cyan); box-shadow:inset 3px 0 12px -6px rgba(62,230,255,.4); overflow:hidden; }
+  .actions-head{ display:flex; justify-content:space-between; gap:10px; font-family:var(--f-mono); font-size:9px; letter-spacing:2px; color:var(--ink-faint); text-transform:uppercase; margin-bottom:5px; }
+  .actions-head span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .actions-body{ font-family:var(--f-mono); font-size:10.5px; color:var(--ink-dim); line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .actions-body b{ color:var(--ink); }
+</style>
+</head>
+<body>
+
+<div class="ambient-bg" aria-hidden="true">
+  <div class="grid"></div>
+  <div class="grid-br"></div>
+  <div class="orb orb-cyan"></div>
+  <div class="orb orb-red"></div>
+  <div class="orb orb-amber"></div>
+  <div class="scan"></div>
+</div>
+
+<!-- ============================================================ LOGIN -->
+<div class="screen center-screen active" id="screen-login">
+  <div class="bg-glow"></div>
+  <div class="login-card panel clip accent-cyan">
+    <div>
+      <div class="shield-lg"><svg viewBox="0 0 34 34" fill="none" stroke="var(--cyan)" stroke-width="1.5"><path d="M17 2 30 7v9c0 8-5.5 13.5-13 16C9.5 29.5 4 24 4 16V7l13-5z"/><path d="M11 17l4 4 8-8"/></svg></div>
+      <div class="login-title">COMMAND PROTOCOL</div>
+      <div class="login-sub">Fleet Command Access</div>
+    </div>
+    <form class="login-form" id="loginForm">
+      <label>Callsign
+        <input type="text" id="loginUser" placeholder="Enter callsign" value="V. ORLOV">
+      </label>
+      <label>Access Code
+        <input type="password" id="loginPass" placeholder="••••••••" value="passw0rd">
+      </label>
+      <div class="login-row">
+        <label class="check"><input type="checkbox" checked> Remember terminal</label>
+        <a href="#" class="link-muted">Reset code</a>
+      </div>
+      <div class="login-err" id="loginErr"></div>
+      <button type="submit" class="cta-btn">LOG IN</button>
+    </form>
+    <div class="login-foot">No clearance? <a href="#" class="link-cyan">Request access</a></div>
+  </div>
+  <div class="build-tag">COMMAND PROTOCOL // BUILD 0.7.2</div>
+</div>
+
+<!-- ============================================================ START / SPLASH -->
+<div class="screen center-screen" id="screen-start">
+  <div class="bg-glow"></div>
+  <div class="start-wrap" id="startWrap">
+    <div class="start-title">COMMAND<br><span>PROTOCOL</span></div>
+    <div class="start-sub">Naval Tactics · Season 04</div>
+    <div class="loader"><div class="loader-bar" id="loaderBar"></div></div>
+    <div class="loader-label" id="loaderLabel">Initializing tactical systems…</div>
+    <div class="start-skip">Click anywhere to continue</div>
+  </div>
+  <div class="build-tag">COMMAND PROTOCOL // BUILD 0.7.2</div>
+</div>
+
+<!-- ============================================================ MAIN MENU -->
+<div class="screen" id="screen-menu">
+  <div class="topbar">
+    <div class="brand"><span class="shield"><svg viewBox="0 0 34 34" fill="none" stroke="var(--cyan)" stroke-width="1.5"><path d="M17 2 30 7v9c0 8-5.5 13.5-13 16C9.5 29.5 4 24 4 16V7l13-5z"/><path d="M11 17l4 4 8-8"/></svg></span>COMMAND PROTOCOL</div>
+    <div class="curr-wrap">
+      <span class="curr"><i>◆</i> 12,400 CR</span>
+      <span class="curr amber"><i>★</i> 2,450 XP</span>
+      <button class="icon-btn" id="btnLogout">LOG OUT</button>
+    </div>
+  </div>
+  <div class="menu-body">
+    <div class="menu-profile panel clip accent-cyan">
+      <div class="shield"><svg viewBox="0 0 34 34" fill="none" stroke="var(--cyan)" stroke-width="1.5"><path d="M17 2 30 7v9c0 8-5.5 13.5-13 16C9.5 29.5 4 24 4 16V7l13-5z"/><path d="M11 17l4 4 8-8"/></svg></div>
+      <div class="profile-name">CDR. V. ORLOV</div>
+      <div class="profile-rank">7th Fleet · Pacific Sector</div>
+      <div class="rank-track"><div class="rank-fill" style="width:64%"></div></div>
+      <div class="rank-label">RANK 14 — 640 / 1000 XP</div>
+      <div class="profile-stats">
+        <div class="profile-stat-row"><span class="k">MATCHES</span><span class="v">128</span></div>
+        <div class="profile-stat-row"><span class="k">WIN RATE</span><span class="v">57%</span></div>
+        <div class="profile-stat-row" style="border-bottom:none;"><span class="k">FLEET RATING</span><span class="v">2,450</span></div>
+      </div>
+    </div>
+    <nav class="menu-nav">
+      <button class="menu-btn primary" id="btnPlay">
+        <span class="menu-btn-t">PLAY</span>
+        <span class="menu-btn-s">Deploy to battle</span>
+      </button>
+      <button class="menu-btn" id="btnShop">
+        <span class="menu-btn-t">SHOP</span>
+        <span class="menu-btn-s">Fleet skins &amp; upgrades</span>
+      </button>
+      <button class="menu-btn disabled">
+        <span class="soon-tag">SOON</span>
+        <span class="menu-btn-t">LOCKER</span>
+        <span class="menu-btn-s">Manage loadout</span>
+      </button>
+      <button class="menu-btn disabled">
+        <span class="soon-tag">SOON</span>
+        <span class="menu-btn-t">SETTINGS</span>
+        <span class="menu-btn-s">Controls &amp; audio</span>
+      </button>
+    </nav>
+    <div class="menu-news panel clip accent-red">
+      <div class="blk-title">Fleet Bulletin</div>
+      <div class="news-item"><b>PATCH 0.7.2</b> — Dreadnought damage rebalanced, storm tiles now slow movement by 1.</div>
+      <div class="news-item"><b>EVENT</b> — Turbulent Waters double XP weekend is live through Sunday.</div>
+      <div class="news-item"><b>NOTICE</b> — Northern Command queue undergoing maintenance 02:00 UTC.</div>
+      <div class="news-item" style="border-bottom:none;"><b>COMMUNITY</b> — Season 04 leaderboard resets in 6 days.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ SHOP -->
+<div class="screen" id="screen-shop">
+  <div class="topbar">
+    <button class="icon-btn" id="btnShopBack">← BACK</button>
+    <div class="brand">SHOP</div>
+    <div class="curr-wrap"><span class="curr"><i>◆</i> 12,400 CR</span></div>
+  </div>
+  <div class="shop-body">
+    <div class="shop-featured panel clip accent-amber">
+      <div class="blk-title">Featured</div>
+      <div class="feat-row">
+        <div class="feat-icon"><svg viewBox="0 0 20 20"><path d="M0 13h20l-2.5 4h-15L0 13z"/><path d="M3 13V6h14v7"/><rect x="7" y="2" width="6" height="4"/></svg></div>
+        <div class="feat-info">
+          <div class="feat-name">Crimson Omega Hull Wrap</div>
+          <div class="feat-desc">Dreadnought-class skin with molten plating VFX and a custom firing animation.</div>
+          <div class="feat-price"><i>◆</i> 1,800 CR</div>
+        </div>
+        <button class="cta-btn small">BUY</button>
+      </div>
+    </div>
+    <div class="shop-grid" id="shopGrid"></div>
+  </div>
+</div>
+
+<!-- ============================================================ BATTLE -->
+<div class="screen" id="screen-battle">
+<div class="app">
+
+  <div class="p1 panel clip accent-cyan">
+    <div class="shield" style="width:32px;height:32px;"><svg viewBox="0 0 34 34" fill="none" stroke="var(--cyan)" stroke-width="1.5"><path d="M17 2 30 7v9c0 8-5.5 13.5-13 16C9.5 29.5 4 24 4 16V7l13-5z"/><path d="M11 17l4 4 8-8"/></svg></div>
+    <div>
+      <div class="cmd-name">IRON FLEET</div>
+      <div class="cmd-sub">COR. V. ORLOV</div>
+      <div class="cmd-xp"><i>★</i> 2,450 XP</div>
+    </div>
+  </div>
+
+  <div class="top panel clip">
+    <div class="side">
+      <div><div class="lbl">7TH FLEET</div><div class="val" style="font-size:11px;color:var(--ink-dim)">Pacific Theater</div></div>
+      <div><div class="lbl">ACTION PTS</div><div style="display:flex;align-items:center;gap:8px;"><span class="val" id="apP1">0/2</span><span class="apts" id="apDotsP1"><span class="apdot"></span><span class="apdot"></span></span></div></div>
+    </div>
+    <div class="rnd-center">
+      <div class="n" id="roundNum">RND 01</div>
+      <div class="badge">◆ BATTLE ◆</div>
+      <div class="timer" id="timer">00:30</div>
+    </div>
+    <div class="side">
+      <div style="text-align:right"><div class="lbl">ACTION PTS</div><span class="apts" id="apDotsP2" style="justify-content:flex-end"><span class="apdot on red"></span><span class="apdot on red"></span></span></div>
+      <div style="text-align:right"><div class="lbl">HOSTILE</div><div class="val" style="color:var(--red)">Northern Command</div></div>
+    </div>
+  </div>
+
+  <div class="p2-wrap panel clip accent-red">
+    <div class="shield" style="width:32px;height:32px;"><svg viewBox="0 0 34 34" fill="none" stroke="var(--red)" stroke-width="1.5"><path d="M17 2 30 7v9c0 8-5.5 13.5-13 16C9.5 29.5 4 24 4 16V7l13-5z"/><path d="M12 12l10 10M22 12L12 22"/></svg></div>
+    <div>
+      <div class="cmd-name">CRIMSON SQUADRON</div>
+      <div class="cmd-sub">GEN. K. VOSS</div>
+      <div class="cmd-xp"><i>★</i> 1,800 XP</div>
+    </div>
+  </div>
+
+  <div class="dev-h panel clip accent-amber"><span class="t">DEV TOOLS</span><span class="b">DEBUG</span></div>
+
+  <div class="fleet panel clip accent-cyan">
+    <div class="fleet-scroll" id="fleetScroll"></div>
+    <div class="minimap-wrap">
+      <div class="minimap-title">TACTICAL MAP</div>
+      <div class="minimap-placeholder"><div class="mp-grid"></div><span>NO SIGNAL</span></div>
+    </div>
+  </div>
+
+  <div class="map panel clip accent-cyan">
+    <div class="map-placeholder">
+      <div class="hex-pattern"></div>
+      <div class="map-sweep"></div>
+    </div>
+    <div class="map-placeholder-label">
+      <div class="mp-t">TACTICAL MAP</div>
+      <div class="mp-s">Live render offline — sensor data only</div>
+      <div class="mp-coord">SECTOR 20 × 14 · PACIFIC THEATER</div>
+    </div>
+    <div class="back-to-menu" id="btnExitBattle">← BASE</div>
+  </div>
+
+  <div class="intel panel clip accent-red">
+    <div>
+      <div class="blk-title">ENEMY INTEL</div>
+      <div class="enemy-card">
+        <div class="enemy-mark">A</div>
+        <div><div class="enemy-name">BATTLESHIP</div><div class="enemy-sub">Last seen T03 · Heavy armor</div></div>
+        <div class="enemy-coord">G4</div>
+      </div>
+      <div class="enemy-card">
+        <div class="enemy-mark">A</div>
+        <div><div class="enemy-name">FRIGATE</div><div class="enemy-sub">Moving south · Lightly armed</div></div>
+        <div class="enemy-coord">H7</div>
+      </div>
+      <div class="enemy-card">
+        <div class="enemy-mark">A</div>
+        <div><div class="enemy-name">PATROL BOAT</div><div class="enemy-sub">Unknown position</div></div>
+        <div class="enemy-coord">??</div>
+      </div>
+    </div>
+    <div>
+      <div class="blk-title">MAP DATA</div>
+      <div class="stat-row"><span class="k">TYPE</span><span class="v">Sea</span></div>
+      <div class="stat-row"><span class="k">SIZE</span><span class="v">20 × 14</span></div>
+      <div class="stat-row"><span class="k">ROUND</span><span class="v" id="mdRound">1</span></div>
+      <div class="stat-row" style="border-bottom:none;"><span class="k">VICTORY</span><span class="v">12 pts</span></div>
+    </div>
+    <div>
+      <div class="blk-title">COMBAT LOG</div>
+      <div id="logList"></div>
+    </div>
+  </div>
+
+  <div class="dev panel clip accent-amber">
+    <div>
+      <div class="blk-title">PHASE</div>
+      <div class="tabrow">
+        <div class="tab">PROTOCOL</div><div class="tab">SETUP</div><div class="tab active">BATTLE</div>
+      </div>
+      <div class="btnrow" style="margin-top:6px;">
+        <div class="mini-btn">END</div><div class="mini-btn">NEXT →</div><div class="mini-btn">AUTO-PLACE ALL</div>
+      </div>
+    </div>
+    <div>
+      <div class="blk-title">MAP</div>
+      <div class="btnrow">
+        <div class="mini-btn active" data-map="sea">SEA</div>
+        <div class="mini-btn" data-map="land">LAND</div>
+        <div class="mini-btn" id="rerollBtn">REROLL</div>
+      </div>
+    </div>
+    <div>
+      <div class="blk-title">SPAWN UNIT</div>
+      <select id="spawnSelect">
+        <option>DESTROYER</option><option>BATTLESHIP</option><option>SUBMARINE</option>
+        <option>CARRIER</option><option>CORVETTE</option><option>HACKER SHIP</option><option>DREADNOUGHT</option>
+      </select>
+      <div class="btnrow" style="margin-top:6px;">
+        <div class="p12" style="flex:1">
+          <div class="mini-btn active" data-side="p1">P1</div>
+          <div class="mini-btn" data-side="p2">P2</div>
+        </div>
+        <div class="mini-btn" id="spawnBtn" style="color:var(--cyan);border-color:var(--cyan)">SPAWN</div>
+      </div>
+    </div>
+    <div>
+      <div class="blk-title">OUTCOME</div>
+      <div class="btnrow">
+        <div class="mini-btn" style="color:var(--green);border-color:rgba(62,255,163,.4)">VICTORY</div>
+        <div class="mini-btn" style="color:var(--red);border-color:rgba(255,59,78,.4)">DEFEAT</div>
+      </div>
+    </div>
+    <div>
+      <div class="blk-title">ACTIVE PLAYER</div>
+      <div class="btnrow">
+        <div class="mini-btn" id="activeP1">P1 (BLUE)</div>
+        <div class="mini-btn active" id="activeP2" style="color:var(--red);border-color:var(--red)">P2 (RED)</div>
+      </div>
+    </div>
+    <div>
+      <div class="blk-title">PROTOCOL</div>
+      <div class="skin-row"><span class="k">P1 BLU</span><select><option>Fortress Protocol</option></select></div>
+      <div class="skin-row"><span class="k">P2 RED</span><select><option>Fortress Protocol</option></select></div>
+    </div>
+    <div>
+      <div class="blk-title">OVERLAYS</div>
+      <label class="check"><input type="checkbox">COORDS</label>
+      <label class="check"><input type="checkbox">FOG</label>
+      <label class="check"><input type="checkbox">PATHS</label>
+      <label class="check"><input type="checkbox">VISION</label>
+      <label class="check"><input type="checkbox">MID ZONE</label>
+    </div>
+  </div>
+
+  <div class="foot panel clip">
+    <button class="end-turn" id="endTurnBtn">END TURN<small>CONFIRM ACTION</small></button>
+  </div>
+
+  <div class="legend panel clip">
+    <div class="leg-item"><span class="sw" style="background:#1b3a52"></span>OPEN SEA</div>
+    <div class="leg-item"><span class="sw" style="background:#1c3a24"></span>ISLAND</div>
+    <div class="leg-item"><span class="sw" style="background:#3a2350"></span>STORM</div>
+    <div class="leg-item"><span class="sw" style="background:#123a3d"></span>CURRENT</div>
+    <div class="leg-item"><span class="sw" style="background:#3a2412"></span>HIGH TERRAIN</div>
+  </div>
+
+  <div class="actions panel clip">
+    <div class="actions-head"><span>◆ COMBAT ACTIONS</span><span id="selUnitTag">SELECT A UNIT...</span></div>
+    <div class="actions-body" id="actionsBody">Select a unit to review its loadout. Map targeting is offline in this preview.</div>
+  </div>
+
+</div>
+</div>
+
+<script>
+/* ================= SCREEN ROUTING ================= */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ---- LOGIN ---- */
+document.getElementById('loginForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  const err = document.getElementById('loginErr');
+  if(!user || !pass){ err.textContent = 'Enter a callsign and access code.'; return; }
+  err.textContent = '';
+  showScreen('screen-start');
+  runSplash();
+});
+
+/* ---- START / SPLASH ---- */
+let splashTimer = null;
+function runSplash(){
+  const bar = document.getElementById('loaderBar');
+  const label = document.getElementById('loaderLabel');
+  const stages = [
+    [0,   'Initializing tactical systems…'],
+    [35,  'Loading fleet data…'],
+    [70,  'Establishing secure uplink…'],
+    [95,  'Ready.']
+  ];
+  bar.style.width = '0%';
+  let pct = 0;
+  clearInterval(splashTimer);
+  splashTimer = setInterval(()=>{
+    pct += 4;
+    if(pct > 100) pct = 100;
+    bar.style.width = pct + '%';
+    const stage = stages.slice().reverse().find(s=>pct>=s[0]);
+    if(stage) label.textContent = stage[1];
+    if(pct >= 100){
+      clearInterval(splashTimer);
+      setTimeout(()=> showScreen('screen-menu'), 350);
+    }
+  }, 60);
+}
+document.getElementById('startWrap').addEventListener('click', ()=>{
+  clearInterval(splashTimer);
+  showScreen('screen-menu');
+});
+
+/* ---- MAIN MENU ---- */
+document.getElementById('btnLogout').onclick = ()=> showScreen('screen-login');
+document.getElementById('btnPlay').onclick = ()=> showScreen('screen-battle');
+document.getElementById('btnShop').onclick = ()=> showScreen('screen-shop');
+
+/* ---- SHOP ---- */
+document.getElementById('btnShopBack').onclick = ()=> showScreen('screen-menu');
+
+const UNIT_ICONS = {
+  destroyer:'<path d="M2 13h16l-2 4H5l-3-4z"/><path d="M6 13V8h8v5"/><path d="M9 8V5h2v3"/>',
+  battleship:'<path d="M1 13h18l-2 4H4l-3-4z"/><path d="M4 13V7h12v6"/><rect x="8" y="3" width="4" height="4"/>',
+  submarine:'<ellipse cx="10" cy="11" rx="8" ry="3.4"/><path d="M10 7.6V3M8 3h4"/>',
+  carrier:'<path d="M1 12h18l-2 4H4l-3-4z"/><path d="M3 12V9h14v3"/><path d="M6 9V5h3v4M11 9V6h3v3"/>',
+  corvette:'<path d="M3 13h14l-2 4H6l-3-4z"/><path d="M6 13V9h8v4"/>',
+  'hacker ship':'<path d="M3 13h14l-2 4H6l-3-4z"/><path d="M6 13V9h8v4"/><path d="M7 6l3-3 3 3"/>',
+  dreadnought:'<path d="M0 13h20l-2.5 4h-15L0 13z"/><path d="M3 13V6h14v7"/><rect x="7" y="2" width="6" height="4"/>'
+};
+const SKINS = [
+  {name:'Arctic Camo Destroyer', key:'destroyer', rarity:'common', price:400, owned:true},
+  {name:'Solar Flare Battleship', key:'battleship', rarity:'rare', price:1200, owned:false},
+  {name:'Void Runner Submarine', key:'submarine', rarity:'epic', price:1900, owned:false},
+  {name:'Aegis-Class Carrier', key:'carrier', rarity:'rare', price:1100, owned:true},
+  {name:'Riptide Corvette', key:'corvette', rarity:'common', price:350, owned:false},
+  {name:'Ghostwire Hacker Ship', key:'hacker ship', rarity:'epic', price:1600, owned:false},
+  {name:'Crimson Omega Dreadnought', key:'dreadnought', rarity:'legendary', price:2600, owned:false},
+];
+const shopGrid = document.getElementById('shopGrid');
+shopGrid.innerHTML = SKINS.map(s=>`
+  <div class="shop-card r-${s.rarity}">
+    <div class="shop-card-icon"><svg viewBox="0 0 20 20">${UNIT_ICONS[s.key]}</svg></div>
+    <div class="shop-card-rarity">${s.rarity}</div>
+    <div class="shop-card-name">${s.name}</div>
+    <div class="shop-card-foot">
+      <span class="shop-card-price">◆ ${s.price.toLocaleString()}</span>
+      ${s.owned ? '<span class="owned-tag">OWNED</span>' : '<button class="buy-btn">BUY</button>'}
+    </div>
+  </div>`).join('');
+
+/* ================= BATTLE SCREEN ================= */
+document.getElementById('btnExitBattle').onclick = ()=> showScreen('screen-menu');
+
+const UNITS = [
+  {name:'DREAD CRIMSON OMEGA', hp:200,hpMax:220, mov:1, rng:5, dmg:70, key:'dreadnought'},
+  {name:'CORVETTE RAVAGER',    hp:95, hpMax:100, mov:4, rng:2, dmg:22, key:'corvette'},
+  {name:'SUB PHANTOM 4',       hp:70, hpMax:70,  mov:3, rng:2, dmg:50, key:'submarine'},
+];
+
+const fleetScroll = document.getElementById('fleetScroll');
+fleetScroll.innerHTML = '<div class="sec-label">FLEET UNITS</div>' + UNITS.map((u,i)=>`
+  <div class="unit-card" data-idx="${i}">
+    <div class="unit-ico"><svg viewBox="0 0 20 20">${UNIT_ICONS[u.key]}</svg></div>
+    <div class="unit-body">
+      <div class="unit-top-row"><span class="unit-name">${u.name}</span><span class="unit-hp">${u.hp}/${u.hpMax} HP</span></div>
+      <div class="hp-track"><div class="hp-fill" style="width:${(u.hp/u.hpMax*100)}%"></div></div>
+      <div class="unit-stats"><span>MOV ${u.mov}</span><span>RNG ${u.rng}</span><span>DMG ${u.dmg}</span></div>
+    </div>
+  </div>`).join('');
+
+let selectedUnitIdx = null;
+fleetScroll.addEventListener('click', (e)=>{
+  const card = e.target.closest('.unit-card');
+  if(!card) return;
+  const idx = +card.dataset.idx;
+  document.querySelectorAll('.unit-card').forEach(c=>c.classList.remove('sel'));
+  if(selectedUnitIdx === idx){
+    selectedUnitIdx = null;
+    document.getElementById('selUnitTag').textContent = 'SELECT A UNIT...';
+    document.getElementById('actionsBody').textContent = 'Select a unit to review its loadout. Map targeting is offline in this preview.';
+    return;
+  }
+  card.classList.add('sel');
+  selectedUnitIdx = idx;
+  const u = UNITS[idx];
+  document.getElementById('selUnitTag').textContent = u.name;
+  document.getElementById('actionsBody').innerHTML = `<b>${u.name}</b> selected — MOV ${u.mov} · RNG ${u.rng} · DMG ${u.dmg}. Awaiting map data to plot a move.`;
+});
+
+/* combat log */
+const logList = document.getElementById('logList');
+let logTurn = 4;
+const logEntries = [
+  {t:'T04', html:'<b>Cruiser</b> moved to F6'},
+  {t:'T03', html:'<span class="log-red"><b>Battleship</b> missed</span> at E5'},
+  {t:'T03', html:'<b>Destroyer</b> dealt <span class="log-amber">3 dmg</span>'},
+  {t:'T02', html:'Storm clears sector H3'},
+  {t:'T01', html:'Mission started'},
+];
+function renderLog(){
+  logList.innerHTML = logEntries.map(e=>`<div class="log-item"><span class="log-t">${e.t}</span><span class="log-txt">${e.html}</span></div>`).join('');
+}
+renderLog();
+function pushLog(text){
+  logTurn++;
+  logEntries.unshift({t:'T'+String(logTurn).padStart(2,'0'), html:text});
+  logEntries.length = Math.min(logEntries.length, 10);
+  renderLog();
+}
+
+/* dev tool decorative toggles */
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click', ()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+}));
+document.querySelectorAll('[data-map]').forEach(b=>b.addEventListener('click', ()=>{
+  document.querySelectorAll('[data-map]').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+}));
+document.querySelectorAll('[data-side]').forEach(b=>b.addEventListener('click', ()=>{
+  document.querySelectorAll('[data-side]').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+}));
+document.getElementById('activeP1').onclick = ()=>{
+  document.getElementById('activeP1').classList.add('active');
+  document.getElementById('activeP1').style.color='var(--cyan)'; document.getElementById('activeP1').style.borderColor='var(--cyan)';
+  document.getElementById('activeP2').classList.remove('active');
+  document.getElementById('activeP2').style.color=''; document.getElementById('activeP2').style.borderColor='';
+};
+document.getElementById('activeP2').onclick = ()=>{
+  document.getElementById('activeP2').classList.add('active');
+  document.getElementById('activeP2').style.color='var(--red)'; document.getElementById('activeP2').style.borderColor='var(--red)';
+  document.getElementById('activeP1').classList.remove('active');
+  document.getElementById('activeP1').style.color=''; document.getElementById('activeP1').style.borderColor='';
+};
+document.getElementById('spawnBtn').onclick = ()=>{
+  const sel = document.getElementById('spawnSelect').value;
+  pushLog(`Spawned <b>${sel}</b>`);
+};
+document.getElementById('rerollBtn').onclick = ()=> pushLog('Map rerolled');
+
+/* end turn: cycles round + AP for demo purposes */
+let round = 1;
+document.getElementById('endTurnBtn').onclick = ()=>{
+  round++;
+  document.getElementById('roundNum').textContent = 'RND ' + String(round).padStart(2,'0');
+  document.getElementById('mdRound').textContent = round;
+  pushLog(`Round <b>${round}</b> begins`);
+};
+
+/* round timer */
+let secs = 30;
+setInterval(()=>{
+  secs--; if(secs<0) secs=30;
+  document.getElementById('timer').textContent = '00:' + String(secs).padStart(2,'0');
+}, 1000);
+</script>
+</body>
+</html>

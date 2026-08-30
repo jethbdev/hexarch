@@ -23,31 +23,34 @@
 <style>
 	.ftabs {
 		display: flex;
-		gap: 5px;
+		gap: 6px;
 	}
 
 	.ftab {
-		padding: 4px 13px;
-		border: 1px solid var(--border-dim);
-		border-radius: 2px;
-		font-family: var(--font-mono);
-		font-size: 9px;
-		letter-spacing: 0.1em;
+		padding: 4px 14px;
+		border: 1px solid var(--line-strong);
+		font-family: var(--f-head);
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 1px;
 		text-transform: uppercase;
-		color: var(--text-dim);
-		transition: all 0.13s;
-		background: transparent;
+		color: var(--ink-dim);
+		transition: all 0.15s;
+		background: var(--panel-2);
 		cursor: pointer;
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 	}
 
 	.ftab:hover {
-		border-color: rgba(59, 130, 246, 0.3);
-		color: var(--text-muted);
+		border-color: var(--cyan);
+		color: var(--ink);
 	}
 
 	.ftab.on {
-		border-color: var(--primary);
-		background: rgba(59, 130, 246, 0.1);
-		color: var(--primary);
+		border-color: var(--cyan);
+		background: rgba(62, 230, 255, 0.12);
+		color: var(--cyan);
+		box-shadow: 0 0 12px rgba(62, 230, 255, 0.2);
 	}
 </style>
+

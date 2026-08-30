@@ -13,15 +13,15 @@
 
 <div class="ibody">
 	<div class="shop-topbar">
-		<div class="shop-sec-hdr" style="margin-bottom:0;">COMMAND STORE</div>
+		<div class="blk-title" style="margin-bottom:0;">SUPPLY & COMMISSARY DEPOT</div>
 		<div class="shop-credits-display">
-			<span class="scd-label">AVAILABLE</span>
+			<span class="scd-label">TACTICAL RESERVES</span>
 			<span class="scd-val">◈ 1,000 CR</span>
 		</div>
 	</div>
 
 	{#if featured.length > 0}
-		<div class="shop-sec-hdr">⭐ FEATURED DEALS</div>
+		<div class="blk-title">★ FEATURED SUPPLY DROPS</div>
 		<div class="featured-strip">
 			{#each featured as listing (listing.id)}
 				<ShopFeaturedHero bundle={listing.bundle} />
@@ -29,26 +29,28 @@
 		</div>
 	{/if}
 
-	<div class="shop-sec-hdr">ALL BUNDLES</div>
+	<div class="blk-title">FLEET BUNDLES</div>
 	<div class="bundles-grid">
 		{#each allListings as listing (listing.id)}
 			<BundleCard bundle={listing.bundle} />
 		{/each}
 	</div>
 
-	<div class="shop-sec-hdr">INDIVIDUAL SKINS</div>
+	<div class="blk-title">INDIVIDUAL LIVERY & CASINGS</div>
 	<div class="skins-grid">
 		{#each skins as skin (skin.id)}
-			<div class="shop-skin-card">
-				<div class="ssc-banner" style="background:linear-gradient(135deg,#3b82f618,#3b82f606);">
+			<div class="shop-skin-card panel clip-sm accent-cyan">
+				<div class="ssc-banner">
 					<span class="ssc-icon">{skin.unit?.icon ?? '🎨'}</span>
 				</div>
 				<div class="ssc-info">
 					<div class="ssc-name">{skin.name}</div>
 					<div class="ssc-unit">{skin.unit?.name ?? ''}</div>
 					<div class="ssc-bot">
-						<span class="ssc-price">{formatInt(skin.priceCr ?? 0)} cr</span>
-						<span class="ssc-rarity rar-{skin.rarity?.toLowerCase() ?? 'common'}">{(skin.rarity ?? 'COMMON').toUpperCase()}</span>
+						<span class="ssc-price">{formatInt(skin.priceCr ?? 0)} CR</span>
+						<span class="ssc-rarity rar-{skin.rarity?.toLowerCase() ?? 'common'}">
+							{(skin.rarity ?? 'COMMON').toUpperCase()}
+						</span>
 					</div>
 				</div>
 			</div>
@@ -60,16 +62,17 @@
 	.ibody {
 		flex: 1;
 		overflow-y: auto;
-		padding: 18px 20px;
-		scrollbar-width: thin;
-		scrollbar-color: rgba(59, 130, 246, 0.2) transparent;
+		padding: 16px 20px;
+		background: var(--bg);
 	}
 
 	.shop-topbar {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin-bottom: 18px;
+		margin-bottom: 20px;
+		padding-bottom: 12px;
+		border-bottom: 1px solid var(--line);
 	}
 
 	.shop-credits-display {
@@ -77,164 +80,126 @@
 		align-items: center;
 		gap: 8px;
 		padding: 6px 14px;
-		border: 1px solid rgba(255, 204, 68, 0.18);
-		border-radius: 3px;
-		background: rgba(255, 204, 68, 0.04);
+		border: 1px solid rgba(255, 176, 32, 0.3);
+		background: var(--panel-2);
+		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 	}
 
 	.scd-label {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		color: var(--text-dim);
-		letter-spacing: 0.12em;
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		color: var(--ink-dim);
+		letter-spacing: 1px;
 		text-transform: uppercase;
 	}
 
 	.scd-val {
-		font-family: var(--font-title);
-		font-size: 16px;
-		font-weight: 700;
-		color: var(--gold);
-		letter-spacing: 0.08em;
-	}
-
-	.shop-sec-hdr {
-		font-family: var(--font-title);
-		font-size: 14px;
-		font-weight: 700;
-		letter-spacing: 0.18em;
-		text-transform: uppercase;
-		color: var(--primary);
-		margin-bottom: 10px;
-		display: flex;
-		align-items: center;
-		gap: 8px;
-	}
-
-	.shop-sec-hdr::after {
-		content: '';
-		flex: 1;
-		height: 1px;
-		background: linear-gradient(90deg, var(--border-primary), transparent);
+		font-family: var(--f-display);
+		font-size: 18px;
+		color: var(--amber);
+		letter-spacing: 1px;
 	}
 
 	.featured-strip {
-		display: flex;
-		gap: 10px;
-		margin-bottom: 22px;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+		gap: 12px;
+		margin-bottom: 24px;
 	}
 
 	.bundles-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-		gap: 10px;
+		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+		gap: 12px;
 		margin-bottom: 24px;
 	}
 
 	.skins-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-		gap: 10px;
-		margin-bottom: 24px;
+		grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+		gap: 12px;
 	}
 
 	.shop-skin-card {
-		background: linear-gradient(160deg, rgba(59, 130, 246, 0.04), rgba(0, 0, 0, 0.3));
-		border: 1px solid rgba(59, 130, 246, 0.1);
-		border-radius: 3px;
+		background: var(--panel);
+		border: 1px solid var(--line);
 		overflow: hidden;
+		transition: all 0.15s;
 		cursor: pointer;
-		transition: all 0.14s;
 	}
 
 	.shop-skin-card:hover {
-		border-color: rgba(59, 130, 246, 0.28);
+		border-color: var(--cyan);
 		transform: translateY(-2px);
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 	}
 
 	.ssc-banner {
-		height: 76px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 32px;
-		position: relative;
-		overflow: hidden;
-	}
-
-	.ssc-banner::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: repeating-linear-gradient(
-			0deg,
-			transparent,
-			transparent 2px,
-			rgba(0, 0, 0, 0.08) 3px
-		);
-		pointer-events: none;
+		height: 80px;
+		display: grid;
+		place-items: center;
+		background: var(--panel-2);
 	}
 
 	.ssc-icon {
-		filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.4));
-		position: relative;
-		z-index: 1;
+		font-size: 32px;
+		filter: drop-shadow(0 0 10px rgba(62, 230, 255, 0.3));
 	}
 
 	.ssc-info {
-		padding: 9px 11px;
+		padding: 10px;
 	}
 
 	.ssc-name {
-		font-family: var(--font-title);
+		font-family: var(--f-head);
 		font-size: 11px;
 		font-weight: 700;
-		letter-spacing: 0.1em;
+		letter-spacing: 0.5px;
 		text-transform: uppercase;
-		color: var(--text);
+		color: var(--ink);
 	}
 
 	.ssc-unit {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 8px;
-		color: var(--text-muted);
+		color: var(--ink-dim);
 		margin-top: 1px;
-		letter-spacing: 0.07em;
+		letter-spacing: 0.5px;
 	}
 
 	.ssc-bot {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin-top: 7px;
+		margin-top: 8px;
+		padding-top: 6px;
+		border-top: 1px solid var(--line);
 	}
 
 	.ssc-price {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 10px;
-		color: var(--gold);
-		letter-spacing: 0.05em;
+		font-weight: 700;
+		color: var(--amber);
 	}
 
 	.ssc-rarity {
-		font-family: var(--font-mono);
-		font-size: 8px;
-		letter-spacing: 0.08em;
+		font-family: var(--f-mono);
+		font-size: 7.5px;
+		letter-spacing: 0.5px;
+		text-transform: uppercase;
 	}
 
 	.rar-common {
-		color: var(--text-muted);
+		color: var(--ink-dim);
 	}
-
 	.rar-rare {
-		color: var(--primary);
+		color: var(--cyan);
 	}
-
 	.rar-epic {
 		color: var(--purple);
 	}
-
 	.rar-legendary {
-		color: var(--gold);
+		color: var(--amber);
 	}
 </style>

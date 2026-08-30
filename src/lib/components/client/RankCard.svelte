@@ -2,7 +2,7 @@
 	import ProgressBar from '$lib/components/primitives/ProgressBar.svelte';
 
 	interface Props {
-		tier: string;
+		tier: string | number;
 		name: string;
 		rr: number;
 		rrNext: number;
@@ -12,9 +12,9 @@
 	let { tier, name, rr, rrNext, rrPrev }: Props = $props();
 </script>
 
-<div class="rank-card">
-	<div class="rank-tier">{tier}</div>
-	<div class="rank-name">{name}</div>
+<div class="rank-card panel clip-sm accent-purple">
+	<div class="rank-tier">RANK TIER {tier}</div>
+	<div class="rank-name">{name.toUpperCase()}</div>
 	<div class="rank-rr">
 		<span>{rr}</span> RR
 	</div>
@@ -33,51 +33,40 @@
 <style>
 	.rank-card {
 		padding: 12px 14px;
-		background: linear-gradient(160deg, rgba(168, 85, 247, 0.06), #050e1c, #030a14);
-		border: 1px solid rgba(168, 85, 247, 0.2);
-		border-radius: 4px;
+		background: var(--panel);
+		border: 1px solid var(--line);
 		position: relative;
 		overflow: hidden;
 	}
 
-	.rank-card::after {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		height: 1px;
-		background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.45), transparent);
-		pointer-events: none;
-	}
-
 	.rank-tier {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		color: var(--text-dim);
-		letter-spacing: 0.15em;
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		color: var(--ink-faint);
+		letter-spacing: 1.5px;
 		margin-bottom: 3px;
+		text-transform: uppercase;
 	}
 
 	.rank-name {
-		font-family: var(--font-title);
-		font-size: 18px;
-		font-weight: 700;
-		letter-spacing: 0.15em;
+		font-family: var(--f-display);
+		font-size: 20px;
+		letter-spacing: 1.5px;
 		color: var(--purple);
-		text-shadow: 0 0 14px rgba(168, 85, 247, 0.4);
+		text-shadow: 0 0 14px rgba(176, 107, 255, 0.4);
 		line-height: 1;
 	}
 
 	.rank-rr {
-		font-family: var(--font-mono);
-		font-size: 12px;
-		color: var(--text-muted);
+		font-family: var(--f-mono);
+		font-size: 11px;
+		color: var(--ink-dim);
 		margin-top: 4px;
 	}
 
 	.rank-rr span {
 		color: var(--purple);
+		font-weight: 700;
 	}
 
 	.rank-progress {
@@ -87,22 +76,24 @@
 	.rp-label {
 		display: flex;
 		justify-content: space-between;
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 8px;
-		color: var(--text-dim);
-		letter-spacing: 0.08em;
+		color: var(--ink-faint);
+		letter-spacing: 0.5px;
 		margin-bottom: 4px;
 	}
 
 	.rank-next {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 8px;
-		color: var(--text-dim);
+		color: var(--ink-faint);
 		margin-top: 4px;
-		letter-spacing: 0.06em;
+		letter-spacing: 0.5px;
 	}
 
 	.rank-next span {
 		color: var(--purple);
+		font-weight: 700;
 	}
 </style>
+

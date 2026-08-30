@@ -4,7 +4,6 @@
 	import { getAttackableHexes } from '$lib/engine/units/UnitCombat';
 	import { getMovableHexes } from '$lib/engine/units/UnitMovement';
 	import { SCAN_CAPABLE_TYPES } from '$lib/engine/state/constants';
-	import ActionCard from '$lib/components/ui/ActionCard.svelte';
 	import PlanningOverlay from '$lib/components/planning/PlanningOverlay.svelte';
 
 	const gs = getState();
@@ -18,16 +17,7 @@
 		selectedUnitData !== null && selectedUnitData.playerId === gs.turn.currentPlayer
 	);
 
-	const terrainLegend = [
-		{ name: 'OPEN SEA', color: 'rgba(10,32,64,0.8)', stroke: 'rgba(59,130,246,0.2)' },
-		{ name: 'ISLAND', color: 'rgba(26,53,32,0.8)', stroke: 'rgba(34,200,100,0.3)' },
-		{ name: 'STORM', color: 'rgba(26,16,53,0.8)', stroke: 'rgba(120,80,255,0.4)' },
-		{ name: 'CURRENT', color: 'rgba(5,48,48,0.8)', stroke: 'rgba(0,180,220,0.4)' },
-		{ name: 'HIGH TERRAIN', color: 'rgba(42,26,16,0.8)', stroke: '#4a3020' }
-	];
-
 	type ActionId = 'move' | 'attack' | 'ability' | 'scan' | 'defend';
-	type ActionLabelColor = 'blue' | 'red' | 'gold' | 'green';
 
 	const pendingActionType = $derived(gs.ui.pendingAction?.type ?? null);
 
@@ -41,28 +31,31 @@
 			label: string;
 			cost: string;
 			desc: string;
-			color: ActionLabelColor;
+			color: 'cyan' | 'red' | 'amber' | 'green';
+			key: string;
 		}> = [];
 
-		// MOVE: major action if not moved yet.
+		// MOVE
 		if (!unit.hasMoved) {
 			actions.push({
 				id: 'move',
 				label: 'MOVE',
 				cost: '1 AP',
 				desc: 'Reposition unit',
-				color: 'blue'
+				color: 'cyan',
+				key: 'M'
 			});
 		}
 
-		// ATTACK / ABILITY / SCAN: only if major action not spent yet.
+		// ATTACK / ABILITY / SCAN
 		if (!unit.hasActed) {
 			actions.push({
 				id: 'attack',
 				label: 'ATTACK',
 				cost: '1 AP',
 				desc: 'Strike enemy unit',
-				color: 'red'
+				color: 'red',
+				key: 'A'
 			});
 
 			const abilityReady =
@@ -72,8 +65,9 @@
 					id: 'ability',
 					label: unit.abilityName.toUpperCase(),
 					cost: `${unit.abilityCost} AP`,
-					desc: 'Use unit ability',
-					color: 'gold'
+					desc: 'Unit ability',
+					color: 'amber',
+					key: 'E'
 				});
 			}
 
@@ -84,19 +78,21 @@
 					label: 'SCAN',
 					cost: '1 AP',
 					desc: 'Reveal fogged tiles',
-					color: 'blue'
+					color: 'cyan',
+					key: 'S'
 				});
 			}
 		}
 
-		// DEFEND: only if not already defending and no major action spent yet.
+		// DEFEND
 		if (!unit.isDefending && !unit.hasActed) {
 			actions.push({
 				id: 'defend',
 				label: 'DEFEND',
 				cost: '1 AP',
-				desc: 'Reduce incoming damage',
-				color: 'green'
+				desc: 'Brace armor',
+				color: 'green',
+				key: 'D'
 			});
 		}
 
@@ -143,7 +139,6 @@
 	function onActionClicked(actionId: ActionId) {
 		if (!selectedUnitData || selectedUnitData.playerId !== gs.turn.currentPlayer) return;
 
-		// Clicking the same action while targeting cancels it.
 		if (gs.ui.pendingAction && gs.ui.pendingAction.type === actionId) {
 			clearBattleTargeting();
 			return;
@@ -173,140 +168,169 @@
 	}
 </script>
 
-<div class="bottom-bar">
-	<!-- Terrain legend -->
-	<div class="legend-strip">
-		{#each terrainLegend as t (t.name)}
-			<div class="legend-chip">
-				<div class="legend-swatch" style:background={t.color} style:border-color={t.stroke}></div>
-				<span class="l-name">{t.name}</span>
-			</div>
-		{/each}
+<div class="actions panel clip">
+	<div class="actions-head">
+		<span>◆ COMBAT ACTIONS</span>
+		<span class="sel-tag">
+			{#if pendingActionType}
+				TARGETING: {pendingActionType.toUpperCase()}
+			{:else if selectedUnitData}
+				{selectedUnitData.type.replace(/_/g, ' ').toUpperCase()}
+			{:else}
+				SELECT A UNIT...
+			{/if}
+		</span>
 	</div>
 
 	{#if gs.turn.phase === 'setup'}
 		<PlanningOverlay />
-	{/if}
-
-	{#if isBattle}
-		<div class="actions-area">
-			<div class="actions-header">
-				<div class="actions-label">◈ Combat Actions</div>
-				<div class="actions-sub-label">
-					{#if pendingActionType}
-						Targeting: {pendingActionType.toUpperCase()}
-					{:else}
-						{#if selectedUnitData === null}SELECT A UNIT...{:else if !selectedUnitIsOwn}WAIT FOR YOUR TURN{:else}CHOOSE A COMMAND{/if}
-					{/if}
-				</div>
+	{:else if isBattle}
+		{#if selectedUnitData === null}
+			<div class="actions-body">
+				Select a friendly unit to review its loadout and issue tactical commands.
 			</div>
-
-			{#if selectedUnitData === null}
-				<div class="actions-placeholder">SELECT A UNIT...</div>
-			{:else if !selectedUnitIsOwn}
-				<div class="actions-placeholder">WAIT FOR YOUR TURN</div>
-			{:else if availableActions.length === 0}
-				<div class="actions-placeholder">NO ACTIONS AVAILABLE</div>
-			{:else}
-				<div class="action-cards">
-					{#each availableActions as action (action.id)}
-						<ActionCard
-							id={action.id}
-							name={action.label}
-							cost={action.cost}
-							desc={action.desc}
-							color={action.color === 'red' ? 'red' : action.color === 'green' ? 'blue' : 'blue'}
-							selected={pendingActionType === action.id}
-							onclick={() => onActionClicked(action.id)}
-						/>
-					{/each}
-				</div>
-			{/if}
-		</div>
+		{:else if !selectedUnitIsOwn}
+			<div class="actions-body">
+				Hostile vessel targeted. Awaiting friendly turn actions.
+			</div>
+		{:else if availableActions.length === 0}
+			<div class="actions-body">
+				All actions spent for <b>{selectedUnitData.type.replace(/_/g, ' ').toUpperCase()}</b> this turn.
+			</div>
+		{:else}
+			<div class="action-chips">
+				{#each availableActions as action (action.id)}
+					<button
+						class="act-chip"
+						class:active={pendingActionType === action.id}
+						class:cyan={action.color === 'cyan'}
+						class:red={action.color === 'red'}
+						class:amber={action.color === 'amber'}
+						class:green={action.color === 'green'}
+						onclick={() => onActionClicked(action.id)}
+					>
+						<span class="act-name">{action.label}</span>
+						<span class="act-cost">{action.cost}</span>
+					</button>
+				{/each}
+			</div>
+		{/if}
 	{/if}
 </div>
 
 <style>
-	.bottom-bar {
-		flex-shrink: 0;
-		border-top: 1px solid var(--border-dim);
-		background: linear-gradient(0deg, rgba(59, 130, 246, 0.04), transparent);
-		box-shadow:
-			0 -2px 4px rgba(0, 0, 0, 0.3),
-			0 0 0 1px rgba(0, 0, 0, 0.4),
-			inset 0 -1px 0 rgba(255, 255, 255, 0.01);
+	.actions {
+		grid-area: actions;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		padding: 0 16px;
+		border-left: 3px solid var(--cyan);
+		box-shadow: inset 3px 0 12px -6px rgba(62, 230, 255, 0.4);
+		overflow: hidden;
+		height: 100%;
 	}
 
-	.legend-strip {
+	.actions-head {
 		display: flex;
-		gap: 6px;
-		padding: 8px 14px;
-		border-bottom: 1px solid var(--border-dim);
-		flex-wrap: wrap;
-	}
-	.legend-chip {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		padding: 4px 8px;
-		border: 1px solid rgba(59, 130, 246, 0.1);
-		border-radius: 2px;
-		background: rgba(59, 130, 246, 0.03);
-	}
-	.legend-swatch {
-		width: 16px;
-		height: 16px;
-		border-radius: 2px;
-		border-width: 1px;
-		border-style: solid;
-	}
-	.l-name {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		letter-spacing: 0.1em;
-		color: var(--text-muted);
-		text-transform: uppercase;
-	}
-
-	.actions-area {
-		padding: 10px 14px 12px;
-	}
-	.actions-header {
-		display: flex;
-		align-items: center;
 		justify-content: space-between;
-		margin-bottom: 8px;
-	}
-	.actions-label {
-		font-family: var(--font-mono);
-		font-size: 10px;
-		letter-spacing: 0.18em;
-		color: var(--text-muted);
-		text-transform: uppercase;
-	}
-	.actions-sub-label {
-		font-family: var(--font-mono);
+		gap: 10px;
+		font-family: var(--f-mono);
 		font-size: 9px;
-		color: var(--text-dim);
-		letter-spacing: 0.08em;
+		letter-spacing: 2px;
+		color: var(--ink-faint);
 		text-transform: uppercase;
+		margin-bottom: 5px;
 	}
 
-	.actions-placeholder {
-		font-family: var(--font-mono);
-		font-size: 10px;
-		color: var(--text-muted);
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		padding: 12px 6px;
-		border: 1px dashed rgba(59, 130, 246, 0.22);
-		border-radius: 3px;
-		background: rgba(59, 130, 246, 0.03);
+	.sel-tag {
+		color: var(--cyan);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
-	.action-cards {
-		display: grid;
-		grid-template-columns: repeat(5, 1fr);
-		gap: 8px;
+	.actions-body {
+		font-family: var(--f-mono);
+		font-size: 10.5px;
+		color: var(--ink-dim);
+		line-height: 1.4;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.actions-body b {
+		color: var(--ink);
+	}
+
+	.action-chips {
+		display: flex;
+		gap: 6px;
+		align-items: center;
+		overflow-x: auto;
+	}
+
+	.act-chip {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		background: var(--panel-2);
+		border: 1px solid var(--line-strong);
+		padding: 6px 12px;
+		cursor: pointer;
+		color: var(--ink);
+		font-family: var(--f-head);
+		font-weight: 600;
+		font-size: 11px;
+		letter-spacing: 0.5px;
+		text-transform: uppercase;
+		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+		transition: all 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+		flex-shrink: 0;
+	}
+
+	.act-chip:hover {
+		transform: translateY(-1px);
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+	}
+
+	.act-chip.cyan:hover,
+	.act-chip.cyan.active {
+		border-color: var(--cyan);
+		color: var(--cyan);
+		box-shadow: 0 0 12px rgba(62, 230, 255, 0.35);
+	}
+
+	.act-chip.red:hover,
+	.act-chip.red.active {
+		border-color: var(--red);
+		color: var(--red);
+		box-shadow: 0 0 12px rgba(255, 70, 85, 0.35);
+	}
+
+	.act-chip.amber:hover,
+	.act-chip.amber.active {
+		border-color: var(--amber);
+		color: var(--amber);
+		box-shadow: 0 0 12px rgba(255, 176, 32, 0.35);
+	}
+
+	.act-chip.green:hover,
+	.act-chip.green.active {
+		border-color: var(--green);
+		color: var(--green);
+		box-shadow: 0 0 12px rgba(62, 255, 163, 0.35);
+	}
+
+	.act-cost {
+		font-family: var(--f-mono);
+		font-size: 8px;
+		color: var(--ink-faint);
+		background: rgba(255, 255, 255, 0.05);
+		padding: 1px 4px;
+		border-radius: 1px;
 	}
 </style>
+

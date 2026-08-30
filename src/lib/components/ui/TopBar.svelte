@@ -1,182 +1,174 @@
 <script lang="ts">
-  import { getState } from '$lib/engine/state/gameState.svelte';
+	import { getState } from '$lib/engine/state/gameState.svelte';
 
-  const gs = getState();
+	const gs = getState();
 
-  const round      = $derived(gs.turn.round);
-  const phase      = $derived(gs.turn.phase.replace('_', ' ').toUpperCase());
-  const curPlayer  = $derived(gs.turn.currentPlayer);
-  const ap         = $derived(gs.turn.ap);
-  const maxAp      = 2;
+	const round = $derived(gs.turn.round);
+	const phase = $derived(gs.turn.phase.replace(/_/g, ' ').toUpperCase());
+	const curPlayer = $derived(gs.turn.currentPlayer);
+	const ap = $derived(gs.turn.ap);
+	const maxAp = 2;
 
-  const blueActive = $derived(curPlayer === 0);
-  const redActive  = $derived(curPlayer === 1);
+	const blueActive = $derived(curPlayer === 0);
+	const redActive = $derived(curPlayer === 1);
 </script>
 
-<div class="topbar">
-  <!-- Blue fleet -->
-  <div class="fleet-left-block">
-    <div class="ap-block">
-      <div class="fleet-info">
-        <div class="fleet-name blue" class:active={blueActive}>7TH FLEET</div>
-        <div class="fleet-sub">Pacific Theater</div>
-      </div>
-      <div>
-        <div class="ap-label">ACTION PTS</div>
-        <div class="ap-value blue" class:active={blueActive}>{blueActive ? ap : 0}/{maxAp}</div>
-      </div>
-      <div class="ap-pips">
-        {#each Array(maxAp) as _, i}
-          <div class="pip" class:on={blueActive && i < ap}></div>
-        {/each}
-      </div>
-    </div>
-  </div>
+<div class="top panel clip">
+	<!-- P1 AP Block -->
+	<div class="side">
+		<div>
+			<div class="lbl">7TH FLEET</div>
+			<div class="val" style="font-size: 11px; color: var(--ink-dim);">Pacific Theater</div>
+		</div>
+		<div>
+			<div class="lbl">ACTION PTS</div>
+			<div style="display: flex; align-items: center; gap: 8px;">
+				<span class="val" class:cyan-text={blueActive}>{blueActive ? ap : 0}/{maxAp}</span>
+				<div class="apts">
+					{#each Array(maxAp) as _, i}
+						<span class="apdot" class:on={blueActive && i < ap}></span>
+					{/each}
+				</div>
+			</div>
+		</div>
+	</div>
 
-  <!-- Center turn block -->
-  <div class="turn-block">
-    <div class="turn-num">RND {String(round).padStart(2, '0')}</div>
-    <div class="turn-phase">◈ {phase} ◈</div>
-    <div class="turn-timer">00:30</div>
-  </div>
+	<!-- Center Turn / Timer Block -->
+	<div class="rnd-center">
+		<div class="n">RND {String(round).padStart(2, '0')}</div>
+		<div class="badge">◆ {phase} ◆</div>
+		<div class="timer">00:30</div>
+	</div>
 
-  <!-- Red fleet -->
-  <div class="fleet-right-block">
-    <div class="ap-pips">
-      {#each Array(maxAp) as _, i}
-        <div class="pip red" class:on={redActive && i < ap}></div>
-      {/each}
-    </div>
-    <div>
-      <div class="ap-label" style:text-align="right">ACTION PTS</div>
-      <div class="ap-value red" class:active={redActive} style:text-align="right">{redActive ? ap : 0}/{maxAp}</div>
-    </div>
-    <div style:border-left="1px solid rgba(255,51,85,0.15)" style:padding-left="10px">
-      <div class="fleet-name red" class:active={redActive}>IRON FLEET</div>
-      <div class="fleet-sub" style:text-align="right">Northern Command</div>
-    </div>
-  </div>
+	<!-- P2 AP Block -->
+	<div class="side right">
+		<div style="text-align: right;">
+			<div class="lbl">ACTION PTS</div>
+			<div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px;">
+				<div class="apts" style="justify-content: flex-end;">
+					{#each Array(maxAp) as _, i}
+						<span class="apdot on red" class:on={redActive && i < ap}></span>
+					{/each}
+				</div>
+				<span class="val" class:red-text={redActive}>{redActive ? ap : 0}/{maxAp}</span>
+			</div>
+		</div>
+		<div style="text-align: right;">
+			<div class="lbl">HOSTILE</div>
+			<div class="val" style="color: var(--red);">Northern Command</div>
+		</div>
+	</div>
 </div>
 
 <style>
-  .topbar {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
-    background: linear-gradient(180deg, rgba(59,130,246,0.06), transparent);
-    border-bottom: 1px solid var(--border-dim);
-    flex-shrink: 0;
-    box-shadow:
-      0 2px 4px rgba(0,0,0,0.3),
-      0 0 0 1px rgba(0,0,0,0.4),
-      inset 0 1px 0 rgba(255,255,255,0.02);
-  }
+	.top {
+		grid-area: top;
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 24px;
+		overflow: hidden;
+	}
 
-  .fleet-left-block { display: flex; align-items: center; }
-  .fleet-right-block {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 10px;
-  }
+	.side {
+		display: flex;
+		align-items: center;
+		gap: 20px;
+	}
 
-  .ap-block {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
+	.side.right {
+		justify-content: flex-end;
+	}
 
-  .fleet-info { margin-right: 4px; }
+	.lbl {
+		font-family: var(--f-mono);
+		font-size: 9px;
+		letter-spacing: 2px;
+		color: var(--ink-faint);
+		text-transform: uppercase;
+	}
 
-  .fleet-name {
-    font-family: var(--font-title);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    line-height: 1;
-  }
-  .fleet-name.blue { color: var(--text-muted); }
-  .fleet-name.blue.active {
-    color: var(--primary);
-    text-shadow: 0 0 10px rgba(59,130,246,0.4);
-  }
-  .fleet-name.red { color: var(--text-muted); text-align: right; }
-  .fleet-name.red.active {
-    color: var(--red);
-    text-shadow: 0 0 10px rgba(255,51,85,0.4);
-  }
+	.val {
+		font-family: var(--f-head);
+		font-weight: 600;
+		font-size: 12.5px;
+		margin-top: 2px;
+		letter-spacing: 0.5px;
+	}
 
-  .fleet-sub {
-    font-size: 10px;
-    color: var(--text-muted);
-    margin-top: 2px;
-  }
+	.cyan-text {
+		color: var(--cyan);
+		text-shadow: 0 0 8px rgba(62, 230, 255, 0.5);
+	}
 
-  .ap-label {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    color: var(--text-muted);
-  }
-  .ap-value {
-    font-family: var(--font-title);
-    font-size: 20px;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .ap-value.blue { color: var(--text-dim); }
-  .ap-value.blue.active { color: var(--primary); text-shadow: var(--glow-primary); }
-  .ap-value.red  { color: var(--text-dim); }
-  .ap-value.red.active  { color: var(--red); text-shadow: var(--glow-red); }
+	.red-text {
+		color: var(--red);
+		text-shadow: 0 0 8px rgba(255, 70, 85, 0.5);
+	}
 
-  .ap-pips { display: flex; gap: 4px; }
-  .pip {
-    width: 6px; height: 6px;
-    border-radius: 1px;
-    background: rgba(59,130,246,0.15);
-    border: 1px solid rgba(59,130,246,0.1);
-    transition: all 0.2s;
-  }
-  .pip.on {
-    background: var(--primary);
-    box-shadow: 0 0 6px var(--primary);
-    border-color: var(--primary);
-  }
-  .pip.red {
-    background: rgba(255,51,85,0.15);
-    border-color: rgba(255,51,85,0.1);
-  }
-  .pip.red.on {
-    background: var(--red);
-    box-shadow: 0 0 6px var(--red);
-    border-color: var(--red);
-  }
+	.apts {
+		display: flex;
+		gap: 4px;
+		margin-top: 2px;
+	}
 
-  .turn-block { text-align: center; }
-  .turn-num {
-    font-family: var(--font-title);
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    line-height: 1;
-    color: var(--text);
-  }
-  .turn-phase {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.2em;
-    color: var(--primary);
-    text-transform: uppercase;
-    margin-top: 2px;
-  }
-  .turn-timer {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--gold);
-    text-shadow: 0 0 10px rgba(255,204,68,0.4);
-    margin-top: 3px;
-    letter-spacing: 0.1em;
-  }
+	.apdot {
+		width: 15px;
+		height: 5px;
+		background: rgba(255, 255, 255, 0.08);
+		clip-path: polygon(3px 0, 100% 0, 100% 100%, 0 100%);
+		transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+	}
+
+	.apdot.on {
+		background: var(--cyan);
+		box-shadow: 0 0 6px rgba(62, 230, 255, 0.55);
+	}
+
+	.apdot.on.red {
+		background: rgba(255, 70, 85, 0.15);
+	}
+
+	.apdot.on.red.on {
+		background: var(--red);
+		box-shadow: 0 0 6px rgba(255, 70, 85, 0.55);
+	}
+
+	.rnd-center {
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.rnd-center .n {
+		font-family: var(--f-display);
+		font-size: 34px;
+		line-height: 0.85;
+		letter-spacing: 3px;
+		color: var(--ink);
+		text-shadow: 0 0 20px rgba(62, 230, 255, 0.25);
+	}
+
+	.rnd-center .badge {
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		letter-spacing: 3px;
+		color: var(--ink-faint);
+		margin: 4px 0;
+		text-transform: uppercase;
+	}
+
+	.rnd-center .timer {
+		font-family: var(--f-display);
+		font-size: 18px;
+		letter-spacing: 1px;
+		color: var(--amber);
+		text-shadow: 0 0 14px rgba(255, 176, 32, 0.5);
+		animation: accentPulse 1s ease-in-out infinite;
+		line-height: 1;
+	}
 </style>
+

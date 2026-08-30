@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import AmbientBackground from '$lib/components/layout/AmbientBackground.svelte';
 
 	interface Props {
 		children?: Snippet;
@@ -9,16 +10,19 @@
 </script>
 
 <div class="auth-page">
-	<div class="auth-bg-grid"></div>
-	<div class="auth-bg-glow-l"></div>
-	<div class="auth-bg-glow-r"></div>
+	<AmbientBackground />
 
 	<div class="auth-topbar">
 		<div class="auth-brand">
-			<div class="auth-brand-icon">⚓</div>
+			<div class="auth-brand-icon">
+				<svg viewBox="0 0 34 34" fill="none" stroke="var(--cyan)" stroke-width="1.5">
+					<path d="M17 2 30 7v9c0 8-5.5 13.5-13 16C9.5 29.5 4 24 4 16V7l13-5z" />
+					<path d="M11 17l4 4 8-8" stroke-linecap="round" stroke-linejoin="round" />
+				</svg>
+			</div>
 			<div>
-				<div class="auth-brand-name">HEX NAVAL TACTICS</div>
-				<div class="auth-brand-tag">COMMAND INTERFACE · v2.4.1</div>
+				<div class="auth-brand-name">COMMAND PROTOCOL</div>
+				<div class="auth-brand-tag">TACTICAL COMMAND INTERFACE // v2.4.1</div>
 			</div>
 		</div>
 	</div>
@@ -36,53 +40,7 @@
 		width: 100%;
 		position: relative;
 		overflow: hidden;
-		background: var(--bg-deep);
-	}
-
-	/* ── animated background grid lines ── */
-	.auth-bg-grid {
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		z-index: 0;
-		background-image:
-			repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(59, 130, 246, 0.04) 60px),
-			repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(59, 130, 246, 0.04) 60px);
-		animation: gridDrift 20s linear infinite;
-	}
-
-	@keyframes gridDrift {
-		from {
-			background-position: 0 0;
-		}
-		to {
-			background-position: 60px 60px;
-		}
-	}
-
-	/* ── background glow blobs ── */
-	.auth-bg-glow-l {
-		position: absolute;
-		left: -200px;
-		top: 10%;
-		width: 600px;
-		height: 600px;
-		border-radius: 50%;
-		background: radial-gradient(ellipse, rgba(59, 130, 246, 0.09), transparent 70%);
-		pointer-events: none;
-		z-index: 0;
-	}
-
-	.auth-bg-glow-r {
-		position: absolute;
-		right: -150px;
-		bottom: 5%;
-		width: 500px;
-		height: 500px;
-		border-radius: 50%;
-		background: radial-gradient(ellipse, rgba(168, 85, 247, 0.06), transparent 70%);
-		pointer-events: none;
-		z-index: 0;
+		background: var(--bg);
 	}
 
 	/* ── top brand bar ── */
@@ -90,12 +48,12 @@
 		display: flex;
 		align-items: center;
 		padding: 0 28px;
-		height: 52px;
+		height: 56px;
 		flex-shrink: 0;
-		border-bottom: 1px solid var(--border-dim);
+		border-bottom: 1px solid var(--line);
 		position: relative;
 		z-index: 10;
-		background: linear-gradient(180deg, rgba(2, 8, 18, 0.96), rgba(5, 14, 28, 0.9));
+		background: linear-gradient(180deg, var(--panel), #0a0d0f);
 	}
 
 	.auth-topbar::after {
@@ -105,50 +63,45 @@
 		left: 0;
 		right: 0;
 		height: 1px;
-		background: linear-gradient(
-			90deg,
-			transparent 0%,
-			rgba(59, 130, 246, 0.4) 40%,
-			rgba(59, 130, 246, 0.25) 60%,
-			transparent
-		);
+		background: linear-gradient(90deg, transparent, rgba(62, 230, 255, 0.4), transparent);
 		pointer-events: none;
 	}
 
 	.auth-brand {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 12px;
 	}
 
 	.auth-brand-icon {
-		width: 30px;
-		height: 30px;
-		border-radius: 3px;
-		border: 1px solid rgba(59, 130, 246, 0.35);
-		background: rgba(59, 130, 246, 0.08);
-		display: grid;
-		place-items: center;
-		font-size: 14px;
-		box-shadow: 0 0 12px rgba(59, 130, 246, 0.12);
+		width: 28px;
+		height: 28px;
+		filter: drop-shadow(0 0 6px rgba(62, 230, 255, 0.5));
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.auth-brand-icon svg {
+		width: 100%;
+		height: 100%;
 	}
 
 	.auth-brand-name {
-		font-family: var(--font-title);
-		font-size: 16px;
-		font-weight: 700;
-		letter-spacing: 0.22em;
+		font-family: var(--f-display);
+		font-size: 20px;
+		letter-spacing: 2px;
 		text-transform: uppercase;
-		color: var(--text);
+		color: var(--ink);
+		line-height: 1;
 	}
 
 	.auth-brand-tag {
-		font-family: var(--font-mono);
-		font-size: 8px;
-		color: var(--text-dim);
-		letter-spacing: 0.18em;
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		color: var(--ink-dim);
+		letter-spacing: 1.5px;
 		text-transform: uppercase;
-		margin-left: 2px;
+		margin-top: 2px;
 	}
 
 	/* ── center layout ── */
@@ -162,3 +115,4 @@
 		z-index: 5;
 	}
 </style>
+

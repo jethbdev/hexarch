@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { getState, setState } from '$lib/engine/state/gameState.svelte';
 	import { gameEngine } from '$lib/engine/core/GameEngine';
-	import { PROTOCOL_IDS, PROTOCOL_NAMES } from '$lib/engine/state/constants';
+	import { PROTOCOL_IDS } from '$lib/engine/state/constants';
 	import type { ProtocolId } from '$lib/engine/state/types';
 
 	// Import all protocol card components
@@ -28,9 +28,41 @@
 	const bothSelected = $derived(player0Protocol !== null && player1Protocol !== null);
 
 	let confirming = $state(false);
+	let activeIndex = $state(0);
 
-	function handleSelectProtocol(protocol: ProtocolId) {
-		gameEngine.selectProtocol(currentPlayer, protocol);
+	// Sync activeIndex with current player's chosen protocol when phase begins or turns switch
+	$effect(() => {
+		if (currentProtocol) {
+			const idx = protocols.indexOf(currentProtocol);
+			if (idx !== -1) {
+				activeIndex = idx;
+			}
+		} else {
+			// Auto-select the first card if nothing selected
+			gameEngine.selectProtocol(currentPlayer, protocols[activeIndex]);
+		}
+	});
+
+	function goLeft() {
+		activeIndex = (activeIndex - 1 + protocols.length) % protocols.length;
+		gameEngine.selectProtocol(currentPlayer, protocols[activeIndex]);
+	}
+
+	function goRight() {
+		activeIndex = (activeIndex + 1) % protocols.length;
+		gameEngine.selectProtocol(currentPlayer, protocols[activeIndex]);
+	}
+
+	function selectCard(idx: number) {
+		activeIndex = idx;
+		gameEngine.selectProtocol(currentPlayer, protocols[idx]);
+	}
+
+	function getCardOffset(index: number) {
+		let diff = (index - activeIndex) % protocols.length;
+		if (diff > protocols.length / 2) diff -= protocols.length;
+		if (diff < -protocols.length / 2) diff += protocols.length;
+		return diff; // -1 for prev, 0 for center, 1 for next
 	}
 
 	function handleConfirm() {
@@ -38,13 +70,11 @@
 		confirming = true;
 
 		if (bothSelected) {
-			// Both players have selected — proceed to setup phase
 			const success = gameEngine.startSetup();
 			if (!success) {
 				confirming = false;
 			}
 		} else {
-			// Switch to the other player for their selection
 			const nextPlayer = currentPlayer === 0 ? 1 : 0;
 			setState((s) => {
 				s.turn.currentPlayer = nextPlayer;
@@ -53,24 +83,38 @@
 		}
 	}
 
-	function isSelected(protocol: ProtocolId): boolean {
-		return currentProtocol === protocol;
+	function handleKeydown(e: KeyboardEvent) {
+		if (phase !== 'protocol') return;
+		if (e.key === 'ArrowLeft') {
+			e.preventDefault();
+			goLeft();
+		} else if (e.key === 'ArrowRight') {
+			e.preventDefault();
+			goRight();
+		} else if (e.key === 'Enter') {
+			e.preventDefault();
+			handleConfirm();
+		}
 	}
 
-	const playerLabel = $derived(currentPlayer === 0 ? '7TH FLEET' : 'IRON FLEET');
+	const playerLabel = $derived(currentPlayer === 0 ? 'PACIFIC FLEET (P1)' : 'IRON FLEET (P2)');
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 {#if phase === 'protocol'}
 	<div class="overlay-backdrop">
-		<div class="overlay-scroll">
-			<div class="overlay-panel">
-				<!-- Header -->
-				<header class="overlay-header">
-					<div class="header-line"></div>
-					<h1 class="overlay-title">COMMAND PROTOCOL</h1>
-					<p class="overlay-subtitle">SELECT YOUR STRATEGIC DOCTRINE</p>
-					<div class="header-line"></div>
-				</header>
+		<div class="overlay-panel">
+			<!-- Header -->
+			<header class="overlay-header">
+				<div class="brand-shield">
+					<svg viewBox="0 0 34 34" fill="none" stroke="var(--cyan)" stroke-width="1.5">
+						<path d="M17 2 30 7v9c0 8-5.5 13.5-13 16C9.5 29.5 4 24 4 16V7l13-5z" />
+						<path d="M11 17l4 4 8-8" stroke-linecap="round" stroke-linejoin="round" />
+					</svg>
+				</div>
+				<h1 class="overlay-title">COMMAND PROTOCOL</h1>
+				<p class="overlay-subtitle">SELECT STRATEGIC DOCTRINE FOR COMBAT ENGAGEMENT</p>
 
 				<!-- Current player indicator -->
 				<div class="player-indicator">
@@ -88,12 +132,38 @@
 					</span>
 					<span class="indicator-label">— SELECT PROTOCOL</span>
 				</div>
+			</header>
 
-				<!-- Protocol card grid -->
-				<div class="protocol-grid">
-					{#each protocols as protocol (protocol)}
-						{@const selected = isSelected(protocol)}
-						<button class="card-wrap" class:selected onclick={() => handleSelectProtocol(protocol)}>
+			<!-- 3-Card Focus Carousel Deck -->
+			<div class="deck-arena">
+				<button
+					class="nav-arrow left-arrow ghost-btn"
+					aria-label="Previous protocol"
+					onclick={goLeft}
+				>
+					‹
+				</button>
+
+				<div class="carousel-stage">
+					{#each protocols as protocol, index (protocol)}
+						{@const offset = getCardOffset(index)}
+						{@const isCenter = offset === 0}
+						{@const isPrev = offset === -1}
+						{@const isNext = offset === 1}
+						{@const isHiddenLeft = offset < -1}
+						{@const isHiddenRight = offset > 1}
+
+						<button
+							class="card-wrap"
+							class:pos-0={isCenter}
+							class:pos-prev={isPrev}
+							class:pos-next={isNext}
+							class:pos-hidden-left={isHiddenLeft}
+							class:pos-hidden-right={isHiddenRight}
+							class:blue-turn={currentPlayer === 0}
+							class:red-turn={currentPlayer === 1}
+							onclick={() => selectCard(index)}
+						>
 							{#if protocol === 'blitz'}<BlitzProtocol />
 							{:else if protocol === 'fortress'}<FortressProtocol />
 							{:else if protocol === 'recon_protocol'}<ReconProtocol />
@@ -106,8 +176,8 @@
 							{:else if protocol === 'vanguard'}<VanguardProtocol />
 							{/if}
 
-							<!-- Selection indicator -->
-							{#if selected}
+							<!-- Center card selection badge -->
+							{#if isCenter}
 								<div
 									class="selection-glow"
 									class:blue-glow={currentPlayer === 0}
@@ -119,40 +189,70 @@
 									class:red-badge={currentPlayer === 1}
 								>
 									<span class="badge-icon">◆</span>
-									SELECTED
+									ENGAGED
 								</div>
 							{/if}
 						</button>
 					{/each}
 				</div>
 
-				<!-- Confirm / status section -->
-				<div class="action-section">
-					{#if currentProtocol}
-						<button class="confirm-btn" class:confirming onclick={handleConfirm}>
-							{#if confirming}
-								<span class="confirm-text">CONFIRMING...</span>
-							{:else if bothSelected}
-								<span class="confirm-text">▶ DEPLOY FORCES</span>
-								<span class="confirm-sub">BOTH PROTOCOLS SELECTED — BEGIN SETUP</span>
-							{:else}
-								<span class="confirm-text">CONFIRM ▶</span>
-								<span class="confirm-sub"
-									>{currentPlayer === 0 ? 'IRON FLEET' : '7TH FLEET'} WILL SELECT NEXT</span
-								>
-							{/if}
-						</button>
-					{:else}
-						<div class="awaiting-box">
-							<div class="awaiting-dots">
-								<span class="dot"></span>
-								<span class="dot"></span>
-								<span class="dot"></span>
-							</div>
-							<span class="awaiting-text">SELECT A PROTOCOL TO CONTINUE</span>
-						</div>
-					{/if}
+				<button
+					class="nav-arrow right-arrow ghost-btn"
+					aria-label="Next protocol"
+					onclick={goRight}
+				>
+					›
+				</button>
+			</div>
+
+			<!-- Deck Pips & Counter -->
+			<div class="deck-controls">
+				<span class="deck-counter">0{activeIndex + 1} // 10</span>
+				<div class="deck-pips">
+					{#each protocols as _, idx (idx)}
+						<button
+							class="deck-pip"
+							class:active={idx === activeIndex}
+							class:blue={currentPlayer === 0 && idx === activeIndex}
+							class:red={currentPlayer === 1 && idx === activeIndex}
+							aria-label="Select protocol {idx + 1}"
+							onclick={() => selectCard(idx)}
+						></button>
+					{/each}
 				</div>
+			</div>
+
+			<!-- Confirm / status footer section -->
+			<div class="action-section">
+				{#if currentProtocol}
+					<button
+						class="confirm-btn cta-btn"
+						class:confirming
+						class:amber-theme={bothSelected}
+						onclick={handleConfirm}
+					>
+						{#if confirming}
+							<span class="confirm-text">CONFIRMING...</span>
+						{:else if bothSelected}
+							<span class="confirm-text">DEPLOY FORCES</span>
+							<span class="confirm-sub">BOTH PROTOCOLS ENGAGED — COMMENCE SETUP PHASE</span>
+						{:else}
+							<span class="confirm-text">CONFIRM PROTOCOL</span>
+							<span class="confirm-sub"
+								>{currentPlayer === 0 ? 'IRON FLEET (P2)' : 'PACIFIC FLEET (P1)'} WILL SELECT NEXT</span
+							>
+						{/if}
+					</button>
+				{:else}
+					<div class="awaiting-box">
+						<div class="awaiting-dots">
+							<span class="dot"></span>
+							<span class="dot"></span>
+							<span class="dot"></span>
+						</div>
+						<span class="awaiting-text">SELECT A STRATEGIC PROTOCOL TO CONTINUE</span>
+					</div>
+				{/if}
 			</div>
 		</div>
 	</div>
@@ -160,16 +260,16 @@
 
 <style>
 	.overlay-backdrop {
-		position: absolute;
+		position: fixed;
 		inset: 0;
 		z-index: 100;
-		background: rgba(2, 9, 18, 0.94);
-		backdrop-filter: blur(8px);
+		background: rgba(8, 9, 11, 0.94);
+		backdrop-filter: blur(14px);
 		display: flex;
-		align-items: flex-start;
+		align-items: center;
 		justify-content: center;
-		animation: fadeIn 0.3s ease-out;
-		overflow-y: auto;
+		animation: fadeIn 0.25s ease-out;
+		overflow: hidden;
 	}
 
 	@keyframes fadeIn {
@@ -181,49 +281,53 @@
 		}
 	}
 
-	.overlay-scroll {
-		width: 100%;
-		display: flex;
-		justify-content: center;
-		padding: 20px 16px;
-	}
-
 	.overlay-panel {
-		width: min(1180px, 100%);
+		width: 100%;
+		max-width: 1400px;
+		height: 100vh;
 		display: flex;
 		flex-direction: column;
-		gap: 0;
-		position: relative;
+		justify-content: space-between;
+		padding: 16px 24px 20px;
+		box-sizing: border-box;
 	}
 
 	/* Header */
 	.overlay-header {
 		text-align: center;
-		padding: 4px 0 10px;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		flex-shrink: 0;
 	}
 
-	.header-line {
-		height: 1px;
-		background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.25), transparent);
-		margin: 6px auto;
-		width: 60%;
+	.brand-shield {
+		width: 30px;
+		height: 30px;
+		margin-bottom: 2px;
+		filter: drop-shadow(0 0 10px rgba(62, 230, 255, 0.6));
+	}
+	.brand-shield svg {
+		width: 100%;
+		height: 100%;
 	}
 
 	.overlay-title {
-		font-family: var(--font-title);
-		font-size: 22px;
-		font-weight: 700;
-		letter-spacing: 0.25em;
-		color: var(--text);
-		text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+		font-family: var(--f-display);
+		font-size: 26px;
+		letter-spacing: 3px;
+		color: var(--ink);
+		text-shadow: 0 0 24px rgba(62, 230, 255, 0.5);
 		margin: 0;
+		line-height: 1;
 	}
 
 	.overlay-subtitle {
-		font-family: var(--font-mono);
-		font-size: 10px;
-		letter-spacing: 0.2em;
-		color: var(--primary);
+		font-family: var(--f-mono);
+		font-size: 9px;
+		letter-spacing: 2px;
+		color: var(--cyan);
 		margin: 4px 0 0;
 		text-transform: uppercase;
 	}
@@ -234,19 +338,19 @@
 		align-items: center;
 		justify-content: center;
 		gap: 8px;
-		padding: 8px 0;
+		margin-top: 4px;
 	}
 
 	.indicator-dot {
-		width: 8px;
-		height: 8px;
-		border-radius: 2px;
+		width: 7px;
+		height: 7px;
+		clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
 		animation: pulse 1.5s ease-in-out infinite;
 	}
 
 	.indicator-dot.blue {
-		background: var(--primary);
-		box-shadow: 0 0 8px var(--primary);
+		background: var(--cyan);
+		box-shadow: 0 0 8px var(--cyan);
 	}
 
 	.indicator-dot.red {
@@ -265,89 +369,182 @@
 	}
 
 	.indicator-faction {
-		font-family: var(--font-title);
-		font-size: 14px;
+		font-family: var(--f-head);
+		font-size: 12px;
 		font-weight: 700;
-		letter-spacing: 0.14em;
+		letter-spacing: 1px;
 	}
 
 	.indicator-faction.blue {
-		color: var(--primary);
-		text-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
+		color: var(--cyan);
+		text-shadow: 0 0 10px rgba(62, 230, 255, 0.5);
 	}
 
 	.indicator-faction.red {
 		color: var(--red);
-		text-shadow: 0 0 10px rgba(255, 51, 85, 0.4);
+		text-shadow: 0 0 10px rgba(255, 70, 85, 0.5);
 	}
 
 	.indicator-label {
-		font-family: var(--font-mono);
-		font-size: 10px;
-		letter-spacing: 0.18em;
-		color: var(--text-muted);
+		font-family: var(--f-mono);
+		font-size: 9.5px;
+		letter-spacing: 1.5px;
+		color: var(--ink-dim);
 		text-transform: uppercase;
 	}
 
-	/* Protocol card grid — 5 per row on typical viewports */
-	.protocol-grid {
+	/* ── 3-Card Coverflow Arena ── */
+	.deck-arena {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		flex: 1;
+		min-height: 500px;
+		gap: 20px;
+	}
+
+	.nav-arrow {
+		flex: none;
+		width: 44px;
+		height: 90px;
+		font-size: 32px;
+		line-height: 1;
 		display: grid;
-		grid-template-columns: repeat(5, 1fr);
-		gap: 10px;
+		place-items: center;
 		padding: 0;
-		align-items: start;
+		cursor: pointer;
+		clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+		background: var(--panel-2);
+		border: 1px solid var(--line-strong);
+		color: var(--ink-dim);
+		transition: all 0.18s;
+		z-index: 20;
+	}
+
+	.nav-arrow:hover {
+		color: var(--cyan);
+		border-color: var(--cyan);
+		box-shadow: 0 0 20px rgba(62, 230, 255, 0.4);
+		transform: scale(1.05);
+	}
+
+	.carousel-stage {
+		position: relative;
+		width: 100%;
+		max-width: 1000px;
+		height: 500px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		perspective: 1200px;
 	}
 
 	.card-wrap {
-		display: block;
-		width: 100%;
-		position: relative;
+		position: absolute;
+		width: 280px;
+		height: 480px;
+		top: 50%;
+		left: 50%;
+		margin-top: -240px;
+		margin-left: -140px;
+		display: flex;
 		cursor: pointer;
-		border: 2px solid transparent;
-		border-radius: 8px;
+		border: none;
 		padding: 0;
-		margin: 0;
 		background: none;
 		font: inherit;
 		color: inherit;
 		text-align: inherit;
-		line-height: inherit;
-		letter-spacing: inherit;
-		-webkit-appearance: none;
 		appearance: none;
-		transition: transform 0.18s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+		transition:
+			transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1),
+			opacity 0.35s ease,
+			filter 0.35s ease;
 		box-sizing: border-box;
-	}
-
-	.card-wrap:hover {
-		transform: translateY(-4px);
+		will-change: transform, opacity;
 	}
 
 	.card-wrap :global(.proto-card) {
 		pointer-events: none;
 		width: 100%;
+		height: 100%;
 	}
 
-	.card-wrap.selected {
-		border-radius: 8px;
-		border-color: transparent;
-		box-shadow:
-			0 0 24px rgba(59, 130, 246, 0.2),
-			0 0 0 2px rgba(59, 130, 246, 0.4);
+	/* Center Focused Card */
+	.card-wrap.pos-0 {
+		transform: translate3d(0, 0, 0) scale(1.06);
+		z-index: 10;
+		opacity: 1;
+		filter: drop-shadow(0 20px 48px rgba(0, 0, 0, 0.95));
+		pointer-events: auto;
 	}
 
-	.card-wrap.selected.red-turn {
-		border-color: transparent;
+	.card-wrap.pos-0 :global(.proto-card) {
+		border-color: var(--cyan);
 		box-shadow:
-			0 0 24px rgba(255, 51, 85, 0.2),
-			0 0 0 2px rgba(255, 51, 85, 0.4);
+			0 0 32px rgba(62, 230, 255, 0.35),
+			inset 0 0 0 1px var(--cyan);
+	}
+
+	.card-wrap.pos-0.red-turn :global(.proto-card) {
+		border-color: var(--red);
+		box-shadow:
+			0 0 32px rgba(255, 70, 85, 0.35),
+			inset 0 0 0 1px var(--red);
+	}
+
+	/* Left (Previous) Card */
+	.card-wrap.pos-prev {
+		transform: translate3d(-310px, 0, -60px) scale(0.85);
+		z-index: 5;
+		opacity: 0.42;
+		filter: brightness(0.65) blur(0.4px);
+		pointer-events: auto;
+	}
+
+	.card-wrap.pos-prev:hover {
+		opacity: 0.7;
+		filter: brightness(0.85);
+		transform: translate3d(-310px, 0, -40px) scale(0.88);
+	}
+
+	/* Right (Next) Card */
+	.card-wrap.pos-next {
+		transform: translate3d(310px, 0, -60px) scale(0.85);
+		z-index: 5;
+		opacity: 0.42;
+		filter: brightness(0.65) blur(0.4px);
+		pointer-events: auto;
+	}
+
+	.card-wrap.pos-next:hover {
+		opacity: 0.7;
+		filter: brightness(0.85);
+		transform: translate3d(310px, 0, -40px) scale(0.88);
+	}
+
+	/* Hidden Cards */
+	.card-wrap.pos-hidden-left {
+		transform: translate3d(-520px, 0, -120px) scale(0.68);
+		z-index: 1;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.card-wrap.pos-hidden-right {
+		transform: translate3d(520px, 0, -120px) scale(0.68);
+		z-index: 1;
+		opacity: 0;
+		pointer-events: none;
 	}
 
 	/* Selection glow border */
 	.selection-glow {
 		position: absolute;
-		inset: -3px;
-		border-radius: 10px;
+		inset: -2px;
+		clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 		border: 2px solid var(--glow-color);
 		pointer-events: none;
 		z-index: 10;
@@ -355,244 +552,215 @@
 	}
 
 	.selection-glow.blue-glow {
-		--glow-color: var(--primary);
-		--glow-shadow: rgba(59, 130, 246, 0.4);
-		--glow-outer: rgba(59, 130, 246, 0.15);
+		--glow-color: var(--cyan);
 		box-shadow:
-			0 0 14px var(--glow-shadow),
-			0 0 32px var(--glow-outer),
-			inset 0 0 12px rgba(59, 130, 246, 0.06);
+			0 0 18px rgba(62, 230, 255, 0.5),
+			0 0 36px rgba(62, 230, 255, 0.2);
 	}
 
 	.selection-glow.red-glow {
 		--glow-color: var(--red);
-		--glow-shadow: rgba(255, 51, 85, 0.4);
-		--glow-outer: rgba(255, 51, 85, 0.15);
 		box-shadow:
-			0 0 14px var(--glow-shadow),
-			0 0 32px var(--glow-outer),
-			inset 0 0 12px rgba(255, 51, 85, 0.06);
+			0 0 18px rgba(255, 70, 85, 0.5),
+			0 0 36px rgba(255, 70, 85, 0.2);
 	}
 
 	@keyframes glowPulse {
 		0%,
 		100% {
 			opacity: 1;
-			box-shadow:
-				0 0 14px var(--glow-shadow),
-				0 0 32px var(--glow-outer);
 		}
 		50% {
-			opacity: 0.85;
-			box-shadow:
-				0 0 20px var(--glow-shadow),
-				0 0 44px var(--glow-outer);
+			opacity: 0.75;
 		}
 	}
 
 	/* Selection badge */
 	.selection-badge {
 		position: absolute;
-		bottom: 8px;
-		left: 50%;
-		transform: translateX(-50%);
+		top: 10px;
+		right: 10px;
 		display: flex;
 		align-items: center;
-		gap: 4px;
-		font-family: var(--font-title);
-		font-size: 10px;
+		gap: 5px;
+		font-family: var(--f-head);
+		font-size: 9.5px;
 		font-weight: 700;
-		letter-spacing: 0.16em;
+		letter-spacing: 1.5px;
 		text-transform: uppercase;
-		padding: 4px 12px 3px;
-		border-radius: 3px;
+		padding: 3px 10px;
 		z-index: 11;
-		animation: badgeSlideIn 0.3s ease-out;
-		text-shadow: 0 0 8px currentColor;
-	}
-
-	.selection-badge .badge-icon {
-		font-size: 8px;
-		line-height: 1;
-		animation: badgeIconPulse 2s ease-in-out infinite;
+		animation: badgeSlideIn 0.25s ease-out;
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 	}
 
 	.selection-badge.blue-badge {
-		background: rgba(59, 130, 246, 0.2);
-		border: 1px solid var(--primary);
-		color: var(--primary);
-		box-shadow:
-			0 0 12px rgba(59, 130, 246, 0.3),
-			inset 0 0 8px rgba(59, 130, 246, 0.08);
+		background: rgba(62, 230, 255, 0.22);
+		border: 1px solid var(--cyan);
+		color: var(--cyan);
+		box-shadow: 0 0 14px rgba(62, 230, 255, 0.5);
 	}
 
 	.selection-badge.red-badge {
-		background: rgba(255, 51, 85, 0.2);
+		background: rgba(255, 70, 85, 0.22);
 		border: 1px solid var(--red);
 		color: var(--red);
-		box-shadow:
-			0 0 12px rgba(255, 51, 85, 0.3),
-			inset 0 0 8px rgba(255, 51, 85, 0.08);
+		box-shadow: 0 0 14px rgba(255, 70, 85, 0.5);
 	}
 
 	@keyframes badgeSlideIn {
 		from {
 			opacity: 0;
-			transform: translateX(-50%) translateY(6px);
+			transform: translateY(-4px);
 		}
 		to {
 			opacity: 1;
-			transform: translateX(-50%) translateY(0);
+			transform: translateY(0);
 		}
 	}
 
-	@keyframes badgeIconPulse {
-		0%,
-		100% {
-			opacity: 1;
-		}
-		50% {
-			opacity: 0.5;
-		}
+	/* ── Deck Pips & Controls ── */
+	.deck-controls {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 16px;
+		margin: 4px 0;
+	}
+
+	.deck-counter {
+		font-family: var(--f-mono);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 2px;
+		color: var(--ink-dim);
+	}
+
+	.deck-pips {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.deck-pip {
+		width: 7px;
+		height: 7px;
+		padding: 0;
+		margin: 0;
+		background: var(--line-strong);
+		border: none;
+		cursor: pointer;
+		clip-path: polygon(1px 0, 100% 0, 100% calc(100% - 1px), calc(100% - 1px) 100%, 0 100%, 0 1px);
+		transition: all 0.15s ease;
+	}
+
+	.deck-pip:hover {
+		background: var(--ink-dim);
+	}
+
+	.deck-pip.active {
+		width: 18px;
+		background: var(--ink);
+	}
+
+	.deck-pip.active.blue {
+		background: var(--cyan);
+		box-shadow: 0 0 8px var(--cyan);
+	}
+
+	.deck-pip.active.red {
+		background: var(--red);
+		box-shadow: 0 0 8px var(--red);
 	}
 
 	/* Action section */
 	.action-section {
-		padding: 16px 0 8px;
+		padding: 4px 0 0;
+		flex-shrink: 0;
 	}
 
 	.confirm-btn {
 		width: 100%;
-		border: 1px solid var(--gold);
-		background: linear-gradient(160deg, rgba(255, 204, 68, 0.12), rgba(255, 204, 68, 0.04));
-		color: var(--gold);
-		border-radius: 3px;
 		padding: 14px;
-		cursor: pointer;
-		transition: all 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-		text-align: center;
-		position: relative;
-		overflow: hidden;
-		font-family: inherit;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 2px;
+		border-radius: 2px;
 	}
 
-	.confirm-btn::before {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		height: 1px;
-		background: linear-gradient(90deg, transparent, var(--gold), transparent);
-	}
-
-	.confirm-btn:hover {
-		transform: translateY(-2px);
-		border-color: var(--gold);
-		box-shadow:
-			0 8px 16px rgba(0, 0, 0, 0.6),
-			0 0 28px rgba(255, 204, 68, 0.2),
-			0 0 0 2px var(--gold);
-	}
-
-	.confirm-btn.confirming {
-		opacity: 0.7;
-		pointer-events: none;
+	.confirm-btn.amber-theme {
+		background: linear-gradient(100deg, var(--amber), #e69d15);
+		box-shadow: 0 6px 24px -6px rgba(255, 176, 32, 0.6);
 	}
 
 	.confirm-text {
-		display: block;
-		font-family: var(--font-title);
-		font-size: 15px;
-		font-weight: 700;
-		letter-spacing: 0.18em;
-		text-shadow: 0 0 10px rgba(255, 204, 68, 0.4);
+		font-family: var(--f-display);
+		font-size: 20px;
+		letter-spacing: 2.5px;
 	}
 
 	.confirm-sub {
-		display: block;
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 9px;
-		letter-spacing: 0.14em;
-		color: var(--text-muted);
-		margin-top: 4px;
+		letter-spacing: 1.5px;
+		text-transform: uppercase;
+		opacity: 0.85;
+	}
+
+	.confirm-btn.confirming {
+		opacity: 0.8;
+		cursor: wait;
 	}
 
 	.awaiting-box {
 		display: flex;
-		flex-direction: column;
 		align-items: center;
-		gap: 8px;
+		justify-content: center;
+		gap: 12px;
 		padding: 14px;
-		border: 1px dashed var(--border-dim);
-		border-radius: 3px;
-		background: rgba(10, 30, 48, 0.4);
+		background: var(--panel);
+		border: 1px solid var(--line);
+		clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
 	}
 
 	.awaiting-dots {
 		display: flex;
-		gap: 5px;
+		gap: 4px;
 	}
 
 	.dot {
-		width: 6px;
-		height: 6px;
-		border-radius: 50%;
-		background: var(--text-dim);
+		width: 5px;
+		height: 5px;
+		background: var(--cyan);
+		clip-path: polygon(1px 0, 100% 0, 100% calc(100% - 1px), calc(100% - 1px) 100%, 0 100%, 0 1px);
 		animation: dotPulse 1.4s ease-in-out infinite;
 	}
 
 	.dot:nth-child(2) {
 		animation-delay: 0.2s;
 	}
+
 	.dot:nth-child(3) {
 		animation-delay: 0.4s;
 	}
 
 	@keyframes dotPulse {
 		0%,
-		80%,
 		100% {
 			opacity: 0.3;
-			transform: scale(0.8);
 		}
-		40% {
+		50% {
 			opacity: 1;
-			transform: scale(1.1);
 		}
 	}
 
 	.awaiting-text {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 10px;
-		letter-spacing: 0.14em;
-		color: var(--text-dim);
+		letter-spacing: 2px;
+		color: var(--ink-faint);
 		text-transform: uppercase;
-	}
-
-	/* Responsive — fall back when viewport cannot fit five cards */
-	@media (max-width: 1080px) {
-		.protocol-grid {
-			grid-template-columns: repeat(4, 1fr);
-			gap: 10px;
-		}
-	}
-
-	@media (max-width: 860px) {
-		.protocol-grid {
-			grid-template-columns: repeat(3, 1fr);
-			gap: 9px;
-		}
-	}
-
-	@media (max-width: 620px) {
-		.protocol-grid {
-			grid-template-columns: repeat(2, 1fr);
-			gap: 8px;
-		}
-
-		.overlay-title {
-			font-size: 18px;
-		}
 	}
 </style>

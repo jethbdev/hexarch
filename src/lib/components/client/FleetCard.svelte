@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { Chip } from '$lib/components/primitives';
 	import { UNIT_SKIN_MAP } from '$lib/data/unit-skins';
 	import type { Unit } from '$lib/data/player';
 
@@ -10,22 +9,18 @@
 
 	let { unit }: Props = $props();
 
-	const chipColor = $derived(
-		unit.category === 'land' ? 'green' : unit.category === 'amphibious' ? 'orange' : 'default'
-	);
-
 	function handleClick() {
 		goto(`/client/fleet/${unit.id}`);
 	}
 
-	const skinComponent = $derived(UNIT_SKIN_MAP[unit.slug]);
+	const SkinComponent = $derived(UNIT_SKIN_MAP[unit.slug]);
 </script>
 
 <article
-	class="fleet-card"
-	class:sea={unit.category === 'sea'}
-	class:land={unit.category === 'land'}
-	class:amphibious={unit.category === 'amphibious'}
+	class="fleet-card panel clip-sm"
+	class:sea={unit.category === 'sea' || unit.category === 'SEA'}
+	class:land={unit.category === 'land' || unit.category === 'LAND'}
+	class:amphibious={unit.category === 'amphibious' || unit.category === 'AMPHIBIOUS'}
 	onclick={handleClick}
 	role="button"
 	tabindex="0"
@@ -34,14 +29,14 @@
 	}}
 >
 	<div class="fleet-img">
-		{#if skinComponent}
-			<svelte:component this={skinComponent} size={120} />
+		{#if SkinComponent}
+			<SkinComponent size={100} />
 		{/if}
 	</div>
 	<div class="fleet-info">
 		<div class="fc-name">{unit.name}</div>
 		<div class="fc-role">{unit.role}</div>
-		<Chip color={chipColor}>{unit.category.toUpperCase()}</Chip>
+		<div class="fc-cat-tag">{unit.category.toUpperCase()}</div>
 		<div class="fc-ability">
 			<div class="fc-ability-header">
 				<span class="fc-ability-name">{unit.ability.name}</span>
@@ -49,7 +44,7 @@
 			</div>
 			<div class="fc-ability-preview">
 				<div class="fc-ability-preview-box">
-					<span class="fc-ability-preview-label">PREVIEW</span>
+					<span class="fc-ability-preview-label">TACTICAL MODULE PREVIEW</span>
 				</div>
 			</div>
 		</div>
@@ -58,126 +53,85 @@
 
 <style>
 	.fleet-card {
-		background: linear-gradient(160deg, rgba(59, 130, 246, 0.04), rgba(0, 0, 0, 0.3));
-		border: 1px solid rgba(59, 130, 246, 0.12);
-		border-radius: 3px;
+		background: var(--panel);
+		border: 1px solid var(--line);
 		cursor: pointer;
-		transition: all 0.14s;
+		transition: all 0.15s;
 		overflow: hidden;
 		position: relative;
 	}
 
-	.fleet-card::before {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		height: 1px;
-		background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.22), transparent);
+	.fleet-card.sea {
+		border-left: 2px solid var(--cyan);
 	}
 
-	.fleet-card::after {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 0;
-		bottom: 0;
-		width: 2px;
-		border-radius: 0 2px 2px 0;
-		opacity: 0;
-		transition: opacity 0.14s;
+	.fleet-card.land {
+		border-left: 2px solid var(--green);
 	}
 
-	.fleet-card.sea::after {
-		background: var(--primary);
-		box-shadow: 0 0 6px var(--primary);
-	}
-
-	.fleet-card.land::after {
-		background: var(--green);
-		box-shadow: 0 0 6px var(--green);
-	}
-
-	.fleet-card.amphibious::after {
-		background: var(--orange);
-		box-shadow: 0 0 6px var(--orange);
+	.fleet-card.amphibious {
+		border-left: 2px solid var(--amber);
 	}
 
 	.fleet-card:hover {
-		border-color: rgba(59, 130, 246, 0.32);
+		border-color: var(--cyan);
 		transform: translateY(-2px);
 		box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
 	}
 
-	.fleet-card:hover::after {
-		opacity: 1;
-	}
-
 	.fleet-card:focus-visible {
-		outline: 1px solid var(--primary);
+		outline: 1px solid var(--cyan);
 		outline-offset: 2px;
 	}
 
 	.fleet-img {
 		width: 100%;
-		height: 100px;
+		height: 96px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		position: relative;
 		overflow: hidden;
-		background: linear-gradient(135deg, rgba(59, 130, 246, 0.04), rgba(0, 0, 0, 0.2));
-	}
-
-	.fleet-img::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: repeating-linear-gradient(
-			0deg,
-			transparent,
-			transparent 3px,
-			rgba(0, 0, 0, 0.06) 4px
-		);
-		pointer-events: none;
-	}
-
-	.fleet-card.land .fleet-img {
-		background: linear-gradient(135deg, rgba(34, 238, 136, 0.04), rgba(0, 0, 0, 0.2));
-	}
-
-	.fleet-card.amphibious .fleet-img {
-		background: linear-gradient(135deg, rgba(249, 115, 22, 0.04), rgba(0, 0, 0, 0.2));
+		background: var(--panel-2);
 	}
 
 	.fleet-info {
-		padding: 9px 12px 11px;
+		padding: 10px 12px;
 		display: flex;
 		flex-direction: column;
-		gap: 1px;
+		gap: 2px;
 	}
 
 	.fc-name {
-		font-family: var(--font-title);
-		font-size: 12px;
+		font-family: var(--f-head);
+		font-size: 13px;
 		font-weight: 700;
-		letter-spacing: 0.1em;
+		letter-spacing: 0.5px;
 		text-transform: uppercase;
-		color: var(--text);
+		color: var(--ink);
 	}
 
 	.fc-role {
-		font-size: 9px;
-		color: var(--primary);
-		font-family: var(--font-mono);
-		letter-spacing: 0.05em;
-		margin-top: 1px;
+		font-size: 8.5px;
+		color: var(--cyan);
+		font-family: var(--f-mono);
+		letter-spacing: 0.5px;
 		margin-bottom: 4px;
 	}
 
+	.fc-cat-tag {
+		align-self: flex-start;
+		font-family: var(--f-mono);
+		font-size: 7.5px;
+		padding: 1px 5px;
+		border: 1px solid var(--line-strong);
+		background: rgba(255, 255, 255, 0.04);
+		color: var(--ink-dim);
+		clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
+	}
+
 	.fc-ability {
-		margin-top: 7px;
+		margin-top: 8px;
 	}
 
 	.fc-ability-header {
@@ -188,24 +142,23 @@
 	}
 
 	.fc-ability-name {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		font-weight: 600;
-		color: var(--text);
-		letter-spacing: 0.05em;
+		font-family: var(--f-head);
+		font-size: 9.5px;
+		font-weight: 700;
+		color: var(--ink);
+		letter-spacing: 0.5px;
 		text-transform: uppercase;
 	}
 
 	.fc-ability-type {
-		font-family: var(--font-mono);
-		font-size: 7px;
-		color: var(--text-dim);
-		letter-spacing: 0.08em;
+		font-family: var(--f-mono);
+		font-size: 7.5px;
+		color: var(--ink-dim);
+		letter-spacing: 0.5px;
 		text-transform: uppercase;
-		padding: 1px 5px;
-		border: 1px solid var(--border-dim);
-		border-radius: 2px;
-		background: rgba(59, 130, 246, 0.06);
+		padding: 1px 4px;
+		border: 1px solid var(--line);
+		background: var(--panel-2);
 	}
 
 	.fc-ability-preview {
@@ -214,21 +167,20 @@
 
 	.fc-ability-preview-box {
 		width: 100%;
-		height: 28px;
-		border: 1px dashed rgba(59, 130, 246, 0.15);
-		border-radius: 2px;
-		background: rgba(0, 0, 0, 0.2);
+		height: 24px;
+		border: 1px dashed var(--line);
+		background: rgba(0, 0, 0, 0.3);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 	}
 
 	.fc-ability-preview-label {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 7px;
-		color: var(--text-dim);
-		letter-spacing: 0.15em;
+		color: var(--ink-faint);
+		letter-spacing: 1px;
 		text-transform: uppercase;
-		opacity: 0.5;
 	}
 </style>
+

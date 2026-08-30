@@ -28,7 +28,6 @@
 	}: Props = $props();
 
 	const xpPct = $derived(Math.max(0, Math.min(100, (xpCurrent / xpMax) * 100)));
-	const initial = $derived(playerName.charAt(0).toUpperCase());
 
 	const navItems = $derived([
 		{ icon: '⚓', label: 'Fleet', path: '/client/fleet', badge: 0 },
@@ -41,209 +40,194 @@
 	]);
 </script>
 
-<nav class="tnav">
+<nav class="topbar">
+	<div class="brand">
+		<span class="shield">
+			<svg viewBox="0 0 34 34" fill="none" stroke="var(--cyan)" stroke-width="1.5">
+				<path d="M17 2 30 7v9c0 8-5.5 13.5-13 16C9.5 29.5 4 24 4 16V7l13-5z" />
+				<path d="M11 17l4 4 8-8" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+		</span>
+		COMMAND PROTOCOL
+	</div>
+
 	<div class="player-block">
-		<div class="av">{initial}</div>
 		<div class="pinfo">
 			<div class="pname">{playerName}</div>
-			<div class="prank">{playerRank}</div>
-			<div class="xpt">
-				<div class="xpf" style="width:{xpPct}%"></div>
-			</div>
-			<div class="xpl">LVL {playerLevel} · {xpCurrent}/{xpMax} XP</div>
+			<div class="prank">{playerRank} · LVL {playerLevel}</div>
+		</div>
+		<div class="xpt">
+			<div class="xpf" style="width: {xpPct}%;"></div>
 		</div>
 	</div>
 
-	<div class="nav-credits">
-		<span class="nav-credits-icon">◆</span>
-		{formatInt(credits)}
+	<div class="curr-wrap">
+		<span class="curr"><i>◆</i> {formatInt(credits)} CR</span>
+		<span class="curr amber"><i>★</i> {formatInt(xpCurrent)} XP</span>
 	</div>
 
 	<div class="nspc"></div>
 
-	{#each navItems as item, i (item.path)}
-		{#if i > 0}
-			<div class="ndiv"></div>
-		{/if}
-		<NavButton
-			icon={item.icon}
-			label={item.label}
-			active={activePath === item.path || (item.path !== '/' && activePath.startsWith(item.path))}
-			badge={item.badge}
-			onclick={() => goto(item.path)}
-		/>
-	{/each}
+	<div class="nav-links">
+		{#each navItems as item (item.path)}
+			<NavButton
+				icon={item.icon}
+				label={item.label}
+				active={activePath === item.path || (item.path !== '/' && activePath.startsWith(item.path))}
+				badge={item.badge}
+				onclick={() => goto(item.path)}
+			/>
+		{/each}
+	</div>
 
 	<div class="ndiv"></div>
 
-	<button class="nbtn nbtn-signout" onclick={onSignOut}>
-		<span class="ni">⏻</span>
-		Sign Out
-	</button>
+	<button class="icon-btn" onclick={onSignOut}>LOG OUT</button>
 </nav>
 
 <style>
-	.tnav {
+	.topbar {
+		height: 56px;
+		flex: none;
 		display: flex;
 		align-items: center;
-		padding: 0 14px;
-		height: 52px;
-		gap: 5px;
-		background: linear-gradient(180deg, rgba(2, 8, 18, 0.97), rgba(5, 14, 28, 0.92));
-		border-bottom: 1px solid var(--border-dim);
-		flex-shrink: 0;
+		padding: 0 18px;
+		gap: 14px;
+		background: linear-gradient(180deg, var(--panel), #0a0d0f);
+		border-bottom: 1px solid var(--line);
 		position: relative;
 		z-index: 100;
+		box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.6);
 	}
-
-	.tnav::after {
+	.topbar::after {
 		content: '';
 		position: absolute;
-		bottom: 0;
 		left: 0;
 		right: 0;
+		bottom: -1px;
 		height: 1px;
-		background: linear-gradient(
-			90deg,
-			transparent 0%,
-			rgba(59, 130, 246, 0.5) 40%,
-			rgba(59, 130, 246, 0.3) 60%,
-			transparent
-		);
+		background: linear-gradient(90deg, transparent, rgba(62, 230, 255, 0.4), transparent);
 		pointer-events: none;
+	}
+
+	.brand {
+		font-family: var(--f-display);
+		font-size: 20px;
+		letter-spacing: 2px;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		color: var(--ink);
+		flex-shrink: 0;
+	}
+	.brand .shield {
+		width: 24px;
+		height: 24px;
+		filter: drop-shadow(0 0 6px rgba(62, 230, 255, 0.5));
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.brand .shield svg {
+		width: 100%;
+		height: 100%;
 	}
 
 	.player-block {
 		display: flex;
-		align-items: center;
-		gap: 9px;
-		padding-right: 14px;
-		border-right: 1px solid var(--border-dim);
-		flex-shrink: 0;
-	}
-
-	.av {
-		width: 36px;
-		height: 36px;
-		border-radius: 50%;
-		background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.04));
-		border: 1.5px solid rgba(59, 130, 246, 0.45);
-		display: grid;
-		place-items: center;
-		font-family: var(--font-title);
-		font-size: 15px;
-		font-weight: 700;
-		color: var(--primary);
-		box-shadow:
-			0 0 10px rgba(59, 130, 246, 0.18),
-			inset 0 0 6px rgba(59, 130, 246, 0.04);
-		flex-shrink: 0;
-	}
-
-	.pinfo {
-		display: flex;
 		flex-direction: column;
+		gap: 3px;
+		padding-left: 12px;
+		border-left: 1px solid var(--line);
 	}
-
 	.pname {
-		font-family: var(--font-title);
-		font-size: 13px;
-		font-weight: 700;
-		letter-spacing: 0.1em;
+		font-family: var(--f-display);
+		font-size: 14px;
+		letter-spacing: 1px;
+		color: var(--ink);
 		line-height: 1;
 	}
-
 	.prank {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		color: var(--text-muted);
-		letter-spacing: 0.07em;
-		margin-top: 2px;
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		color: var(--ink-dim);
+		letter-spacing: 0.5px;
+		text-transform: uppercase;
 	}
-
 	.xpt {
+		width: 80px;
 		height: 3px;
-		background: rgba(59, 130, 246, 0.1);
-		border-radius: 2px;
-		width: 88px;
+		background: rgba(255, 255, 255, 0.08);
+		position: relative;
 		overflow: hidden;
-		margin-top: 3px;
 	}
-
 	.xpf {
 		height: 100%;
-		background: linear-gradient(90deg, var(--primary-dim), var(--primary-light));
-		border-radius: 2px;
-		transition: width 0.3s ease;
+		background: linear-gradient(90deg, var(--cyan), #8ff2ff);
+		box-shadow: 0 0 4px rgba(62, 230, 255, 0.5);
 	}
 
-	.xpl {
-		font-family: var(--font-mono);
-		font-size: 8px;
-		color: var(--text-dim);
-		margin-top: 1px;
+	.curr-wrap {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-left: 6px;
 	}
-
-	.nav-credits {
+	.curr {
+		font-family: var(--f-mono);
+		font-size: 11px;
+		color: var(--ink);
 		display: flex;
 		align-items: center;
 		gap: 5px;
-		padding: 3px 10px;
-		border: 1px solid rgba(255, 204, 68, 0.18);
-		border-radius: 2px;
-		background: rgba(255, 204, 68, 0.04);
-		font-family: var(--font-mono);
-		font-size: 11px;
-		color: var(--gold);
-		margin-left: 6px;
-		letter-spacing: 0.06em;
+		background: var(--panel-2);
+		border: 1px solid var(--line);
+		padding: 4px 10px;
+		clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
 	}
-
-	.nav-credits-icon {
-		opacity: 0.6;
-		font-size: 10px;
+	.curr i {
+		font-style: normal;
+		color: var(--cyan);
+		text-shadow: 0 0 6px rgba(62, 230, 255, 0.6);
+	}
+	.curr.amber i {
+		color: var(--amber);
+		text-shadow: 0 0 6px rgba(255, 176, 32, 0.6);
 	}
 
 	.nspc {
 		flex: 1;
 	}
 
-	.ndiv {
-		width: 1px;
-		height: 26px;
-		background: var(--border-dim);
-		margin: 0 3px;
-		flex-shrink: 0;
-	}
-
-	.nbtn-signout {
+	.nav-links {
 		display: flex;
 		align-items: center;
-		gap: 5px;
-		padding: 0 10px;
-		height: 30px;
-		border: 1px solid transparent;
-		border-radius: 3px;
-		font-family: var(--font-title);
-		font-size: 11px;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		color: var(--text-dim);
-		transition: all 0.14s;
-		text-transform: uppercase;
-		position: relative;
+		gap: 4px;
+	}
+
+	.ndiv {
+		width: 1px;
+		height: 22px;
+		background: var(--line);
+		margin: 0 4px;
+	}
+
+	.icon-btn {
+		background: transparent;
+		border: 1px solid var(--line-strong);
+		color: var(--ink-dim);
+		font-family: var(--f-mono);
+		font-size: 9.5px;
+		letter-spacing: 1.5px;
+		padding: 6px 12px;
 		cursor: pointer;
-		background: none;
+		transition: 0.15s;
+		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 	}
-
-	.nbtn-signout:hover {
-		border-color: rgba(255, 51, 85, 0.3);
-		color: var(--red);
-		background: rgba(255, 51, 85, 0.06);
-	}
-
-	.nbtn-signout .ni {
-		font-size: 11px;
-		opacity: 0.6;
+	.icon-btn:hover {
+		color: var(--ink);
+		border-color: var(--red);
+		box-shadow: 0 0 12px rgba(255, 70, 85, 0.3);
 	}
 </style>
+

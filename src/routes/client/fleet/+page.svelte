@@ -46,14 +46,15 @@
 		flex-direction: column;
 		height: 100%;
 		overflow: hidden;
+		background: var(--bg);
 	}
 
 	.filter-bar {
 		display: flex;
 		align-items: center;
 		padding: 8px 20px;
-		border-bottom: 1px solid var(--border-dim);
-		background: linear-gradient(180deg, rgba(5, 14, 28, 0.6), rgba(2, 9, 18, 0.4));
+		border-bottom: 1px solid var(--line);
+		background: var(--panel-2);
 		flex-shrink: 0;
 	}
 
@@ -61,13 +62,12 @@
 		flex: 1;
 		overflow-y: auto;
 		padding: 18px 20px;
-		scrollbar-width: thin;
-		scrollbar-color: rgba(59, 130, 246, 0.2) transparent;
 	}
 
 	.fleet-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-		gap: 10px;
+		grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+		gap: 12px;
 	}
 </style>
+

@@ -1,103 +1,164 @@
 <script lang="ts">
+	import { getState } from '$lib/engine/state/gameState.svelte';
+	import AmbientBackground from '$lib/components/layout/AmbientBackground.svelte';
+	import CommanderBadge from '$lib/components/ui/CommanderBadge.svelte';
+	import TopBar from '$lib/components/ui/TopBar.svelte';
 	import LeftPanel from '$lib/components/panels/LeftPanel.svelte';
 	import RightPanel from '$lib/components/panels/RightPanel.svelte';
-	import TopBar from '$lib/components/ui/TopBar.svelte';
-	import BottomBar from '$lib/components/panels/BottomBar.svelte';
 	import MapRoot3D from '$lib/components/map/MapRoot3D.svelte';
+	import EndTurnButton from '$lib/components/ui/EndTurnButton.svelte';
+	import TerrainLegend from '$lib/components/panels/TerrainLegend.svelte';
+	import BottomBar from '$lib/components/panels/BottomBar.svelte';
+	import DebugSidebar from '$lib/components/debug/DebugSidebar.svelte';
 	import ProtocolSelectionOverlay from '$lib/components/overlays/ProtocolSelectionOverlay.svelte';
+
+	const gs = getState();
+	const isDebug = $derived(gs.debug.enabled);
+	const curPlayer = $derived(gs.turn.currentPlayer);
+
+	const p1Faction = $derived(gs.players[0]?.faction ?? 'blue');
+	const p2Faction = $derived(gs.players[1]?.faction ?? 'red');
 </script>
 
-<div class="app">
+<div class="battle-screen">
+	<AmbientBackground />
 	<ProtocolSelectionOverlay />
-	<aside class="col-left">
-		<LeftPanel />
-	</aside>
 
-	<main class="col-center">
+	<div class="app" class:debug-mode={isDebug}>
+		<!-- ROW 1: HEADERS -->
+		<CommanderBadge
+			side="p1"
+			faction={p1Faction}
+			name={p1Faction === 'blue' ? 'PACIFIC FLEET' : 'IRON FLEET'}
+			commander={p1Faction === 'blue' ? 'CDR. R. HAYES' : 'CDR. V. ORLOV'}
+			xp="2,450 XP"
+			active={curPlayer === 0}
+		/>
+
 		<TopBar />
-		<div class="map-area">
+
+		<CommanderBadge
+			side="p2"
+			faction={p2Faction}
+			name={p2Faction === 'red' ? 'IRON FLEET' : 'PACIFIC FLEET'}
+			commander={p2Faction === 'red' ? 'NORTHERN COMMAND' : 'CDR. R. HAYES'}
+			xp="1,800 XP"
+			active={curPlayer === 1}
+		/>
+
+		{#if isDebug}
+			<div class="dev-h panel clip accent-amber">
+				<span class="t">DEV TOOLS</span>
+				<span class="b">DEBUG</span>
+			</div>
+		{/if}
+
+		<!-- ROW 2: MAIN PANELS -->
+		<LeftPanel />
+
+		<div class="map panel clip accent-cyan">
 			<div class="map-frame">
 				<MapRoot3D />
 			</div>
 		</div>
-		<BottomBar />
-	</main>
 
-	<aside class="col-right">
 		<RightPanel />
-	</aside>
+
+		{#if isDebug}
+			<DebugSidebar />
+		{/if}
+
+		<!-- ROW 3: BOTTOM DOCKS -->
+		<EndTurnButton />
+
+		<TerrainLegend />
+
+		<BottomBar />
+	</div>
 </div>
 
 <style>
+	.battle-screen {
+		width: 100vw;
+		height: 100vh;
+		position: relative;
+		overflow: hidden;
+		background: var(--bg);
+	}
+
 	.app {
 		display: grid;
-		grid-template-columns: 230px 1fr 255px;
-		grid-template-rows: 1fr;
-		gap: 10px;
-		padding: 10px;
 		height: 100vh;
-		overflow: hidden;
+		width: 100vw;
+		grid-template-columns: 236px 1fr 260px;
+		grid-template-rows: 82px minmax(0, 1fr) 78px;
+		grid-template-areas:
+			'p1 top p2'
+			'fleet map intel'
+			'foot legend actions';
+		gap: 8px;
+		padding: 8px;
 		position: relative;
-		background: var(--bg-deep);
-		background-image:
-			radial-gradient(ellipse 800px 400px at 30% 20%, rgba(0, 100, 200, 0.06), transparent),
-			radial-gradient(ellipse 600px 300px at 70% 60%, rgba(255, 50, 80, 0.04), transparent),
-			repeating-linear-gradient(
-				0deg,
-				transparent,
-				transparent 39px,
-				rgba(59, 130, 246, 0.015) 40px
-			),
-			repeating-linear-gradient(
-				90deg,
-				transparent,
-				transparent 39px,
-				rgba(59, 130, 246, 0.015) 40px
-			);
+		z-index: 1;
+		overflow: hidden;
 	}
-	.col-center {
+
+	.app.debug-mode {
+		grid-template-columns: 236px 1fr 260px 246px;
+		grid-template-areas:
+			'p1 top p2 dev-h'
+			'fleet map intel dev'
+			'foot legend actions dev';
+	}
+
+	.dev-h {
+		grid-area: dev-h;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 16px;
+		background: var(--panel-dev);
+		border: 1px solid rgba(255, 176, 32, 0.2);
+		overflow: hidden;
+	}
+
+	.dev-h .t {
+		font-family: var(--f-mono);
+		font-weight: 600;
+		font-size: 10.5px;
+		letter-spacing: 2.5px;
+		color: var(--ink-dim);
+	}
+
+	.dev-h .b {
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		letter-spacing: 1px;
+		background: rgba(255, 176, 32, 0.1);
+		color: var(--amber);
+		border: 1px solid rgba(255, 176, 32, 0.4);
+		padding: 2px 6px;
+		border-radius: 2px;
+	}
+
+	.map {
+		grid-area: map;
+		position: relative;
+		overflow: hidden;
+		min-height: 0;
+		height: 100%;
 		display: flex;
 		flex-direction: column;
-		min-height: 0;
-		background: linear-gradient(160deg, #060f1e 0%, #040c18 60%, #020810 100%);
-		border: 1px solid var(--border-primary);
-		border-radius: 4px;
-		box-shadow:
-			0 0 0 1px rgba(59, 130, 246, 0.1),
-			0 0 0 3px rgba(0, 0, 0, 0.5),
-			0 8px 32px rgba(0, 0, 0, 0.7),
-			inset 0 1px 0 rgba(59, 130, 246, 0.08);
-		overflow: hidden;
-		position: relative;
 	}
-	.col-center::after {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		height: 1px;
-		background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.5), transparent);
-		pointer-events: none;
-	}
-	.map-area {
-		flex: 1;
-		min-height: 0;
-		padding: 14px;
-		position: relative;
-	}
+
 	.map-frame {
-		height: 100%;
-		border: 1px solid rgba(59, 130, 246, 0.12);
-		border-radius: 4px;
-		overflow: hidden;
 		position: relative;
-		box-shadow:
-			inset 0 2px 8px rgba(0, 0, 0, 0.6),
-			inset 0 -2px 8px rgba(0, 0, 0, 0.4),
-			0 0 0 1px rgba(59, 130, 246, 0.06);
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
 	}
-	/* Scanline texture — darkens map 4% every 4px */
+
+	/* Scanline texture */
 	.map-frame::before {
 		content: '';
 		position: absolute;
@@ -112,23 +173,19 @@
 		pointer-events: none;
 		z-index: 2;
 	}
-	/* Vignette — heavy dark edges for depth */
+
+	/* Vignette */
 	.map-frame::after {
 		content: '';
 		position: absolute;
 		inset: 0;
 		background: radial-gradient(
-			ellipse 80% 80% at center,
+			ellipse 85% 80% at center,
 			transparent 50%,
 			rgba(0, 0, 0, 0.5) 100%
 		);
 		pointer-events: none;
 		z-index: 3;
 	}
-	.col-left,
-	.col-right {
-		display: flex;
-		flex-direction: column;
-		overflow: hidden;
-	}
 </style>
+

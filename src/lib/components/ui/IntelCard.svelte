@@ -1,74 +1,89 @@
 <script lang="ts">
-  interface Props {
-    name: string;
-    pos: string;
-    sub?: string;
-  }
-  let { name, pos, sub = '' }: Props = $props();
-  const posKnown = $derived(pos !== '??');
+	interface Props {
+		name: string;
+		pos: string;
+		sub?: string;
+		mark?: string;
+	}
+	let { name, pos, sub = '', mark = 'A' }: Props = $props();
+	const posKnown = $derived(pos !== '??');
 </script>
 
-<div class="intel-card">
-  <div class="intel-ico">
-    <svg viewBox="0 0 16 16" width="12" height="12" fill="none">
-      <path d="M4 12 L8 3 L12 12 M5.5 9 L10.5 9"
-        stroke="rgba(255,51,85,0.9)" stroke-width="1.3" stroke-linecap="round"/>
-    </svg>
-  </div>
-  <div>
-    <div class="intel-name">{name}</div>
-    {#if sub}
-      <div class="intel-sub">{sub}</div>
-    {/if}
-  </div>
-  <div class="intel-pos" style:color={posKnown ? 'var(--red)' : 'var(--text-dim)'}>{pos}</div>
+<div class="enemy-card">
+	<div class="enemy-mark">{mark}</div>
+	<div class="enemy-info">
+		<div class="enemy-name">{name}</div>
+		{#if sub}
+			<div class="enemy-sub">{sub}</div>
+		{/if}
+	</div>
+	<div class="enemy-coord" class:known={posKnown}>{pos}</div>
 </div>
 
 <style>
-  .intel-card {
-    background: rgba(255,51,85,0.03);
-    border: 1px solid rgba(255,51,85,0.12);
-    border-radius: 3px;
-    padding: 9px 10px;
-    margin-bottom: 6px;
-    display: grid;
-    grid-template-columns: 28px 1fr auto;
-    gap: 8px;
-    align-items: center;
-    position: relative;
-  }
-  .intel-card::before {
-    content: '';
-    position: absolute;
-    right: 0; top: 3px; bottom: 3px;
-    width: 2px;
-    background: var(--red);
-    border-radius: 2px 0 0 2px;
-    box-shadow: 0 0 6px var(--red);
-  }
-  .intel-ico {
-    width: 28px; height: 28px;
-    border-radius: 3px;
-    background: rgba(255,51,85,0.08);
-    border: 1px solid rgba(255,51,85,0.2);
-    display: grid;
-    place-items: center;
-  }
-  .intel-name {
-    font-family: var(--font-title);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: var(--text);
-  }
-  .intel-sub {
-    font-size: 10px;
-    color: var(--text-muted);
-    margin-top: 1px;
-  }
-  .intel-pos {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    text-shadow: 0 0 8px rgba(255,51,85,0.4);
-  }
+	.enemy-card {
+		display: flex;
+		gap: 9px;
+		align-items: flex-start;
+		background: var(--panel-2);
+		border: 1px solid var(--line);
+		border-left: 3px solid var(--red);
+		padding: 8px 10px;
+		margin-bottom: 5px;
+		transition: all 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+	}
+	.enemy-card:hover {
+		background: #1a1315;
+		box-shadow: 0 0 14px -6px rgba(255, 70, 85, 0.4);
+		transform: translateX(2px);
+	}
+	.enemy-mark {
+		width: 18px;
+		height: 18px;
+		flex: none;
+		background: rgba(255, 70, 85, 0.12);
+		color: var(--red);
+		font-family: var(--f-mono);
+		font-size: 9.5px;
+		font-weight: 700;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-shadow: 0 0 8px rgba(255, 70, 85, 0.35);
+		margin-top: 1px;
+	}
+	.enemy-info {
+		flex: 1;
+		min-width: 0;
+	}
+	.enemy-name {
+		font-family: var(--f-head);
+		font-weight: 600;
+		font-size: 11px;
+		letter-spacing: 0.4px;
+		text-transform: uppercase;
+		color: var(--ink);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.enemy-sub {
+		font-family: var(--f-mono);
+		font-size: 9px;
+		color: var(--ink-dim);
+		margin-top: 2px;
+		line-height: 1.3;
+	}
+	.enemy-coord {
+		margin-left: auto;
+		font-family: var(--f-mono);
+		font-size: 9.5px;
+		color: var(--ink-faint);
+		padding-top: 1px;
+	}
+	.enemy-coord.known {
+		color: var(--red);
+		text-shadow: 0 0 8px rgba(255, 70, 85, 0.4);
+	}
 </style>
+

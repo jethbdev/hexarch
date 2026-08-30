@@ -20,48 +20,64 @@
 <style>
   .tutorial-overlay {
     position: fixed;
-    bottom: 80px;
+    bottom: 84px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 100;
+    z-index: 1000;
     pointer-events: none;
   }
   .tutorial-box {
-    background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(5,14,28,0.95));
-    border: 1px solid var(--primary);
-    border-radius: 4px;
-    padding: 14px 20px;
+    background: var(--panel);
+    border: 1px solid var(--cyan);
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+    padding: 12px 18px;
     display: flex;
     align-items: center;
     gap: 14px;
-    min-width: 340px;
-    box-shadow: var(--glow-primary);
+    min-width: 360px;
+    box-shadow: 0 0 24px rgba(62, 230, 255, 0.35);
     pointer-events: auto;
+    position: relative;
+  }
+  .tutorial-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10px;
+    right: 10px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
   }
   .tutorial-icon {
-    font-size: 24px;
+    font-size: 20px;
     flex-shrink: 0;
+    filter: drop-shadow(0 0 8px var(--cyan));
   }
   .tutorial-msg {
-    font-family: var(--font-ui);
-    font-size: 13px;
-    color: var(--text);
+    font-family: var(--f-head);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--ink);
     flex: 1;
   }
   .tutorial-next {
-    font-family: var(--font-mono);
+    font-family: var(--f-mono);
     font-size: 10px;
-    letter-spacing: 0.12em;
-    padding: 6px 12px;
-    background: rgba(59,130,246,0.15);
-    border: 1px solid var(--primary);
-    border-radius: 2px;
-    color: var(--primary);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 6px 14px;
+    background: rgba(62, 230, 255, 0.15);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
     cursor: pointer;
     white-space: nowrap;
+    clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+    transition: all 0.14s;
   }
   .tutorial-next:hover {
-    background: rgba(59,130,246,0.25);
-    box-shadow: 0 0 8px rgba(59,130,246,0.3);
+    background: rgba(62, 230, 255, 0.28);
+    box-shadow: 0 0 12px rgba(62, 230, 255, 0.5);
   }
 </style>
+

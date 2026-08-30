@@ -801,6 +801,356 @@ export function createControlPointBeacon(owner?: number | null): THREE.Group {
 }
 
 // ---------------------------------------------------------------------------
+// PROCEDURAL PARAMETRIC GEOMETRY BUILDERS (Continuous, Seamless Mesh Topology)
+// ---------------------------------------------------------------------------
+
+/**
+ * Generates an authentic continuous tank track assembly with looped tread band,
+ * track cleats (grousers), double-dish road wheels, elevated idler, toothed sprocket, and return rollers.
+ */
+function createTankTrackAssembly(
+	trackWidth = 0.12,
+	trackHeight = 0.18,
+	trackLength = 0.82,
+	wheelRadius = 0.065,
+	numRoadWheels = 5,
+	darkMat: THREE.Material,
+	metalMat: THREE.Material,
+	chromeMat: THREE.Material
+): THREE.Group {
+	const group = new THREE.Group();
+
+	const zF = trackLength * 0.5 - 0.06;
+	const zR = -trackLength * 0.5 + 0.06;
+	const yBot = 0.02;
+	const yTop = trackHeight;
+	const yMid = (yBot + yTop) * 0.5;
+
+	// 1. Continuous Track Tread Loop Geometry
+	const shape = new THREE.Shape();
+	shape.moveTo(0.04, zF - 0.04);
+	shape.quadraticCurveTo(yMid, zF + 0.04, yTop, zF - 0.04);
+	shape.lineTo(yTop, zR + 0.04);
+	shape.quadraticCurveTo(yMid, zR - 0.04, yBot, zR + 0.04);
+	shape.lineTo(yBot, zF - 0.04);
+
+	const extrudeSettings = {
+		steps: 1,
+		depth: trackWidth,
+		bevelEnabled: true,
+		bevelThickness: 0.008,
+		bevelSize: 0.006,
+		bevelSegments: 2
+	};
+
+	const trackGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+	trackGeo.rotateY(Math.PI / 2);
+	trackGeo.translate(-trackWidth * 0.5, 0, 0);
+
+	const trackMesh = new THREE.Mesh(trackGeo, darkMat);
+	group.add(trackMesh);
+
+	// 2. Individual Track Cleat Shoes (Grousers) along top and bottom runs
+	const numCleats = 12;
+	for (let i = 0; i <= numCleats; i++) {
+		const z = zR + (zF - zR) * (i / numCleats);
+		// Top Cleat
+		const cleatTop = new THREE.Mesh(new THREE.BoxGeometry(trackWidth * 1.05, 0.012, 0.024), metalMat);
+		cleatTop.position.set(0, yTop + 0.008, z);
+		group.add(cleatTop);
+
+		// Bottom Cleat (Grip ridges on ground)
+		const cleatBot = new THREE.Mesh(new THREE.BoxGeometry(trackWidth * 1.05, 0.008, 0.024), metalMat);
+		cleatBot.position.set(0, yBot - 0.004, z);
+		group.add(cleatBot);
+	}
+
+	// 3. Road Wheels (Bottom row touching ground)
+	const wheelSpacing = (zF - zR - 0.08) / (numRoadWheels - 1);
+	for (let i = 0; i < numRoadWheels; i++) {
+		const z = zR + 0.04 + i * wheelSpacing;
+		const wheelY = wheelRadius + 0.01;
+
+		const wheel = new THREE.Mesh(new THREE.CylinderGeometry(wheelRadius, wheelRadius, trackWidth * 0.75, 14), metalMat);
+		wheel.rotation.z = Math.PI / 2;
+		wheel.position.set(0, wheelY, z);
+		group.add(wheel);
+
+		const rubberRim = new THREE.Mesh(new THREE.CylinderGeometry(wheelRadius, wheelRadius, trackWidth * 0.2, 14), darkMat);
+		rubberRim.rotation.z = Math.PI / 2;
+		rubberRim.position.set(0, wheelY, z);
+		group.add(rubberRim);
+
+		const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, trackWidth * 0.85, 8), chromeMat);
+		hub.rotation.z = Math.PI / 2;
+		hub.position.set(0, wheelY, z);
+		group.add(hub);
+	}
+
+	// 4. Front Idler Wheel (Elevated for obstacle climbing)
+	const idler = new THREE.Mesh(new THREE.CylinderGeometry(wheelRadius * 0.85, wheelRadius * 0.85, trackWidth * 0.7, 12), metalMat);
+	idler.rotation.z = Math.PI / 2;
+	idler.position.set(0, yMid + 0.01, zF);
+	group.add(idler);
+
+	// 5. Rear Drive Sprocket (with Drive Cogs)
+	const sprocket = new THREE.Mesh(new THREE.CylinderGeometry(wheelRadius * 0.9, wheelRadius * 0.9, trackWidth * 0.7, 10), metalMat);
+	sprocket.rotation.z = Math.PI / 2;
+	sprocket.position.set(0, yMid + 0.01, zR);
+	group.add(sprocket);
+
+	// 6. Top Return Rollers
+	for (const z of [zR + (zF - zR) * 0.33, zR + (zF - zR) * 0.67]) {
+		const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, trackWidth * 0.6, 8), metalMat);
+		roller.rotation.z = Math.PI / 2;
+		roller.position.set(0, yTop - 0.025, z);
+		group.add(roller);
+	}
+
+	return group;
+}
+
+/**
+ * Generates a continuous, flared, wave-piercing warship hull with smooth bow-to-stern lofting
+ */
+function createWarshipHullGeo(
+	wDeck: number,
+	wKeel: number,
+	hHull: number,
+	lenTotal: number,
+	bowFraction = 0.38,
+	sternFraction = 0.22,
+	bowSheer = 1.2
+): THREE.BufferGeometry {
+	const geo = new THREE.BufferGeometry();
+
+	const zBow = lenTotal * 0.5;
+	const zFore = lenTotal * (0.5 - bowFraction * 0.5);
+	const zMidF = lenTotal * 0.15;
+	const zMidR = -lenTotal * 0.15;
+	const zQtr = -lenTotal * (0.5 - sternFraction * 0.5);
+	const zStern = -lenTotal * 0.5;
+
+	const stations = [
+		{ z: zBow, wD: 0.02, wK: 0.01, yD: hHull * bowSheer, yK: 0.02 },
+		{ z: zFore, wD: wDeck * 0.72, wK: wKeel * 0.45, yD: hHull * (1.0 + (bowSheer - 1.0) * 0.4), yK: 0 },
+		{ z: zMidF, wD: wDeck, wK: wKeel, yD: hHull, yK: 0 },
+		{ z: zMidR, wD: wDeck, wK: wKeel, yD: hHull, yK: 0 },
+		{ z: zQtr, wD: wDeck * 0.9, wK: wKeel * 0.75, yD: hHull, yK: 0.01 },
+		{ z: zStern, wD: wDeck * 0.78, wK: wKeel * 0.65, yD: hHull, yK: 0.03 }
+	];
+
+	const positions: number[] = [];
+	const indices: number[] = [];
+
+	stations.forEach((st) => {
+		positions.push(
+			-st.wD * 0.5,
+			st.yD,
+			st.z, // 0: Port Deck
+			st.wD * 0.5,
+			st.yD,
+			st.z, // 1: Starboard Deck
+			-st.wK * 0.5,
+			st.yK,
+			st.z, // 2: Port Keel
+			st.wK * 0.5,
+			st.yK,
+			st.z // 3: Starboard Keel
+		);
+	});
+
+	for (let i = 0; i < stations.length - 1; i++) {
+		const s0 = i * 4;
+		const s1 = (i + 1) * 4;
+
+		// Top Deck Face
+		indices.push(s0 + 0, s1 + 0, s1 + 1);
+		indices.push(s0 + 0, s1 + 1, s0 + 1);
+
+		// Port Freeboard Flank
+		indices.push(s0 + 0, s0 + 2, s1 + 2);
+		indices.push(s0 + 0, s1 + 2, s1 + 0);
+
+		// Starboard Freeboard Flank
+		indices.push(s0 + 1, s1 + 1, s1 + 3);
+		indices.push(s0 + 1, s1 + 3, s0 + 3);
+
+		// Bottom Keel
+		indices.push(s0 + 2, s1 + 3, s1 + 2);
+		indices.push(s0 + 2, s0 + 3, s1 + 3);
+	}
+
+	// Bow Cap (Knife Edge)
+	indices.push(0, 2, 3);
+	indices.push(0, 3, 1);
+
+	// Stern Transom Cap
+	const last = (stations.length - 1) * 4;
+	indices.push(last + 0, last + 1, last + 3);
+	indices.push(last + 0, last + 3, last + 2);
+
+	geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+	geo.setIndex(indices);
+	geo.computeVertexNormals();
+
+	return geo;
+}
+
+/**
+ * Generates a continuous, sloped armored vehicle chassis with upper/lower glacis and engine deck
+ */
+function createArmoredChassisGeo(
+	wDeck: number,
+	wLower: number,
+	hTotal: number,
+	hGround: number,
+	lenTotal: number,
+	glacisLen = 0.24,
+	rearSlopeLen = 0.16
+): THREE.BufferGeometry {
+	const geo = new THREE.BufferGeometry();
+
+	const zNose = lenTotal * 0.5;
+	const zGlacis = lenTotal * 0.5 - glacisLen;
+	const zDeckRear = -lenTotal * 0.5 + rearSlopeLen;
+	const zTail = -lenTotal * 0.5;
+
+	const stations = [
+		{ z: zNose, wT: wDeck * 0.82, wB: wLower * 0.72, yT: hGround + hTotal * 0.45, yB: hGround + hTotal * 0.2 },
+		{ z: zGlacis, wT: wDeck, wB: wLower, yT: hGround + hTotal, yB: hGround },
+		{ z: 0, wT: wDeck, wB: wLower, yT: hGround + hTotal, yB: hGround },
+		{ z: zDeckRear, wT: wDeck, wB: wLower, yT: hGround + hTotal, yB: hGround },
+		{ z: zTail, wT: wDeck * 0.9, wB: wLower * 0.85, yT: hGround + hTotal * 0.72, yB: hGround + hTotal * 0.15 }
+	];
+
+	const positions: number[] = [];
+	const indices: number[] = [];
+
+	stations.forEach((st) => {
+		positions.push(
+			-st.wT * 0.5,
+			st.yT,
+			st.z, // 0: Port Top
+			st.wT * 0.5,
+			st.yT,
+			st.z, // 1: Starboard Top
+			-st.wB * 0.5,
+			st.yB,
+			st.z, // 2: Port Bottom
+			st.wB * 0.5,
+			st.yB,
+			st.z // 3: Starboard Bottom
+		);
+	});
+
+	for (let i = 0; i < stations.length - 1; i++) {
+		const s0 = i * 4;
+		const s1 = (i + 1) * 4;
+
+		// Top Deck
+		indices.push(s0 + 0, s1 + 0, s1 + 1);
+		indices.push(s0 + 0, s1 + 1, s0 + 1);
+
+		// Port Flank
+		indices.push(s0 + 0, s0 + 2, s1 + 2);
+		indices.push(s0 + 0, s1 + 2, s1 + 0);
+
+		// Starboard Flank
+		indices.push(s0 + 1, s1 + 1, s1 + 3);
+		indices.push(s0 + 1, s1 + 3, s0 + 3);
+
+		// Bottom Belly
+		indices.push(s0 + 2, s1 + 3, s1 + 2);
+		indices.push(s0 + 2, s0 + 3, s1 + 3);
+	}
+
+	// Front Lower Glacis Cap
+	indices.push(0, 2, 3);
+	indices.push(0, 3, 1);
+
+	// Rear Engine Plate Cap
+	const last = (stations.length - 1) * 4;
+	indices.push(last + 0, last + 1, last + 3);
+	indices.push(last + 0, last + 3, last + 2);
+
+	geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+	geo.setIndex(indices);
+	geo.computeVertexNormals();
+
+	return geo;
+}
+
+/**
+ * Generates a faceted tumblehome deckhouse / citadel with radar-deflecting sloped walls
+ */
+function createTaperedDeckhouseGeo(
+	wBottom: number,
+	wTop: number,
+	lenBottom: number,
+	lenTop: number,
+	height: number,
+	zOffsetTop = -0.02
+): THREE.BufferGeometry {
+	const geo = new THREE.BufferGeometry();
+
+	const hwB = wBottom * 0.5;
+	const hwT = wTop * 0.5;
+	const hlB = lenBottom * 0.5;
+	const hlT = lenTop * 0.5;
+
+	const positions = [
+		// Top 4 vertices
+		-hwT,
+		height,
+		hlT + zOffsetTop, // 0: Top FL
+		hwT,
+		height,
+		hlT + zOffsetTop, // 1: Top FR
+		hwT,
+		height,
+		-hlT + zOffsetTop, // 2: Top RR
+		-hwT,
+		height,
+		-hlT + zOffsetTop, // 3: Top RL
+
+		// Bottom 4 vertices
+		-hwB,
+		0,
+		hlB, // 4: Bot FL
+		hwB,
+		0,
+		hlB, // 5: Bot FR
+		hwB,
+		0,
+		-hlB, // 6: Bot RR
+		-hwB,
+		0,
+		-hlB // 7: Bot RL
+	];
+
+	const indices = [
+		// Top Face
+		0, 1, 2, 0, 2, 3,
+		// Front Face
+		4, 5, 1, 4, 1, 0,
+		// Right Face
+		5, 6, 2, 5, 2, 1,
+		// Rear Face
+		6, 7, 3, 6, 3, 2,
+		// Left Face
+		7, 4, 0, 7, 0, 3,
+		// Bottom Face
+		7, 6, 5, 7, 5, 4
+	];
+
+	geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+	geo.setIndex(indices);
+	geo.computeVertexNormals();
+	return geo;
+}
+
+// ---------------------------------------------------------------------------
 // UNIT 3D MODELS (High-Detail Tactical Warships, Armor & Aircraft)
 // ---------------------------------------------------------------------------
 
@@ -890,176 +1240,184 @@ export function createUnitMesh(type: UnitType, playerId: number): THREE.Group {
 
 	switch (type) {
 		// =======================================================================
-		// SEA UNITS
+		// SEA FLEET (Continuous Flared Hulls & Sloped Superstructures)
 		// =======================================================================
 
 		case 'destroyer': {
-			// Multi-tiered stealth guided-missile destroyer
-			const lowerHull = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 1.2), darkMat);
-			lowerHull.position.y = 0.04;
-			group.add(lowerHull);
+			// Guided-Missile Stealth Destroyer
+			const hullGeo = createWarshipHullGeo(0.38, 0.22, 0.16, 1.28, 0.42, 0.24, 1.25);
+			const hull = new THREE.Mesh(hullGeo, hullMat);
+			group.add(hull);
 
-			const mainHull = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 1.15), hullMat);
-			mainHull.position.y = 0.12;
-			group.add(mainHull);
+			// Bulbous Sonar Bow Dome (Underwater)
+			const sonarBow = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), darkMat);
+			sonarBow.position.set(0, 0.04, 0.62);
+			group.add(sonarBow);
 
-			// Sharp wave-piercing faceted bow
-			const bow = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.44, 4), hullMat);
-			bow.rotateX(Math.PI / 2);
-			bow.rotateY(Math.PI / 4);
-			bow.position.set(0, 0.12, 0.68);
-			group.add(bow);
-
-			// Thin waterline team stripe along hull
-			const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.015, 0.9), teamStripeMat);
-			stripe.position.set(0, 0.12, 0.05);
+			const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.385, 0.014, 1.18), teamStripeMat);
+			stripe.position.set(0, 0.16, 0.06);
 			group.add(stripe);
 
-			// Faceted stealth deckhouse & bridge
-			const deckhouse = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.48), upperHullMat);
-			deckhouse.position.set(0, 0.23, -0.02);
-			group.add(deckhouse);
+			// Sloped Tumblehome Stealth Deckhouse
+			const bridgeGeo = createTaperedDeckhouseGeo(0.28, 0.22, 0.46, 0.34, 0.18, -0.04);
+			const bridge = new THREE.Mesh(bridgeGeo, upperHullMat);
+			bridge.position.set(0, 0.16, 0.08);
+			group.add(bridge);
 
-			const bridgeTier = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.07, 0.24), upperHullMat);
-			bridgeTier.position.set(0, 0.31, 0.04);
-			group.add(bridgeTier);
-
-			// Thin panoramic bridge visor slit
-			const visor = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.018, 0.02), teamGlowMat);
-			visor.position.set(0, 0.32, 0.165);
+			const visor = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.016, 0.025), teamGlowMat);
+			visor.position.set(0, 0.31, 0.24);
 			group.add(visor);
 
-			// 8-Cell VLS Missile Silo Hatch Grid on foredeck
-			const vls = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 0.22), darkMat);
-			vls.position.set(0, 0.19, 0.26);
-			group.add(vls);
+			// 16-Cell VLS Missile Silo Hatch Grid
+			const vlsDeck = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.02, 0.22), darkMat);
+			vlsDeck.position.set(0, 0.17, 0.44);
+			group.add(vlsDeck);
 
-			// Twin raked stealth exhaust stacks
-			const funnel = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.16, 0.14), gunmetalMat);
-			funnel.position.set(0, 0.34, -0.2);
-			group.add(funnel);
+			for (let gx = -0.08; gx <= 0.08; gx += 0.05) {
+				for (let gz = -0.06; gz <= 0.06; gz += 0.04) {
+					const hatch = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.006, 0.026), gunmetalMat);
+					hatch.position.set(gx, 0.183, 0.44 + gz);
+					group.add(hatch);
+				}
+			}
 
-			// Aft Helicopter Landing Deck with 'H' circle
-			const helipad = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.015, 0.26), darkMat);
-			helipad.position.set(0, 0.19, -0.44);
+			// Dual Raked Stealth Exhaust Stacks
+			for (const z of [-0.16, -0.28]) {
+				const stackGeo = createTaperedDeckhouseGeo(0.09, 0.07, 0.1, 0.08, 0.14, -0.02);
+				const stack = new THREE.Mesh(stackGeo, gunmetalMat);
+				stack.position.set(0, 0.16, z);
+				group.add(stack);
+			}
+
+			// Aft Helipad Deck with Landing Cross
+			const helipad = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.01, 0.28), darkMat);
+			helipad.position.set(0, 0.165, -0.46);
 			group.add(helipad);
 
-			// Aft Phalanx CIWS 20mm defense dome
-			const ciws = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.07, 6), chromeMat);
-			ciws.position.set(0, 0.23, -0.32);
+			const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.004, 0.14), chromeMat);
+			hBar.position.set(-0.045, 0.172, -0.46);
+			group.add(hBar);
+			const hBar2 = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.004, 0.14), chromeMat);
+			hBar2.position.set(0.045, 0.172, -0.46);
+			group.add(hBar2);
+			const hCross = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.004, 0.018), chromeMat);
+			hCross.position.set(0, 0.172, -0.46);
+			group.add(hCross);
+
+			const ciws = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.08, 8), chromeMat);
+			ciws.position.set(0, 0.21, -0.22);
 			group.add(ciws);
 
-			// Stealth Lattice Mast with AESA Phased Array Radar
-			const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.025, 0.36, 4), gunmetalMat);
-			mast.position.set(0, 0.46, -0.04);
+			// Rotating Phased Array Radar Mast
+			const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.022, 0.28, 4), gunmetalMat);
+			mast.position.set(0, 0.42, 0.04);
 			group.add(mast);
 
-			const radar = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.055, 0.025), upperHullMat);
-			radar.position.set(0, 0.64, -0.04);
+			const radar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.03), upperHullMat);
+			radar.position.set(0, 0.54, 0.04);
 			radar.name = 'radarDish';
-			// Small team beacon on radar apex
-			const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 6), teamGlowMat);
+			const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), teamGlowMat);
 			beacon.position.set(0, 0.035, 0);
 			radar.add(beacon);
 			group.add(radar);
 
-			// Articulated 5-inch stealth naval gun turret
+			// Forward 5-Inch Stealth Gun Turret
 			const turretGroup = new THREE.Group();
 			turretGroup.name = 'weaponTurret';
-			turretGroup.position.set(0, 0.2, 0.44);
-			const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.075, 6), gunmetalMat);
-			turretGroup.add(turret);
+			turretGroup.position.set(0, 0.18, 0.24);
 
-			// Turret side team pinstripe
-			const turretStripe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.012, 0.16), teamStripeMat);
-			turretStripe.position.set(0, 0.03, 0);
-			turretGroup.add(turretStripe);
+			const turretGeo = createTaperedDeckhouseGeo(0.16, 0.12, 0.18, 0.14, 0.08, -0.02);
+			const turretHousing = new THREE.Mesh(turretGeo, gunmetalMat);
+			turretGroup.add(turretHousing);
 
-			const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.28, 4), gunmetalMat);
+			const gunStripe = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.01, 0.16), teamStripeMat);
+			gunStripe.position.y = 0.04;
+			turretGroup.add(gunStripe);
+
+			const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.32, 6), gunmetalMat);
 			barrel.rotation.x = Math.PI / 2;
-			barrel.position.set(0, 0.015, 0.15);
+			barrel.position.set(0, 0.05, 0.16);
 			turretGroup.add(barrel);
+
 			group.add(turretGroup);
 			break;
 		}
 
 		case 'battleship': {
-			// Heavy capital dreadnought battleship
-			const hull = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.24, 1.48), hullMat);
-			hull.position.y = 0.14;
+			// Heavy Dreadnought Battleship
+			const hullGeo = createWarshipHullGeo(0.56, 0.38, 0.24, 1.72, 0.38, 0.24, 1.2);
+			const hull = new THREE.Mesh(hullGeo, hullMat);
 			group.add(hull);
 
-			const bow = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.54, 4), hullMat);
-			bow.rotateX(Math.PI / 2);
-			bow.rotateY(Math.PI / 4);
-			bow.position.set(0, 0.14, 0.88);
-			group.add(bow);
+			const sheerStripe = new THREE.Mesh(new THREE.BoxGeometry(0.565, 0.016, 1.58), teamStripeMat);
+			sheerStripe.position.set(0, 0.24, 0.08);
+			group.add(sheerStripe);
 
-			// Thin team sheerline pinstripe
-			const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.51, 0.015, 1.2), teamStripeMat);
-			stripe.position.set(0, 0.22, 0.1);
-			group.add(stripe);
-
-			// Armored Citadel & Tiered Pagoda Mast
-			const citadel = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.2, 0.58), upperHullMat);
-			citadel.position.set(0, 0.32, 0);
+			// Armored Pagoda Mast Citadel
+			const citadelGeo = createTaperedDeckhouseGeo(0.4, 0.3, 0.64, 0.48, 0.24, -0.04);
+			const citadel = new THREE.Mesh(citadelGeo, upperHullMat);
+			citadel.position.set(0, 0.24, 0);
 			group.add(citadel);
 
-			const pagoda = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.28), upperHullMat);
+			const pagodaGeo = createTaperedDeckhouseGeo(0.24, 0.18, 0.32, 0.24, 0.26, -0.02);
+			const pagoda = new THREE.Mesh(pagodaGeo, upperHullMat);
 			pagoda.position.set(0, 0.48, 0.06);
 			group.add(pagoda);
 
-			// Armored bridge visor slit
-			const bridgeVisor = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.02, 0.03), teamGlowMat);
-			bridgeVisor.position.set(0, 0.54, 0.2);
-			group.add(bridgeVisor);
+			const visor = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.018, 0.025), teamGlowMat);
+			visor.position.set(0, 0.64, 0.18);
+			group.add(visor);
 
-			// Dual smoke stacks
-			for (const z of [-0.12, -0.24]) {
-				const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.18, 6), gunmetalMat);
+			for (const z of [-0.14, -0.28]) {
+				const stackGeo = createTaperedDeckhouseGeo(0.12, 0.09, 0.14, 0.11, 0.2, -0.03);
+				const stack = new THREE.Mesh(stackGeo, gunmetalMat);
 				stack.position.set(0, 0.48, z);
 				group.add(stack);
 			}
 
-			// Broadside Secondary Dual 5-inch Turrets (4 wing turrets)
-			for (const xSide of [-0.22, 0.22]) {
-				for (const zSide of [0.12, -0.12]) {
-					const secTurret = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.055, 0.09), gunmetalMat);
+			// 4 Broadside Secondary 5-inch Turrets
+			for (const xSide of [-0.24, 0.24]) {
+				for (const zSide of [0.14, -0.14]) {
+					const secTurret = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.11), gunmetalMat);
 					secTurret.position.set(xSide, 0.28, zSide);
 					group.add(secTurret);
 				}
 			}
 
-			// Rotating search radar on elevated lattice mast
-			const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.028, 0.4, 4), gunmetalMat);
-			mast.position.set(0, 0.65, 0.06);
+			const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.028, 0.4, 4), gunmetalMat);
+			mast.position.set(0, 0.82, 0.06);
 			group.add(mast);
 
-			const radar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.065, 0.035), upperHullMat);
-			radar.position.set(0, 0.84, 0.06);
+			const radar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.065, 0.035), upperHullMat);
+			radar.position.set(0, 1.0, 0.06);
 			radar.name = 'radarDish';
-			const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), teamGlowMat);
+			const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.024, 6, 6), teamGlowMat);
 			beacon.position.set(0, 0.04, 0);
 			radar.add(beacon);
 			group.add(radar);
 
-			// Forward & Aft Superfiring Heavy Triple-Barrel Main Turrets
-			for (const zPos of [0.48, -0.48]) {
+			// Forward & Aft Superfiring Heavy Triple Turrets
+			for (const zPos of [0.56, -0.56]) {
 				const turretGroup = new THREE.Group();
 				turretGroup.name = 'weaponTurret';
-				turretGroup.position.set(0, 0.28, zPos);
-				const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.095, 8), gunmetalMat);
+				turretGroup.position.set(0, 0.24, zPos);
+
+				const barbette = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.04, 12), darkMat);
+				turretGroup.add(barbette);
+
+				const turretGeo = createTaperedDeckhouseGeo(0.28, 0.22, 0.34, 0.26, 0.12, zPos > 0 ? -0.03 : 0.03);
+				const turret = new THREE.Mesh(turretGeo, gunmetalMat);
+				turret.position.y = 0.04;
 				turretGroup.add(turret);
 
-				// Thin team roof chevron band
-				const roof = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.012, 0.15), teamStripeMat);
-				roof.position.set(0, 0.055, 0);
+				const roof = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.012, 0.22), teamStripeMat);
+				roof.position.set(0, 0.165, 0);
 				turretGroup.add(roof);
 
-				for (const xOff of [-0.05, 0, 0.05]) {
-					const b = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.38, 4), gunmetalMat);
+				for (const xOff of [-0.065, 0, 0.065]) {
+					const b = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.48, 6), gunmetalMat);
 					b.rotation.x = zPos > 0 ? Math.PI / 2 : -Math.PI / 2;
-					b.position.set(xOff, 0.025, zPos > 0 ? 0.22 : -0.22);
+					b.position.set(xOff, 0.09, zPos > 0 ? 0.28 : -0.28);
 					turretGroup.add(b);
 				}
 				group.add(turretGroup);
@@ -1068,277 +1426,232 @@ export function createUnitMesh(type: UnitType, playerId: number): THREE.Group {
 		}
 
 		case 'submarine': {
-			// Nuclear attack submersible with anechoic hull
-			const subHullGeo = new THREE.CylinderGeometry(0.18, 0.18, 1.28, 12);
+			// Nuclear Attack Submersible
+			const subHullGeo = new THREE.CylinderGeometry(0.19, 0.19, 1.34, 14);
 			subHullGeo.rotateX(Math.PI / 2);
 			const hull = new THREE.Mesh(subHullGeo, hullMat);
-			hull.position.y = 0.1;
+			hull.position.y = 0.11;
 			group.add(hull);
 
-			// Hemispherical sonar dome bow
-			const bow = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), upperHullMat);
-			bow.position.set(0, 0.1, 0.64);
+			const bow = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), upperHullMat);
+			bow.position.set(0, 0.11, 0.67);
 			group.add(bow);
 
-			// Hydrodynamic sail with dive planes
-			const sail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.32), upperHullMat);
-			sail.position.set(0, 0.28, 0.08);
+			const sailGeo = createTaperedDeckhouseGeo(0.14, 0.1, 0.36, 0.26, 0.24, -0.04);
+			const sail = new THREE.Mesh(sailGeo, upperHullMat);
+			sail.position.set(0, 0.26, 0.08);
 			group.add(sail);
 
-			// Thin team stripe across the sail
-			const sailStripe = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.018, 0.3), teamStripeMat);
-			sailStripe.position.set(0, 0.35, 0.08);
+			const sailStripe = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.016, 0.24), teamStripeMat);
+			sailStripe.position.set(0, 0.48, 0.06);
 			group.add(sailStripe);
 
-			const divePlanes = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.02, 0.08), gunmetalMat);
-			divePlanes.position.set(0, 0.3, 0.08);
+			const divePlanes = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.022, 0.09), gunmetalMat);
+			divePlanes.position.set(0, 0.34, 0.08);
 			group.add(divePlanes);
 
-			// Rotating Periscope & Optronic Mast with glowing optic lens
-			const peri = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.2, 4), chromeMat);
-			peri.position.set(0, 0.44, 0.14);
+			const peri = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.22, 6), chromeMat);
+			peri.position.set(0, 0.52, 0.12);
 			peri.name = 'radarDish';
-			const lens = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), teamGlowMat);
-			lens.position.set(0, 0.1, 0);
+			const lens = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 6), teamGlowMat);
+			lens.position.set(0, 0.11, 0);
 			peri.add(lens);
 			group.add(peri);
 
-			// Cruciform aft stabilizer fins & shrouded propeller screw
-			const finV = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.26, 0.16), gunmetalMat);
-			finV.position.set(0, 0.1, -0.62);
+			const finV = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.28, 0.18), gunmetalMat);
+			finV.position.set(0, 0.11, -0.65);
 			group.add(finV);
-			const finH = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.035, 0.16), gunmetalMat);
-			finH.position.set(0, 0.1, -0.62);
+			const finH = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.036, 0.18), gunmetalMat);
+			finH.position.set(0, 0.11, -0.65);
 			group.add(finH);
 
-			const propShroud = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.018, 6, 12), chromeMat);
-			propShroud.position.set(0, 0.1, -0.7);
+			const propShroud = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.02, 8, 14), chromeMat);
+			propShroud.position.set(0, 0.11, -0.74);
 			group.add(propShroud);
 			break;
 		}
 
 		case 'carrier': {
-			// Fleet supercarrier with flight deck & parked aircraft
-			const hull = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.2, 1.58), hullMat);
-			hull.position.y = 0.12;
+			// Fleet Aircraft Carrier
+			const hullGeo = createWarshipHullGeo(0.52, 0.36, 0.24, 1.68, 0.36, 0.22, 1.15);
+			const hull = new THREE.Mesh(hullGeo, hullMat);
 			group.add(hull);
 
-			const bow = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.5, 4), hullMat);
-			bow.rotateX(Math.PI / 2);
-			bow.rotateY(Math.PI / 4);
-			bow.position.set(0, 0.12, 0.92);
-			group.add(bow);
-
-			// Wide angled flight deck
-			const deck = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.05, 1.64), darkMat);
-			deck.position.set(0, 0.24, 0);
+			const deck = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 1.7), darkMat);
+			deck.position.set(0, 0.26, 0);
 			group.add(deck);
 
-			// Runway centerline stripes & arrestor wires
-			const stripeGeo = new THREE.PlaneGeometry(0.04, 1.48);
+			const stripeGeo = new THREE.PlaneGeometry(0.045, 1.54);
 			stripeGeo.rotateX(-Math.PI / 2);
 			const stripeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
 			const stripe = new THREE.Mesh(stripeGeo, stripeMat);
-			stripe.position.set(-0.08, 0.27, 0);
+			stripe.position.set(-0.09, 0.286, 0);
 			group.add(stripe);
 
-			for (const z of [-0.35, -0.42, -0.49]) {
-				const wire = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.008, 0.012), chromeMat);
-				wire.position.set(-0.08, 0.27, z);
+			for (const z of [-0.36, -0.44, -0.52]) {
+				const wire = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.008, 0.012), chromeMat);
+				wire.position.set(-0.09, 0.287, z);
 				group.add(wire);
 			}
 
-			// Starboard Island Superstructure
-			const island = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.28, 0.34), upperHullMat);
-			island.position.set(0.28, 0.38, 0.12);
+			const islandGeo = createTaperedDeckhouseGeo(0.14, 0.1, 0.38, 0.28, 0.26, -0.03);
+			const island = new THREE.Mesh(islandGeo, upperHullMat);
+			island.position.set(0.28, 0.28, 0.06);
 			group.add(island);
 
-			// Thin team stripe around island base
-			const islandStripe = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.015, 0.35), teamStripeMat);
-			islandStripe.position.set(0.28, 0.28, 0.12);
+			const islandStripe = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.016, 0.26), teamStripeMat);
+			islandStripe.position.set(0.28, 0.52, 0.04);
 			group.add(islandStripe);
 
-			// Island bridge visor slit
-			const islandVisor = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.018, 0.08), teamGlowMat);
-			islandVisor.position.set(0.28, 0.46, 0.22);
-			group.add(islandVisor);
-
-			// Rotating Radar Mast on Island
-			const radar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.045, 0.03), gunmetalMat);
-			radar.position.set(0.28, 0.6, 0.12);
+			const radar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.03), gunmetalMat);
+			radar.position.set(0.28, 0.58, 0.04);
 			radar.name = 'radarDish';
 			const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), teamGlowMat);
-			beacon.position.set(0, 0.03, 0);
+			beacon.position.set(0, 0.035, 0);
 			radar.add(beacon);
 			group.add(radar);
 
-			// 2 Low-Poly Parked Fighter Jets with Thin Team Wingtip Stripes
-			for (const fPos of [
-				{ x: 0.18, z: -0.42, rot: 0.2 },
-				{ x: -0.22, z: -0.54, rot: -0.15 }
-			]) {
-				const jetGroup = new THREE.Group();
-				jetGroup.position.set(fPos.x, 0.28, fPos.z);
-				jetGroup.rotation.y = fPos.rot;
-				const jetFuselage = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.04, 0.22), gunmetalMat);
-				jetGroup.add(jetFuselage);
-				const jetWings = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.015, 0.09), upperHullMat);
-				jetWings.position.set(0, 0.01, -0.02);
-				jetGroup.add(jetWings);
-				// Micro wingtip team stripes
-				for (const side of [-0.11, 0.11]) {
-					const tip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.018, 0.08), teamStripeMat);
-					tip.position.set(side, 0.01, -0.02);
-					jetGroup.add(tip);
-				}
-				const jetCockpit = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.02, 0.05), teamGlowMat);
-				jetCockpit.position.set(0, 0.025, 0.04);
-				jetGroup.add(jetCockpit);
-				group.add(jetGroup);
+			for (const fZ of [0.42, 0.18]) {
+				const f = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.22, 3), upperHullMat);
+				f.rotation.x = Math.PI / 2;
+				f.position.set(0.18, 0.3, fZ);
+				group.add(f);
 			}
 			break;
 		}
 
 		case 'corvette': {
-			// Fast attack trimaran hydrofoil
-			const hull = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.15, 0.92), hullMat);
-			hull.position.y = 0.1;
-			group.add(hull);
+			// Fast Attack Trimaran Corvette
+			const hullGeo = createWarshipHullGeo(0.28, 0.16, 0.15, 1.08, 0.44, 0.24, 1.25);
+			const centerHull = new THREE.Mesh(hullGeo, hullMat);
+			group.add(centerHull);
 
-			const bow = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.38, 4), hullMat);
-			bow.rotateX(Math.PI / 2);
-			bow.rotateY(Math.PI / 4);
-			bow.position.set(0, 0.1, 0.56);
-			group.add(bow);
+			for (const side of [-0.24, 0.24]) {
+				const pontoonGeo = createWarshipHullGeo(0.1, 0.06, 0.1, 0.74, 0.4, 0.2, 1.1);
+				const pontoon = new THREE.Mesh(pontoonGeo, hullMat);
+				pontoon.position.set(side, 0, -0.06);
+				group.add(pontoon);
 
-			// Thin team chine stripe
-			const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.015, 0.7), teamStripeMat);
-			stripe.position.set(0, 0.12, 0.05);
-			group.add(stripe);
+				const pStripe = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.014, 0.65), teamStripeMat);
+				pStripe.position.set(side, 0.1, -0.06);
+				group.add(pStripe);
 
-			const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.28), upperHullMat);
-			bridge.position.set(0, 0.22, -0.04);
+				const strut = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.024, 0.1), gunmetalMat);
+				strut.position.set(side * 0.5, 0.11, -0.06);
+				group.add(strut);
+			}
+
+			const bridgeGeo = createTaperedDeckhouseGeo(0.22, 0.16, 0.34, 0.24, 0.15, -0.03);
+			const bridge = new THREE.Mesh(bridgeGeo, upperHullMat);
+			bridge.position.set(0, 0.15, -0.04);
 			group.add(bridge);
 
-			const visor = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 0.03), teamGlowMat);
-			visor.position.set(0, 0.25, 0.105);
+			const visor = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.018, 0.025), teamGlowMat);
+			visor.position.set(0, 0.26, 0.08);
 			group.add(visor);
 
-			// High-speed spinning scanner dome
-			const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.04, 0.06, 8), gunmetalMat);
-			dish.position.set(0, 0.34, -0.04);
+			const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.04, 0.05, 8), gunmetalMat);
+			dish.position.set(0, 0.33, -0.04);
 			dish.name = 'radarDish';
 			const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), teamGlowMat);
-			beacon.position.set(0, 0.035, 0);
+			beacon.position.set(0, 0.03, 0);
 			dish.add(beacon);
 			group.add(dish);
 
-			// Aft quad-pack anti-ship missile launcher box
-			const missilePod = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.09, 0.2), gunmetalMat);
+			const missilePod = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.18), gunmetalMat);
 			missilePod.rotation.x = -Math.PI / 7;
-			missilePod.position.set(0, 0.22, -0.3);
+			missilePod.position.set(0, 0.19, -0.3);
 			group.add(missilePod);
 
-			// Forward rapid-fire 76mm turret
 			const turretGroup = new THREE.Group();
 			turretGroup.name = 'weaponTurret';
-			turretGroup.position.set(0, 0.2, 0.3);
+			turretGroup.position.set(0, 0.17, 0.28);
 			const t = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.06, 6), gunmetalMat);
 			turretGroup.add(t);
-			const b = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.24, 4), gunmetalMat);
+			const b = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.24, 6), gunmetalMat);
 			b.rotation.x = Math.PI / 2;
-			b.position.set(0, 0.015, 0.13);
+			b.position.set(0, 0.02, 0.12);
 			turretGroup.add(b);
 			group.add(turretGroup);
 			break;
 		}
 
 		case 'hacker_ship': {
-			// Electronic warfare stealth catamaran
-			const hullL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 1.18), hullMat);
-			hullL.position.set(-0.2, 0.1, 0);
-			group.add(hullL);
+			// Electronic Warfare Catamaran
+			for (const x of [-0.22, 0.22]) {
+				const pontoonGeo = createWarshipHullGeo(0.14, 0.08, 0.18, 1.24, 0.42, 0.22, 1.2);
+				const pontoon = new THREE.Mesh(pontoonGeo, hullMat);
+				pontoon.position.set(x, 0, 0);
+				group.add(pontoon);
 
-			const hullR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 1.18), hullMat);
-			hullR.position.set(0.2, 0.1, 0);
-			group.add(hullR);
-
-			// Micro team stripes along each pontoon bow
-			for (const x of [-0.2, 0.2]) {
-				const s = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.015, 0.6), teamStripeMat);
-				s.position.set(x, 0.14, 0.1);
+				const s = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.014, 0.8), teamStripeMat);
+				s.position.set(x, 0.17, 0.1);
 				group.add(s);
 			}
 
-			// Cross-deck command bridge
-			const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.54), upperHullMat);
-			bridge.position.set(0, 0.22, 0);
+			const bridgeGeo = createTaperedDeckhouseGeo(0.5, 0.4, 0.58, 0.44, 0.16, -0.03);
+			const bridge = new THREE.Mesh(bridgeGeo, upperHullMat);
+			bridge.position.set(0, 0.18, 0);
 			group.add(bridge);
 
-			// Glowing quantum cyber processing core
 			const cyberNode = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.26), cyberGlowMat);
-			cyberNode.position.set(0, 0.31, 0);
+			cyberNode.position.set(0, 0.36, 0);
 			group.add(cyberNode);
 
-			// Spinning EW interceptor array ring
-			const dish = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.03, 6, 16), cyberGlowMat);
-			dish.position.set(0, 0.44, 0);
+			const dish = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 6, 16), cyberGlowMat);
+			dish.position.set(0, 0.48, 0);
 			dish.name = 'radarDish';
 			group.add(dish);
 			break;
 		}
 
 		case 'dreadnought': {
-			// Super-capital Apocalypse Dreadnought
-			const hull = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.32, 1.78), hullMat);
-			hull.position.y = 0.19;
+			// Super-Capital Apocalypse Dreadnought
+			const hullGeo = createWarshipHullGeo(0.68, 0.46, 0.36, 1.88, 0.4, 0.24, 1.2);
+			const hull = new THREE.Mesh(hullGeo, hullMat);
 			group.add(hull);
 
-			const prow = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.68, 4), hullMat);
-			prow.rotation.x = Math.PI / 2;
-			prow.rotation.y = Math.PI / 4;
-			prow.position.set(0, 0.19, 1.08);
-			group.add(prow);
-
-			// Thin team sheerline stripe
-			const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.63, 0.018, 1.4), teamStripeMat);
-			stripe.position.set(0, 0.28, 0);
+			const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.685, 0.018, 1.6), teamStripeMat);
+			stripe.position.set(0, 0.34, 0);
 			group.add(stripe);
 
-			// Fortress Command Citadel
-			const citadel = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.34, 0.68), upperHullMat);
-			citadel.position.set(0, 0.44, 0);
+			const citadelGeo = createTaperedDeckhouseGeo(0.5, 0.38, 0.72, 0.54, 0.34, -0.04);
+			const citadel = new THREE.Mesh(citadelGeo, upperHullMat);
+			citadel.position.set(0, 0.36, 0);
 			group.add(citadel);
 
-			const visor = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.02, 0.04), teamGlowMat);
-			visor.position.set(0, 0.54, 0.34);
+			const visor = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.02, 0.035), teamGlowMat);
+			visor.position.set(0, 0.64, 0.25);
 			group.add(visor);
 
-			// Dual heavy search radar array
-			const radar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.07, 0.045), gunmetalMat);
-			radar.position.set(0, 0.68, 0);
+			const radar = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.075, 0.045), gunmetalMat);
+			radar.position.set(0, 0.76, 0);
 			radar.name = 'radarDish';
-			const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), teamGlowMat);
-			beacon.position.set(0, 0.045, 0);
+			const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.028, 6, 6), teamGlowMat);
+			beacon.position.set(0, 0.05, 0);
 			radar.add(beacon);
 			group.add(radar);
 
 			// 3 Colossal Quad-Cannon Apocalypse Turrets
-			for (const zPos of [0.6, -0.6]) {
+			for (const zPos of [0.62, -0.62]) {
 				const turretGroup = new THREE.Group();
 				turretGroup.name = 'weaponTurret';
-				turretGroup.position.set(0, 0.4, zPos);
-				const base = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.23, 0.13, 8), gunmetalMat);
+				turretGroup.position.set(0, 0.36, zPos);
+				const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.08, 8), gunmetalMat);
 				turretGroup.add(base);
 
-				// Micro team chevron on turret roof
-				const roof = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.012, 0.2), teamStripeMat);
-				roof.position.set(0, 0.07, 0);
+				const turretGeo = createTaperedDeckhouseGeo(0.36, 0.28, 0.42, 0.32, 0.16, zPos > 0 ? -0.04 : 0.04);
+				const turret = new THREE.Mesh(turretGeo, gunmetalMat);
+				turret.position.y = 0.04;
+				turretGroup.add(turret);
+
+				const roof = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.012, 0.28), teamStripeMat);
+				roof.position.set(0, 0.205, 0);
 				turretGroup.add(roof);
 
-				for (const xOff of [-0.085, -0.028, 0.028, 0.085]) {
-					const b = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.048, 0.6), gunmetalMat);
-					b.position.set(xOff, 0.035, zPos > 0 ? 0.36 : -0.36);
+				for (const xOff of [-0.09, -0.03, 0.03, 0.09]) {
+					const b = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.05, 0.65), gunmetalMat);
+					b.position.set(xOff, 0.1, zPos > 0 ? 0.36 : -0.36);
 					turretGroup.add(b);
 				}
 				group.add(turretGroup);
@@ -1347,68 +1660,182 @@ export function createUnitMesh(type: UnitType, playerId: number): THREE.Group {
 		}
 
 		// =======================================================================
-		// LAND UNITS
+		// LAND ARMOR & COMBAT VEHICLES (Continuous Sloped Chassis & Real Tracks)
 		// =======================================================================
 
-		case 'tank': {
-			// Main Battle Tank with detailed road wheels & reactive armor
-			const treadsL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.76), darkMat);
-			treadsL.position.set(-0.22, 0.07, 0);
-			group.add(treadsL);
+		case 'anti_air': {
+			// 8x8 Mobile Air Defense Missile & Flak System (Pantsir/Tunguska)
+			const chassisGeo = createArmoredChassisGeo(0.44, 0.38, 0.18, 0.06, 0.84, 0.26, 0.16);
+			const chassis = new THREE.Mesh(chassisGeo, hullMat);
+			group.add(chassis);
 
-			const treadsR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.76), darkMat);
-			treadsR.position.set(0.22, 0.07, 0);
-			group.add(treadsR);
+			const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.022, 0.04), teamGlowMat);
+			windshield.position.set(0, 0.21, 0.32);
+			group.add(windshield);
 
-			// 10 Road wheels with central chrome hubs
-			for (const z of [-0.28, -0.14, 0, 0.14, 0.28]) {
-				for (const x of [-0.22, 0.22]) {
-					const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.03, 8), gunmetalMat);
-					wheel.rotation.z = Math.PI / 2;
-					wheel.position.set(x, 0.07, z);
-					group.add(wheel);
+			const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.05, 0.06), gunmetalMat);
+			bumper.position.set(0, 0.09, 0.43);
+			group.add(bumper);
+
+			for (const hx of [-0.18, 0.18]) {
+				const light = new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+				light.position.set(hx, 0.09, 0.462);
+				group.add(light);
+			}
+
+			// Side Fenders with Team Pinstripes
+			for (const side of [-0.23, 0.23]) {
+				const fender = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, 0.8), upperHullMat);
+				fender.position.set(side, 0.16, 0);
+				group.add(fender);
+
+				const fenderStripe = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.01, 0.78), teamStripeMat);
+				fenderStripe.position.set(side, 0.18, 0);
+				group.add(fenderStripe);
+			}
+
+			// 8 Heavy All-Terrain Road Wheels with Directional Rubber Tires, Steel Rims & Chrome Hubs
+			for (const z of [-0.3, -0.1, 0.1, 0.3]) {
+				for (const x of [-0.24, 0.24]) {
+					const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.06, 14), darkMat);
+					tire.rotation.z = Math.PI / 2;
+					tire.position.set(x, 0.08, z);
+					group.add(tire);
+
+					const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.062, 10), gunmetalMat);
+					rim.rotation.z = Math.PI / 2;
+					rim.position.set(x, 0.08, z);
+					group.add(rim);
+
+					const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.066, 6), chromeMat);
+					hub.rotation.z = Math.PI / 2;
+					hub.position.set(x, 0.08, z);
+					group.add(hub);
 				}
 			}
 
-			// Sloped Glacis Plate Chassis
-			const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.15, 0.7), hullMat);
-			chassis.position.set(0, 0.15, 0);
-			group.add(chassis);
-
-			// Micro team stripe on front glacis
-			const glacisStripe = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.015, 0.04), teamStripeMat);
-			glacisStripe.position.set(0, 0.21, 0.33);
-			group.add(glacisStripe);
-
-			// Articulated Composite Turret with Commander Cupola
+			// Articulated 360° Air Defense Weapons Turret
 			const turretGroup = new THREE.Group();
 			turretGroup.name = 'weaponTurret';
-			turretGroup.position.set(0, 0.26, -0.04);
-			const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.11, 6), upperHullMat);
-			turretGroup.add(turret);
+			turretGroup.position.set(0, 0.24, -0.08);
 
-			// Thin team stripe around turret ring
-			const tStripe = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.012, 0.28), teamStripeMat);
-			tStripe.position.set(0, 0.03, 0);
+			const barbette = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.03, 12), darkMat);
+			turretGroup.add(barbette);
+
+			const turretGeo = createTaperedDeckhouseGeo(0.28, 0.2, 0.32, 0.24, 0.16, -0.03);
+			const turretCore = new THREE.Mesh(turretGeo, upperHullMat);
+			turretCore.position.y = 0.03;
+			turretGroup.add(turretCore);
+
+			const tStripe = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.012, 0.22), teamStripeMat);
+			tStripe.position.set(0, 0.195, -0.03);
 			turretGroup.add(tStripe);
 
-			const cupola = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 6), gunmetalMat);
-			cupola.position.set(0.08, 0.075, -0.05);
+			// Dual 35mm Rapid-Fire Flak Cannons
+			for (const side of [-0.17, 0.17]) {
+				const mantlet = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.08), gunmetalMat);
+				mantlet.position.set(side, 0.08, 0.06);
+				turretGroup.add(mantlet);
+
+				const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.44, 6), gunmetalMat);
+				barrel.rotation.x = Math.PI / 3.4;
+				barrel.position.set(side, 0.18, 0.2);
+				turretGroup.add(barrel);
+
+				const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.05, 6), darkMat);
+				muzzle.rotation.x = Math.PI / 3.4;
+				muzzle.position.set(side, 0.36, 0.3);
+				turretGroup.add(muzzle);
+			}
+
+			// Twin SAM Missile Pods
+			for (const side of [-0.11, 0.11]) {
+				const samBox = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.28), gunmetalMat);
+				samBox.rotation.x = Math.PI / 4;
+				samBox.position.set(side, 0.18, 0.03);
+				turretGroup.add(samBox);
+
+				const seekerCap = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.03), teamGlowMat);
+				seekerCap.rotation.x = Math.PI / 4;
+				seekerCap.position.set(side, 0.27, 0.13);
+				turretGroup.add(seekerCap);
+			}
+
+			// Rotating Radar Mast
+			const radarMast = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 0.1, 4), gunmetalMat);
+			radarMast.position.set(0, 0.22, -0.06);
+			turretGroup.add(radarMast);
+
+			const radarDish = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.055, 0.025), upperHullMat);
+			radarDish.position.set(0, 0.29, -0.06);
+			radarDish.name = 'radarDish';
+			const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 6), teamGlowMat);
+			beacon.position.set(0, 0.035, 0);
+			radarDish.add(beacon);
+			turretGroup.add(radarDish);
+
+			group.add(turretGroup);
+			break;
+		}
+
+		case 'tank': {
+			// Main Battle Tank (Continuous Sloped Glacis Chassis + REAL CATERPILLAR TRACKS)
+			const chassisGeo = createArmoredChassisGeo(0.44, 0.38, 0.16, 0.06, 0.74, 0.24, 0.14);
+			const chassis = new THREE.Mesh(chassisGeo, hullMat);
+			group.add(chassis);
+
+			const glacisStripe = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.014, 0.04), teamStripeMat);
+			glacisStripe.position.set(0, 0.21, 0.3);
+			group.add(glacisStripe);
+
+			// Real Caterpillar Track Assemblies (Left & Right)
+			for (const side of [-0.25, 0.25]) {
+				const trackAssembly = createTankTrackAssembly(0.1, 0.16, 0.8, 0.06, 5, darkMat, gunmetalMat, chromeMat);
+				trackAssembly.position.set(side, 0, 0);
+				group.add(trackAssembly);
+
+				// Protective Side Armor Skirt Plate over upper track run
+				const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.08, 0.76), upperHullMat);
+				skirt.position.set(side > 0 ? side + 0.055 : side - 0.055, 0.14, 0);
+				group.add(skirt);
+			}
+
+			// Low-Profile Wedge Composite Turret
+			const turretGroup = new THREE.Group();
+			turretGroup.name = 'weaponTurret';
+			turretGroup.position.set(0, 0.22, -0.04);
+
+			const turretGeo = createTaperedDeckhouseGeo(0.34, 0.26, 0.44, 0.34, 0.14, -0.04);
+			const turret = new THREE.Mesh(turretGeo, upperHullMat);
+			turretGroup.add(turret);
+
+			const tStripe = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.014, 0.32), teamStripeMat);
+			tStripe.position.set(0, 0.145, -0.04);
+			turretGroup.add(tStripe);
+
+			// Commander Cupola & Panoramic Optic Periscope
+			const cupola = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 8), gunmetalMat);
+			cupola.position.set(0.09, 0.16, -0.06);
 			turretGroup.add(cupola);
 
-			const optic = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), teamGlowMat);
-			optic.position.set(0.08, 0.1, -0.03);
+			const optic = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 6), teamGlowMat);
+			optic.position.set(0.09, 0.19, -0.04);
 			turretGroup.add(optic);
 
-			// 120mm smoothbore cannon with thermal sleeve & bore evacuator
-			const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.54, 6), gunmetalMat);
+			// Gun Mantlet
+			const mantlet = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.08), gunmetalMat);
+			mantlet.position.set(0, 0.06, 0.2);
+			turretGroup.add(mantlet);
+
+			// 120mm Smoothbore Cannon with Thermal Sleeve & Bore Evacuator
+			const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.58, 8), gunmetalMat);
 			barrel.rotation.x = Math.PI / 2;
-			barrel.position.set(0, 0.015, 0.34);
+			barrel.position.set(0, 0.06, 0.42);
 			turretGroup.add(barrel);
 
-			const evacuator = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.09, 6), gunmetalMat);
+			const evacuator = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.1, 8), gunmetalMat);
 			evacuator.rotation.x = Math.PI / 2;
-			evacuator.position.set(0, 0.015, 0.38);
+			evacuator.position.set(0, 0.06, 0.4);
 			turretGroup.add(evacuator);
 
 			group.add(turretGroup);
@@ -1416,57 +1843,56 @@ export function createUnitMesh(type: UnitType, playerId: number): THREE.Group {
 		}
 
 		case 'flame_tank': {
-			// Heavy Siege Flamethrower Tank with front dozer plow & fuel cells
-			const treadsL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.76), darkMat);
-			treadsL.position.set(-0.22, 0.07, 0);
-			group.add(treadsL);
-
-			const treadsR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.76), darkMat);
-			treadsR.position.set(0.22, 0.07, 0);
-			group.add(treadsR);
-
-			const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.16, 0.7), hullMat);
-			chassis.position.set(0, 0.16, 0);
+			// Heavy Siege Flamethrower Tank (Heavy Caterpillar Tracks & Hydraulic Dozer)
+			const chassisGeo = createArmoredChassisGeo(0.46, 0.4, 0.16, 0.06, 0.76, 0.22, 0.14);
+			const chassis = new THREE.Mesh(chassisGeo, hullMat);
 			group.add(chassis);
 
-			// Front reinforced angled dozer plow with hydraulic arms
-			const plow = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.16, 0.08), gunmetalMat);
-			plow.position.set(0, 0.12, 0.42);
+			// Real Caterpillar Tracks
+			for (const side of [-0.25, 0.25]) {
+				const trackAssembly = createTankTrackAssembly(0.1, 0.16, 0.8, 0.06, 5, darkMat, gunmetalMat, chromeMat);
+				trackAssembly.position.set(side, 0, 0);
+				group.add(trackAssembly);
+			}
+
+			// Heavy Front Dozer Plow with Hydraulic Arms
+			const plow = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.18, 0.08), gunmetalMat);
+			plow.position.set(0, 0.13, 0.45);
 			group.add(plow);
 
-			// Micro team stripe across plow
-			const plowStripe = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.015, 0.09), teamStripeMat);
-			plowStripe.position.set(0, 0.16, 0.42);
+			const plowStripe = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.015, 0.09), teamStripeMat);
+			plowStripe.position.set(0, 0.18, 0.45);
 			group.add(plowStripe);
 
-			// Dual rear pressurized napalm tanks
-			for (const side of [-0.14, 0.14]) {
-				const fuelTank = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.28, 8), darkMat);
+			// Dual Rear Pressurized Napalm Tanks
+			for (const side of [-0.15, 0.15]) {
+				const fuelTank = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.3, 10), darkMat);
 				fuelTank.rotation.x = Math.PI / 2;
-				fuelTank.position.set(side, 0.26, -0.22);
+				fuelTank.position.set(side, 0.25, -0.24);
 				group.add(fuelTank);
 
-				// Hazard warning band
-				const hazardBand = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.06, 8), flameGlowMat);
+				const hazardBand = new THREE.Mesh(new THREE.CylinderGeometry(0.073, 0.073, 0.07, 10), flameGlowMat);
 				hazardBand.rotation.x = Math.PI / 2;
-				hazardBand.position.set(side, 0.26, -0.22);
+				hazardBand.position.set(side, 0.25, -0.24);
 				group.add(hazardBand);
 			}
 
-			// Flamethrower Projector Turret with glowing pilot nozzle
+			// Flamethrower Projector Turret
 			const turretGroup = new THREE.Group();
 			turretGroup.name = 'weaponTurret';
-			turretGroup.position.set(0, 0.27, 0.04);
-			const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.1, 6), upperHullMat);
+			turretGroup.position.set(0, 0.22, 0.04);
+
+			const turretGeo = createTaperedDeckhouseGeo(0.3, 0.22, 0.34, 0.26, 0.13, -0.02);
+			const turret = new THREE.Mesh(turretGeo, upperHullMat);
 			turretGroup.add(turret);
 
-			const flameNozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.36, 6), gunmetalMat);
+			const flameNozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.38, 8), gunmetalMat);
 			flameNozzle.rotation.x = Math.PI / 2;
-			flameNozzle.position.set(0, 0.015, 0.22);
+			flameNozzle.position.set(0, 0.06, 0.24);
 			turretGroup.add(flameNozzle);
 
-			const pilotFlame = new THREE.Mesh(new THREE.OctahedronGeometry(0.04, 0), flameGlowMat);
-			pilotFlame.position.set(0, 0.015, 0.42);
+			const pilotFlame = new THREE.Mesh(new THREE.OctahedronGeometry(0.045, 0), flameGlowMat);
+			pilotFlame.position.set(0, 0.06, 0.44);
 			turretGroup.add(pilotFlame);
 
 			group.add(turretGroup);
@@ -1474,40 +1900,43 @@ export function createUnitMesh(type: UnitType, playerId: number): THREE.Group {
 		}
 
 		case 'artillery': {
-			// Self-propelled howitzer with rear hydraulic recoil spades
-			const base = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.8), hullMat);
-			base.position.set(0, 0.09, 0);
-			group.add(base);
+			// Self-Propelled Howitzer (Tracked Chassis + Hydraulic Recoil Spades)
+			const chassisGeo = createArmoredChassisGeo(0.48, 0.4, 0.16, 0.06, 0.84, 0.28, 0.12);
+			const chassis = new THREE.Mesh(chassisGeo, hullMat);
+			group.add(chassis);
 
-			// Rear stabilizer recoil spades
-			const spade = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.08), gunmetalMat);
-			spade.position.set(0, 0.06, -0.44);
+			// Real Caterpillar Tracks
+			for (const side of [-0.25, 0.25]) {
+				const trackAssembly = createTankTrackAssembly(0.1, 0.16, 0.84, 0.06, 6, darkMat, gunmetalMat, chromeMat);
+				trackAssembly.position.set(side, 0, 0);
+				group.add(trackAssembly);
+			}
+
+			// Rear Hydraulic Recoil Spades
+			const spade = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.16, 0.08), gunmetalMat);
+			spade.position.set(0, 0.06, -0.46);
 			group.add(spade);
 
 			const turretGroup = new THREE.Group();
 			turretGroup.name = 'weaponTurret';
-			turretGroup.position.set(0, 0.23, -0.06);
-			const mount = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.22, 0.36), upperHullMat);
+			turretGroup.position.set(0, 0.22, -0.06);
+
+			const turretGeo = createTaperedDeckhouseGeo(0.34, 0.28, 0.44, 0.36, 0.22, -0.03);
+			const mount = new THREE.Mesh(turretGeo, upperHullMat);
 			turretGroup.add(mount);
 
-			// Micro team stripe on turret side
-			const tStripe = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.015, 0.28), teamStripeMat);
-			tStripe.position.set(0, 0.04, 0);
+			const tStripe = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.015, 0.34), teamStripeMat);
+			tStripe.position.set(0, 0.225, -0.03);
 			turretGroup.add(tStripe);
 
-			const hatch = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.14), gunmetalMat);
-			hatch.position.set(0, 0.12, -0.06);
-			turretGroup.add(hatch);
-
-			// Long high-angle 155mm howitzer gun with double-baffle muzzle brake
-			const gun = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.044, 0.85, 6), gunmetalMat);
-			gun.rotation.x = Math.PI / 3.2; // Elevated ~56 deg
-			gun.position.set(0, 0.24, 0.34);
+			const gun = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.048, 0.92, 8), gunmetalMat);
+			gun.rotation.x = Math.PI / 3.2;
+			gun.position.set(0, 0.26, 0.36);
 			turretGroup.add(gun);
 
-			const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.055, 0.1), gunmetalMat);
+			const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.12), gunmetalMat);
 			muzzle.rotation.x = Math.PI / 3.2;
-			muzzle.position.set(0, 0.59, 0.55);
+			muzzle.position.set(0, 0.63, 0.58);
 			turretGroup.add(muzzle);
 
 			group.add(turretGroup);
@@ -1515,326 +1944,279 @@ export function createUnitMesh(type: UnitType, playerId: number): THREE.Group {
 		}
 
 		case 'recon': {
-			// High-mobility 6x6 reconnaissance buggy
-			const body = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.68), hullMat);
-			body.position.set(0, 0.13, 0);
-			group.add(body);
+			// High-Mobility 6x6 Reconnaissance Buggy
+			const frameGeo = createArmoredChassisGeo(0.34, 0.28, 0.14, 0.06, 0.72, 0.26, 0.16);
+			const frame = new THREE.Mesh(frameGeo, hullMat);
+			group.add(frame);
 
-			// Micro team hood chevron
-			const hoodStripe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.015, 0.12), teamStripeMat);
-			hoodStripe.position.set(0, 0.21, 0.2);
+			const hoodStripe = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.014, 0.14), teamStripeMat);
+			hoodStripe.position.set(0, 0.2, 0.2);
 			group.add(hoodStripe);
 
-			const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.32), upperHullMat);
-			cabin.position.set(0, 0.24, 0.02);
+			const cabinGeo = createTaperedDeckhouseGeo(0.26, 0.18, 0.34, 0.22, 0.14, -0.03);
+			const cabin = new THREE.Mesh(cabinGeo, upperHullMat);
+			cabin.position.set(0, 0.2, 0.02);
 			group.add(cabin);
 
-			const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.03), teamGlowMat);
-			windshield.position.set(0, 0.27, 0.18);
+			const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.028, 0.025), teamGlowMat);
+			windshield.position.set(0, 0.28, 0.15);
 			group.add(windshield);
 
-			// 6 All-Terrain Rubber Wheels
-			for (const z of [-0.22, 0, 0.22]) {
-				for (const x of [-0.2, 0.2]) {
-					const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.065, 8), darkMat);
+			for (const z of [-0.24, 0, 0.24]) {
+				for (const x of [-0.22, 0.22]) {
+					const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.065, 12), darkMat);
 					wheel.rotation.z = Math.PI / 2;
-					wheel.position.set(x, 0.075, z);
+					wheel.position.set(x, 0.08, z);
 					group.add(wheel);
 				}
 			}
 
-			// Roof-mounted 360° optic sensor pod with glowing lens
-			const sensorPod = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), gunmetalMat);
+			const sensorPod = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), gunmetalMat);
 			sensorPod.position.set(0, 0.38, -0.04);
 			sensorPod.name = 'radarDish';
-			const lens = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), teamGlowMat);
-			lens.position.set(0, 0, 0.06);
+			const lens = new THREE.Mesh(new THREE.SphereGeometry(0.028, 6, 6), teamGlowMat);
+			lens.position.set(0, 0, 0.07);
 			sensorPod.add(lens);
 			group.add(sensorPod);
 			break;
 		}
 
 		case 'land_hacker': {
-			// Armored Cyber Warfare Command Unit
-			const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.16, 0.76), hullMat);
-			chassis.position.set(0, 0.13, 0);
+			// Cyber Warfare Command Truck
+			const chassisGeo = createArmoredChassisGeo(0.42, 0.36, 0.16, 0.06, 0.82, 0.24, 0.14);
+			const chassis = new THREE.Mesh(chassisGeo, hullMat);
 			group.add(chassis);
 
-			const serverShelter = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.18, 0.46), upperHullMat);
-			serverShelter.position.set(0, 0.28, -0.08);
-			group.add(serverShelter);
+			const cabGeo = createTaperedDeckhouseGeo(0.38, 0.3, 0.28, 0.2, 0.16, -0.02);
+			const cab = new THREE.Mesh(cabGeo, upperHullMat);
+			cab.position.set(0, 0.22, 0.22);
+			group.add(cab);
 
-			// Micro team stripe along cab side
-			const cabStripe = new THREE.Mesh(new THREE.BoxGeometry(0.41, 0.015, 0.2), teamStripeMat);
-			cabStripe.position.set(0, 0.22, 0.22);
+			const cabStripe = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.014, 0.18), teamStripeMat);
+			cabStripe.position.set(0, 0.385, 0.2);
 			group.add(cabStripe);
 
-			// Glowing cyber relay panel
-			const cyberRelay = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.03, 0.3), cyberGlowMat);
-			cyberRelay.position.set(0, 0.38, -0.08);
+			const shelter = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.2, 0.46), upperHullMat);
+			shelter.position.set(0, 0.28, -0.1);
+			group.add(shelter);
+
+			const cyberRelay = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.03, 0.32), cyberGlowMat);
+			cyberRelay.position.set(0, 0.39, -0.1);
 			group.add(cyberRelay);
 
-			// Deployable satellite uplink dish
-			const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.04, 0.08, 8), cyberGlowMat);
+			for (const z of [-0.26, -0.05, 0.25]) {
+				for (const x of [-0.23, 0.23]) {
+					const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.06, 10), darkMat);
+					wheel.rotation.z = Math.PI / 2;
+					wheel.position.set(x, 0.08, z);
+					group.add(wheel);
+				}
+			}
+
+			const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.04, 0.08, 10), cyberGlowMat);
 			dish.rotation.x = -Math.PI / 6;
-			dish.position.set(0, 0.48, -0.08);
+			dish.position.set(0, 0.5, -0.1);
 			dish.name = 'radarDish';
 			group.add(dish);
 			break;
 		}
 
-		case 'anti_air': {
-			// 8x8 Mobile Air Defense Missile & Flak System
-			const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.16, 0.78), hullMat);
-			chassis.position.set(0, 0.13, 0);
-			group.add(chassis);
+		case 'combat_drone': {
+			// VTOL Stealth Flying-Wing Combat Drone
+			const airframe = new THREE.Group();
+			airframe.position.y = 0.36;
 
-			// 8 Rugged Wheels
-			for (const z of [-0.28, -0.1, 0.1, 0.28]) {
-				for (const x of [-0.22, 0.22]) {
-					const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.05, 8), darkMat);
-					wheel.rotation.z = Math.PI / 2;
-					wheel.position.set(x, 0.07, z);
-					group.add(wheel);
-				}
-			}
+			const body = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.65, 4), upperHullMat);
+			body.rotation.x = Math.PI / 2;
+			body.rotation.y = Math.PI / 4;
+			airframe.add(body);
 
-			// Articulated 360° Air Defense Turret
+			const visor = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), teamGlowMat);
+			visor.position.set(0, 0.04, 0.22);
+			airframe.add(visor);
+
+			const boomOffsets = [
+				{ x: -0.28, z: 0.18 },
+				{ x: 0.28, z: 0.18 },
+				{ x: -0.32, z: -0.22 },
+				{ x: 0.32, z: -0.22 }
+			];
+
+			boomOffsets.forEach((bOff) => {
+				const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.32, 4), gunmetalMat);
+				boom.rotation.z = Math.atan2(bOff.x, 0.1);
+				boom.position.set(bOff.x * 0.5, 0.02, bOff.z * 0.5);
+				airframe.add(boom);
+
+				const fanDuct = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 10, 1, true), darkMat);
+				fanDuct.position.set(bOff.x, 0.04, bOff.z);
+				airframe.add(fanDuct);
+
+				const rotor = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.008, 0.02), chromeMat);
+				rotor.position.set(bOff.x, 0.04, bOff.z);
+				rotor.name = 'radarDish';
+				airframe.add(rotor);
+			});
+
 			const turretGroup = new THREE.Group();
 			turretGroup.name = 'weaponTurret';
-			turretGroup.position.set(0, 0.27, -0.02);
+			turretGroup.position.set(0, -0.06, 0.1);
+			const pod = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), gunmetalMat);
+			turretGroup.add(pod);
+			const emitter = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.14, 4), teamGlowMat);
+			emitter.rotation.x = Math.PI / 2;
+			emitter.position.set(0, 0, 0.06);
+			turretGroup.add(emitter);
+			airframe.add(turretGroup);
 
-			const turretBase = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.34), upperHullMat);
-			turretGroup.add(turretBase);
-
-			// Thin team stripe across turret
-			const tStripe = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.015, 0.32), teamStripeMat);
-			tStripe.position.set(0, 0.04, 0);
-			turretGroup.add(tStripe);
-
-			// Dual 35mm Rapid-Fire Flak Cannons
-			for (const side of [-0.18, 0.18]) {
-				const gun = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.4, 4), gunmetalMat);
-				gun.rotation.x = Math.PI / 3; // High angle
-				gun.position.set(side, 0.12, 0.15);
-				turretGroup.add(gun);
-			}
-
-			// Twin SAM Missile Pods with Glowing Team Seeker Tips
-			for (const side of [-0.13, 0.13]) {
-				const samPod = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.075, 0.26), gunmetalMat);
-				samPod.rotation.x = Math.PI / 4;
-				samPod.position.set(side, 0.17, 0.02);
-				turretGroup.add(samPod);
-
-				const seekerCap = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.03), teamGlowMat);
-				seekerCap.rotation.x = Math.PI / 4;
-				seekerCap.position.set(side, 0.24, 0.11);
-				turretGroup.add(seekerCap);
-			}
-
-			// Target Acquisition Search Radar on top
-			const radar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.03), gunmetalMat);
-			radar.position.set(0, 0.29, -0.05);
-			radar.name = 'radarDish';
-			const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 6), teamGlowMat);
-			beacon.position.set(0, 0.03, 0);
-			radar.add(beacon);
-			turretGroup.add(radar);
-
-			group.add(turretGroup);
-			break;
-		}
-
-		case 'combat_drone': {
-			// VTOL Stealth Combat Drone in flight hover
-			const droneGroup = new THREE.Group();
-			droneGroup.position.y = 0.35;
-
-			const fuselage = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.46), hullMat);
-			droneGroup.add(fuselage);
-
-			const cockpit = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, 0.16), teamGlowMat);
-			cockpit.position.set(0, 0.05, 0.08);
-			droneGroup.add(cockpit);
-
-			// 4 Carbon-composite rotor arms & lift fans
-			for (const [rx, rz] of [
-				[-0.24, 0.2],
-				[0.24, 0.2],
-				[-0.24, -0.2],
-				[0.24, -0.2]
-			]) {
-				const arm = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.02, 0.18), gunmetalMat);
-				arm.position.set(rx * 0.5, 0, rz * 0.5);
-				droneGroup.add(arm);
-
-				const rotor = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.015, 6), upperHullMat);
-				rotor.position.set(rx, 0.02, rz);
-				rotor.name = 'radarDish'; // Spins continuously
-
-				// Rotor tip team dot
-				const tip = new THREE.Mesh(new THREE.SphereGeometry(0.015, 4, 4), teamGlowMat);
-				tip.position.set(0.07, 0, 0);
-				rotor.add(tip);
-				droneGroup.add(rotor);
-			}
-
-			// Underslung Pulse Laser Turret
-			const laserTurret = new THREE.Group();
-			laserTurret.name = 'weaponTurret';
-			laserTurret.position.set(0, -0.06, 0.15);
-			const sensorBall = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), gunmetalMat);
-			laserTurret.add(sensorBall);
-			const laserGun = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.18, 4), chromeMat);
-			laserGun.rotation.x = Math.PI / 2;
-			laserGun.position.set(0, 0, 0.09);
-			laserTurret.add(laserGun);
-			droneGroup.add(laserTurret);
-
-			group.add(droneGroup);
+			group.add(airframe);
 			break;
 		}
 
 		case 'mine_layer': {
-			// Combat Engineering Mine Layer Vehicle
-			const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.16, 0.76), hullMat);
-			chassis.position.set(0, 0.13, 0);
+			// Combat Tracked Minelayer (Caterpillar Tracks + Rear Dispenser)
+			const chassisGeo = createArmoredChassisGeo(0.44, 0.38, 0.16, 0.06, 0.8, 0.22, 0.14);
+			const chassis = new THREE.Mesh(chassisGeo, hullMat);
 			group.add(chassis);
 
-			const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.28), upperHullMat);
-			cabin.position.set(0, 0.26, 0.18);
-			group.add(cabin);
+			for (const side of [-0.25, 0.25]) {
+				const trackAssembly = createTankTrackAssembly(0.1, 0.16, 0.8, 0.06, 5, darkMat, gunmetalMat, chromeMat);
+				trackAssembly.position.set(side, 0, 0);
+				group.add(trackAssembly);
+			}
 
-			// Thin team stripe across cab
-			const cabStripe = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.015, 0.26), teamStripeMat);
-			cabStripe.position.set(0, 0.32, 0.18);
+			const cabGeo = createTaperedDeckhouseGeo(0.42, 0.34, 0.32, 0.24, 0.16, -0.02);
+			const cab = new THREE.Mesh(cabGeo, upperHullMat);
+			cab.position.set(0, 0.22, 0.2);
+			group.add(cab);
+
+			const cabStripe = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.014, 0.22), teamStripeMat);
+			cabStripe.position.set(0, 0.385, 0.18);
 			group.add(cabStripe);
 
-			// Rear angled mine deployment rails
-			const chute = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.08, 0.38), gunmetalMat);
-			chute.rotation.x = -Math.PI / 6;
-			chute.position.set(0, 0.23, -0.2);
+			const chute = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.14, 0.44), gunmetalMat);
+			chute.rotation.x = -Math.PI / 7;
+			chute.position.set(0, 0.24, -0.16);
 			group.add(chute);
 
-			// 3 Magnetic Disk Mines on rack
-			for (let i = 0; i < 3; i++) {
-				const mine = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.035, 8), darkMat);
-				mine.rotation.x = -Math.PI / 6;
-				mine.position.set(0, 0.25 + i * 0.04, -0.12 - i * 0.1);
+			for (let m = 0; m < 3; m++) {
+				const mine = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 10), darkMat);
+				mine.rotation.x = -Math.PI / 7;
+				mine.position.set(0, 0.28 + m * 0.03, -0.1 - m * 0.1);
 				group.add(mine);
 
-				const armingLed = new THREE.Mesh(new THREE.SphereGeometry(0.018, 4, 4), flameGlowMat);
-				armingLed.position.set(0, 0.27 + i * 0.04, -0.12 - i * 0.1);
-				group.add(armingLed);
+				const armLed = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 6), flameGlowMat);
+				armLed.position.set(0, 0.3 + m * 0.03, -0.1 - m * 0.1);
+				group.add(armLed);
 			}
 			break;
 		}
 
 		// =======================================================================
-		// AMPHIBIOUS UNITS
+		// AMPHIBIOUS COMBAT UNITS
 		// =======================================================================
 
 		case 'marine_squad': {
-			// Amphibious Assault Vehicle (AAV)
-			const hull = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.18, 0.78), hullMat);
-			hull.position.y = 0.12;
+			// AAV-7 Amphibious Assault Vehicle (Amphibious Caterpillar Tracks)
+			const hullGeo = createArmoredChassisGeo(0.44, 0.38, 0.18, 0.06, 0.8, 0.26, 0.14);
+			const hull = new THREE.Mesh(hullGeo, hullMat);
 			group.add(hull);
 
-			// Angular bow wave deflector
-			const bow = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.34, 4), hullMat);
-			bow.rotateX(Math.PI / 2);
-			bow.rotateY(Math.PI / 4);
-			bow.position.set(0, 0.12, 0.5);
-			group.add(bow);
+			for (const side of [-0.25, 0.25]) {
+				const trackAssembly = createTankTrackAssembly(0.09, 0.16, 0.8, 0.06, 5, darkMat, gunmetalMat, chromeMat);
+				trackAssembly.position.set(side, 0, 0);
+				group.add(trackAssembly);
+			}
 
-			// Thin team sheerline stripe
-			const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.41, 0.015, 0.6), teamStripeMat);
-			stripe.position.set(0, 0.18, 0.05);
+			const waveDeflector = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.08), gunmetalMat);
+			waveDeflector.rotation.x = -Math.PI / 4;
+			waveDeflector.position.set(0, 0.14, 0.42);
+			group.add(waveDeflector);
+
+			const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.445, 0.015, 0.65), teamStripeMat);
+			stripe.position.set(0, 0.22, 0.05);
 			group.add(stripe);
 
-			const troopDeck = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.44), upperHullMat);
-			troopDeck.position.set(0, 0.25, -0.06);
+			const troopDeckGeo = createTaperedDeckhouseGeo(0.34, 0.28, 0.48, 0.38, 0.12, -0.03);
+			const troopDeck = new THREE.Mesh(troopDeckGeo, upperHullMat);
+			troopDeck.position.set(0, 0.24, -0.06);
 			group.add(troopDeck);
 
-			// Top Remote Weapon Station (RWS)
 			const rws = new THREE.Group();
 			rws.name = 'weaponTurret';
-			rws.position.set(0, 0.33, 0.1);
-			const cupola = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.06, 6), gunmetalMat);
+			rws.position.set(0, 0.36, 0.1);
+			const cupola = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.065, 8), gunmetalMat);
 			rws.add(cupola);
-			const mg = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.24, 4), gunmetalMat);
+			const mg = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.26, 6), gunmetalMat);
 			mg.rotation.x = Math.PI / 2;
-			mg.position.set(0, 0.02, 0.12);
+			mg.position.set(0, 0.02, 0.14);
 			rws.add(mg);
 			group.add(rws);
 			break;
 		}
 
 		case 'hovercraft': {
-			// Tactical Amphibious Air-Cushion Hovercraft
-			const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.09, 0.9), darkMat);
+			// LCAC Tactical Air-Cushion Hovercraft
+			const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.1, 0.94), darkMat);
 			skirt.position.y = 0.06;
 			group.add(skirt);
 
-			const deck = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.12, 0.8), hullMat);
+			const deck = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.13, 0.84), hullMat);
 			deck.position.y = 0.14;
 			group.add(deck);
 
-			// Thin team stripe along deck edge
-			const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.015, 0.76), teamStripeMat);
-			stripe.position.set(0, 0.18, 0);
+			const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.015, 0.8), teamStripeMat);
+			stripe.position.set(0, 0.19, 0);
 			group.add(stripe);
 
-			const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.28), upperHullMat);
-			cabin.position.set(0, 0.25, 0.12);
+			const cabinGeo = createTaperedDeckhouseGeo(0.28, 0.22, 0.32, 0.24, 0.15, -0.02);
+			const cabin = new THREE.Mesh(cabinGeo, upperHullMat);
+			cabin.position.set(0, 0.2, 0.14);
 			group.add(cabin);
 
-			const visor = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.018, 0.02), teamGlowMat);
-			visor.position.set(0, 0.28, 0.265);
+			const visor = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.018, 0.025), teamGlowMat);
+			visor.position.set(0, 0.28, 0.255);
 			group.add(visor);
 
-			// Dual rear ducted air propulsion lift fans with thin team rudder tips
-			for (const side of [-0.15, 0.15]) {
-				const duct = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.025, 6, 12), gunmetalMat);
-				duct.position.set(side, 0.24, -0.3);
+			for (const side of [-0.16, 0.16]) {
+				const duct = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.028, 8, 14), gunmetalMat);
+				duct.position.set(side, 0.25, -0.32);
 				group.add(duct);
 
-				const rudder = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.15, 0.09), upperHullMat);
-				rudder.position.set(side, 0.24, -0.34);
+				const rudder = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.16, 0.1), upperHullMat);
+				rudder.position.set(side, 0.25, -0.36);
 				group.add(rudder);
 
-				const rudderTip = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.025, 0.09), teamStripeMat);
-				rudderTip.position.set(side, 0.31, -0.34);
+				const rudderTip = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.028, 0.1), teamStripeMat);
+				rudderTip.position.set(side, 0.33, -0.36);
 				group.add(rudderTip);
 			}
 
-			// Forward light defense turret
 			const turretGroup = new THREE.Group();
 			turretGroup.name = 'weaponTurret';
-			turretGroup.position.set(0, 0.24, 0.34);
-			const t = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.05, 6), gunmetalMat);
+			turretGroup.position.set(0, 0.22, 0.36);
+			const t = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.055, 8), gunmetalMat);
 			turretGroup.add(t);
-			const b = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.18, 4), gunmetalMat);
+			const b = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.2, 6), gunmetalMat);
 			b.rotation.x = Math.PI / 2;
-			b.position.set(0, 0.01, 0.09);
+			b.position.set(0, 0.012, 0.1);
 			turretGroup.add(b);
 			group.add(turretGroup);
 			break;
 		}
 
 		default: {
-			// Fallback Scout Vehicle
-			const body = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.65), hullMat);
-			body.position.set(0, 0.1, 0);
+			const bodyGeo = createArmoredChassisGeo(0.34, 0.28, 0.16, 0.06, 0.68, 0.22, 0.14);
+			const body = new THREE.Mesh(bodyGeo, hullMat);
 			group.add(body);
 
-			const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.28), upperHullMat);
-			cabin.position.set(0, 0.22, 0);
+			const cabinGeo = createTaperedDeckhouseGeo(0.24, 0.18, 0.3, 0.22, 0.14, -0.02);
+			const cabin = new THREE.Mesh(cabinGeo, upperHullMat);
+			cabin.position.set(0, 0.2, 0);
 			group.add(cabin);
 
-			const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.35, 4), gunmetalMat);
-			antenna.position.set(0.08, 0.36, -0.1);
+			const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.36, 4), gunmetalMat);
+			antenna.position.set(0.08, 0.38, -0.1);
 			antenna.name = 'radarDish';
 			group.add(antenna);
 			break;

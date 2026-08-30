@@ -84,6 +84,7 @@
 		flex-direction: column;
 		height: 100%;
 		overflow: hidden;
+		background: var(--bg);
 	}
 
 	.inbox-layout {
@@ -94,49 +95,51 @@
 
 	.inbox-sidebar {
 		width: 300px;
-		border-right: 1px solid var(--border-dim);
+		border-right: 1px solid var(--line);
 		flex-shrink: 0;
 		display: flex;
 		flex-direction: column;
+		background: var(--panel);
 	}
 
 	.inbox-tabs {
 		display: flex;
-		border-bottom: 1px solid var(--border-dim);
-		flex-shrink: 0;
+		padding: 8px 12px;
+		gap: 6px;
+		border-bottom: 1px solid var(--line);
+		background: var(--panel-2);
 	}
 
 	.ixtab {
 		flex: 1;
-		padding: 8px 4px;
-		font-family: var(--font-mono);
-		font-size: 8px;
-		letter-spacing: 0.1em;
+		padding: 5px;
+		border: 1px solid var(--line-strong);
+		font-family: var(--f-head);
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 1px;
 		text-transform: uppercase;
-		color: var(--text-dim);
-		transition: all 0.12s;
-		border-bottom: 2px solid transparent;
-		text-align: center;
-		background: none;
-		border-left: none;
-		border-right: none;
-		border-top: none;
+		color: var(--ink-dim);
+		transition: all 0.15s;
+		background: var(--panel);
 		cursor: pointer;
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 	}
 
 	.ixtab:hover {
-		color: var(--text-muted);
+		border-color: var(--cyan);
+		color: var(--ink);
 	}
 
 	.ixtab.on {
-		color: var(--primary);
-		border-bottom-color: var(--primary);
+		border-color: var(--cyan);
+		background: rgba(62, 230, 255, 0.12);
+		color: var(--cyan);
+		box-shadow: 0 0 10px rgba(62, 230, 255, 0.2);
 	}
 
 	.inbox-list {
 		flex: 1;
 		overflow-y: auto;
-		scrollbar-width: thin;
-		scrollbar-color: rgba(59, 130, 246, 0.12) transparent;
 	}
 </style>

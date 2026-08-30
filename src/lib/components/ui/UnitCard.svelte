@@ -80,64 +80,60 @@
 
 <style>
 	.unit-card {
-		background: linear-gradient(135deg, rgba(59, 130, 246, 0.04), rgba(0, 0, 0, 0.2));
-		border: 1px solid rgba(59, 130, 246, 0.12);
-		border-radius: 3px;
-		padding: 8px 10px 8px 8px;
-		margin-bottom: 7px;
+		background: var(--panel-2);
+		border: 1px solid var(--line);
+		border-left: 3px solid transparent;
+		padding: 8px 10px;
+		margin-bottom: 6px;
 		position: relative;
 		transition:
+			background 0.15s,
 			border-color 0.15s,
+			transform 0.15s,
 			box-shadow 0.15s;
 		cursor: pointer;
 		outline: none;
 	}
-	.unit-card::before {
-		content: '';
-		position: absolute;
-		left: 0;
-		top: 2px;
-		bottom: 2px;
-		width: 2px;
-		background: var(--primary);
-		border-radius: 0 2px 2px 0;
-		box-shadow: 0 0 6px var(--primary);
-	}
 	.unit-card:hover,
 	.unit-card:focus-visible {
-		border-color: rgba(59, 130, 246, 0.3);
-		box-shadow: 0 0 12px rgba(59, 130, 246, 0.08);
+		background: #161c20;
+		border-left-color: var(--line-strong);
+		transform: translateX(2px);
 	}
 	.unit-card.selected {
-		border-color: var(--primary);
+		border-left-color: var(--cyan);
+		background: rgba(62, 230, 255, 0.06);
 		box-shadow:
-			0 0 16px rgba(59, 130, 246, 0.15),
-			inset 0 0 20px rgba(59, 130, 246, 0.04);
+			0 0 18px -6px rgba(62, 230, 255, 0.4),
+			inset 0 0 0 1px rgba(62, 230, 255, 0.15);
 	}
 	.unit-card.dragging {
-		opacity: 0.88;
-		box-shadow: 0 0 18px rgba(59, 130, 246, 0.2);
+		opacity: 0.85;
+		box-shadow: 0 0 18px rgba(62, 230, 255, 0.2);
 	}
 
 	.unit-card-row {
 		display: flex;
 		flex-direction: row;
-		align-items: flex-start;
+		align-items: center;
 		gap: 10px;
-		padding-left: 4px;
 	}
 
 	.unit-skin-col {
 		flex-shrink: 0;
-		width: 44px;
-		height: 44px;
+		width: 38px;
+		height: 38px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border-radius: 3px;
-		background: rgba(0, 0, 0, 0.25);
-		border: 1px solid rgba(59, 130, 246, 0.1);
+		background: rgba(0, 0, 0, 0.35);
+		border: 1px solid var(--line);
 		overflow: hidden;
+		transition: border-color 0.15s;
+	}
+	.unit-card.selected .unit-skin-col {
+		border-color: rgba(62, 230, 255, 0.3);
+		box-shadow: 0 0 8px rgba(62, 230, 255, 0.2);
 	}
 	.unit-skin-col.skin-draggable {
 		cursor: grab;
@@ -159,18 +155,25 @@
 		gap: 6px;
 	}
 	.unit-name {
-		font-family: var(--font-title);
+		font-family: var(--f-head);
 		font-weight: 600;
-		font-size: 11px;
-		letter-spacing: 0.08em;
+		font-size: 11.5px;
+		letter-spacing: 0.6px;
 		text-transform: uppercase;
-		color: var(--text);
+		color: var(--ink);
 		line-height: 1.2;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.unit-card.selected .unit-name {
+		color: var(--cyan);
+		text-shadow: 0 0 10px rgba(62, 230, 255, 0.4);
 	}
 	.unit-hp-label {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 9px;
-		color: var(--text-muted);
+		color: var(--ink-dim);
 		flex-shrink: 0;
 	}
 	.unit-tags {
@@ -180,28 +183,27 @@
 		margin-top: 4px;
 	}
 	.tag {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 8px;
-		letter-spacing: 0.08em;
+		letter-spacing: 0.3px;
 		padding: 2px 5px;
-		border-radius: 2px;
-		border: 1px solid rgba(59, 130, 246, 0.15);
-		background: rgba(59, 130, 246, 0.04);
-		color: var(--text-muted);
+		border: 1px solid var(--line);
+		background: rgba(255, 255, 255, 0.02);
+		color: var(--ink-dim);
 	}
 	.tag.cd {
-		border-color: rgba(255, 204, 68, 0.25);
-		color: var(--gold);
-		background: rgba(255, 204, 68, 0.05);
+		border-color: rgba(255, 176, 32, 0.3);
+		color: var(--amber);
+		background: rgba(255, 176, 32, 0.06);
 	}
 	.tag.stealth {
-		border-color: rgba(34, 238, 136, 0.25);
+		border-color: rgba(62, 255, 163, 0.3);
 		color: var(--green);
-		background: rgba(34, 238, 136, 0.05);
+		background: rgba(62, 255, 163, 0.06);
 	}
 	.tag.defend {
-		border-color: rgba(59, 130, 246, 0.3);
-		color: var(--primary-light);
-		background: rgba(59, 130, 246, 0.06);
+		border-color: rgba(62, 230, 255, 0.3);
+		color: var(--cyan);
+		background: rgba(62, 230, 255, 0.06);
 	}
 </style>

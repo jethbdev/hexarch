@@ -40,8 +40,8 @@
 
 <div class="unit-tray">
 	<div class="tray-label">
-		<span class="tray-title">DEPLOY FLEET</span>
-		<span class="tray-sub">Drag fleet and control point into your highlighted zone</span>
+		<span class="tray-title">AVAILABLE VESSELS & OBJECTIVE</span>
+		<span class="tray-sub">Drag fleet vessels and control point onto valid deployment sector hexes</span>
 	</div>
 	<div class="tray-scroll">
 		<UnitTrayCard
@@ -67,7 +67,7 @@
 	.unit-tray {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 6px;
 	}
 	.tray-label {
 		display: flex;
@@ -75,35 +75,24 @@
 		gap: 2px;
 	}
 	.tray-title {
-		font-family: var(--font-title);
-		font-size: 12px;
+		font-family: var(--f-head);
+		font-size: 11px;
 		font-weight: 700;
-		letter-spacing: 0.18em;
-		color: var(--text);
+		letter-spacing: 1px;
+		color: var(--ink);
 		text-transform: uppercase;
 	}
 	.tray-sub {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		letter-spacing: 0.08em;
-		color: var(--text-dim);
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		letter-spacing: 0.5px;
+		color: var(--ink-dim);
 	}
 	.tray-scroll {
 		display: flex;
 		gap: 6px;
 		overflow-x: auto;
 		padding: 4px 0;
-		scrollbar-width: thin;
-		scrollbar-color: var(--border-primary) transparent;
-	}
-	.tray-scroll::-webkit-scrollbar {
-		height: 4px;
-	}
-	.tray-scroll::-webkit-scrollbar-track {
-		background: transparent;
-	}
-	.tray-scroll::-webkit-scrollbar-thumb {
-		background: var(--border-primary);
-		border-radius: 2px;
 	}
 </style>
+

@@ -1,21 +1,35 @@
 <script lang="ts">
 	interface StatItem {
 		key: string;
-		val: string;
-		cls: string;
+		val: string | number;
+		cls?: string;
 		fire?: boolean;
 	}
 
 	interface Props {
-		stats: StatItem[];
+		stats: StatItem[] | Record<string, any>;
 	}
 
 	let { stats }: Props = $props();
+
+	const statList = $derived.by(() => {
+		if (Array.isArray(stats)) return stats;
+		if (typeof stats === 'object' && stats !== null) {
+			return [
+				{ key: 'TOTAL MATCHES', val: stats.totalMatches ?? 0, cls: 'blue' },
+				{ key: 'VICTORIES', val: stats.wins ?? 0, cls: 'green' },
+				{ key: 'DEFEATS', val: stats.losses ?? 0, cls: 'red' },
+				{ key: 'WIN STREAK', val: `${stats.winStreak ?? 0}W`, cls: 'green', fire: (stats.winStreak ?? 0) >= 3 },
+				{ key: 'AVG TURNS', val: stats.avgTurns ?? 0, cls: 'gold' }
+			];
+		}
+		return [];
+	});
 </script>
 
-<div class="stats-card">
-	<div class="slabel">Combat Stats</div>
-	{#each stats as stat (stat.key)}
+<div class="stats-card panel clip-sm accent-cyan">
+	<div class="blk-title">COMBAT TELEMETRY</div>
+	{#each statList as stat (stat.key)}
 		<div class="stat-row">
 			<span class="stat-key">{stat.key}</span>
 			{#if stat.fire}
@@ -41,55 +55,21 @@
 <style>
 	.stats-card {
 		padding: 12px 14px;
-		background: linear-gradient(160deg, #0a1e30, #050e1c, #030a14);
-		border: 1px solid var(--border-primary);
-		border-radius: 4px;
-		box-shadow: var(--panel-shadow);
+		background: var(--panel);
+		border: 1px solid var(--line);
 		position: relative;
 		overflow: hidden;
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
-		scrollbar-width: thin;
-		scrollbar-color: rgba(59, 130, 246, 0.15) transparent;
-	}
-
-	.stats-card::after {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		height: 1px;
-		background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.45), transparent);
-		pointer-events: none;
-	}
-
-	.slabel {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		letter-spacing: 0.2em;
-		color: var(--text-dim);
-		text-transform: uppercase;
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		margin-bottom: 8px;
-	}
-
-	.slabel::after {
-		content: '';
-		flex: 1;
-		height: 1px;
-		background: linear-gradient(90deg, var(--border-dim), transparent);
 	}
 
 	.stat-row {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		padding: 7px 0;
-		border-bottom: 1px solid rgba(59, 130, 246, 0.05);
+		padding: 6px 0;
+		border-bottom: 1px solid var(--line);
 	}
 
 	.stat-row:last-child {
@@ -97,17 +77,18 @@
 	}
 
 	.stat-key {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		color: var(--text-dim);
-		letter-spacing: 0.1em;
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		color: var(--ink-dim);
+		letter-spacing: 0.5px;
+		text-transform: uppercase;
 	}
 
 	.stat-val {
-		font-family: var(--font-title);
-		font-size: 14px;
+		font-family: var(--f-head);
+		font-size: 13px;
 		font-weight: 700;
-		color: var(--text);
+		color: var(--ink);
 	}
 
 	.stat-val.green {
@@ -115,7 +96,7 @@
 	}
 
 	.stat-val.gold {
-		color: var(--gold);
+		color: var(--amber);
 	}
 
 	.stat-val.red {
@@ -123,20 +104,21 @@
 	}
 
 	.stat-val.blue {
-		color: var(--primary);
+		color: var(--cyan);
 	}
 
 	.streak-badge {
 		display: flex;
 		align-items: center;
 		gap: 4px;
-		font-family: var(--font-title);
-		font-size: 14px;
+		font-family: var(--f-head);
+		font-size: 13px;
 		font-weight: 700;
 		color: var(--green);
 	}
 
 	.streak-fire {
-		font-size: 12px;
+		font-size: 11px;
 	}
 </style>
+

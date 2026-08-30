@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { Button } from '$lib/components/primitives';
 	import { formatInt } from '$lib/format';
 	import type { Bundle } from '$lib/data/player';
 
@@ -11,31 +10,38 @@
 	let { bundle }: Props = $props();
 
 	function handleNavigate() {
-		goto(`/shop/${bundle.id}`);
+		goto(`/client/shop/${bundle.id}`);
 	}
 </script>
 
 <div
-	class="featured-hero"
+	class="featured-hero panel clip accent-amber"
 	style="background:{bundle.bg};"
 	role="button"
 	tabindex="0"
 	onclick={handleNavigate}
-	onkeydown={(e) => { if (e.key === 'Enter') handleNavigate(); }}
+	onkeydown={(e) => {
+		if (e.key === 'Enter') handleNavigate();
+	}}
 >
-	<div class="fh-glow" style="background:radial-gradient(ellipse at center,{bundle.color},transparent 70%);"></div>
-	<div class="fh-big-text" style="color:{bundle.textColor || 'var(--text)'};">{bundle.name.toUpperCase()}</div>
-	<div class="fh-badge">⭐ FEATURED</div>
+	<div
+		class="fh-glow"
+		style="background:radial-gradient(ellipse at center,{bundle.color},transparent 70%);"
+	></div>
+	<div class="fh-big-text" style="color:{bundle.textColor || 'var(--ink)'};">
+		{bundle.name.toUpperCase()}
+	</div>
+	<div class="fh-badge">★ FEATURED DEAL</div>
 	<div class="fh-disc-badge">{bundle.disc}</div>
 	<div class="fh-info">
-		<div class="fh-name" style="color:{bundle.textColor || 'var(--text)'};">{bundle.name}</div>
+		<div class="fh-name" style="color:{bundle.textColor || 'var(--ink)'};">{bundle.name}</div>
 		<div class="fh-desc">{bundle.desc}</div>
 		<div class="fh-price-row">
 			<div class="fh-price">
-				<span class="fh-old">{formatInt(bundle.price)} cr</span>
-				<span class="fh-new">{formatInt(bundle.sale)} cr</span>
+				<span class="fh-old">{formatInt(bundle.price)} CR</span>
+				<span class="fh-new">{formatInt(bundle.sale)} CR</span>
 			</div>
-			<Button variant="ghost" size="sm" onclick={handleNavigate}>VIEW BUNDLE</Button>
+			<button class="cta-btn fh-view-btn" onclick={handleNavigate}>VIEW BUNDLE</button>
 		</div>
 	</div>
 </div>
@@ -44,11 +50,9 @@
 	.featured-hero {
 		flex: 1;
 		position: relative;
-		border-radius: 4px;
-		overflow: hidden;
 		cursor: pointer;
-		border: 1px solid rgba(255, 204, 68, 0.3);
-		min-height: 140px;
+		border: 1px solid rgba(255, 176, 32, 0.3);
+		min-height: 150px;
 		display: flex;
 		flex-direction: column;
 		justify-content: flex-end;
@@ -56,30 +60,15 @@
 	}
 
 	.featured-hero:hover {
-		border-color: rgba(255, 204, 68, 0.6);
-		box-shadow: 0 0 28px rgba(255, 204, 68, 0.1);
+		border-color: var(--amber);
+		box-shadow: 0 0 28px rgba(255, 176, 32, 0.2);
 		transform: translateY(-2px);
-	}
-
-	.featured-hero::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: repeating-linear-gradient(
-			45deg,
-			rgba(0, 0, 0, 0.08) 0px,
-			rgba(0, 0, 0, 0.08) 1px,
-			transparent 1px,
-			transparent 8px
-		);
-		pointer-events: none;
-		z-index: 1;
 	}
 
 	.fh-glow {
 		position: absolute;
 		inset: 0;
-		opacity: 0.18;
+		opacity: 0.22;
 		pointer-events: none;
 		z-index: 0;
 	}
@@ -89,12 +78,12 @@
 		top: 50%;
 		left: 50%;
 		transform: translate(-50%, -54%);
-		font-family: var(--font-title);
-		font-size: 44px;
+		font-family: var(--f-display);
+		font-size: 54px;
 		font-weight: 900;
 		letter-spacing: 0.18em;
 		text-transform: uppercase;
-		opacity: 0.22;
+		opacity: 0.15;
 		white-space: nowrap;
 		pointer-events: none;
 		z-index: 1;
@@ -102,84 +91,92 @@
 
 	.fh-badge {
 		position: absolute;
-		top: 10px;
-		left: 10px;
+		top: 12px;
+		left: 12px;
 		z-index: 3;
 		display: flex;
 		align-items: center;
 		gap: 5px;
 		padding: 3px 8px;
-		border-radius: 2px;
-		font-family: var(--font-mono);
-		font-size: 8px;
-		letter-spacing: 0.12em;
-		background: rgba(255, 204, 68, 0.18);
-		border: 1px solid rgba(255, 204, 68, 0.4);
-		color: var(--gold);
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		letter-spacing: 1px;
+		background: rgba(255, 176, 32, 0.18);
+		border: 1px solid rgba(255, 176, 32, 0.5);
+		color: var(--amber);
 		text-transform: uppercase;
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 	}
 
 	.fh-disc-badge {
 		position: absolute;
-		top: 10px;
-		right: 10px;
+		top: 12px;
+		right: 12px;
 		z-index: 3;
-		padding: 4px 8px;
-		border-radius: 2px;
-		font-family: var(--font-title);
+		padding: 4px 10px;
+		font-family: var(--f-head);
 		font-size: 13px;
 		font-weight: 700;
-		background: rgba(34, 238, 136, 0.15);
-		border: 1px solid rgba(34, 238, 136, 0.35);
+		background: rgba(62, 255, 163, 0.15);
+		border: 1px solid rgba(62, 255, 163, 0.4);
 		color: var(--green);
+		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 	}
 
 	.fh-info {
 		position: relative;
 		z-index: 2;
-		padding: 12px 14px;
-		background: linear-gradient(0deg, rgba(0, 0, 0, 0.75) 0%, transparent 100%);
+		padding: 14px 18px;
+		background: linear-gradient(0deg, rgba(8, 9, 11, 0.85) 0%, transparent 100%);
 	}
 
 	.fh-name {
-		font-family: var(--font-title);
-		font-size: 16px;
-		font-weight: 700;
-		letter-spacing: 0.16em;
+		font-family: var(--f-display);
+		font-size: 22px;
+		letter-spacing: 1.5px;
 		text-transform: uppercase;
+		line-height: 1;
 	}
 
 	.fh-desc {
-		font-family: var(--font-mono);
-		font-size: 8px;
-		color: var(--text-muted);
-		margin-top: 2px;
-		letter-spacing: 0.05em;
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		color: var(--ink-dim);
+		margin-top: 3px;
+		letter-spacing: 0.5px;
 	}
 
 	.fh-price-row {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin-top: 7px;
+		margin-top: 8px;
 	}
 
 	.fh-price {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 11px;
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: 8px;
 	}
 
 	.fh-old {
-		color: var(--text-dim);
+		color: var(--ink-faint);
 		text-decoration: line-through;
-		font-size: 9px;
+		font-size: 9.5px;
 	}
 
 	.fh-new {
-		color: var(--gold);
-		font-size: 13px;
+		color: var(--amber);
+		font-size: 14px;
+		font-weight: 700;
+	}
+
+	.fh-view-btn {
+		padding: 6px 14px;
+		font-size: 12px;
+		letter-spacing: 1px;
 	}
 </style>
+

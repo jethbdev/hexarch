@@ -9,31 +9,41 @@
 	const profile = $derived(data?.profile);
 	const myUserId = $derived(data?.userId);
 
-	const top3 = $derived(lb.filter((e: any) => e.rank <= 3 && e.userId !== myUserId).sort((a: any, b: any) => a.rank - b.rank));
+	const top3 = $derived(
+		lb.filter((e: any) => e.rank <= 3 && e.userId !== myUserId).sort((a: any, b: any) => a.rank - b.rank)
+	);
 	const rest = $derived(lb.filter((e: any) => e.rank > 3 && e.userId !== myUserId));
-	const you = $derived(lb.find((e: any) => e.userId === myUserId) ?? {
-		rank: 0,
-		name: profile?.callsign ?? 'You',
-		wins: profile?.wins ?? 0,
-		rate: profile?.totalMatches ? `${Math.round((profile.wins / profile.totalMatches) * 100)}%` : '0%',
-		pts: profile?.rr ?? 0,
-		you: true
-	});
+	const you = $derived(
+		lb.find((e: any) => e.userId === myUserId) ?? {
+			rank: 0,
+			name: profile?.callsign ?? 'You',
+			wins: profile?.wins ?? 0,
+			rate: profile?.totalMatches
+				? `${Math.round((profile.wins / profile.totalMatches) * 100)}%`
+				: '0%',
+			pts: profile?.rr ?? 0,
+			you: true
+		}
+	);
 
 	const podiumOrder = $derived([top3[1], top3[0], top3[2]]);
 	const podiumClasses = ['p2', 'p1', 'p3'];
-	const podiumColors = ['#c0c0c0', 'var(--gold)', '#cd7f32'];
-	const podiumHeights = ['44px', '60px', '32px'];
+	const podiumColors = ['#c0c0c0', 'var(--amber)', '#cd7f32'];
+	const podiumHeights = ['44px', '64px', '34px'];
 
 	const myRR = $derived(profile?.rr ?? 0);
-	const distanceTop5 = $derived(lb.filter((e: any) => e.userId !== myUserId && e.rank <= 5).map((e: any) => ({
-		...e,
-		diff: e.rr - myRR
-	})));
+	const distanceTop5 = $derived(
+		lb
+			.filter((e: any) => e.userId !== myUserId && e.rank <= 5)
+			.map((e: any) => ({
+				...e,
+				diff: e.rr - myRR
+			}))
+	);
 </script>
 
 <div class="page">
-	<PageHeader title="LEADERBOARD" sub="SEASON LEADERBOARD" />
+	<PageHeader title="GLOBAL COMMAND LEADERBOARD" sub="FLEET STANDINGS // SEASON 04" />
 	<div class="ibody">
 		<div class="lb-layout">
 			<div class="lb-main">
@@ -45,7 +55,7 @@
 									{entry.name.charAt(0)}
 								</div>
 								<div class="pod-name">{entry.name}</div>
-								<div class="pod-pts">{formatInt(entry.rr ?? entry.pts ?? 0)}</div>
+								<div class="pod-pts">{formatInt(entry.rr ?? entry.pts ?? 0)} RR</div>
 								<div class="pod-block {podiumClasses[i]}" style="height: {podiumHeights[i]}">
 									<div class="pod-rank-num" style="color: {podiumColors[i]}">
 										{#if entry.rank === 1}
@@ -63,17 +73,19 @@
 				<div class="lb-table-wrap">
 					<div class="lb-hdr">
 						<span class="lb-hdr-rank">RANK</span>
-						<span class="lb-hdr-player">PLAYER</span>
+						<span class="lb-hdr-player">COMMANDER</span>
 						<span class="lb-hdr-wins">WINS</span>
-						<span class="lb-hdr-rate">RATE</span>
-						<span class="lb-hdr-pts">POINTS</span>
+						<span class="lb-hdr-rate">WIN%</span>
+						<span class="lb-hdr-pts">RATING</span>
 					</div>
 					{#each rest as entry (entry.rank)}
 						<LeaderboardRow
 							rank={entry.rank}
 							name={entry.name}
 							wins={entry.wins}
-							rate={entry.losses ? `${Math.round((entry.wins / (entry.wins + entry.losses)) * 100)}%` : '0%'}
+							rate={entry.losses
+								? `${Math.round((entry.wins / (entry.wins + entry.losses)) * 100)}%`
+								: '0%'}
 							pts={entry.rr ?? entry.pts ?? 0}
 						/>
 					{/each}
@@ -90,19 +102,19 @@
 			</div>
 
 			<div class="lb-sidebar">
-				<div class="lb-sidebar-card">
-					<div class="slabel">YOUR STANDING</div>
+				<div class="lb-sidebar-card panel clip-sm accent-cyan">
+					<div class="blk-title">YOUR STANDING</div>
 					<div class="my-rank-display">
 						<div class="mrd-pos">#{you.rank || '—'}</div>
-						<div class="mrd-label">GLOBAL RANK</div>
+						<div class="mrd-label">GLOBAL FLEET RANK</div>
 						<div style="height: 6px"></div>
-						<div class="mrd-pts">{formatInt(myRR)}</div>
-						<div class="mrd-ptslabel">RATING</div>
+						<div class="mrd-pts">{formatInt(myRR)} RR</div>
+						<div class="mrd-ptslabel">RATING POINTS</div>
 					</div>
 				</div>
 
-				<div class="lb-sidebar-card">
-					<div class="slabel">SEASON STATS</div>
+				<div class="lb-sidebar-card panel clip-sm accent-amber">
+					<div class="blk-title">SEASON TELEMETRY</div>
 					<div class="mini-stat-grid">
 						<div class="mstat">
 							<div class="mstat-val">{profile?.wins ?? 0}</div>
@@ -113,7 +125,11 @@
 							<div class="mstat-key">LOSSES</div>
 						</div>
 						<div class="mstat">
-							<div class="mstat-val green">{profile?.totalMatches ? `${Math.round((profile.wins / profile.totalMatches) * 100)}%` : '0%'}</div>
+							<div class="mstat-val green">
+								{profile?.totalMatches
+									? `${Math.round((profile.wins / profile.totalMatches) * 100)}%`
+									: '0%'}
+							</div>
 							<div class="mstat-key">WIN RATE</div>
 						</div>
 						<div class="mstat">
@@ -123,14 +139,14 @@
 					</div>
 				</div>
 
-				<div class="lb-sidebar-card">
-					<div class="slabel">DISTANCE TO TOP</div>
+				<div class="lb-sidebar-card panel clip-sm accent-purple">
+					<div class="blk-title">DISTANCE TO TOP 5</div>
 					{#each distanceTop5 as entry (entry.rank)}
 						<div class="dist-row">
 							<div>
 								<div class="dist-name">#{entry.rank} {entry.name}</div>
 							</div>
-							<div class="dist-gap">−{formatInt(entry.diff)} pts</div>
+							<div class="dist-gap">−{formatInt(entry.diff)} RR</div>
 						</div>
 					{/each}
 				</div>
@@ -146,29 +162,28 @@
 		height: 100%;
 		width: 100%;
 		overflow: hidden;
+		background: var(--bg);
 	}
 
 	.ibody {
 		flex: 1;
 		overflow-y: auto;
-		padding: 18px 20px;
-		scrollbar-width: thin;
-		scrollbar-color: rgba(59, 130, 246, 0.2) transparent;
+		padding: 16px 20px;
 	}
 
 	.lb-layout {
 		display: grid;
-		grid-template-columns: 1fr 260px;
-		gap: 14px;
+		grid-template-columns: 1fr 280px;
+		gap: 16px;
 	}
 
-	/* ── Podium ─────────────────────────────────────── */
+	/* ── Podium ── */
 	.podium {
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
-		gap: 10px;
-		margin-bottom: 20px;
+		gap: 14px;
+		margin-bottom: 24px;
 		padding: 0 10px;
 	}
 
@@ -180,104 +195,104 @@
 	}
 
 	.pod-avatar {
-		width: 44px;
-		height: 44px;
-		border-radius: 50%;
+		width: 46px;
+		height: 46px;
 		display: grid;
 		place-items: center;
-		font-family: var(--font-title);
-		font-size: 18px;
-		font-weight: 700;
-		border: 2px solid;
+		font-family: var(--f-display);
+		font-size: 22px;
+		border: 1px solid;
+		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 	}
 
 	.pod-avatar.p1 {
-		background: rgba(255, 204, 68, 0.12);
-		border-color: var(--gold);
-		color: var(--gold);
-		box-shadow: 0 0 16px rgba(255, 204, 68, 0.2);
+		background: rgba(255, 176, 32, 0.15);
+		border-color: var(--amber);
+		color: var(--amber);
+		box-shadow: 0 0 18px rgba(255, 176, 32, 0.3);
 	}
 
 	.pod-avatar.p2 {
 		background: rgba(192, 192, 192, 0.1);
 		border-color: #c0c0c0;
 		color: #c0c0c0;
-		box-shadow: 0 0 12px rgba(192, 192, 192, 0.15);
+		box-shadow: 0 0 12px rgba(192, 192, 192, 0.2);
 	}
 
 	.pod-avatar.p3 {
 		background: rgba(180, 120, 60, 0.1);
 		border-color: #cd7f32;
 		color: #cd7f32;
-		box-shadow: 0 0 12px rgba(180, 120, 60, 0.15);
+		box-shadow: 0 0 12px rgba(180, 120, 60, 0.2);
 	}
 
 	.pod-name {
-		font-family: var(--font-title);
+		font-family: var(--f-head);
 		font-size: 11px;
 		font-weight: 700;
-		letter-spacing: 0.08em;
+		letter-spacing: 0.5px;
 		text-align: center;
+		color: var(--ink);
 	}
 
 	.pod-pts {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 9px;
-		color: var(--text-muted);
+		color: var(--ink-dim);
 	}
 
 	.pod-block {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		border-radius: 3px 3px 0 0;
-		width: 80px;
+		width: 86px;
 		justify-content: flex-end;
 		padding-bottom: 6px;
+		clip-path: polygon(4px 0, 100% 0, 100% 100%, 0 100%, 0 4px);
 	}
 
 	.pod-block.p1 {
-		background: linear-gradient(180deg, rgba(255, 204, 68, 0.1), rgba(255, 204, 68, 0.04));
-		border: 1px solid rgba(255, 204, 68, 0.2);
+		background: linear-gradient(180deg, rgba(255, 176, 32, 0.18), var(--panel-2));
+		border: 1px solid rgba(255, 176, 32, 0.4);
 		border-bottom: none;
 	}
 
 	.pod-block.p2 {
-		background: linear-gradient(180deg, rgba(192, 192, 192, 0.08), rgba(192, 192, 192, 0.03));
-		border: 1px solid rgba(192, 192, 192, 0.12);
+		background: linear-gradient(180deg, rgba(192, 192, 192, 0.14), var(--panel-2));
+		border: 1px solid rgba(192, 192, 192, 0.25);
 		border-bottom: none;
 	}
 
 	.pod-block.p3 {
-		background: linear-gradient(180deg, rgba(180, 120, 60, 0.08), rgba(180, 120, 60, 0.03));
-		border: 1px solid rgba(180, 120, 60, 0.12);
+		background: linear-gradient(180deg, rgba(180, 120, 60, 0.14), var(--panel-2));
+		border: 1px solid rgba(180, 120, 60, 0.25);
 		border-bottom: none;
 	}
 
 	.pod-rank-num {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 10px;
 		font-weight: 700;
 	}
 
-	/* ── Table ──────────────────────────────────────── */
+	/* ── Table ── */
 	.lb-table-wrap {
 		margin-top: 4px;
 	}
 
 	.lb-hdr {
 		display: flex;
-		padding: 5px 14px;
-		font-family: var(--font-mono);
-		font-size: 8px;
-		letter-spacing: 0.12em;
-		color: var(--text-dim);
+		padding: 6px 14px;
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		letter-spacing: 1px;
+		color: var(--ink-faint);
 		text-transform: uppercase;
-		margin-bottom: 4px;
+		margin-bottom: 6px;
 	}
 
 	.lb-hdr-rank {
-		width: 46px;
+		width: 48px;
 		flex-shrink: 0;
 	}
 	.lb-hdr-player {
@@ -289,7 +304,7 @@
 		flex-shrink: 0;
 	}
 	.lb-hdr-rate {
-		width: 50px;
+		width: 55px;
 		text-align: right;
 		flex-shrink: 0;
 	}
@@ -299,49 +314,17 @@
 		flex-shrink: 0;
 	}
 
-	/* ── Sidebar Cards ──────────────────────────────── */
+	/* ── Sidebar Cards ── */
 	.lb-sidebar-card {
 		padding: 14px;
-		background: linear-gradient(160deg, #0a1e30, #050e1c, #030a14);
-		border: 1px solid var(--border-primary);
-		border-radius: 4px;
-		box-shadow: var(--panel-shadow);
+		background: var(--panel);
+		border: 1px solid var(--line);
 		position: relative;
 		overflow: hidden;
-		margin-bottom: 10px;
+		margin-bottom: 12px;
 	}
 
-	.lb-sidebar-card::after {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		height: 1px;
-		background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.4), transparent);
-		pointer-events: none;
-	}
-
-	.slabel {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		letter-spacing: 0.2em;
-		color: var(--text-dim);
-		text-transform: uppercase;
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		margin-bottom: 8px;
-	}
-
-	.slabel::after {
-		content: '';
-		flex: 1;
-		height: 1px;
-		background: linear-gradient(90deg, var(--border-dim), transparent);
-	}
-
-	/* ── Your Standing ─────────────────────────────── */
+	/* ── Your Standing ── */
 	.my-rank-display {
 		display: flex;
 		flex-direction: column;
@@ -351,38 +334,37 @@
 	}
 
 	.mrd-pos {
-		font-family: var(--font-mono);
-		font-size: 32px;
-		font-weight: 700;
-		color: var(--primary);
-		text-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
-		letter-spacing: 0.05em;
+		font-family: var(--f-display);
+		font-size: 38px;
+		color: var(--cyan);
+		text-shadow: 0 0 20px rgba(62, 230, 255, 0.4);
+		letter-spacing: 1px;
 		line-height: 1;
 	}
 
 	.mrd-label {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 8px;
-		color: var(--text-dim);
-		letter-spacing: 0.15em;
+		color: var(--ink-dim);
+		letter-spacing: 1.5px;
 		text-transform: uppercase;
 	}
 
 	.mrd-pts {
-		font-family: var(--font-title);
+		font-family: var(--f-mono);
 		font-size: 16px;
 		font-weight: 700;
-		color: var(--text);
-		letter-spacing: 0.08em;
+		color: var(--ink);
 	}
 
 	.mrd-ptslabel {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 8px;
-		color: var(--text-dim);
+		color: var(--ink-faint);
+		letter-spacing: 1px;
 	}
 
-	/* ── Season Stats ───────────────────────────────── */
+	/* ── Season Stats ── */
 	.mini-stat-grid {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -392,17 +374,17 @@
 
 	.mstat {
 		padding: 8px;
-		background: rgba(59, 130, 246, 0.03);
-		border: 1px solid rgba(59, 130, 246, 0.08);
-		border-radius: 3px;
+		background: var(--panel-2);
+		border: 1px solid var(--line);
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 		text-align: center;
 	}
 
 	.mstat-val {
-		font-family: var(--font-title);
-		font-size: 16px;
+		font-family: var(--f-head);
+		font-size: 15px;
 		font-weight: 700;
-		color: var(--primary);
+		color: var(--cyan);
 	}
 
 	.mstat-val.red {
@@ -419,20 +401,20 @@
 	}
 
 	.mstat-key {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 7px;
-		color: var(--text-dim);
-		letter-spacing: 0.1em;
+		color: var(--ink-dim);
+		letter-spacing: 1px;
 		text-transform: uppercase;
-		margin-top: 1px;
+		margin-top: 2px;
 	}
 
-	/* ── Distance to Top ────────────────────────────── */
+	/* ── Distance to Top ── */
 	.dist-row {
 		display: flex;
 		justify-content: space-between;
 		padding: 7px 0;
-		border-bottom: 1px solid var(--border-dim);
+		border-bottom: 1px solid var(--line);
 	}
 
 	.dist-row:last-child {
@@ -440,14 +422,16 @@
 	}
 
 	.dist-name {
-		font-family: var(--font-title);
+		font-family: var(--f-head);
 		font-size: 11px;
 		font-weight: 700;
+		color: var(--ink);
 	}
 
 	.dist-gap {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 10px;
-		color: var(--text-dim);
+		color: var(--red);
 	}
 </style>
+

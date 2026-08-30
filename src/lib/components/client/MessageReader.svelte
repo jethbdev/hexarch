@@ -14,7 +14,7 @@
 			<div class="msg-subject">{msg.subject}</div>
 			<div class="msg-meta">
 				<span>FROM: {msg.sender}</span>
-				<span>{msg.time}</span>
+				<span>TIMESTAMP: {msg.time}</span>
 			</div>
 		</div>
 		<div class="msg-body">
@@ -33,17 +33,16 @@
 {:else}
 	<div class="inbox-reader inbox-empty">
 		<div class="empty-icon">✉</div>
-		<div class="empty-text">Select a message to read</div>
+		<div class="empty-text">SELECT TRANSMISSION TO INSPECT</div>
 	</div>
 {/if}
 
 <style>
 	.inbox-reader {
 		flex: 1;
-		padding: 22px 24px;
+		padding: 24px 28px;
 		overflow-y: auto;
-		scrollbar-width: thin;
-		scrollbar-color: rgba(59, 130, 246, 0.15) transparent;
+		background: var(--bg);
 	}
 
 	.inbox-empty {
@@ -51,109 +50,113 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 10px;
+		gap: 12px;
 	}
 
 	.empty-icon {
-		font-size: 36px;
-		opacity: 0.15;
+		font-size: 40px;
+		opacity: 0.2;
+		color: var(--cyan);
 	}
 
 	.empty-text {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 10px;
-		letter-spacing: 0.12em;
-		color: var(--text-dim);
+		letter-spacing: 1.5px;
+		color: var(--ink-faint);
 		text-transform: uppercase;
 	}
 
 	.msg-hdr {
-		margin-bottom: 18px;
+		margin-bottom: 20px;
 		padding-bottom: 14px;
-		border-bottom: 1px solid var(--border-dim);
+		border-bottom: 1px solid var(--line);
 	}
 
 	.msg-subject {
-		font-family: var(--font-title);
-		font-size: 17px;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		margin-bottom: 5px;
+		font-family: var(--f-display);
+		font-size: 22px;
+		letter-spacing: 1.5px;
+		color: var(--ink);
+		margin-bottom: 6px;
 	}
 
 	.msg-meta {
 		display: flex;
-		gap: 14px;
-		font-family: var(--font-mono);
+		gap: 16px;
+		font-family: var(--f-mono);
 		font-size: 9px;
-		color: var(--text-muted);
-		letter-spacing: 0.06em;
+		color: var(--ink-dim);
+		letter-spacing: 0.5px;
 	}
 
 	.msg-body {
-		font-size: 12px;
-		line-height: 1.75;
-		color: var(--text-muted);
+		font-family: var(--f-mono);
+		font-size: 11px;
+		line-height: 1.7;
+		color: var(--ink-dim);
 	}
 
 	.msg-body :global(p) {
-		margin-bottom: 10px;
+		margin-bottom: 12px;
 	}
 
 	.msg-body :global(strong) {
-		color: var(--text);
+		color: var(--ink);
 	}
 
 	.msg-body :global(.msg-hl) {
 		display: flex;
 		align-items: center;
-		gap: 9px;
-		padding: 9px 13px;
-		background: rgba(59, 130, 246, 0.05);
-		border: 1px solid rgba(59, 130, 246, 0.12);
-		border-radius: 2px;
-		margin: 12px 0;
-		font-family: var(--font-mono);
+		gap: 10px;
+		padding: 10px 14px;
+		background: rgba(62, 230, 255, 0.06);
+		border: 1px solid rgba(62, 230, 255, 0.2);
+		margin: 14px 0;
+		font-family: var(--f-mono);
 		font-size: 10px;
-		color: var(--primary);
+		color: var(--cyan);
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 	}
 
 	.msg-actions {
 		display: flex;
-		gap: 7px;
-		margin-top: 18px;
+		gap: 8px;
+		margin-top: 20px;
 	}
 
 	.mbtn {
-		padding: 7px 16px;
-		border-radius: 2px;
-		font-family: var(--font-title);
+		padding: 8px 18px;
+		font-family: var(--f-head);
 		font-size: 11px;
 		font-weight: 700;
-		letter-spacing: 0.12em;
-		transition: all 0.13s;
+		letter-spacing: 1px;
+		transition: all 0.15s;
 		text-transform: uppercase;
 		cursor: pointer;
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 	}
 
 	.mbtn-p {
-		background: rgba(59, 130, 246, 0.1);
-		border: 1px solid rgba(59, 130, 246, 0.28);
-		color: var(--primary);
+		background: rgba(62, 230, 255, 0.12);
+		border: 1px solid rgba(62, 230, 255, 0.4);
+		color: var(--cyan);
 	}
 
 	.mbtn-p:hover {
-		background: rgba(59, 130, 246, 0.17);
+		background: rgba(62, 230, 255, 0.22);
+		box-shadow: 0 0 14px rgba(62, 230, 255, 0.25);
 	}
 
 	.mbtn-g {
-		background: transparent;
-		border: 1px solid var(--border-dim);
-		color: var(--text-muted);
+		background: var(--panel-2);
+		border: 1px solid var(--line-strong);
+		color: var(--ink-dim);
 	}
 
 	.mbtn-g:hover {
-		border-color: rgba(59, 130, 246, 0.2);
-		color: var(--text);
+		border-color: var(--cyan);
+		color: var(--ink);
 	}
 </style>
+

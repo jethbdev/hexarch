@@ -34,7 +34,7 @@
 </script>
 
 <div
-	class="tray-card"
+	class="tray-card clip-sm"
 	class:deployed
 	class:redeploy-active={canDragRedeploy}
 	class:cp-card={controlPoint}
@@ -73,24 +73,23 @@
 	</div>
 	<div class="card-stats">
 		{#if controlPoint}
-			<span class="stat-chip">PLACE</span>
+			<span class="stat-chip amber">PLACE</span>
 		{:else if stats}
-			<span class="stat-chip">MOV {stats.move}</span>
-			<span class="stat-chip">RNG {stats.range}</span>
+			<span class="stat-chip">M {stats.move}</span>
+			<span class="stat-chip">R {stats.range}</span>
 		{/if}
 	</div>
 	{#if deployed}
-		<div class="placed-overlay">✓ PLACED</div>
+		<div class="placed-overlay">✓ DEPLOYED</div>
 	{/if}
 </div>
 
 <style>
 	.tray-card {
-		width: 72px;
-		height: 96px;
-		background: var(--bg-card);
-		border: 1px solid var(--border-primary);
-		border-radius: 4px;
+		width: 76px;
+		height: 98px;
+		background: var(--panel-2);
+		border: 1px solid var(--line-strong);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -99,24 +98,24 @@
 		cursor: default;
 		position: relative;
 		transition:
-			transform 0.12s,
-			box-shadow 0.12s,
-			border-color 0.12s;
+			transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+			box-shadow 0.15s,
+			border-color 0.15s;
 		user-select: none;
 		flex-shrink: 0;
 	}
 	.tray-card.cp-card:hover:not(.deployed) {
-		border-color: #d4af37;
-		box-shadow: 0 0 12px rgba(212, 175, 55, 0.35);
+		border-color: var(--amber);
+		box-shadow: 0 0 14px rgba(255, 176, 32, 0.4);
 	}
 	.tray-card:hover:not(.deployed):not(.cp-card) {
-		border-color: var(--primary);
-		box-shadow: 0 0 12px var(--primary-glow-strong);
+		border-color: var(--cyan);
+		box-shadow: 0 0 14px rgba(62, 230, 255, 0.35);
 		transform: translateY(-2px);
 	}
 	.card-skin.skin-draggable {
 		cursor: grab;
-		border-radius: 3px;
+		border-radius: 2px;
 	}
 	.card-skin.skin-draggable:active {
 		cursor: grabbing;
@@ -127,15 +126,15 @@
 		justify-content: center;
 	}
 	.tray-card.dragging {
-		transform: scale(1.06);
-		border-color: var(--primary-light);
-		box-shadow: 0 0 20px var(--primary-glow-strong);
+		transform: scale(1.08);
+		border-color: var(--cyan);
+		box-shadow: 0 0 20px rgba(62, 230, 255, 0.6);
 		cursor: grabbing;
 		opacity: 0.85;
 	}
 	.tray-card.deployed:not(.redeploy-active) {
-		opacity: 0.38;
-		filter: grayscale(0.7);
+		opacity: 0.35;
+		filter: grayscale(0.8);
 		cursor: not-allowed;
 	}
 	.tray-card.deployed.redeploy-active {
@@ -150,26 +149,33 @@
 		overflow: hidden;
 	}
 	.card-name {
-		font-family: var(--font-title);
-		font-size: 9px;
+		font-family: var(--f-head);
+		font-size: 9.5px;
 		font-weight: 700;
-		letter-spacing: 0.1em;
-		color: var(--text-muted);
+		letter-spacing: 0.5px;
+		color: var(--ink);
 		text-align: center;
 		line-height: 1.2;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		max-width: 100%;
 	}
 	.card-stats {
 		display: flex;
 		gap: 3px;
 	}
 	.stat-chip {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 8px;
-		color: var(--text-dim);
-		background: var(--bg-raised);
-		border: 1px solid var(--border-dim);
-		border-radius: 2px;
+		color: var(--ink-dim);
+		background: rgba(255, 255, 255, 0.05);
+		border: 1px solid var(--line);
 		padding: 1px 4px;
+	}
+	.stat-chip.amber {
+		color: var(--amber);
+		border-color: rgba(255, 176, 32, 0.3);
 	}
 	.placed-overlay {
 		pointer-events: none;
@@ -178,11 +184,11 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 9px;
-		letter-spacing: 0.12em;
+		letter-spacing: 1px;
 		color: var(--green);
-		background: rgba(2, 9, 18, 0.55);
-		border-radius: 4px;
+		background: rgba(8, 9, 11, 0.7);
 	}
 </style>
+

@@ -9,12 +9,7 @@
 	import DebugStateInspector from './DebugStateInspector.svelte';
 </script>
 
-<div class="debug-sidebar">
-	<div class="debug-header">
-		<span class="debug-title">DEV TOOLS</span>
-		<span class="debug-badge">DEBUG</span>
-	</div>
-
+<div class="dev panel clip accent-amber">
 	<DebugPhaseControls />
 	<DebugMapControls />
 	<DebugUnitSpawner />
@@ -26,36 +21,20 @@
 </div>
 
 <style>
-	.debug-sidebar {
+	:global(.dev) {
+		grid-area: dev;
+		overflow-y: auto;
+		padding: 12px;
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
-		padding: 8px;
-		font-family: var(--font-mono);
+		gap: 12px;
+		grid-row: 2 / span 2;
+		background: var(--panel-dev);
+		border-color: rgba(255, 176, 32, 0.15);
+		font-family: var(--f-mono);
 		font-size: 10px;
-		color: var(--text-muted);
+		min-height: 0;
 		height: 100%;
 	}
-	.debug-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: 6px 8px;
-		border-bottom: 1px solid rgba(59, 130, 246, 0.15);
-		margin-bottom: 6px;
-	}
-	.debug-title {
-		font-size: 11px;
-		letter-spacing: 0.2em;
-		color: var(--primary);
-	}
-	.debug-badge {
-		font-size: 8px;
-		padding: 2px 5px;
-		background: rgba(255, 204, 68, 0.1);
-		border: 1px solid rgba(255, 204, 68, 0.3);
-		color: var(--gold);
-		border-radius: 2px;
-		letter-spacing: 0.1em;
-	}
 </style>
+

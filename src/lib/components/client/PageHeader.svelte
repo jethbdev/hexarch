@@ -16,7 +16,7 @@
 
 <header class="phdr">
 	{#if backHref}
-		<button class="back-btn" onclick={handleBack}>← BACK</button>
+		<button class="ghost-btn back-btn" onclick={handleBack}>← BACK</button>
 	{/if}
 	<div class="phdr-text">
 		<div class="phdr-title">{title}</div>
@@ -31,12 +31,12 @@
 		display: flex;
 		align-items: center;
 		padding: 0 20px;
-		height: 50px;
+		height: 52px;
 		flex-shrink: 0;
-		background: linear-gradient(180deg, rgba(59, 130, 246, 0.04), transparent);
-		border-bottom: 1px solid var(--border-dim);
+		background: linear-gradient(180deg, var(--panel), #0a0d0f);
+		border-bottom: 1px solid var(--line);
 		position: relative;
-		gap: 12px;
+		gap: 14px;
 	}
 
 	.phdr::after {
@@ -46,29 +46,15 @@
 		left: 0;
 		right: 0;
 		height: 1px;
-		background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.35), transparent);
+		background: linear-gradient(90deg, transparent, rgba(62, 230, 255, 0.35), transparent);
 		pointer-events: none;
 	}
 
 	.back-btn {
-		padding: 5px 13px;
-		border: 1px solid var(--border-primary);
-		background: rgba(59, 130, 246, 0.04);
-		border-radius: 3px;
-		font-family: var(--font-mono);
+		padding: 5px 12px;
 		font-size: 9px;
-		letter-spacing: 0.12em;
-		color: var(--text-muted);
-		transition: all 0.14s;
-		text-transform: uppercase;
-		cursor: pointer;
+		letter-spacing: 1px;
 		flex-shrink: 0;
-	}
-
-	.back-btn:hover {
-		border-color: rgba(59, 130, 246, 0.45);
-		color: var(--primary);
-		background: rgba(59, 130, 246, 0.08);
 	}
 
 	.phdr-text {
@@ -78,19 +64,21 @@
 	}
 
 	.phdr-title {
-		font-family: var(--font-title);
+		font-family: var(--f-display);
 		font-size: 20px;
-		font-weight: 700;
-		letter-spacing: 0.2em;
+		letter-spacing: 2px;
 		text-transform: uppercase;
+		color: var(--ink);
+		line-height: 1;
 	}
 
 	.phdr-sub {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		color: var(--text-dim);
-		letter-spacing: 0.15em;
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		color: var(--ink-dim);
+		letter-spacing: 1px;
 		text-transform: uppercase;
-		margin-top: 2px;
+		margin-top: 3px;
 	}
 </style>
+

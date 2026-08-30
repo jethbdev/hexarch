@@ -38,26 +38,25 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		padding: 11px 14px;
+		padding: 10px 14px;
 		border: none;
-		border-bottom: 1px solid rgba(59, 130, 246, 0.05);
+		border-bottom: 1px solid var(--line);
 		border-left: 2px solid transparent;
 		cursor: pointer;
-		transition: all 0.12s;
+		transition: all 0.14s;
 		background: none;
 		width: 100%;
 		text-align: left;
 		color: inherit;
-		font-family: inherit;
 	}
 
 	.ix-item:hover {
-		background: rgba(59, 130, 246, 0.04);
+		background: var(--panel-2);
 	}
 
 	.ix-item.on {
-		background: rgba(59, 130, 246, 0.07);
-		border-left-color: var(--primary);
+		background: rgba(62, 230, 255, 0.08);
+		border-left-color: var(--cyan);
 	}
 
 	.unread-dot {
@@ -68,44 +67,46 @@
 	}
 
 	.ix-sender {
-		font-family: var(--font-title);
+		font-family: var(--f-head);
 		font-size: 11px;
 		font-weight: 700;
-		letter-spacing: 0.07em;
+		letter-spacing: 0.5px;
+		color: var(--ink);
 	}
 
 	.ix-sender-badge {
 		display: inline-flex;
 		padding: 1px 5px;
-		border-radius: 2px;
-		font-family: var(--font-mono);
-		font-size: 7px;
-		letter-spacing: 0.08em;
+		font-family: var(--f-mono);
+		font-size: 7.5px;
+		letter-spacing: 0.5px;
 		margin-right: 5px;
 		vertical-align: middle;
+		clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
 	}
 
 	.ix-sender-badge.sys {
-		background: rgba(59, 130, 246, 0.12);
-		border: 1px solid rgba(59, 130, 246, 0.2);
-		color: var(--primary);
+		background: rgba(62, 230, 255, 0.12);
+		border: 1px solid rgba(62, 230, 255, 0.3);
+		color: var(--cyan);
 	}
 
 	.ix-sender-badge.shop {
-		background: rgba(255, 204, 68, 0.1);
-		border: 1px solid rgba(255, 204, 68, 0.2);
-		color: var(--gold);
+		background: rgba(255, 176, 32, 0.12);
+		border: 1px solid rgba(255, 176, 32, 0.35);
+		color: var(--amber);
 	}
 
 	.ix-sender-badge.social {
-		background: rgba(34, 238, 136, 0.08);
-		border: 1px solid rgba(34, 238, 136, 0.16);
+		background: rgba(62, 255, 163, 0.1);
+		border: 1px solid rgba(62, 255, 163, 0.3);
 		color: var(--green);
 	}
 
 	.ix-subject {
-		font-size: 10px;
-		color: var(--text-muted);
+		font-family: var(--f-head);
+		font-size: 10.5px;
+		color: var(--ink-dim);
 		margin-top: 2px;
 		white-space: nowrap;
 		overflow: hidden;
@@ -114,9 +115,10 @@
 	}
 
 	.ix-time {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 8px;
-		color: var(--text-dim);
+		color: var(--ink-faint);
 		margin-top: 3px;
 	}
 </style>
+

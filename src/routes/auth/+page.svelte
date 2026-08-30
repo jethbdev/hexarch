@@ -35,8 +35,22 @@
 	}
 </script>
 
-<div class="auth-card">
+<div class="auth-card panel clip accent-cyan">
 	<div class="auth-card-inner">
+		<!-- Brand shield header -->
+		<div class="login-brand">
+			<div class="shield-wrap">
+				<svg viewBox="0 0 34 34" fill="none" stroke="var(--cyan)" stroke-width="1.5">
+					<path d="M17 2 30 7v9c0 8-5.5 13.5-13 16C9.5 29.5 4 24 4 16V7l13-5z" />
+					<path d="M11 17l4 4 8-8" stroke-linecap="round" stroke-linejoin="round" />
+				</svg>
+			</div>
+			<div>
+				<div class="login-title">COMMAND PROTOCOL</div>
+				<div class="login-sub">TACTICAL NETWORK // AUTHENTICATION REQUIRED</div>
+			</div>
+		</div>
+
 		<!-- Tab switcher -->
 		<div class="auth-tabs">
 			<button
@@ -58,158 +72,158 @@
 		{#if activeTab === 'signin'}
 			<!-- SIGN IN FORM -->
 			<form method="POST" action="?/signin" use:enhance>
-			<input type="hidden" name="redirect" value={data.redirectParam ?? ''} />
-			<div class="auth-headline">WELCOME BACK,<br />COMMANDER</div>
-			<div class="auth-subline">AUTHENTICATE TO ACCESS THE COMMAND NETWORK</div>
+				<input type="hidden" name="redirect" value={data.redirectParam ?? ''} />
+				<div class="auth-headline">WELCOME BACK, COMMANDER</div>
+				<div class="auth-subline">ENTER CREDENTIALS TO ACCESS FLEET TELEMETRY</div>
 
-			<div class="auth-field">
-				<label class="auth-label" for="signin-callsign">EMAIL</label>
-				<div class="auth-input-wrap">
-					<span class="auth-input-icon">◈</span>
-					<input
-						id="signin-callsign"
-						class="auth-input"
-						type="email"
-						name="email"
-						placeholder="fleet@navy.io"
-						bind:value={email}
-					/>
+				<div class="auth-field">
+					<label class="auth-label" for="signin-callsign">COMMAND EMAIL</label>
+					<div class="auth-input-wrap">
+						<span class="auth-input-icon">◈</span>
+						<input
+							id="signin-callsign"
+							class="auth-input"
+							type="email"
+							name="email"
+							placeholder="commander@fleet.navy"
+							bind:value={email}
+						/>
+					</div>
 				</div>
-			</div>
 
-			<div class="auth-field">
-				<label class="auth-label" for="signin-password">PASSWORD</label>
-				<div class="auth-input-wrap">
-					<span class="auth-input-icon">🔒</span>
-					<input
-						id="signin-password"
-						class="auth-input"
-						type="password"
-						name="password"
-						placeholder="••••••••••••"
-						bind:value={password}
-					/>
+				<div class="auth-field">
+					<label class="auth-label" for="signin-password">SECURITY CIPHER</label>
+					<div class="auth-input-wrap">
+						<span class="auth-input-icon">🔒</span>
+						<input
+							id="signin-password"
+							class="auth-input"
+							type="password"
+							name="password"
+							placeholder="••••••••••••"
+							bind:value={password}
+						/>
+					</div>
 				</div>
-			</div>
 
-			<button class="auth-forgot" type="button">FORGOT PASSWORD?</button>
+				<button class="auth-forgot" type="button">FORGOT PASSWORD?</button>
 
-			{#if errorMsg}
-			<div class="auth-error">{errorMsg}</div>
-		{/if}
-		<button class="auth-submit" type="submit">⊳ ACCESS COMMAND BRIDGE</button>
+				{#if errorMsg}
+					<div class="auth-error">{errorMsg}</div>
+				{/if}
+				<button class="cta-btn auth-submit" type="submit">ACCESS COMMAND BRIDGE</button>
 
-			<div class="auth-divider">
-				<span class="auth-divider-txt">OR CONTINUE AS</span>
-			</div>
-			<button class="auth-guest-btn" type="button">GUEST COMMANDER · LIMITED ACCESS</button>
+				<div class="auth-divider">
+					<span class="auth-divider-txt">OR CONTINUE AS</span>
+				</div>
+				<button class="ghost-btn auth-guest-btn" type="button">GUEST COMMANDER · LIMITED ACCESS</button>
 			</form>
 		{:else}
 			<!-- SIGN UP FORM -->
 			<form method="POST" action="?/signup" use:enhance>
-			<input type="hidden" name="redirect" value={data.redirectParam ?? ''} />
-			<div class="auth-headline">JOIN THE<br />FLEET</div>
-			<div class="auth-subline">REGISTER YOUR COMMAND IDENTITY</div>
+				<input type="hidden" name="redirect" value={data.redirectParam ?? ''} />
+				<div class="auth-headline">JOIN THE FLEET</div>
+				<div class="auth-subline">REGISTER YOUR COMMAND IDENTITY</div>
 
-			<div class="auth-field">
-				<label class="auth-label" for="signup-callsign">CALLSIGN</label>
-				<div class="auth-input-wrap">
-					<span class="auth-input-icon">◈</span>
-					<input
-						id="signup-callsign"
-						class="auth-input"
-						type="text"
-						placeholder="e.g. ADM_Alpha"
-						name="callsign"
-						bind:value={callsign}
-					/>
+				<div class="auth-field">
+					<label class="auth-label" for="signup-callsign">CALLSIGN</label>
+					<div class="auth-input-wrap">
+						<span class="auth-input-icon">◈</span>
+						<input
+							id="signup-callsign"
+							class="auth-input"
+							type="text"
+							placeholder="e.g. ADM_VANGUARD"
+							name="callsign"
+							bind:value={callsign}
+						/>
+					</div>
 				</div>
-			</div>
 
-			<div class="auth-field">
-				<label class="auth-label" for="signup-email">EMAIL</label>
-				<div class="auth-input-wrap">
-					<span class="auth-input-icon">✉</span>
-					<input
-						id="signup-email"
-						class="auth-input"
-						type="email"
-						placeholder="fleet@navy.io"
-						name="email"
-						bind:value={email}
-					/>
+				<div class="auth-field">
+					<label class="auth-label" for="signup-email">COMMAND EMAIL</label>
+					<div class="auth-input-wrap">
+						<span class="auth-input-icon">✉</span>
+						<input
+							id="signup-email"
+							class="auth-input"
+							type="email"
+							placeholder="commander@fleet.navy"
+							name="email"
+							bind:value={email}
+						/>
+					</div>
 				</div>
-			</div>
 
-			<div class="auth-field">
-				<label class="auth-label" for="signup-password">PASSWORD</label>
-				<div class="auth-input-wrap">
-					<span class="auth-input-icon">🔒</span>
-					<input
-						id="signup-password"
-						class="auth-input"
-						type="password"
-						name="password"
-						placeholder="••••••••••••"
-						bind:value={password}
-					/>
+				<div class="auth-field">
+					<label class="auth-label" for="signup-password">SECURITY CIPHER</label>
+					<div class="auth-input-wrap">
+						<span class="auth-input-icon">🔒</span>
+						<input
+							id="signup-password"
+							class="auth-input"
+							type="password"
+							name="password"
+							placeholder="••••••••••••"
+							bind:value={password}
+						/>
+					</div>
+					<div class="auth-strength">
+						<div
+							class="auth-strength-bar"
+							class:s1={passwordStrength >= 1}
+							class:s2={passwordStrength >= 2}
+							class:s3={passwordStrength >= 3}
+							class:s4={passwordStrength >= 4}
+						></div>
+						<div
+							class="auth-strength-bar"
+							class:s2={passwordStrength >= 2}
+							class:s3={passwordStrength >= 3}
+							class:s4={passwordStrength >= 4}
+						></div>
+						<div
+							class="auth-strength-bar"
+							class:s3={passwordStrength >= 3}
+							class:s4={passwordStrength >= 4}
+						></div>
+						<div class="auth-strength-bar" class:s4={passwordStrength >= 4}></div>
+					</div>
 				</div>
-				<div class="auth-strength">
-					<div
-						class="auth-strength-bar"
-						class:s1={passwordStrength >= 1}
-						class:s2={passwordStrength >= 2}
-						class:s3={passwordStrength >= 3}
-						class:s4={passwordStrength >= 4}
-					></div>
-					<div
-						class="auth-strength-bar"
-						class:s2={passwordStrength >= 2}
-						class:s3={passwordStrength >= 3}
-						class:s4={passwordStrength >= 4}
-					></div>
-					<div
-						class="auth-strength-bar"
-						class:s3={passwordStrength >= 3}
-						class:s4={passwordStrength >= 4}
-					></div>
-					<div class="auth-strength-bar" class:s4={passwordStrength >= 4}></div>
+
+				<div class="auth-field">
+					<label class="auth-label" for="signup-confirm">CONFIRM CIPHER</label>
+					<div class="auth-input-wrap">
+						<span class="auth-input-icon">🔒</span>
+						<input
+							id="signup-confirm"
+							class="auth-input"
+							type="password"
+							placeholder="••••••••••••"
+							bind:value={confirmPassword}
+						/>
+					</div>
 				</div>
-			</div>
 
-			<div class="auth-field">
-				<label class="auth-label" for="signup-confirm">CONFIRM PASSWORD</label>
-				<div class="auth-input-wrap">
-					<span class="auth-input-icon">🔒</span>
-					<input
-						id="signup-confirm"
-						class="auth-input"
-						type="password"
-						placeholder="••••••••••••"
-						bind:value={confirmPassword}
-					/>
+				<div class="auth-check-row">
+					<input id="tos-check" class="auth-check" type="checkbox" bind:checked={termsAccepted} />
+					<label class="auth-check-lbl" for="tos-check">
+						I agree to the <button type="button" class="auth-link">Terms of Engagement</button> and
+						<button type="button" class="auth-link">Fleet Protocol</button>
+					</label>
 				</div>
-			</div>
 
-			<div class="auth-check-row">
-				<input id="tos-check" class="auth-check" type="checkbox" bind:checked={termsAccepted} />
-				<label class="auth-check-lbl" for="tos-check">
-					I agree to the <button type="button" class="auth-link">Terms of Engagement</button> and
-					<button type="button" class="auth-link">Fleet Privacy Protocol</button>
-				</label>
-			</div>
+				{#if errorMsg}
+					<div class="auth-error">{errorMsg}</div>
+				{/if}
+				<button class="cta-btn auth-submit" type="submit">ENLIST AS COMMANDER</button>
 
-			{#if errorMsg}
-				<div class="auth-error">{errorMsg}</div>
-			{/if}
-			<button class="auth-submit" type="submit">⊳ ENLIST AS COMMANDER</button>
-
-			<div class="auth-divider">
-				<span class="auth-divider-txt">ALREADY ENLISTED?</span>
-			</div>
-			<button class="auth-guest-btn" type="button" onclick={() => switchTab('signin')}
-				>SIGN IN TO EXISTING ACCOUNT</button
-			>
+				<div class="auth-divider">
+					<span class="auth-divider-txt">ALREADY ENLISTED?</span>
+				</div>
+				<button class="ghost-btn auth-guest-btn" type="button" onclick={() => switchTab('signin')}>
+					SIGN IN TO EXISTING ACCOUNT
+				</button>
 			</form>
 		{/if}
 	</div>
@@ -217,146 +231,138 @@
 	<!-- Status footer -->
 	<div class="auth-status">
 		<div class="auth-status-dot"></div>
-		<span>SERVERS ONLINE · APAC-01</span>
+		<span>SERVERS ONLINE // APAC-01</span>
 		<span class="auth-status-sep">|</span>
-		<span>847 COMMANDERS ACTIVE</span>
+		<span>847 ACTIVE</span>
 		<span class="auth-status-sep">|</span>
 		<span>PING 18ms</span>
 	</div>
 </div>
 
 <style>
-	/* ── the card ── */
 	.auth-card {
 		width: 100%;
-		max-width: 400px;
-		background: linear-gradient(
-			160deg,
-			rgba(10, 30, 48, 0.96) 0%,
-			rgba(5, 14, 28, 0.97) 60%,
-			rgba(3, 10, 20, 0.98) 100%
-		);
-		border: 1px solid rgba(59, 130, 246, 0.22);
-		border-radius: 6px;
-		box-shadow:
-			0 0 0 1px rgba(59, 130, 246, 0.06),
-			0 24px 64px rgba(0, 0, 0, 0.8),
-			0 0 60px rgba(59, 130, 246, 0.05);
+		max-width: 440px;
+		background: var(--panel);
+		border: 1px solid var(--line);
 		position: relative;
 		overflow: hidden;
+		box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8);
 	}
 
-	/* top-edge gradient shine */
-	.auth-card::before {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		height: 1px;
-		background: linear-gradient(
-			90deg,
-			transparent,
-			rgba(59, 130, 246, 0.6),
-			rgba(59, 130, 246, 0.35),
-			transparent
-		);
-		pointer-events: none;
-	}
-
-	/* left-edge gradient shine */
-	.auth-card::after {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 0;
-		bottom: 0;
-		width: 1px;
-		background: linear-gradient(
-			180deg,
-			rgba(59, 130, 246, 0.4),
-			rgba(59, 130, 246, 0.05),
-			transparent
-		);
-		pointer-events: none;
-	}
-
-	/* ── card inner ── */
 	.auth-card-inner {
-		padding: 32px 30px 30px;
+		padding: 28px 24px 22px;
 	}
 
-	/* ── tab switcher ── */
+	.login-brand {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 20px;
+		padding-bottom: 16px;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.shield-wrap {
+		width: 32px;
+		height: 32px;
+		filter: drop-shadow(0 0 8px rgba(62, 230, 255, 0.6));
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+	}
+	.shield-wrap svg {
+		width: 100%;
+		height: 100%;
+	}
+
+	.login-title {
+		font-family: var(--f-display);
+		font-size: 20px;
+		letter-spacing: 2px;
+		color: var(--ink);
+		line-height: 1;
+	}
+
+	.login-sub {
+		font-family: var(--f-mono);
+		font-size: 8px;
+		color: var(--cyan);
+		letter-spacing: 1px;
+		text-transform: uppercase;
+		margin-top: 3px;
+	}
+
+	/* Tab switcher */
 	.auth-tabs {
 		display: flex;
-		gap: 0;
-		margin-bottom: 28px;
-		background: rgba(59, 130, 246, 0.04);
-		border: 1px solid rgba(59, 130, 246, 0.1);
-		border-radius: 3px;
-		overflow: hidden;
+		gap: 4px;
+		margin-bottom: 20px;
+		background: var(--panel-2);
+		padding: 3px;
+		border: 1px solid var(--line);
+		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 	}
 
 	.auth-tab {
 		flex: 1;
-		padding: 9px;
-		font-family: var(--font-title);
-		font-size: 12px;
+		padding: 8px;
+		font-family: var(--f-head);
+		font-size: 11px;
 		font-weight: 700;
-		letter-spacing: 0.2em;
+		letter-spacing: 1.5px;
 		text-transform: uppercase;
-		color: var(--text-dim);
-		transition: all 0.16s;
+		color: var(--ink-dim);
+		transition: all 0.15s;
 		text-align: center;
 		cursor: pointer;
 		border: none;
 		background: transparent;
-		border-bottom: 2px solid transparent;
 	}
 
 	.auth-tab:hover {
-		color: var(--text-muted);
+		color: var(--ink);
 	}
 
 	.auth-tab-on {
-		background: rgba(59, 130, 246, 0.12);
-		border-bottom: 2px solid var(--primary);
-		color: var(--primary);
+		background: rgba(62, 230, 255, 0.12);
+		color: var(--cyan);
+		box-shadow: 0 0 10px rgba(62, 230, 255, 0.2);
 	}
 
-	/* ── headline ── */
+	/* Headline */
 	.auth-headline {
-		font-family: var(--font-title);
-		font-size: 22px;
-		font-weight: 700;
-		letter-spacing: 0.15em;
+		font-family: var(--f-display);
+		font-size: 18px;
+		letter-spacing: 1.5px;
 		text-transform: uppercase;
 		line-height: 1.15;
-		margin-bottom: 4px;
-		color: var(--text);
+		margin-bottom: 2px;
+		color: var(--ink);
 	}
 
 	.auth-subline {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		color: var(--text-dim);
-		letter-spacing: 0.14em;
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		color: var(--ink-dim);
+		letter-spacing: 1px;
 		text-transform: uppercase;
-		margin-bottom: 24px;
+		margin-bottom: 18px;
 	}
 
-	/* ── fields ── */
+	/* Fields */
 	.auth-field {
-		margin-bottom: 14px;
+		margin-bottom: 12px;
 	}
 
 	.auth-label {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 8px;
-		letter-spacing: 0.16em;
+		letter-spacing: 1.5px;
 		text-transform: uppercase;
-		color: var(--text-dim);
-		margin-bottom: 5px;
+		color: var(--ink-faint);
+		margin-bottom: 4px;
 		display: block;
 	}
 
@@ -369,39 +375,36 @@
 		left: 11px;
 		top: 50%;
 		transform: translateY(-50%);
-		font-size: 12px;
-		opacity: 0.35;
+		font-size: 11px;
+		opacity: 0.4;
+		color: var(--cyan);
 		pointer-events: none;
 	}
 
 	.auth-input {
 		width: 100%;
-		padding: 10px 12px 10px 34px;
-		background: rgba(59, 130, 246, 0.04);
-		border: 1px solid rgba(59, 130, 246, 0.14);
-		border-radius: 3px;
-		font-family: var(--font-mono);
+		padding: 9px 12px 9px 32px;
+		background: var(--panel-2);
+		border: 1px solid var(--line-strong);
+		font-family: var(--f-mono);
 		font-size: 11px;
-		color: var(--text);
-		letter-spacing: 0.04em;
+		color: var(--ink);
+		letter-spacing: 0.5px;
 		transition: all 0.15s;
 		outline: none;
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 	}
 
 	.auth-input::placeholder {
-		color: var(--text-dim);
-		opacity: 0.6;
+		color: var(--ink-faint);
 	}
 
 	.auth-input:focus {
-		border-color: rgba(59, 130, 246, 0.45);
-		background: rgba(59, 130, 246, 0.07);
-		box-shadow:
-			0 0 0 2px rgba(59, 130, 246, 0.06),
-			0 0 12px rgba(59, 130, 246, 0.04);
+		border-color: var(--cyan);
+		box-shadow: 0 0 12px rgba(62, 230, 255, 0.25);
 	}
 
-	/* ── strength indicator ── */
+	/* Strength indicator */
 	.auth-strength {
 		display: flex;
 		gap: 4px;
@@ -411,41 +414,36 @@
 	.auth-strength-bar {
 		flex: 1;
 		height: 2px;
-		border-radius: 2px;
-		background: rgba(59, 130, 246, 0.08);
+		background: rgba(255, 255, 255, 0.08);
 		transition: all 0.3s;
 	}
 
 	.auth-strength-bar.s1 {
 		background: var(--red);
 	}
-
 	.auth-strength-bar.s2 {
-		background: var(--orange);
+		background: #ff7820;
 	}
-
 	.auth-strength-bar.s3 {
-		background: var(--gold);
+		background: var(--amber);
 	}
-
 	.auth-strength-bar.s4 {
 		background: var(--green);
 	}
 
-	/* ── checkbox row ── */
+	/* Checkbox row */
 	.auth-check-row {
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		margin-bottom: 20px;
+		margin-bottom: 16px;
 	}
 
 	.auth-check {
 		width: 14px;
 		height: 14px;
-		border: 1px solid rgba(59, 130, 246, 0.25);
-		border-radius: 2px;
-		background: rgba(59, 130, 246, 0.04);
+		border: 1px solid var(--line-strong);
+		background: var(--panel-2);
 		cursor: pointer;
 		appearance: none;
 		flex-shrink: 0;
@@ -455,34 +453,32 @@
 	}
 
 	.auth-check:checked {
-		background: rgba(59, 130, 246, 0.2);
-		border-color: var(--primary);
+		background: rgba(62, 230, 255, 0.2);
+		border-color: var(--cyan);
 	}
 
 	.auth-check:checked::after {
 		content: '✓';
 		font-size: 9px;
-		color: var(--primary);
+		color: var(--cyan);
 	}
 
 	.auth-check-lbl {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		color: var(--text-dim);
-		letter-spacing: 0.05em;
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		color: var(--ink-dim);
+		letter-spacing: 0.5px;
 		cursor: pointer;
 	}
 
-	/* ── forgot link ── */
 	.auth-forgot {
 		display: block;
 		text-align: right;
-		font-family: var(--font-mono);
-		font-size: 9px;
-		color: var(--text-dim);
-		letter-spacing: 0.08em;
-		text-decoration: none;
-		margin-bottom: 18px;
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		color: var(--ink-dim);
+		letter-spacing: 0.5px;
+		margin-bottom: 14px;
 		transition: color 0.13s;
 		background: none;
 		border: none;
@@ -492,68 +488,48 @@
 	}
 
 	.auth-forgot:hover {
-		color: var(--primary);
+		color: var(--cyan);
 	}
 
 	.auth-link {
 		background: none;
 		border: none;
-		color: var(--primary);
+		color: var(--cyan);
 		cursor: pointer;
 		font-family: inherit;
 		font-size: inherit;
-		letter-spacing: inherit;
 		padding: 0;
-		text-decoration: none;
 	}
 
 	.auth-link:hover {
 		text-decoration: underline;
 	}
 
-	/* ── submit button ── */
+	.auth-error {
+		font-family: var(--f-mono);
+		font-size: 10px;
+		color: var(--red);
+		background: rgba(255, 70, 85, 0.1);
+		border: 1px solid rgba(255, 70, 85, 0.3);
+		padding: 8px 12px;
+		margin-bottom: 12px;
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+	}
+
 	.auth-submit {
 		width: 100%;
 		padding: 12px;
-		background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.08));
-		border: 1px solid rgba(59, 130, 246, 0.38);
-		border-radius: 3px;
-		position: relative;
-		overflow: hidden;
-		font-family: var(--font-title);
-		font-size: 14px;
-		font-weight: 700;
-		letter-spacing: 0.25em;
-		color: var(--primary);
-		text-transform: uppercase;
-		transition: all 0.18s;
-		cursor: pointer;
-		margin-bottom: 18px;
+		font-size: 16px;
+		letter-spacing: 2px;
+		margin-bottom: 14px;
 	}
 
-	.auth-submit::before {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		height: 1px;
-		background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.55), transparent);
-	}
-
-	.auth-submit:hover {
-		border-color: rgba(59, 130, 246, 0.65);
-		background: rgba(59, 130, 246, 0.2);
-		box-shadow: 0 0 20px rgba(59, 130, 246, 0.1);
-		transform: translateY(-1px);
-	}
-
-	/* ── divider ── */
+	/* Divider */
 	.auth-divider {
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		margin-bottom: 16px;
+		margin-bottom: 12px;
 	}
 
 	.auth-divider::before,
@@ -561,73 +537,50 @@
 		content: '';
 		flex: 1;
 		height: 1px;
-		background: var(--border-dim);
+		background: var(--line);
 	}
 
 	.auth-divider-txt {
-		font-family: var(--font-mono);
+		font-family: var(--f-mono);
 		font-size: 8px;
-		color: var(--text-dim);
-		letter-spacing: 0.15em;
+		color: var(--ink-faint);
+		letter-spacing: 1.5px;
 		text-transform: uppercase;
 		white-space: nowrap;
 	}
 
-	/* ── guest / back buttons ── */
 	.auth-guest-btn {
 		width: 100%;
-		padding: 9px;
-		background: transparent;
-		border: 1px solid rgba(59, 130, 246, 0.1);
-		border-radius: 3px;
-		font-family: var(--font-mono);
-		font-size: 9px;
-		letter-spacing: 0.15em;
-		text-transform: uppercase;
-		color: var(--text-dim);
-		transition: all 0.15s;
-		cursor: pointer;
+		padding: 8px;
+		font-size: 9.5px;
+		letter-spacing: 1px;
 	}
 
-	.auth-guest-btn:hover {
-		border-color: rgba(59, 130, 246, 0.22);
-		color: var(--text-muted);
-	}
-
-	/* ── bottom status bar ── */
+	/* Status footer */
 	.auth-status {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 14px;
-		padding: 10px 30px;
-		border-top: 1px solid var(--border-dim);
-		font-family: var(--font-mono);
+		gap: 12px;
+		padding: 8px 24px;
+		border-top: 1px solid var(--line);
+		font-family: var(--f-mono);
 		font-size: 8px;
-		color: var(--text-dim);
-		letter-spacing: 0.1em;
+		color: var(--ink-dim);
+		letter-spacing: 1px;
+		background: rgba(0, 0, 0, 0.3);
 	}
 
 	.auth-status-dot {
 		width: 5px;
 		height: 5px;
-		border-radius: 50%;
 		background: var(--green);
-		box-shadow: 0 0 5px var(--green);
+		box-shadow: 0 0 6px var(--green);
 		animation: pulse 2s infinite;
 	}
 
-	@keyframes pulse {
-		0%,
-		100% {
-			opacity: 1;
-		}
-		50% {
-			opacity: 0.35;
-		}
-	}
-
 	.auth-status-sep {
-		opacity: 0.2;
+		opacity: 0.3;
 	}
 </style>
+

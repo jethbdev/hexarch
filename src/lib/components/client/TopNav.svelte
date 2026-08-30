@@ -12,7 +12,7 @@
 		credits: number;
 		inboxUnread: number;
 		activePath: string;
-		onSignOut: () => void;
+		onSignOut?: () => void;
 	}
 
 	let {
@@ -23,9 +23,9 @@
 		xpMax,
 		credits,
 		inboxUnread,
-		activePath,
-		onSignOut
+		activePath
 	}: Props = $props();
+
 
 	const xpPct = $derived(Math.max(0, Math.min(100, (xpCurrent / xpMax) * 100)));
 
@@ -79,11 +79,8 @@
 			/>
 		{/each}
 	</div>
-
-	<div class="ndiv"></div>
-
-	<button class="icon-btn" onclick={onSignOut}>LOG OUT</button>
 </nav>
+
 
 <style>
 	.topbar {

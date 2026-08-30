@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { SETTINGS_NAV, SETTINGS_CONTENT } from '$lib/data/player';
 	import PageHeader from '$lib/components/client/PageHeader.svelte';
+	import { signOut } from '$lib/auth-client';
 
 	let { data }: { data: any } = $props();
 	const profile = $derived(data?.profile);
@@ -52,6 +53,13 @@
 					</button>
 				{/each}
 			{/each}
+
+			<div class="snav-logout-wrap">
+				<button class="snav-logout-btn" onclick={() => signOut()}>
+					<span class="snav-ico">⏻</span>
+					<span>LOG OUT</span>
+				</button>
+			</div>
 		</nav>
 		<div class="scontent">
 			{#if sectionData}
@@ -98,7 +106,19 @@
 						<div class="s-label">THEATRE NODE</div>
 						<span class="s-readonly">{profile?.region ?? 'APAC-01 (PACIFIC STRAIT)'}</span>
 					</div>
+
+					<div class="blk-title" style="margin-top: 24px;">SECURITY & SESSION MANAGEMENT</div>
+					<div class="session-card panel clip-sm accent-red">
+						<div class="sc-info">
+							<div class="sc-title">TERMINATE ACTIVE SESSION</div>
+							<div class="sc-desc">Disconnect neural link clearance, purge tactical cache, and return to the authorization gate.</div>
+						</div>
+						<button class="ghost-btn logout-action-btn" onclick={() => signOut()}>
+							<span>⏻ LOG OUT</span>
+						</button>
+					</div>
 				{:else}
+
 					{#each sectionData.rows as row (row.key ?? row.label)}
 						{#if row.type === 'toggle'}
 							{@const k = row.key}
@@ -481,6 +501,96 @@
 	.hi-green { color: var(--green); }
 	.hi-purple { color: var(--purple); }
 
+	/* ── Sidebar Logout ── */
+	.snav-logout-wrap {
+		margin-top: auto;
+		padding-top: 14px;
+		border-top: 1px solid var(--line);
+	}
+
+	.snav-logout-btn {
+		width: 100%;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 8px 12px;
+		border: 1px solid rgba(255, 70, 85, 0.3);
+		background: rgba(255, 70, 85, 0.06);
+		font-family: var(--f-head);
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.8px;
+		color: #ff6e7b;
+		cursor: pointer;
+		text-align: left;
+		transition: all 0.14s;
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+	}
+
+	.snav-logout-btn:hover {
+		background: rgba(255, 70, 85, 0.18);
+		border-color: var(--red);
+		color: #fff;
+		box-shadow: 0 0 12px rgba(255, 70, 85, 0.4);
+	}
+
+	/* ── Security & Session Card ── */
+	.session-card {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 16px 20px;
+		background: var(--panel);
+		border: 1px solid rgba(255, 70, 85, 0.25);
+		border-left: 3px solid var(--red);
+		margin-top: 10px;
+	}
+
+	.sc-info {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+	}
+
+	.sc-title {
+		font-family: var(--f-head);
+		font-size: 12px;
+		font-weight: 700;
+		color: var(--red);
+		letter-spacing: 0.8px;
+		text-transform: uppercase;
+	}
+
+	.sc-desc {
+		font-family: var(--f-mono);
+		font-size: 8.5px;
+		color: var(--ink-dim);
+		line-height: 1.35;
+	}
+
+	.logout-action-btn {
+		padding: 8px 18px;
+		font-family: var(--f-head);
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 1px;
+		background: rgba(255, 70, 85, 0.12);
+		border: 1px solid var(--red);
+		color: var(--red);
+		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+		box-shadow: 0 0 10px rgba(255, 70, 85, 0.2);
+		cursor: pointer;
+		white-space: nowrap;
+		transition: all 0.15s ease;
+	}
+
+	.logout-action-btn:hover {
+		background: var(--red);
+		color: #04080c;
+		box-shadow: 0 0 16px var(--red);
+	}
+
 	.sr-only {
 		position: absolute;
 		width: 1px;
@@ -493,4 +603,5 @@
 		border-width: 0;
 	}
 </style>
+
 

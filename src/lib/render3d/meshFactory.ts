@@ -1153,89 +1153,105 @@ function createTaperedDeckhouseGeo(
 // ---------------------------------------------------------------------------
 // UNIT 3D MODELS (High-Detail Tactical Warships, Armor & Aircraft)
 // ---------------------------------------------------------------------------
+// COMIC-STYLE CEL SHADING & TOON GRADIENT MAP
+// ---------------------------------------------------------------------------
+
+export function createComicToonGradientMap(): THREE.CanvasTexture {
+	if (typeof document === 'undefined') {
+		const data = new Uint8Array([35, 100, 190, 255]);
+		const tex = new THREE.DataTexture(data, 4, 1, THREE.RGBAFormat);
+		tex.needsUpdate = true;
+		return tex as unknown as THREE.CanvasTexture;
+	}
+	const canvas = document.createElement('canvas');
+	canvas.width = 4;
+	canvas.height = 1;
+	const ctx = canvas.getContext('2d')!;
+	// 4 discrete comic cel steps: Deep Inked Shadow -> Mid Shadow -> Vibrant Midtone -> Specular Highlight
+	ctx.fillStyle = '#1e2430';
+	ctx.fillRect(0, 0, 1, 1);
+	ctx.fillStyle = '#475569';
+	ctx.fillRect(1, 0, 1, 1);
+	ctx.fillStyle = '#94a3b8';
+	ctx.fillRect(2, 0, 1, 1);
+	ctx.fillStyle = '#ffffff';
+	ctx.fillRect(3, 0, 1, 1);
+
+	const texture = new THREE.CanvasTexture(canvas);
+	texture.minFilter = THREE.NearestFilter;
+	texture.magFilter = THREE.NearestFilter;
+	return texture;
+}
+
+let cachedToonMap: THREE.CanvasTexture | null = null;
+function getToonMap(): THREE.CanvasTexture {
+	if (!cachedToonMap) {
+		cachedToonMap = createComicToonGradientMap();
+	}
+	return cachedToonMap;
+}
+
+// ---------------------------------------------------------------------------
+// UNIT 3D MODELS (Comic-Tech Cel-Shaded Warships, Armor & Aircraft)
+// ---------------------------------------------------------------------------
 
 export function createUnitMesh(type: UnitType, playerId: number): THREE.Group {
 	const group = new THREE.Group();
+	const toonMap = getToonMap();
 
-	// Tactical Naval Haze Grey & Composite Armor Titanium (High-contrast military standard)
-	const hullColor = 0x64748b; // Medium-light naval haze slate (crisp against dark water)
-	const hullLightColor = 0x94a3b8; // Upper superstructure light titanium alloy
-	const darkMetal = 0x1e293b; // Non-skid decks, treads, exhaust grilles
-	const gunmetal = 0x334155; // Weapon barrels, machinery, mechanical mounts
-	const chromeMetal = 0xe2e8f0; // Polished alloy / optical reflectors
+	// Comic-Style Saturated & High-Contrast Palettes (Blue Hero Faction vs Crimson Red Faction)
+	const isPlayer0 = playerId === 0;
+	const hullColor = isPlayer0 ? 0x0284c7 : 0xdc2626; // Saturated Comic Blue vs Crimson Red
+	const hullLightColor = isPlayer0 ? 0x38bdf8 : 0xf87171; // Upper Deck Highlight Plate
+	const darkMetal = 0x0b1320; // Deep Comic Inked Hull & Underbody
+	const gunmetal = 0x1e293b; // Inked Gun Barrels & Machinery
+	const chromeMetal = 0xffffff; // Specular Comic Gleam & Muzzle Tips
 
-	// Team identification colors (Precision micro-highlights & indicator LEDs only)
-	const teamColor = playerId === 0 ? 0x2563eb : 0xdc2626; // Faction Blue vs Crimson Red
-	const teamGlow = playerId === 0 ? 0x60a5fa : 0xf87171; // Glowing LED accents
+	// Team identification colors & neon visors
+	const teamColor = isPlayer0 ? 0x38bdf8 : 0xef4444;
+	const teamGlow = isPlayer0 ? 0x67e8f9 : 0xfca5a5; // High-Intensity Neon Glow
 
-	const hullMat = new THREE.MeshStandardMaterial({
+	// Comic Cel-Shaded Materials with 4-Tier Quantized Gradient Map
+	const hullMat = new THREE.MeshToonMaterial({
 		color: hullColor,
-		roughness: 0.45,
-		metalness: 0.55,
-		flatShading: true
+		gradientMap: toonMap
 	});
 
-	const upperHullMat = new THREE.MeshStandardMaterial({
+	const upperHullMat = new THREE.MeshToonMaterial({
 		color: hullLightColor,
-		roughness: 0.42,
-		metalness: 0.6,
-		flatShading: true
+		gradientMap: toonMap
 	});
 
-	const darkMat = new THREE.MeshStandardMaterial({
+	const darkMat = new THREE.MeshToonMaterial({
 		color: darkMetal,
-		roughness: 0.8,
-		metalness: 0.25,
-		flatShading: true
+		gradientMap: toonMap
 	});
 
-	const gunmetalMat = new THREE.MeshStandardMaterial({
+	const gunmetalMat = new THREE.MeshToonMaterial({
 		color: gunmetal,
-		roughness: 0.5,
-		metalness: 0.85,
-		flatShading: true
+		gradientMap: toonMap
 	});
 
-	const chromeMat = new THREE.MeshStandardMaterial({
+	const chromeMat = new THREE.MeshToonMaterial({
 		color: chromeMetal,
-		roughness: 0.25,
-		metalness: 0.9,
-		flatShading: true
+		gradientMap: toonMap
 	});
 
-	// Precision Team Micro-Highlights (Thin stripes, visors, LED beacons)
-	const teamStripeMat = new THREE.MeshStandardMaterial({
-		color: teamColor,
-		emissive: teamColor,
-		emissiveIntensity: 0.35,
-		roughness: 0.3,
-		metalness: 0.7,
-		flatShading: true
+	// Precision Team Micro-Highlights & Neon Visors
+	const teamStripeMat = new THREE.MeshBasicMaterial({
+		color: teamColor
 	});
 
-	const teamGlowMat = new THREE.MeshStandardMaterial({
-		color: teamGlow,
-		emissive: teamGlow,
-		emissiveIntensity: 0.95,
-		roughness: 0.15,
-		metalness: 0.85,
-		flatShading: true
+	const teamGlowMat = new THREE.MeshBasicMaterial({
+		color: teamGlow
 	});
 
-	const cyberGlowMat = new THREE.MeshStandardMaterial({
-		color: 0x10b981,
-		emissive: 0x10b981,
-		emissiveIntensity: 0.9,
-		roughness: 0.2,
-		metalness: 0.8
+	const cyberGlowMat = new THREE.MeshBasicMaterial({
+		color: 0x10b981
 	});
 
-	const flameGlowMat = new THREE.MeshStandardMaterial({
-		color: 0xf97316,
-		emissive: 0xf97316,
-		emissiveIntensity: 0.95,
-		roughness: 0.2,
-		metalness: 0.8
+	const flameGlowMat = new THREE.MeshBasicMaterial({
+		color: 0xf97316
 	});
 
 	switch (type) {
@@ -2223,15 +2239,45 @@ export function createUnitMesh(type: UnitType, playerId: number): THREE.Group {
 		}
 	}
 
+	// Inked Comic Outlines on Key Geometry
+	const comicInkMat = new THREE.LineBasicMaterial({
+		color: 0x050a14,
+		transparent: true,
+		opacity: 0.8
+	});
+
+	const meshesToOutline: THREE.Mesh[] = [];
 	group.traverse((child) => {
-		if (child instanceof THREE.Mesh) {
+		if (child instanceof THREE.Mesh && child.geometry) {
 			child.castShadow = true;
 			child.receiveShadow = true;
+			if (
+				child.material !== teamGlowMat &&
+				child.material !== cyberGlowMat &&
+				child.material !== flameGlowMat &&
+				child.material !== teamStripeMat
+			) {
+				meshesToOutline.push(child);
+			}
 		}
 	});
+
+	for (const mesh of meshesToOutline) {
+		try {
+			const edges = new THREE.EdgesGeometry(mesh.geometry, 30);
+			if (edges.attributes.position && edges.attributes.position.count > 0) {
+				const line = new THREE.LineSegments(edges, comicInkMat);
+				line.renderOrder = 1;
+				mesh.add(line);
+			}
+		} catch {
+			// Ignore non-indexable geometry
+		}
+	}
 
 	// Default facing: Player 0 faces East (+X), Player 1 faces West (-X)
 	group.rotation.y = playerId === 0 ? Math.PI / 2 : -Math.PI / 2;
 
 	return group;
 }
+

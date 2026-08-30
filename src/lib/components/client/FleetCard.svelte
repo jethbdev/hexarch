@@ -28,9 +28,6 @@
 		if (e.key === 'Enter' || e.key === ' ') handleClick();
 	}}
 >
-	<!-- Top Accent Strip -->
-	<div class="fc-top-accent"></div>
-
 	<!-- Holographic Vessel Viewport -->
 	<div class="fleet-viewport">
 		<div class="viewport-grid"></div>
@@ -102,26 +99,17 @@
 		flex-direction: column;
 	}
 
-	.fc-top-accent {
-		height: 2px;
-		background: var(--line);
-		transition: all 0.2s ease;
-	}
-
-	.fleet-card.sea .fc-top-accent { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
-	.fleet-card.land .fc-top-accent { background: var(--green); box-shadow: 0 0 8px var(--green); }
-	.fleet-card.amphibious .fc-top-accent { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-
 	.fleet-card:hover {
-		border-color: var(--cyan);
+		border-color: var(--line-strong);
 		transform: translateY(-3px);
-		box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 16px rgba(62, 230, 255, 0.2);
+		box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 16px rgba(255, 255, 255, 0.05);
 	}
 
 	.fleet-card:focus-visible {
 		outline: 1px solid var(--cyan);
 		outline-offset: 2px;
 	}
+
 
 	/* Viewport */
 	.fleet-viewport {
@@ -193,12 +181,32 @@
 		font-size: 7.5px;
 		font-weight: 700;
 		letter-spacing: 1px;
-		padding: 2px 6px;
+		padding: 2.5px 7px;
 		background: rgba(14, 18, 21, 0.85);
 		border: 1px solid var(--line-strong);
 		color: var(--ink-dim);
 		clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
+		transition: all 0.15s ease;
 	}
+
+	.fleet-card.sea .fc-cat-badge {
+		background: rgba(62, 230, 255, 0.12);
+		border-color: rgba(62, 230, 255, 0.35);
+		color: var(--cyan);
+	}
+
+	.fleet-card.land .fc-cat-badge {
+		background: rgba(62, 255, 163, 0.12);
+		border-color: rgba(62, 255, 163, 0.35);
+		color: var(--green);
+	}
+
+	.fleet-card.amphibious .fc-cat-badge {
+		background: rgba(255, 176, 32, 0.12);
+		border-color: rgba(255, 176, 32, 0.35);
+		color: var(--amber);
+	}
+
 
 	/* Card Info */
 	.fleet-info {

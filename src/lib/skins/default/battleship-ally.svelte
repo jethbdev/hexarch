@@ -24,9 +24,6 @@
     direction = 'n',
     size = 32,
   }: Props = $props();
-
-  const color = '#3b82f6';
-  const darkColor = '#1d4ed8';
 </script>
 
 <div
@@ -38,209 +35,122 @@
 >
   <svg width={size} height={size} viewBox="-80 -55 160 110" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <filter id="ally-glow" x="-20%" y="-20%" width="140%" height="140%">
-        <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/>
-        <feFlood flood-color="#2266ff" flood-opacity="0.85" result="color"/>
-        <feComposite in="color" in2="blur" operator="in" result="glow"/>
+      <!-- Comic Gradients -->
+      <linearGradient id="bs-comic-hull" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#38bdf8" />
+        <stop offset="40%" stop-color="#0284c7" />
+        <stop offset="100%" stop-color="#0c2340" />
+      </linearGradient>
+      <linearGradient id="bs-comic-top" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#7dd3fc" />
+        <stop offset="100%" stop-color="#0369a1" />
+      </linearGradient>
+      <linearGradient id="bs-comic-dark" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0f1f38" />
+        <stop offset="100%" stop-color="#060c18" />
+      </linearGradient>
+
+      <!-- Glow -->
+      <filter id="bs-comic-glow" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur" />
+        <feFlood flood-color="#38bdf8" flood-opacity="0.6" result="color" />
+        <feComposite in="color" in2="blur" operator="in" result="glow" />
         <feMerge>
-          <feMergeNode in="glow"/>
-          <feMergeNode in="SourceGraphic"/>
-        </feMerge>
-      </filter>
-      <filter id="enemy-glow" x="-20%" y="-20%" width="140%" height="140%">
-        <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/>
-        <feFlood flood-color="#ff3322" flood-opacity="0.85" result="color"/>
-        <feComposite in="color" in2="blur" operator="in" result="glow"/>
-        <feMerge>
-          <feMergeNode in="glow"/>
-          <feMergeNode in="SourceGraphic"/>
+          <feMergeNode in="glow" />
+          <feMergeNode in="SourceGraphic" />
         </feMerge>
       </filter>
     </defs>
-    <ellipse cx="0" cy="40" rx="70" ry="9" fill="#0a1840" opacity="0.45" />
-    <g filter="url(#ally-glow)">
+
+    <!-- Comic Ground Cast Shadow -->
+    <ellipse cx="0" cy="40" rx="72" ry="10" fill="#040810" opacity="0.65" />
+
+    <g filter="url(#bs-comic-glow)">
+      <!-- ── LOWER HULL SHADOW (Dark Cell Plane) ── -->
       <polygon
-        points="-65,-12 52,-12 72,0 52,12 -65,12"
-        fill="#1a2e46"
-        stroke="#0e1f30"
-        stroke-width="0.8"
+        points="-68,12 54,12 74,24 54,36 -68,36"
+        fill="url(#bs-comic-dark)"
+        stroke="#060d17"
+        stroke-width="2.5"
+        stroke-linejoin="round"
       />
+      <!-- Comic Hatch Lines -->
+      <line x1="-45" y1="18" x2="-32" y2="32" stroke="#060d17" stroke-width="1.8" />
+      <line x1="-25" y1="18" x2="-12" y2="32" stroke="#060d17" stroke-width="1.8" />
+      <line x1="-5" y1="18" x2="8" y2="32" stroke="#060d17" stroke-width="1.8" />
+      <line x1="15" y1="18" x2="28" y2="32" stroke="#060d17" stroke-width="1.8" />
+      <line x1="35" y1="18" x2="48" y2="32" stroke="#060d17" stroke-width="1.8" />
+
+      <!-- ── MAIN UPPER HULL ── -->
       <polygon
-        points="-65,12 52,12 72,22 52,32 -65,32"
-        fill="#0f1e30"
-        stroke="#0e1f30"
-        stroke-width="0.6"
-      />
-      <polygon points="52,12 72,0 76,10 72,22 52,32" fill="#0a1520" />
-      <polygon points="-65,-12 -65,12 -65,32 -70,29 -70,8 -70,-14" fill="#0a1520" />
-      <polygon points="-65,32 52,32 72,40 52,42 -65,42" fill="#0d1c2c" />
-      <polygon points="-55,-8 55,-8 68,0 55,8 -55,8" fill="#223852" />
-      <rect x="-50" y="-8" width="12" height="16" rx="1" fill="#1e3650" stroke="#162c42" />
-      <rect x="-10" y="-8" width="16" height="16" rx="1" fill="#263f5c" stroke="#1e3850" />
-      <rect x="-8" y="-13" width="10" height="5" rx="0.5" fill="#1e3650" stroke="#162c42" />
-      <rect x="-7" y="-16" width="7" height="3" rx="0.5" fill="#0d1928" />
-      <line
-        x1="-3"
-        y1="-16"
-        x2="-3"
-        y2="-44"
-        stroke="#4a7a9b"
-        stroke-width="1.5"
-        opacity="0.9"
-      />
-      <line
-        x1="-3"
-        y1="-44"
-        x2="-16"
-        y2="-38"
-        stroke="#2af"
-        stroke-width="0.9"
-        opacity="0.7"
-      />
-      <line
-        x1="-3"
-        y1="-44"
-        x2="10"
-        y2="-38"
-        stroke="#2af"
-        stroke-width="0.9"
-        opacity="0.7"
-      />
-      <circle cx="-3" cy="-44" r="2" fill="#2af" opacity="0.9" />
-      <ellipse
-        cx="-45"
-        cy="0"
-        rx="12"
-        ry="7"
-        fill="#1a3040"
-        stroke="#2af"
-        stroke-width="0.5"
-        opacity="0.7"
-      />
-      <polygon points="-57,-7 -33,-7 -33,-20 -57,-20" fill="#2e4e6c" />
-      <line
-        x1="-55"
-        y1="-3"
-        x2="-24"
-        y2="-3"
-        stroke="#0a1520"
-        stroke-width="5"
-        stroke-linecap="round"
-      />
-      <line
-        x1="-55"
-        y1="-3"
-        x2="-24"
-        y2="-3"
-        stroke="#243d55"
+        points="-68,-14 54,-14 74,0 54,12 -68,12"
+        fill="url(#bs-comic-hull)"
+        stroke="#060d17"
         stroke-width="2.5"
-        stroke-linecap="round"
+        stroke-linejoin="round"
       />
-      <line
-        x1="-55"
-        y1="4"
-        x2="-25"
-        y2="4"
-        stroke="#0a1520"
-        stroke-width="4.5"
-        stroke-linecap="round"
+
+      <!-- Upper Deck Highlight Armor Plate -->
+      <polygon
+        points="-58,-9 56,-9 68,0 56,8 -58,8"
+        fill="url(#bs-comic-top)"
+        stroke="#060d17"
+        stroke-width="1.8"
+        stroke-linejoin="round"
       />
-      <line
-        x1="-55"
-        y1="4"
-        x2="-25"
-        y2="4"
-        stroke="#243d55"
-        stroke-width="2"
-        stroke-linecap="round"
-      />
-      <ellipse
-        cx="48"
-        cy="0"
-        rx="12"
-        ry="7"
-        fill="#1a3040"
-        stroke="#2af"
-        stroke-width="0.5"
-        opacity="0.7"
-      />
-      <polygon points="36,-7 60,-7 60,-20 36,-20" fill="#2e4e6c" />
-      <line
-        x1="34"
-        y1="-3"
-        x2="76"
-        y2="-3"
-        stroke="#0a1520"
-        stroke-width="5"
-        stroke-linecap="round"
-      />
-      <line
-        x1="34"
-        y1="-3"
-        x2="76"
-        y2="-3"
-        stroke="#243d55"
+      <line x1="-54" y1="-7" x2="52" y2="-7" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="53" y1="-7" x2="64" y2="0" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+
+      <!-- ── CENTRAL COMMAND BRIDGE TOWER ── -->
+      <polygon
+        points="-12,-9 14,-9 14,-32 -12,-32"
+        fill="url(#bs-comic-top)"
+        stroke="#060d17"
         stroke-width="2.5"
-        stroke-linecap="round"
+        stroke-linejoin="round"
       />
-      <line
-        x1="34"
-        y1="4"
-        x2="74"
-        y2="4"
-        stroke="#0a1520"
-        stroke-width="4.5"
-        stroke-linecap="round"
-      />
-      <line
-        x1="34"
-        y1="4"
-        x2="74"
-        y2="4"
-        stroke="#243d55"
+      <line x1="-10" y1="-30" x2="12" y2="-30" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+
+      <!-- Cockpit Visor Strip -->
+      <rect x="-8" y="-26" width="18" height="5" rx="1" fill="#38bdf8" stroke="#060d17" stroke-width="1.2" filter="drop-shadow(0 0 4px #38bdf8)" />
+      <line x1="-6" y1="-24" x2="6" y2="-24" stroke="#ffffff" stroke-width="1" stroke-linecap="round" />
+
+      <!-- Radar Antenna Mast -->
+      <line x1="1" y1="-32" x2="1" y2="-48" stroke="#060d17" stroke-width="3" stroke-linecap="round" />
+      <line x1="1" y1="-32" x2="1" y2="-48" stroke="#7dd3fc" stroke-width="1.5" stroke-linecap="round" />
+      <circle cx="1" cy="-48" r="3" fill="#38bdf8" stroke="#060d17" stroke-width="1.5" filter="drop-shadow(0 0 4px #38bdf8)" />
+
+      <!-- ── FORWARD TWIN NAVAL CANNONS ── -->
+      <polygon
+        points="22,-8 48,-8 52,-1 48,6 22,6 18,-1"
+        fill="url(#bs-comic-top)"
+        stroke="#060d17"
         stroke-width="2"
-        stroke-linecap="round"
+        stroke-linejoin="round"
       />
-      <rect x="-6" y="-8" width="5" height="8" rx="0.5" fill="#1a2e42" stroke="#162636" />
-      <rect x="2" y="-7" width="5" height="7" rx="0.5" fill="#142030" stroke="#162636" />
-      <line
-        x1="-65"
-        y1="32"
-        x2="72"
-        y2="32"
-        stroke="#2af"
-        stroke-width="0.7"
-        opacity="0.35"
+      <line x1="24" y1="-6" x2="46" y2="-6" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+      
+      <!-- Twin Heavy Long Barrels -->
+      <line x1="46" y1="-4" x2="76" y2="-4" stroke="#060d17" stroke-width="3.5" stroke-linecap="round" />
+      <line x1="46" y1="-4" x2="74" y2="-4" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="46" y1="2" x2="76" y2="2" stroke="#060d17" stroke-width="3.5" stroke-linecap="round" />
+      <line x1="46" y1="2" x2="74" y2="2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
+      <circle cx="76" cy="-4" r="1.8" fill="#67e8f9" filter="drop-shadow(0 0 3px #38bdf8)" />
+      <circle cx="76" cy="2" r="1.8" fill="#67e8f9" filter="drop-shadow(0 0 3px #38bdf8)" />
+
+      <!-- ── AFT REAR TURRET ── -->
+      <polygon
+        points="-52,-7 -26,-7 -22,-1 -26,5 -52,5 -56,-1"
+        fill="url(#bs-comic-top)"
+        stroke="#060d17"
+        stroke-width="2"
+        stroke-linejoin="round"
       />
-      <circle cx="70" cy="10" r="1.8" fill="#2af" opacity="0.9" />
-      <circle cx="-64" cy="20" r="1.5" fill="#2af" opacity="0.65" />
-      <rect
-        x="-48"
-        y="-7"
-        width="8"
-        height="7"
-        rx="0.5"
-        fill="#0d1928"
-        stroke="#2af"
-        stroke-width="0.4"
-        opacity="0.8"
-      />
-      <circle cx="-46" cy="-3.5" r="0.9" fill="#2af" opacity="0.7" />
-      <circle cx="-43" cy="-3.5" r="0.9" fill="#2af" opacity="0.7" />
+      <line x1="-50" y1="-5" x2="-28" y2="-5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="-54" y1="-1" x2="-76" y2="-1" stroke="#060d17" stroke-width="3.5" stroke-linecap="round" />
+      <line x1="-54" y1="-1" x2="-74" y2="-1" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
+      <circle cx="-76" cy="-1" r="1.8" fill="#67e8f9" filter="drop-shadow(0 0 3px #38bdf8)" />
     </g>
-
-    {#if selected}
-      <circle cx="0" cy="0" r="52" fill="none" stroke={color} stroke-width="2" stroke-dasharray="4 2" opacity="0.8"/>
-    {/if}
-
-    {#if damaged}
-      <line x1="-30" y1="-20" x2="30" y2="20" stroke="#ffcc44" stroke-width="1.5" opacity="0.7"/>
-      <line x1="-20" y1="20" x2="30" y2="-15" stroke="#ffcc44" stroke-width="1" opacity="0.5"/>
-    {/if}
-
-    {#if defending}
-      <ellipse cx="0" cy="0" rx="55" ry="30" fill="none" stroke="#22ee88" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.6"/>
-    {/if}
   </svg>
 </div>
 
@@ -249,21 +159,19 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
   }
-  .unit-skin :global(svg) {
-    display: block;
-    max-width: 100%;
-    height: auto;
-  }
-  .critical {
-    animation: critical-pulse 1s ease-in-out infinite;
+  .unit-skin:hover {
+    transform: scale(1.08) translateY(-2px);
   }
   .selected {
-    filter: drop-shadow(0 0 4px rgba(59, 130, 246, 0.5));
+    filter: drop-shadow(0 0 12px #38bdf8);
   }
-  @keyframes critical-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
+  .critical {
+    animation: comicCritPulse 1s infinite alternate;
+  }
+  @keyframes comicCritPulse {
+    0% { filter: drop-shadow(0 0 4px #ef4444); }
+    100% { filter: drop-shadow(0 0 16px #ef4444); }
   }
 </style>

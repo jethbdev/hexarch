@@ -168,6 +168,8 @@
 		position: relative;
 		width: 100%;
 		height: 480px;
+		min-height: 480px;
+		max-height: 480px;
 		display: flex;
 		flex-direction: column;
 		background: var(--panel);
@@ -182,6 +184,7 @@
 		user-select: none;
 		box-sizing: border-box;
 	}
+
 
 	/* Corner Bracket decorations */
 	.proto-card::after {
@@ -441,12 +444,15 @@
 		flex-direction: column;
 		gap: 8px;
 		flex: 1;
+		min-height: 0;
+		box-sizing: border-box;
 	}
 
 	.identity-block {
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
+		flex-shrink: 0;
 	}
 
 	.card-title {
@@ -479,6 +485,7 @@
 		border: 1px solid var(--c-border);
 		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 		box-shadow: inset 0 0 10px var(--c-bg);
+		flex-shrink: 0;
 	}
 
 	.hm-val {
@@ -504,7 +511,10 @@
 		flex-direction: column;
 		gap: 6px;
 		flex: 1;
+		min-height: 0;
+		overflow: hidden;
 	}
+
 
 	.directive-row {
 		display: flex;
@@ -576,6 +586,7 @@
 		gap: 4px;
 		margin-top: auto;
 		padding-top: 4px;
+		flex-shrink: 0;
 	}
 
 	.t-chip {
@@ -615,7 +626,9 @@
 		padding-top: 6px;
 		border-top: 1px solid var(--line);
 		margin-top: auto;
+		flex-shrink: 0;
 	}
+
 
 	.footer-condition {
 		display: flex;

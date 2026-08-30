@@ -153,19 +153,26 @@
 		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 		gap: 20px;
 		justify-items: center;
+		align-items: start;
 	}
 
 	.protocol-card-link {
 		text-decoration: none;
 		color: inherit;
 		display: block;
+		width: 100%;
+		max-width: 290px;
+		height: 480px;
 	}
 
 	.protocol-item-wrap {
 		position: relative;
 		cursor: pointer;
+		width: 100%;
+		height: 480px;
 		transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.22s ease;
 	}
+
 
 	.protocol-item-wrap:hover {
 		transform: translateY(-5px);

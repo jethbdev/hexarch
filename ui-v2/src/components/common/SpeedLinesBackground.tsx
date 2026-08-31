@@ -13,8 +13,8 @@ export const SpeedLinesBackground: React.FC<SpeedLinesBackgroundProps> = ({
 }) => {
   return (
     <div className={`absolute inset-0 pointer-events-none overflow-hidden select-none ${className}`}>
-      {/* Light silver-to-navy gradient background base */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#CBD5E1] via-[#E2E8F0] to-[#BAC9D6] opacity-95" />
+      {/* Dynamic silver vs dark cyber gradient background base */}
+      <div className="absolute inset-0 bg-gradient-to-br from-[#CBD5E1] via-[#E2E8F0] to-[#BAC9D6] dark:from-[#060910] dark:via-[#0B111A] dark:to-[#080D15] opacity-95 transition-colors duration-200" />
 
       {/* Futuristic subtle tech grid */}
       <div className="absolute inset-0 bg-hex-grid opacity-40" />

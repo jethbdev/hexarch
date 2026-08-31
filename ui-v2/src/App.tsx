@@ -31,9 +31,12 @@ import {
   ScreenType,
   ShopItem,
 } from './types';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { INITIAL_HEROES, INITIAL_PLAYER, INITIAL_SHOP_ITEMS } from './data/mockData';
 
-export default function App() {
+function MainApp() {
+  const { theme, toggleTheme, setTheme } = useTheme();
+
   // Navigation & Screen State
   const [activeScreen, setActiveScreen] = useState<ScreenType>('main_menu');
 
@@ -111,12 +114,14 @@ export default function App() {
       mode={deviceViewportMode}
       onModeChange={setDeviceViewportMode}
     >
-      <div className="relative w-full h-full min-h-screen flex flex-col justify-between bg-[#CBD5E1] text-[#1A2332] font-sans select-none overflow-x-hidden">
-        {/* Top Bar (Persistent Currency, Avatar, Level, Ribbon Navigation) */}
+      <div className="relative w-full h-full min-h-screen flex flex-col justify-between bg-[var(--app-bg)] text-[var(--text-primary)] font-sans select-none overflow-x-hidden transition-colors duration-200">
+        {/* Top Bar (Persistent Currency, Avatar, Level, Ribbon Navigation, Theme Toggle) */}
         <TopBar
           player={player}
           currencies={currencies}
           activeScreen={activeScreen}
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onNavigate={setActiveScreen}
           onRecharge={handleOpenRecharge}
           onOpenSettings={() => setActiveScreen('settings')}
@@ -248,6 +253,8 @@ export default function App() {
                   <SettingsScreen
                     player={player}
                     isMuted={isMuted}
+                    theme={theme}
+                    onSetTheme={setTheme}
                     onToggleMute={handleToggleMute}
                     onNavigate={setActiveScreen}
                     onSignOut={() => setActiveScreen('auth')}
@@ -377,5 +384,13 @@ export default function App() {
         />
       </div>
     </ViewportFrame>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <MainApp />
+    </ThemeProvider>
   );
 }

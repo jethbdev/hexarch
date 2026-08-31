@@ -14,16 +14,21 @@ import {
   Edit2,
   Plus,
   Zap,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { DiamondEmblem } from '../common/DiamondEmblem';
 import { RankIcon } from '../common/RankIcon';
 import { CurrencyBalance, CurrencyType, PlayerProfile, ScreenType } from '../../types';
+import { ThemeMode } from '../../context/ThemeContext';
 import { soundEngine } from '../../tokens/theme';
 
 export interface TopBarProps {
   player: PlayerProfile;
   currencies: CurrencyBalance;
   activeScreen: ScreenType;
+  theme?: ThemeMode;
+  onToggleTheme?: () => void;
   onNavigate: (screen: ScreenType) => void;
   onRecharge: (type: CurrencyType) => void;
   onOpenSettings?: () => void;
@@ -35,6 +40,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   player,
   currencies,
   activeScreen,
+  theme = 'dark',
+  onToggleTheme,
   onNavigate,
   onRecharge,
   onOpenSettings,
@@ -281,6 +288,29 @@ export const TopBar: React.FC<TopBarProps> = ({
               </span>
             )}
           </button>
+
+          {/* Theme Mode Toggle Button */}
+          {onToggleTheme && (
+            <button
+              onClick={() => {
+                soundEngine.playClick();
+                onToggleTheme();
+              }}
+              title={`Switch to ${theme === 'dark' ? 'Light Silver' : 'Cyber Dark'} Mode`}
+              className={`
+                relative w-9 h-9 bg-[#0B1019]/95 border skew-x-[-12deg] flex items-center justify-center cursor-pointer transition-all group shadow-[0_4px_16px_rgba(0,0,0,0.5)]
+                border-[#223044] hover:border-[#4DD9FF] hover:bg-[#111A28] text-slate-300 hover:text-[#4DD9FF]
+              `}
+            >
+              <div className="skew-x-[12deg] flex items-center justify-center">
+                {theme === 'dark' ? (
+                  <Sun className="w-4 h-4 text-[#F59E0B] group-hover:rotate-90 transition-transform" />
+                ) : (
+                  <Moon className="w-4 h-4 text-[#38BDF8] group-hover:-rotate-12 transition-transform" />
+                )}
+              </div>
+            </button>
+          )}
 
           {/* Settings Trigger Button */}
           <button

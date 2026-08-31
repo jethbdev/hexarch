@@ -63,34 +63,34 @@ export const CommandersScreen: React.FC<CommandersScreenProps> = ({
   };
 
   return (
-    <div className="relative w-full h-full min-h-[calc(100vh-140px)] flex flex-col select-none overflow-x-hidden p-3 sm:p-6 bg-[#CBD5E1]">
+    <div className="relative w-full h-full min-h-[calc(100vh-64px)] flex flex-col select-none overflow-x-hidden p-3 sm:p-6 bg-[var(--app-bg)] text-[var(--text-primary)] transition-colors duration-200">
       <SpeedLinesBackground intensity="light" withParticles={true} />
 
-      {/* Screen Header (Matching Current App PageHeader in Light Theme) */}
+      {/* Screen Header */}
       <div className="relative z-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mb-4">
         <div>
           <div className="flex items-center gap-2">
             <DiamondEmblem size="sm" variant="cyan" />
-            <h2 className="text-xl sm:text-2xl font-black font-display uppercase italic tracking-wider text-[#1A2332]">
+            <h2 className="text-xl sm:text-2xl font-black font-display uppercase italic tracking-wider text-[#1A2332] dark:text-white">
               FLEET COMMANDERS
             </h2>
           </div>
-          <p className="text-xs font-tech font-bold text-slate-600 uppercase tracking-widest mt-0.5">
+          <p className="text-xs font-tech font-bold text-slate-600 dark:text-slate-300 uppercase tracking-widest mt-0.5">
             {PROTOCOLS_DATA.length} COMMANDERS & STRATEGIC DOCTRINES AVAILABLE
           </p>
         </div>
 
         {/* Active Equipped Status Pill */}
-        <div className="flex items-center gap-2 bg-[#E8ECF0] px-3.5 py-1.5 border-2 border-[#94A3B8] clip-chamfer-sm shadow-sm">
-          <span className="text-[10px] font-tech font-bold text-slate-600 uppercase">ACTIVE DOCTRINE:</span>
-          <span className="text-xs font-display font-black text-[#0284C7] uppercase tracking-wider">
+        <div className="flex items-center gap-2 bg-[#E8ECF0] dark:bg-[#0E1522] px-3.5 py-1.5 border-2 border-[#94A3B8] dark:border-[#1E2B3E] clip-chamfer-sm shadow-sm">
+          <span className="text-[10px] font-tech font-bold text-slate-600 dark:text-slate-400 uppercase">ACTIVE DOCTRINE:</span>
+          <span className="text-xs font-display font-black text-[#0284C7] dark:text-[#4DD9FF] uppercase tracking-wider">
             {PROTOCOLS_DATA.find((c) => c.id === equippedId)?.commanderName || 'VALE'} (
             {PROTOCOLS_DATA.find((c) => c.id === equippedId)?.heroModifier || '+1 TILE MOVE'})
           </span>
         </div>
       </div>
 
-      {/* Category Filter Bar (Unified FilterTabs) */}
+      {/* Category Filter Bar */}
       <div className="relative z-20 mb-6">
         <FilterTabs
           tabs={categories}
@@ -99,7 +99,7 @@ export const CommandersScreen: React.FC<CommandersScreenProps> = ({
         />
       </div>
 
-      {/* Commanders Grid Deck (Light Theme Cards) */}
+      {/* Commanders Grid Deck */}
       <div className="relative z-20 flex-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
         {filteredCommanders.map((cmd) => {
           const isEquipped = cmd.id === equippedId;
@@ -115,11 +115,11 @@ export const CommandersScreen: React.FC<CommandersScreenProps> = ({
               }}
               className={`
                 group relative flex flex-col justify-between p-4 min-h-[360px] cursor-pointer
-                bg-[#E8ECF0] border-2 transition-all duration-200 clip-diagonal-dual shadow-[0_4px_16px_rgba(13,20,31,0.08)]
+                bg-[#E8ECF0] dark:bg-[#0E1522] border-2 transition-all duration-200 clip-diagonal-dual shadow-[0_4px_16px_rgba(0,0,0,0.2)]
                 ${
                   isEquipped
-                    ? 'border-[#0284C7] shadow-[0_0_20px_rgba(2,132,199,0.35)] bg-white'
-                    : 'border-[#CBD5E1] hover:border-[#0284C7] hover:bg-white hover:shadow-[0_12px_24px_rgba(13,20,31,0.15)]'
+                    ? 'border-[#0284C7] dark:border-[#4DD9FF] shadow-[0_0_20px_rgba(77,217,255,0.35)] bg-white dark:bg-[#121A28]'
+                    : 'border-[#CBD5E1] dark:border-[#1E2B3E] hover:border-[#0284C7] dark:hover:border-[#4DD9FF] hover:bg-white dark:hover:bg-[#121A28] hover:shadow-[0_12px_24px_rgba(0,0,0,0.3)]'
                 }
               `}
             >
@@ -136,7 +136,7 @@ export const CommandersScreen: React.FC<CommandersScreenProps> = ({
                   {cmd.category.toUpperCase()}
                 </span>
 
-                <span className="text-[10px] font-mono text-slate-500 uppercase font-bold">
+                <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase font-bold">
                   {cmd.timing}
                 </span>
               </div>
@@ -147,7 +147,7 @@ export const CommandersScreen: React.FC<CommandersScreenProps> = ({
                   className="w-24 h-24 rounded-full border-2 flex items-center justify-center relative shadow-md overflow-hidden"
                   style={{
                     borderColor: cmd.colorHex,
-                    background: `radial-gradient(circle, ${cmd.colorHex}25 0%, #DFE5EC 80%)`,
+                    background: `radial-gradient(circle, ${cmd.colorHex}25 0%, #0E1522 80%)`,
                   }}
                 >
                   <span
@@ -172,9 +172,9 @@ export const CommandersScreen: React.FC<CommandersScreenProps> = ({
               </div>
 
               {/* Bottom Card Footer */}
-              <div className="pt-3 border-t border-[#CBD5E1] z-10 flex flex-col gap-1">
+              <div className="pt-3 border-t border-[#CBD5E1] dark:border-[#1E2B3E] z-10 flex flex-col gap-1">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display font-black text-lg uppercase italic text-[#1A2332] leading-tight">
+                  <h3 className="font-display font-black text-lg uppercase italic text-[#1A2332] dark:text-white leading-tight">
                     {cmd.commanderName}
                   </h3>
                   {isEquipped && (
@@ -184,17 +184,17 @@ export const CommandersScreen: React.FC<CommandersScreenProps> = ({
                   )}
                 </div>
 
-                <span className="text-[11px] font-tech font-bold text-slate-500 uppercase line-clamp-1">
+                <span className="text-[11px] font-tech font-bold text-slate-500 dark:text-slate-400 uppercase line-clamp-1">
                   {cmd.commanderTitle}
                 </span>
 
-                <p className="text-[11px] font-tech text-slate-600 line-clamp-2 mt-1 leading-tight">
+                <p className="text-[11px] font-tech text-slate-600 dark:text-slate-300 line-clamp-2 mt-1 leading-tight">
                   {cmd.effect}
                 </p>
               </div>
 
               {/* Hover Overlay Action Badge */}
-              <div className="absolute bottom-3 left-4 right-4 py-2 bg-[#0284C7] text-white text-xs font-display font-black uppercase tracking-wider text-center clip-chamfer-sm opacity-0 group-hover:opacity-100 transition-all duration-150 z-20 shadow-[0_0_15px_#0284C7]">
+              <div className="absolute bottom-3 left-4 right-4 py-2 bg-[#0284C7] dark:bg-[#4DD9FF] text-white dark:text-[#060A10] text-xs font-display font-black uppercase tracking-wider text-center clip-chamfer-sm opacity-0 group-hover:opacity-100 transition-all duration-150 z-20 shadow-[0_0_15px_#4DD9FF]">
                 INSPECT DOSSIER ›
               </div>
             </motion.div>
@@ -202,7 +202,7 @@ export const CommandersScreen: React.FC<CommandersScreenProps> = ({
         })}
       </div>
 
-      {/* Detailed Interactive Commander Dossier Modal (Light Theme Modal) */}
+      {/* Detailed Interactive Commander Dossier Modal */}
       <AnimatePresence>
         {inspectedCommander && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#0D141F]/80 backdrop-blur-md select-none">
@@ -210,7 +210,7 @@ export const CommandersScreen: React.FC<CommandersScreenProps> = ({
               initial={{ opacity: 0, scale: 0.94, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94, y: 15 }}
-              className="relative w-full max-w-2xl bg-[#E8ECF0] text-[#1A2332] border-2 border-[#4DD9FF] clip-diagonal-dual shadow-[0_0_40px_rgba(77,217,255,0.4)] p-6 overflow-hidden flex flex-col gap-4"
+              className="relative w-full max-w-2xl bg-[#E8ECF0] dark:bg-[#0E1522] text-[#1A2332] dark:text-white border-2 border-[#4DD9FF] clip-diagonal-dual shadow-[0_0_40px_rgba(77,217,255,0.4)] p-6 overflow-hidden flex flex-col gap-4"
             >
               {/* Header */}
               <div className="flex items-start justify-between border-b border-[#1A2332]/15 pb-3">
@@ -249,30 +249,30 @@ export const CommandersScreen: React.FC<CommandersScreenProps> = ({
 
               {/* Flavor Directive */}
               <div
-                className="p-3 bg-white text-slate-800 border-l-4 clip-chamfer-sm border-[#0284C7] shadow-sm"
+                className="p-3 bg-white dark:bg-[#131C2A] text-slate-800 dark:text-slate-200 border-l-4 clip-chamfer-sm border-[#0284C7] dark:border-[#4DD9FF] shadow-sm"
               >
-                <p className="text-xs font-tech italic text-slate-700">
+                <p className="text-xs font-tech italic text-slate-700 dark:text-slate-300">
                   "{inspectedCommander.flavor}"
                 </p>
               </div>
 
               {/* Trigger & Effect Mechanics */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3.5 bg-white border border-[#CBD5E1] clip-chamfer-sm shadow-sm">
-                  <span className="text-[10px] font-tech font-extrabold text-slate-500 uppercase block mb-1">
+                <div className="p-3.5 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-sm shadow-sm">
+                  <span className="text-[10px] font-tech font-extrabold text-slate-500 dark:text-slate-400 uppercase block mb-1">
                     TRIGGER CONDITION
                   </span>
-                  <p className="text-xs font-tech font-bold text-[#1A2332] leading-relaxed">
+                  <p className="text-xs font-tech font-bold text-[#1A2332] dark:text-white leading-relaxed">
                     {inspectedCommander.trigger}
                   </p>
                 </div>
 
-                <div className="p-3.5 bg-white border border-[#CBD5E1] clip-chamfer-sm shadow-sm">
-                  <span className="text-[10px] font-tech font-extrabold text-slate-500 uppercase block mb-1">
+                <div className="p-3.5 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-sm shadow-sm">
+                  <span className="text-[10px] font-tech font-extrabold text-slate-500 dark:text-slate-400 uppercase block mb-1">
                     TACTICAL EFFECT
                   </span>
                   <p
-                    className="text-xs font-tech font-bold leading-relaxed text-[#0284C7]"
+                    className="text-xs font-tech font-bold leading-relaxed text-[#0284C7] dark:text-[#4DD9FF]"
                   >
                     {inspectedCommander.effect}
                   </p>
@@ -281,21 +281,21 @@ export const CommandersScreen: React.FC<CommandersScreenProps> = ({
 
               {/* Synergies Grid */}
               <div>
-                <span className="text-xs font-display font-black uppercase text-[#1A2332] block mb-2 tracking-wider">
+                <span className="text-xs font-display font-black uppercase text-[#1A2332] dark:text-white block mb-2 tracking-wider">
                   OPTIMAL BATTLEFRAME SYNERGIES:
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {inspectedCommander.synergies.map((syn, idx) => (
-                    <div key={idx} className="p-2.5 bg-[#DFE5EC] border border-[#CBD5E1] clip-chamfer-sm">
+                    <div key={idx} className="p-2.5 bg-[#DFE5EC] dark:bg-[#141E2D] border border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-sm">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="font-display font-bold text-xs text-[#1A2332] uppercase">
+                        <span className="font-display font-bold text-xs text-[#1A2332] dark:text-white uppercase">
                           {syn.name}
                         </span>
                         <span className="text-[9px] font-tech px-1.5 py-0.2 bg-[#131B27] text-[#4DD9FF] rounded">
                           {syn.role}
                         </span>
                       </div>
-                      <p className="text-[11px] font-tech text-slate-600 leading-snug">
+                      <p className="text-[11px] font-tech text-slate-600 dark:text-slate-300 leading-snug">
                         {syn.desc}
                       </p>
                     </div>
@@ -317,10 +317,10 @@ export const CommandersScreen: React.FC<CommandersScreenProps> = ({
               </div>
 
               {/* Footer Actions */}
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#1A2332]/15">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#1A2332]/15 dark:border-white/10">
                 <button
                   onClick={() => setInspectedCommander(null)}
-                  className="px-4 py-2 text-xs font-display font-black uppercase text-slate-600 hover:text-[#1A2332]"
+                  className="px-4 py-2 text-xs font-display font-black uppercase text-slate-600 dark:text-slate-400 hover:text-[#1A2332] dark:hover:text-white"
                 >
                   CLOSE
                 </button>

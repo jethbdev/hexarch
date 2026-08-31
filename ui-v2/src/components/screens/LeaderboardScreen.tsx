@@ -185,7 +185,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
   );
 
   return (
-    <div className="relative w-full h-full min-h-[calc(100vh-64px)] flex flex-col select-none overflow-x-hidden p-3 sm:p-6 bg-[#CBD5E1]">
+    <div className="relative w-full h-full min-h-[calc(100vh-64px)] flex flex-col select-none overflow-x-hidden p-3 sm:p-6 bg-[var(--app-bg)] text-[var(--text-primary)] transition-colors duration-200">
       <SpeedLinesBackground intensity="light" withParticles={true} />
 
       {/* Screen Header */}
@@ -193,16 +193,16 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
         <div>
           <div className="flex items-center gap-2">
             <DiamondEmblem size="sm" variant="cyan" />
-            <h2 className="text-xl sm:text-2xl font-black font-display uppercase italic tracking-wider text-[#1A2332]">
+            <h2 className="text-xl sm:text-2xl font-black font-display uppercase italic tracking-wider text-[#1A2332] dark:text-white">
               COMPETITIVE PROTOCOL
             </h2>
           </div>
-          <p className="text-xs font-tech font-bold text-slate-600 uppercase tracking-widest mt-0.5">
+          <p className="text-xs font-tech font-bold text-slate-600 dark:text-slate-300 uppercase tracking-widest mt-0.5">
             SEASON 04 // STANDINGS & TIER CLASSIFICATION
           </p>
         </div>
 
-        {/* Sub-Nav Filter Tabs (Matching Current System Design) */}
+        {/* Sub-Nav Filter Tabs */}
         <FilterTabs
           tabs={tabs}
           active={activeTab}
@@ -217,8 +217,8 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
           {/* Main Left Stage: Podium + Table */}
           <div className="lg:col-span-8 flex flex-col gap-4">
             {/* Holographic Top 3 Podium */}
-            <div className="p-4 sm:p-6 bg-[#E8ECF0] border-2 border-[#CBD5E1] clip-diagonal-tr shadow-md flex flex-col gap-3">
-              <span className="font-tech text-xs font-black text-[#0284C7] uppercase tracking-wider">
+            <div className="p-4 sm:p-6 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-diagonal-tr shadow-md flex flex-col gap-3">
+              <span className="font-tech text-xs font-black text-[#0284C7] dark:text-[#4DD9FF] uppercase tracking-wider">
                 // TOP FLEET ACES
               </span>
 
@@ -231,12 +231,12 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
                   const borderColor = isFirst
                     ? 'border-[#4DD9FF]'
                     : isSecond
-                    ? 'border-[#CBD5E1]'
+                    ? 'border-[#CBD5E1] dark:border-[#26374F]'
                     : 'border-[#CD7F32]';
                   const rankColor = isFirst
-                    ? 'text-[#0284C7]'
+                    ? 'text-[#0284C7] dark:text-[#4DD9FF]'
                     : isSecond
-                    ? 'text-slate-600'
+                    ? 'text-slate-600 dark:text-slate-300'
                     : 'text-[#CD7F32]';
 
                   return (
@@ -245,16 +245,16 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
                         <RankIcon rank={isFirst ? 'apex' : isSecond ? 'sovereign' : 'ascendant'} size={isFirst ? 'lg' : 'md'} />
                       </div>
 
-                      <h4 className="font-display font-black text-xs sm:text-sm uppercase italic text-[#1A2332] truncate max-w-[100px] text-center">
+                      <h4 className="font-display font-black text-xs sm:text-sm uppercase italic text-[#1A2332] dark:text-white truncate max-w-[100px] text-center">
                         {entry?.playerName}
                       </h4>
-                      <span className="font-tech text-[10px] font-bold text-[#0284C7]">
+                      <span className="font-tech text-[10px] font-bold text-[#0284C7] dark:text-[#4DD9FF]">
                         {entry?.rating.toLocaleString()} RR
                       </span>
 
                       {/* Podium Pedestal Block */}
                       <div
-                        className={`w-full ${height} ${borderColor} border-t-2 border-x-2 bg-gradient-to-b from-white to-[#DFE5EC] flex items-center justify-center clip-chamfer-sm shadow-sm`}
+                        className={`w-full ${height} ${borderColor} border-t-2 border-x-2 bg-gradient-to-b from-white dark:from-[#131C2A] to-[#DFE5EC] dark:to-[#0A0F18] flex items-center justify-center clip-chamfer-sm shadow-sm`}
                       >
                         <span className={`font-display font-black text-xl sm:text-2xl ${rankColor}`}>
                           #{rankNum}
@@ -267,10 +267,10 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
             </div>
 
             {/* Leaderboard Table */}
-            <div className="bg-[#E8ECF0] border-2 border-[#CBD5E1] clip-chamfer-md shadow-md overflow-x-auto">
+            <div className="bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-md shadow-md overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[620px]">
                 <thead>
-                  <tr className="bg-[#DFE5EC] text-slate-600 border-b-2 border-[#CBD5E1] text-[10px] font-tech font-extrabold uppercase tracking-wider">
+                  <tr className="bg-[#DFE5EC] dark:bg-[#141D2B] text-slate-600 dark:text-slate-300 border-b-2 border-[#CBD5E1] dark:border-[#1E2B3E] text-[10px] font-tech font-extrabold uppercase tracking-wider">
                     <th className="py-3 px-4 w-16 text-center">RANK</th>
                     <th className="py-3 px-4">COMMANDER CALLSIGN</th>
                     <th className="py-3 px-4">TIER</th>
@@ -278,7 +278,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
                     <th className="py-3 px-4 text-right">RATING (RR)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#CBD5E1] text-xs font-tech">
+                <tbody className="divide-y divide-[#CBD5E1] dark:divide-[#1E2B3E] text-xs font-tech">
                   {filteredEntries.map((entry) => {
                     const isUser = entry.isCurrentUser;
                     return (
@@ -286,17 +286,17 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
                         key={entry.rank}
                         className={`transition-colors ${
                           isUser
-                            ? 'bg-[#0284C7]/15 font-bold border-l-4 border-l-[#0284C7]'
-                            : 'hover:bg-white'
+                            ? 'bg-[#0284C7]/20 font-bold border-l-4 border-l-[#0284C7] dark:border-l-[#4DD9FF]'
+                            : 'hover:bg-white dark:hover:bg-[#152030]'
                         }`}
                       >
                         <td className="py-3 px-4 text-center">
                           <span
                             className={`inline-flex items-center justify-center w-6 h-6 rounded font-display font-black text-xs ${
                               entry.rank === 1
-                                ? 'bg-[#0284C7] text-white shadow-sm'
+                                ? 'bg-[#0284C7] dark:bg-[#4DD9FF] text-white dark:text-[#060A10] shadow-sm'
                                 : entry.rank === 2
-                                ? 'bg-[#CBD5E1] text-black'
+                                ? 'bg-[#CBD5E1] dark:bg-[#2B3B52] text-black dark:text-white'
                                 : entry.rank === 3
                                 ? 'bg-[#CD7F32] text-white'
                                 : 'bg-[#131B27] text-white'
@@ -308,7 +308,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
 
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2">
-                            <span className="font-display font-bold text-sm uppercase text-[#1A2332]">
+                            <span className="font-display font-bold text-sm uppercase text-[#1A2332] dark:text-white">
                               {entry.playerName}
                             </span>
                             {isUser && (
@@ -324,7 +324,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
                             <RankIcon
                               rank={
                                 entry.tier.includes('Apex')
-                                  ? 'aspirant_apex'
+                                  ? 'apex'
                                   : entry.tier.includes('Sovereign')
                                   ? 'sovereign'
                                   : entry.tier.includes('Ascendant')
@@ -333,7 +333,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
                               }
                               size="xs"
                             />
-                            <span className="font-display font-bold text-xs uppercase text-[#0284C7]">
+                            <span className="font-display font-bold text-xs uppercase text-[#0284C7] dark:text-[#4DD9FF]">
                               {entry.tier}
                             </span>
                           </div>
@@ -343,7 +343,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
                           {entry.winRate}%
                         </td>
 
-                        <td className="py-3 px-4 text-right font-display font-black text-sm text-[#1A2332]">
+                        <td className="py-3 px-4 text-right font-display font-black text-sm text-[#1A2332] dark:text-white">
                           {entry.rating.toLocaleString()} RR
                         </td>
                       </tr>
@@ -357,8 +357,8 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
           {/* Right Sidebar: Your Standing + Season Stats + Gap to Top 5 */}
           <div className="lg:col-span-4 flex flex-col gap-4">
             {/* Your Standing Card */}
-            <div className="p-5 bg-[#E8ECF0] border-2 border-[#CBD5E1] clip-chamfer-md shadow-md text-center flex flex-col items-center gap-2">
-              <span className="font-tech text-[10px] font-bold text-slate-500 uppercase">
+            <div className="p-5 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-md shadow-md text-center flex flex-col items-center gap-2">
+              <span className="font-tech text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">
                 YOUR STANDING
               </span>
 
@@ -366,69 +366,69 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
                 <RankIcon rank="sovereign" size="xl" />
               </div>
 
-              <div className="font-display font-black text-4xl uppercase italic text-[#0284C7] leading-none">
+              <div className="font-display font-black text-4xl uppercase italic text-[#0284C7] dark:text-[#4DD9FF] leading-none">
                 #2
               </div>
 
-              <span className="font-display font-black text-xs uppercase tracking-wider text-[#1A2332]">
+              <span className="font-display font-black text-xs uppercase tracking-wider text-[#1A2332] dark:text-white">
                 SOVEREIGN // GLOBAL RANK
               </span>
 
               <div className="mt-1">
-                <span className="font-display font-black text-2xl text-[#1A2332]">
+                <span className="font-display font-black text-2xl text-[#1A2332] dark:text-white">
                   {myRR.toLocaleString()} RR
                 </span>
-                <span className="block text-[9px] font-tech text-slate-500 uppercase">
+                <span className="block text-[9px] font-tech text-slate-500 dark:text-slate-400 uppercase">
                   RANK RATING
                 </span>
               </div>
 
               <button
                 onClick={() => setActiveTab('tiers')}
-                className="w-full mt-3 py-2 bg-white hover:bg-[#DFE5EC] text-[#0284C7] border-2 border-[#CBD5E1] hover:border-[#0284C7] text-xs font-display font-black uppercase tracking-wider clip-chamfer-sm transition-all cursor-pointer shadow-sm"
+                className="w-full mt-3 py-2 bg-white dark:bg-[#131C2A] hover:bg-[#DFE5EC] dark:hover:bg-[#182333] text-[#0284C7] dark:text-[#4DD9FF] border-2 border-[#CBD5E1] dark:border-[#26374F] hover:border-[#0284C7] dark:hover:border-[#4DD9FF] text-xs font-display font-black uppercase tracking-wider clip-chamfer-sm transition-all cursor-pointer shadow-sm"
               >
                 ◈ VIEW RANK TIERS & RR MATRIX ›
               </button>
             </div>
 
             {/* Season Telemetry Card */}
-            <div className="p-4 bg-[#E8ECF0] border-2 border-[#CBD5E1] clip-chamfer-sm shadow-md">
-              <span className="font-display font-black text-xs uppercase text-[#1A2332] block mb-2">
+            <div className="p-4 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-sm shadow-md">
+              <span className="font-display font-black text-xs uppercase text-[#1A2332] dark:text-white block mb-2">
                 SEASON TELEMETRY
               </span>
 
               <div className="grid grid-cols-2 gap-2">
-                <div className="p-2.5 bg-white border border-[#CBD5E1] rounded text-center">
+                <div className="p-2.5 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded text-center">
                   <span className="text-base font-display font-black text-[#10B981]">265</span>
-                  <span className="block text-[9px] font-tech text-slate-500 uppercase mt-0.5">WINS</span>
+                  <span className="block text-[9px] font-tech text-slate-500 dark:text-slate-400 uppercase mt-0.5">WINS</span>
                 </div>
-                <div className="p-2.5 bg-white border border-[#CBD5E1] rounded text-center">
+                <div className="p-2.5 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded text-center">
                   <span className="text-base font-display font-black text-[#EF4444]">123</span>
-                  <span className="block text-[9px] font-tech text-slate-500 uppercase mt-0.5">LOSSES</span>
+                  <span className="block text-[9px] font-tech text-slate-500 dark:text-slate-400 uppercase mt-0.5">LOSSES</span>
                 </div>
-                <div className="p-2.5 bg-white border border-[#CBD5E1] rounded text-center">
-                  <span className="text-base font-display font-black text-[#0284C7]">68.4%</span>
-                  <span className="block text-[9px] font-tech text-slate-500 uppercase mt-0.5">WIN RATE</span>
+                <div className="p-2.5 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded text-center">
+                  <span className="text-base font-display font-black text-[#0284C7] dark:text-[#4DD9FF]">68.4%</span>
+                  <span className="block text-[9px] font-tech text-slate-500 dark:text-slate-400 uppercase mt-0.5">WIN RATE</span>
                 </div>
-                <div className="p-2.5 bg-white border border-[#CBD5E1] rounded text-center">
+                <div className="p-2.5 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded text-center">
                   <span className="text-base font-display font-black text-[#8B5CF6]">TIER 07</span>
-                  <span className="block text-[9px] font-tech text-slate-500 uppercase mt-0.5">RANK TIER</span>
+                  <span className="block text-[9px] font-tech text-slate-500 dark:text-slate-400 uppercase mt-0.5">RANK TIER</span>
                 </div>
               </div>
             </div>
 
             {/* Distance to Top 5 */}
-            <div className="p-4 bg-[#E8ECF0] border-2 border-[#CBD5E1] clip-chamfer-sm shadow-md">
-              <span className="font-display font-black text-xs uppercase text-[#1A2332] block mb-2">
+            <div className="p-4 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-sm shadow-md">
+              <span className="font-display font-black text-xs uppercase text-[#1A2332] dark:text-white block mb-2">
                 DISTANCE TO LEADERBOARD #1
               </span>
               <div className="space-y-1.5 text-xs font-tech">
-                <div className="p-2 bg-white border border-[#CBD5E1] rounded flex items-center justify-between">
-                  <span className="font-bold text-[#1A2332]">#1 NEXUS_VALKYRIE</span>
+                <div className="p-2 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded flex items-center justify-between">
+                  <span className="font-bold text-[#1A2332] dark:text-white">#1 NEXUS_VALKYRIE</span>
                   <span className="font-bold text-[#EF4444]">−35 RR GAP</span>
                 </div>
-                <div className="p-2 bg-white border border-[#CBD5E1] rounded flex items-center justify-between">
-                  <span className="font-bold text-[#1A2332]">#3 COMMANDER_KORVIN</span>
+                <div className="p-2 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded flex items-center justify-between">
+                  <span className="font-bold text-[#1A2332] dark:text-white">#3 COMMANDER_KORVIN</span>
                   <span className="font-bold text-[#10B981]">+95 RR AHEAD</span>
                 </div>
               </div>
@@ -439,19 +439,19 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
         /* TAB 2: RANK TIERS & RR MATRIX (1-Line Horizontal Scrollable Roadmap Track) */
         <div className="relative z-20 flex flex-col gap-5 flex-1">
           {/* Top Player Tier Progression Header Banner */}
-          <div className="p-5 bg-[#E8ECF0] border-2 border-[#0284C7] clip-diagonal-dual shadow-md flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="p-5 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#0284C7] dark:border-[#4DD9FF] clip-diagonal-dual shadow-md flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div className="flex items-center gap-4">
               <div className="relative">
                 <RankIcon rank="sovereign" size="lg" />
               </div>
               <div>
-                <span className="font-tech text-[10px] font-bold text-slate-500 uppercase">
+                <span className="font-tech text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">
                   CURRENT COMPETITIVE RANK
                 </span>
-                <h3 className="font-display font-black text-2xl uppercase italic text-[#1A2332]">
-                  {currentTier.name.toUpperCase()} <span className="text-sm text-slate-500 font-bold">// TIER 0{currentTier.tier} ({currentTier.wingStructure})</span>
+                <h3 className="font-display font-black text-2xl uppercase italic text-[#1A2332] dark:text-white">
+                  {currentTier.name.toUpperCase()} <span className="text-sm text-slate-500 dark:text-slate-400 font-bold">// TIER 0{currentTier.tier} ({currentTier.wingStructure})</span>
                 </h3>
-                <p className="font-tech text-xs text-[#0284C7] font-bold uppercase mt-0.5">
+                <p className="font-tech text-xs text-[#0284C7] dark:text-[#4DD9FF] font-bold uppercase mt-0.5">
                   {currentTier.clearance}
                 </p>
               </div>
@@ -460,22 +460,22 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
             <div className="flex flex-col gap-2 min-w-[300px] w-full lg:w-auto">
               <div className="flex items-center justify-between text-xs font-tech">
                 <div className="flex flex-col">
-                  <span className="font-display font-black text-xl text-[#1A2332]">{myRR.toLocaleString()} RR</span>
-                  <span className="text-[9px] text-slate-500 uppercase">CURRENT RR</span>
+                  <span className="font-display font-black text-xl text-[#1A2332] dark:text-white">{myRR.toLocaleString()} RR</span>
+                  <span className="text-[9px] text-slate-500 dark:text-slate-400 uppercase">CURRENT RR</span>
                 </div>
 
                 <div className="text-right">
                   {nextTier ? (
                     <>
-                      <span className="font-tech font-bold text-[#0284C7] block uppercase">
+                      <span className="font-tech font-bold text-[#0284C7] dark:text-[#4DD9FF] block uppercase">
                         NEXT: {nextTier.name.toUpperCase()} ({nextTier.wingStructure})
                       </span>
-                      <span className="text-[10px] text-slate-500 block">
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
                         Requires {nextTier.minRR} RR ({rrToNext} RR remaining)
                       </span>
                     </>
                   ) : (
-                    <span className="font-display font-black text-sm text-[#0284C7] uppercase">
+                    <span className="font-display font-black text-sm text-[#0284C7] dark:text-[#4DD9FF] uppercase">
                       PINNACLE TIER ACHIEVED
                     </span>
                   )}
@@ -483,9 +483,9 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
               </div>
 
               {/* Progress Bar */}
-              <div className="w-full h-2.5 bg-[#CBD5E1] rounded-full overflow-hidden">
+              <div className="w-full h-2.5 bg-[#CBD5E1] dark:bg-[#1E2B3E] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#0284C7] rounded-full transition-all duration-300"
+                  className="h-full bg-[#0284C7] dark:bg-[#4DD9FF] rounded-full transition-all duration-300"
                   style={{ width: `${currentProgress}%` }}
                 />
               </div>
@@ -493,12 +493,12 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
           </div>
 
           {/* Track Header & Controls */}
-          <div className="flex items-center justify-between border-b-2 border-[#CBD5E1] pb-2">
+          <div className="flex items-center justify-between border-b-2 border-[#CBD5E1] dark:border-[#1E2B3E] pb-2">
             <div>
-              <span className="font-tech text-xs font-black text-[#0284C7] uppercase tracking-wider block">
+              <span className="font-tech text-xs font-black text-[#0284C7] dark:text-[#4DD9FF] uppercase tracking-wider block">
                 // COMPETITIVE RANK ROADMAP
               </span>
-              <span className="font-display font-bold text-xs text-slate-600 uppercase">
+              <span className="font-display font-bold text-xs text-slate-600 dark:text-slate-300 uppercase">
                 NEURAL WING ROADMAP: TIER 01 SINGLE PRISM → TIER 08 CELESTIAL ARCHON SINGULARITY
               </span>
             </div>
@@ -507,14 +507,14 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
               <button
                 onClick={() => scrollTrack(-360)}
                 title="Scroll Left"
-                className="w-8 h-8 rounded bg-white hover:bg-[#DFE5EC] border border-[#CBD5E1] text-[#1A2332] font-black flex items-center justify-center cursor-pointer transition-colors shadow-sm"
+                className="w-8 h-8 rounded bg-white dark:bg-[#131C2A] hover:bg-[#DFE5EC] dark:hover:bg-[#182333] border border-[#CBD5E1] dark:border-[#26374F] text-[#1A2332] dark:text-white font-black flex items-center justify-center cursor-pointer transition-colors shadow-sm"
               >
                 ‹
               </button>
               <button
                 onClick={() => scrollTrack(360)}
                 title="Scroll Right"
-                className="w-8 h-8 rounded bg-white hover:bg-[#DFE5EC] border border-[#CBD5E1] text-[#1A2332] font-black flex items-center justify-center cursor-pointer transition-colors shadow-sm"
+                className="w-8 h-8 rounded bg-white dark:bg-[#131C2A] hover:bg-[#DFE5EC] dark:hover:bg-[#182333] border border-[#CBD5E1] dark:border-[#26374F] text-[#1A2332] dark:text-white font-black flex items-center justify-center cursor-pointer transition-colors shadow-sm"
               >
                 ›
               </button>
@@ -534,24 +534,24 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
                 <div
                   key={tier.id}
                   className={`
-                    w-80 shrink-0 p-5 bg-[#E8ECF0] border-2 clip-diagonal-tr shadow-md flex flex-col justify-between min-h-[500px] transition-all
+                    w-80 shrink-0 p-5 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 clip-diagonal-tr shadow-md flex flex-col justify-between min-h-[500px] transition-all
                     ${
                       isCurrent
-                        ? 'border-[#0284C7] bg-white shadow-[0_0_24px_rgba(2,132,199,0.35)]'
+                        ? 'border-[#0284C7] dark:border-[#4DD9FF] bg-white dark:bg-[#121A28] shadow-[0_0_24px_rgba(77,217,255,0.35)]'
                         : isAchieved
                         ? 'border-[#10B981]'
-                        : 'border-[#CBD5E1]'
+                        : 'border-[#CBD5E1] dark:border-[#1E2B3E]'
                     }
                   `}
                 >
                   <div className="flex flex-col flex-1">
                     {/* Tier Number & Status Pill */}
                     <div className="flex items-center justify-between mb-2">
-                      <span className="font-mono text-[10px] font-black text-slate-500 uppercase tracking-wider">
+                      <span className="font-mono text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                         TIER 0{tier.tier}
                       </span>
                       {isCurrent ? (
-                        <span className="px-2 py-0.5 bg-[#0284C7] text-white text-[9px] font-display font-black uppercase rounded shadow-sm">
+                        <span className="px-2 py-0.5 bg-[#0284C7] dark:bg-[#4DD9FF] text-white dark:text-[#060A10] text-[9px] font-display font-black uppercase rounded shadow-sm">
                           ◈ CURRENT RANK
                         </span>
                       ) : isAchieved ? (
@@ -559,7 +559,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
                           ✓ ACHIEVED
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 bg-[#CBD5E1] text-slate-600 text-[9px] font-tech font-bold uppercase rounded">
+                        <span className="px-2 py-0.5 bg-[#CBD5E1] dark:bg-[#1E2B3E] text-slate-600 dark:text-slate-400 text-[9px] font-tech font-bold uppercase rounded">
                           🔒 +{tier.minRR - myRR} RR
                         </span>
                       )}
@@ -573,28 +573,28 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ onInspectP
                       <h4 className="font-display font-black text-xl uppercase italic tracking-wide text-center" style={{ color: tier.colorHex }}>
                         {tier.name}
                       </h4>
-                      <span className="text-[11px] font-tech font-bold text-slate-500 uppercase tracking-wider mt-0.5">
+                      <span className="text-[11px] font-tech font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mt-0.5">
                         {tier.wingStructure}
                       </span>
-                      <div className="px-3.5 py-1 bg-white border border-[#CBD5E1] rounded text-xs font-tech font-black text-[#1A2332] mt-2 shadow-sm">
+                      <div className="px-3.5 py-1 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded text-xs font-tech font-black text-[#1A2332] dark:text-white mt-2 shadow-sm">
                         {tier.minRR} – {tier.maxRR === 9999 ? 'MAX' : tier.maxRR} RR
                       </div>
                     </div>
 
-                    <p className="text-xs font-tech text-slate-600 mt-2 leading-relaxed text-center">
+                    <p className="text-xs font-tech text-slate-600 dark:text-slate-300 mt-2 leading-relaxed text-center">
                       {tier.description}
                     </p>
                   </div>
 
                   {/* Rewards Footer */}
-                  <div className="mt-4 pt-3.5 border-t border-[#CBD5E1] space-y-1.5 text-xs font-tech bg-white/50 -mx-5 -mb-5 p-4 rounded-b">
+                  <div className="mt-4 pt-3.5 border-t border-[#CBD5E1] dark:border-[#1E2B3E] space-y-1.5 text-xs font-tech bg-white/50 dark:bg-[#070B12]/60 -mx-5 -mb-5 p-4 rounded-b">
                     <div>
-                      <span className="text-[9px] font-bold text-slate-500 uppercase block tracking-wider">SEASON REWARD</span>
-                      <span className="font-bold text-[#1A2332] block truncate">{tier.rewards}</span>
+                      <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase block tracking-wider">SEASON REWARD</span>
+                      <span className="font-bold text-[#1A2332] dark:text-white block truncate">{tier.rewards}</span>
                     </div>
                     <div>
-                      <span className="text-[9px] font-bold text-slate-500 uppercase block tracking-wider">CLEARANCE</span>
-                      <span className="text-[10px] text-[#0284C7] font-bold truncate block">{tier.clearance}</span>
+                      <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase block tracking-wider">CLEARANCE</span>
+                      <span className="text-[10px] text-[#0284C7] dark:text-[#4DD9FF] font-bold truncate block">{tier.clearance}</span>
                     </div>
                   </div>
                 </div>

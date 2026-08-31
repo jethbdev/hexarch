@@ -1,6 +1,42 @@
 @import "tailwindcss";
 
 @layer base {
+  :root {
+    --app-bg: #CBD5E1;
+    --panel-bg: #E8ECF0;
+    --panel-border: #CBD5E1;
+    --card-bg: #FFFFFF;
+    --card-hover: #DFE5EC;
+    --card-sub: #DFE5EC;
+    --border-subtle: #CBD5E1;
+    --border-strong: #94A3B8;
+    --border-accent: #0284C7;
+    --text-primary: #1A2332;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --accent-cyan: #0284C7;
+    --accent-glow: rgba(2, 132, 199, 0.4);
+    --speedlines-color: rgba(26, 35, 50, 0.05);
+  }
+
+  .dark, [data-theme="dark"] {
+    --app-bg: #070B12;
+    --panel-bg: #0E1522;
+    --panel-border: #1E2B3E;
+    --card-bg: #131C2A;
+    --card-hover: #182333;
+    --card-sub: #0A0F18;
+    --border-subtle: #1E2B3E;
+    --border-strong: #2A3B52;
+    --border-accent: #4DD9FF;
+    --text-primary: #FFFFFF;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --accent-cyan: #4DD9FF;
+    --accent-glow: rgba(77, 217, 255, 0.4);
+    --speedlines-color: rgba(77, 217, 255, 0.04);
+  }
+
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
@@ -8,9 +44,10 @@
   
   body {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    background-color: #0d141f;
-    color: #1a2332;
+    background-color: var(--app-bg);
+    color: var(--text-primary);
     overflow-x: hidden;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -73,8 +110,8 @@
 .bg-speed-lines {
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(26, 35, 50, 0.05) 0px,
-    rgba(26, 35, 50, 0.05) 2px,
+    var(--speedlines-color) 0px,
+    var(--speedlines-color) 2px,
     transparent 2px,
     transparent 16px
   );
@@ -93,8 +130,8 @@
 .bg-hex-grid {
   background-size: 28px 28px;
   background-image: 
-    linear-gradient(to right, rgba(26, 35, 50, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(26, 35, 50, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(77, 217, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(77, 217, 255, 0.04) 1px, transparent 1px);
 }
 
 /* Glowing Neon Cyan Edge Utilities */

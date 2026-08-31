@@ -38,19 +38,19 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   const individualSkins = items.filter((i) => i.category === 'skins' || (i.category !== 'bundles' && i.id !== featuredItem.id));
 
   return (
-    <div className="relative w-full h-full min-h-[calc(100vh-64px)] flex flex-col select-none overflow-x-hidden p-3 sm:p-6 bg-[#CBD5E1]">
+    <div className="relative w-full h-full min-h-[calc(100vh-64px)] flex flex-col select-none overflow-x-hidden p-3 sm:p-6 bg-[var(--app-bg)] text-[var(--text-primary)] transition-colors duration-200">
       <SpeedLinesBackground intensity="light" withParticles={true} />
 
-      {/* Page Header (Matching Current App) */}
+      {/* Page Header */}
       <div className="relative z-20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
         <div>
           <div className="flex items-center gap-2">
             <DiamondEmblem size="sm" variant="cyan" />
-            <h2 className="text-xl sm:text-2xl font-black font-display uppercase italic tracking-wider text-[#1A2332]">
+            <h2 className="text-xl sm:text-2xl font-black font-display uppercase italic tracking-wider text-[#1A2332] dark:text-white">
               SUPPLY & COMMISSARY DEPOT
             </h2>
           </div>
-          <p className="text-xs font-tech font-bold text-slate-600 uppercase tracking-widest mt-0.5">
+          <p className="text-xs font-tech font-bold text-slate-600 dark:text-slate-300 uppercase tracking-widest mt-0.5">
             BLACK MARKET & MUNITIONS REQUISITIONS
           </p>
         </div>
@@ -63,22 +63,22 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
         </button>
       </div>
 
-      {/* Top Tactical Currency Status Banner (Matching Current App shop-status-banner) */}
-      <div className="relative z-20 flex items-center justify-between p-3 sm:p-4 bg-[#E8ECF0] border-2 border-[#CBD5E1] clip-diagonal-tr shadow-sm mb-6">
+      {/* Top Tactical Currency Status Banner */}
+      <div className="relative z-20 flex items-center justify-between p-3 sm:p-4 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-diagonal-tr shadow-sm mb-6">
         <div className="flex flex-col">
-          <span className="font-tech text-xs font-black text-[#0284C7] uppercase tracking-wider">
+          <span className="font-tech text-xs font-black text-[#0284C7] dark:text-[#4DD9FF] uppercase tracking-wider">
             // COMMISSARY TERMINAL
           </span>
-          <span className="font-display font-black text-sm sm:text-base italic uppercase text-[#1A2332]">
+          <span className="font-display font-black text-sm sm:text-base italic uppercase text-[#1A2332] dark:text-white">
             SECTOR 04 DEPOT REQUISITIONS
           </span>
         </div>
 
-        <div className="flex items-center gap-3 px-4 py-2 bg-white border-2 border-[#CBD5E1] skew-x-[-10deg] shadow-sm">
-          <span className="font-tech text-[10px] font-bold text-slate-500 uppercase tracking-wider skew-x-[10deg]">
+        <div className="flex items-center gap-3 px-4 py-2 bg-white dark:bg-[#131C2A] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] skew-x-[-10deg] shadow-sm">
+          <span className="font-tech text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider skew-x-[10deg]">
             TACTICAL RESERVES
           </span>
-          <span className="font-display font-black text-lg sm:text-xl text-[#0284C7] skew-x-[10deg]">
+          <span className="font-display font-black text-lg sm:text-xl text-[#0284C7] dark:text-[#4DD9FF] skew-x-[10deg]">
             ◈ {currencies.nanite.toLocaleString()} NANITES
           </span>
         </div>
@@ -88,14 +88,14 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
         {/* SECTION 1: FEATURED SUPPLY DROPS */}
         {featuredItem && (
           <section className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 border-b-2 border-[#CBD5E1] pb-2">
-              <span className="text-[#0284C7] font-black">★</span>
-              <h3 className="font-display font-black text-lg uppercase italic tracking-wider text-[#1A2332]">
+            <div className="flex items-center gap-2 border-b-2 border-[#CBD5E1] dark:border-[#1E2B3E] pb-2">
+              <span className="text-[#0284C7] dark:text-[#4DD9FF] font-black">★</span>
+              <h3 className="font-display font-black text-lg uppercase italic tracking-wider text-[#1A2332] dark:text-white">
                 FEATURED SUPPLY DROPS
               </h3>
             </div>
 
-            <div className="p-5 sm:p-6 bg-[#E8ECF0] text-[#1A2332] border-2 border-[#4DD9FF] clip-diagonal-dual shadow-[0_12px_32px_rgba(13,20,31,0.15),0_0_24px_rgba(77,217,255,0.3)]">
+            <div className="p-5 sm:p-6 bg-[#E8ECF0] dark:bg-[#0E1522] text-[#1A2332] dark:text-white border-2 border-[#4DD9FF] clip-diagonal-dual shadow-[0_12px_32px_rgba(0,0,0,0.3),0_0_24px_rgba(77,217,255,0.3)]">
               <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
                 {/* Left Info */}
                 <div className="flex-1 max-w-2xl">
@@ -106,14 +106,14 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                     </span>
                   </div>
 
-                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black font-display uppercase italic text-[#1A2332] leading-tight">
+                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black font-display uppercase italic text-[#1A2332] dark:text-white leading-tight">
                     {featuredItem.name}
                   </h2>
-                  <p className="text-xs sm:text-sm font-tech font-bold text-slate-600 uppercase mt-1">
+                  <p className="text-xs sm:text-sm font-tech font-bold text-slate-600 dark:text-slate-300 uppercase mt-1">
                     BATTLEFRAME // {featuredItem.hero} — {featuredItem.subtitle}
                   </p>
 
-                  <p className="text-xs sm:text-sm font-tech text-slate-700 mt-3 leading-relaxed">
+                  <p className="text-xs sm:text-sm font-tech text-slate-700 dark:text-slate-300 mt-3 leading-relaxed">
                     {featuredItem.description}
                   </p>
 
@@ -122,9 +122,9 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                     {featuredItem.perks.map((perk, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center gap-1.5 px-3 py-1 bg-white border border-[#CBD5E1] rounded text-xs font-tech font-bold text-[#1A2332] shadow-sm"
+                        className="flex items-center gap-1.5 px-3 py-1 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded text-xs font-tech font-bold text-[#1A2332] dark:text-white shadow-sm"
                       >
-                        <Sparkles className="w-3.5 h-3.5 text-[#0284C7]" />
+                        <Sparkles className="w-3.5 h-3.5 text-[#0284C7] dark:text-[#4DD9FF]" />
                         <span>{perk}</span>
                       </div>
                     ))}
@@ -133,11 +133,11 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
 
                 {/* Right Requisition Box */}
                 <div className="flex flex-col items-center gap-3 shrink-0 w-full sm:w-auto">
-                  <div className="p-4 bg-white text-center border-2 border-[#CBD5E1] clip-diagonal-tr min-w-[220px] shadow-sm">
-                    <span className="text-[10px] font-tech font-bold text-slate-500 uppercase block">
+                  <div className="p-4 bg-white dark:bg-[#131C2A] text-center border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-diagonal-tr min-w-[220px] shadow-sm">
+                    <span className="text-[10px] font-tech font-bold text-slate-500 dark:text-slate-400 uppercase block">
                       REQUISITION COST
                     </span>
-                    <div className="font-display font-black text-2xl sm:text-3xl text-[#0284C7] mt-1">
+                    <div className="font-display font-black text-2xl sm:text-3xl text-[#0284C7] dark:text-[#4DD9FF] mt-1">
                       {featuredItem.price.toLocaleString()} NANITES
                     </div>
                     {featuredItem.originalPrice && (
@@ -162,12 +162,12 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
           </section>
         )}
 
-        {/* SECTION 2: FLEET BUNDLE PACKS (Matching bundles-grid in current app) */}
+        {/* SECTION 2: FLEET BUNDLE PACKS */}
         {bundleItems.length > 0 && (
           <section className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 border-b-2 border-[#CBD5E1] pb-2">
-              <span className="text-[#0284C7] font-black">◈</span>
-              <h3 className="font-display font-black text-lg uppercase italic tracking-wider text-[#1A2332]">
+            <div className="flex items-center gap-2 border-b-2 border-[#CBD5E1] dark:border-[#1E2B3E] pb-2">
+              <span className="text-[#0284C7] dark:text-[#4DD9FF] font-black">◈</span>
+              <h3 className="font-display font-black text-lg uppercase italic tracking-wider text-[#1A2332] dark:text-white">
                 FLEET BUNDLE PACKS
               </h3>
             </div>
@@ -178,7 +178,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                   key={bundle.id}
                   whileHover={{ y: -4, scale: 1.01 }}
                   onClick={() => onSelectItem(bundle)}
-                  className="p-5 bg-[#E8ECF0] border-2 border-[#CBD5E1] hover:border-[#0284C7] clip-diagonal-tr shadow-md flex flex-col justify-between cursor-pointer transition-all"
+                  className="p-5 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] hover:border-[#0284C7] dark:hover:border-[#4DD9FF] clip-diagonal-tr shadow-md flex flex-col justify-between cursor-pointer transition-all"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
@@ -186,27 +186,27 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                         MEGA BUNDLE
                       </span>
                       {bundle.discountPercent && (
-                        <span className="px-2 py-0.5 bg-red-100 text-red-600 border border-red-300 text-[10px] font-display font-black rounded">
+                        <span className="px-2 py-0.5 bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 border border-red-300 dark:border-red-800 text-[10px] font-display font-black rounded">
                           -{bundle.discountPercent}% OFF
                         </span>
                       )}
                     </div>
 
-                    <div className="h-32 bg-white border border-[#CBD5E1] rounded-lg flex items-center justify-center mb-3 shadow-inner">
-                      <Package className="w-12 h-12 text-[#0284C7]" />
+                    <div className="h-32 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded-lg flex items-center justify-center mb-3 shadow-inner">
+                      <Package className="w-12 h-12 text-[#0284C7] dark:text-[#4DD9FF]" />
                     </div>
 
-                    <h4 className="font-display font-black text-lg uppercase italic text-[#1A2332] leading-tight">
+                    <h4 className="font-display font-black text-lg uppercase italic text-[#1A2332] dark:text-white leading-tight">
                       {bundle.name}
                     </h4>
-                    <p className="text-xs font-tech text-slate-600 mt-1">
+                    <p className="text-xs font-tech text-slate-600 dark:text-slate-300 mt-1">
                       {bundle.description}
                     </p>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-[#CBD5E1] flex items-center justify-between">
+                  <div className="mt-4 pt-3 border-t border-[#CBD5E1] dark:border-[#1E2B3E] flex items-center justify-between">
                     <div>
-                      <span className="font-display font-black text-xl text-[#0284C7]">
+                      <span className="font-display font-black text-xl text-[#0284C7] dark:text-[#4DD9FF]">
                         {bundle.price.toLocaleString()} NANITES
                       </span>
                     </div>
@@ -221,11 +221,11 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
           </section>
         )}
 
-        {/* SECTION 3: INDIVIDUAL LIVERY & CASINGS (Matching skins-grid in current app) */}
+        {/* SECTION 3: INDIVIDUAL LIVERY & CASINGS */}
         <section className="flex flex-col gap-3">
-          <div className="flex items-center gap-2 border-b-2 border-[#CBD5E1] pb-2">
-            <span className="text-[#0284C7] font-black">⬡</span>
-            <h3 className="font-display font-black text-lg uppercase italic tracking-wider text-[#1A2332]">
+          <div className="flex items-center gap-2 border-b-2 border-[#CBD5E1] dark:border-[#1E2B3E] pb-2">
+            <span className="text-[#0284C7] dark:text-[#4DD9FF] font-black">⬡</span>
+            <h3 className="font-display font-black text-lg uppercase italic tracking-wider text-[#1A2332] dark:text-white">
               INDIVIDUAL LIVERY & CASINGS
             </h3>
           </div>
@@ -237,38 +237,38 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                 whileHover={{ y: -4, scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => onSelectItem(skin)}
-                className="bg-[#E8ECF0] border-2 border-[#CBD5E1] hover:border-[#0284C7] hover:bg-white clip-chamfer-md shadow-md flex flex-col justify-between cursor-pointer transition-all overflow-hidden"
+                className="bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] hover:border-[#0284C7] dark:hover:border-[#4DD9FF] hover:bg-white dark:hover:bg-[#121A28] clip-chamfer-md shadow-md flex flex-col justify-between cursor-pointer transition-all overflow-hidden"
               >
                 {/* Banner Stage with Unit Icon */}
-                <div className="h-28 bg-[#DFE5EC] border-b border-[#CBD5E1] flex items-center justify-center relative overflow-hidden">
+                <div className="h-28 bg-[#DFE5EC] dark:bg-[#080D15] border-b border-[#CBD5E1] dark:border-[#1E2B3E] flex items-center justify-center relative overflow-hidden">
                   <div className="absolute inset-0 bg-speed-lines opacity-20 pointer-events-none" />
-                  <div className="w-14 h-14 bg-white border border-[#CBD5E1] rounded-xl flex items-center justify-center shadow-sm">
-                    <Palette className="w-7 h-7 text-[#0284C7]" />
+                  <div className="w-14 h-14 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded-xl flex items-center justify-center shadow-sm">
+                    <Palette className="w-7 h-7 text-[#0284C7] dark:text-[#4DD9FF]" />
                   </div>
                 </div>
 
                 {/* Skin Info */}
                 <div className="p-3.5 flex flex-col justify-between flex-1">
                   <div>
-                    <h4 className="font-display font-black text-sm uppercase italic text-[#1A2332] truncate">
+                    <h4 className="font-display font-black text-sm uppercase italic text-[#1A2332] dark:text-white truncate">
                       {skin.name}
                     </h4>
-                    <span className="font-tech text-[10px] font-bold text-[#0284C7] uppercase block mt-0.5">
+                    <span className="font-tech text-[10px] font-bold text-[#0284C7] dark:text-[#4DD9FF] uppercase block mt-0.5">
                       {skin.hero}
                     </span>
                   </div>
 
-                  <div className="mt-3 pt-2 border-t border-[#CBD5E1] flex items-center justify-between">
-                    <span className="font-display font-black text-base text-[#0284C7]">
+                  <div className="mt-3 pt-2 border-t border-[#CBD5E1] dark:border-[#1E2B3E] flex items-center justify-between">
+                    <span className="font-display font-black text-base text-[#0284C7] dark:text-[#4DD9FF]">
                       {skin.price.toLocaleString()} NANITES
                     </span>
                     <span
                       className={`px-2 py-0.5 text-[9px] font-tech font-bold uppercase rounded ${
                         skin.rarity === 'aspirant_legendary'
-                          ? 'bg-amber-100 text-amber-700 border border-amber-300'
+                          ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700'
                           : skin.rarity === 'epic'
-                          ? 'bg-purple-100 text-purple-700 border border-purple-300'
-                          : 'bg-sky-100 text-sky-700 border border-sky-300'
+                          ? 'bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-300 dark:border-purple-700'
+                          : 'bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-700'
                       }`}
                     >
                       {skin.rarity.replace('_', ' ').toUpperCase()}

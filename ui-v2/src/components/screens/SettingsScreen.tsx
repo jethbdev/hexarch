@@ -25,10 +25,13 @@ import { RankIcon } from '../common/RankIcon';
 import { SpeedLinesBackground } from '../common/SpeedLinesBackground';
 import { soundEngine } from '../../tokens/theme';
 import { PlayerProfile, ScreenType } from '../../types';
+import { ThemeMode } from '../../context/ThemeContext';
 
 export interface SettingsScreenProps {
   player: PlayerProfile;
   isMuted: boolean;
+  theme?: ThemeMode;
+  onSetTheme?: (theme: ThemeMode) => void;
   onToggleMute: () => void;
   onNavigate: (screen: ScreenType) => void;
   onSignOut?: () => void;
@@ -40,6 +43,8 @@ type SettingsTab = 'profile' | 'audio' | 'video' | 'gameplay' | 'controls' | 'pr
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   player,
   isMuted,
+  theme = 'dark',
+  onSetTheme,
   onToggleMute,
   onNavigate,
   onSignOut,
@@ -499,16 +504,83 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             </div>
           )}
 
-          {/* TAB 3: Video */}
+          {/* TAB 3: Video / Display */}
           {activeTab === 'video' && (
             <div className="max-w-3xl space-y-4">
               <div className="border-b border-[#CBD5E1] pb-2 mb-3">
                 <h4 className="font-display font-black text-lg uppercase text-[#1A2332]">
-                  DISPLAY & GRAPHICAL FIDELITY
+                  DISPLAY, VISUAL THEME & GRAPHICAL FIDELITY
                 </h4>
                 <p className="font-tech text-xs text-slate-500">
-                  RESOLUTION SCALING, REFRESH LIMITS & SHADER PERFORMANCE
+                  THEME PALETTE, RESOLUTION SCALING, REFRESH LIMITS & SHADER PERFORMANCE
                 </p>
+              </div>
+
+              {/* Theme Palette Mode Selector */}
+              <div className="p-4 bg-white border border-[#CBD5E1] rounded space-y-2.5 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="font-display font-bold text-sm uppercase text-[#1A2332] block">
+                      Visual HUD Theme Palette
+                    </span>
+                    <span className="font-tech text-xs text-slate-500">
+                      Switch between Cyber Dark Mecha and Light Silver Slate visual modes.
+                    </span>
+                  </div>
+                  <span className="px-2 py-0.5 bg-[#131B27] text-[#4DD9FF] text-[10px] font-tech font-extrabold uppercase clip-chamfer-sm border border-[#4DD9FF]">
+                    {theme === 'dark' ? 'CYBER DARK MECHA' : 'LIGHT SILVER SLATE'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  <button
+                    onClick={() => {
+                      soundEngine.playClick();
+                      if (onSetTheme) onSetTheme('dark');
+                    }}
+                    className={`p-3 rounded border-2 flex items-center gap-3 cursor-pointer transition-all ${
+                      theme === 'dark'
+                        ? 'bg-[#0B1019] border-[#4DD9FF] text-white shadow-[0_0_15px_rgba(77,217,255,0.4)]'
+                        : 'bg-[#141B28] border-[#222E40] text-slate-400 hover:border-slate-500'
+                    }`}
+                  >
+                    <div className="w-8 h-8 rounded bg-[#060910] border border-[#4DD9FF] flex items-center justify-center text-[#4DD9FF]">
+                      🌙
+                    </div>
+                    <div className="text-left">
+                      <span className="font-display font-black text-xs uppercase block text-white">
+                        CYBER DARK MECHA
+                      </span>
+                      <span className="font-tech text-[9px] text-slate-400 uppercase">
+                        Default Aspirant HUD
+                      </span>
+                    </div>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      soundEngine.playClick();
+                      if (onSetTheme) onSetTheme('light');
+                    }}
+                    className={`p-3 rounded border-2 flex items-center gap-3 cursor-pointer transition-all ${
+                      theme === 'light'
+                        ? 'bg-[#E8ECF0] border-[#0284C7] text-[#1A2332] shadow-[0_0_15px_rgba(2,132,199,0.3)]'
+                        : 'bg-[#DFE5EC] border-[#CBD5E1] text-slate-500 hover:border-slate-400'
+                    }`}
+                  >
+                    <div className="w-8 h-8 rounded bg-white border border-[#0284C7] flex items-center justify-center text-[#0284C7]">
+                      ☀️
+                    </div>
+                    <div className="text-left">
+                      <span className="font-display font-black text-xs uppercase block text-[#1A2332]">
+                        LIGHT SILVER SLATE
+                      </span>
+                      <span className="font-tech text-[9px] text-slate-500 uppercase">
+                        High Contrast Slate
+                      </span>
+                    </div>
+                  </button>
+                </div>
               </div>
 
               {/* Fullscreen Toggle */}

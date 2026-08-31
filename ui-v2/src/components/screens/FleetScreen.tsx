@@ -67,26 +67,26 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
   const filteredCustoItems = customItems.filter((i) => i.type === activeCustoCategory);
 
   return (
-    <div className="relative w-full h-full min-h-[calc(100vh-140px)] flex flex-col select-none overflow-x-hidden p-3 sm:p-6 bg-[#CBD5E1]">
+    <div className="relative w-full h-full min-h-[calc(100vh-64px)] flex flex-col select-none overflow-x-hidden p-3 sm:p-6 bg-[var(--app-bg)] text-[var(--text-primary)] transition-colors duration-200">
       <SpeedLinesBackground intensity="light" withParticles={true} />
 
-      {/* Screen Header (Light Theme) */}
+      {/* Screen Header */}
       <div className="relative z-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mb-4">
         <div>
           <div className="flex items-center gap-2">
             <DiamondEmblem size="sm" variant="cyan" />
-            <h2 className="text-xl sm:text-2xl font-black font-display uppercase italic tracking-wider text-[#1A2332]">
+            <h2 className="text-xl sm:text-2xl font-black font-display uppercase italic tracking-wider text-[#1A2332] dark:text-white">
               COMBAT ARMORY
             </h2>
           </div>
-          <p className="text-xs font-tech font-bold text-slate-600 uppercase tracking-widest mt-0.5">
+          <p className="text-xs font-tech font-bold text-slate-600 dark:text-slate-300 uppercase tracking-widest mt-0.5">
             {FLEET_UNITS_DATA.length} LAND & NAVAL UNITS REGISTERED TO COMMAND
           </p>
         </div>
 
         {/* View Mode Toggle: Spotlight Specs vs Drydock & Camo */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center bg-[#E8ECF0] p-1 border-2 border-[#94A3B8] clip-chamfer-sm shadow-sm">
+          <div className="flex items-center bg-[#E8ECF0] dark:bg-[#0E1522] p-1 border-2 border-[#94A3B8] dark:border-[#1E2B3E] clip-chamfer-sm shadow-sm">
             <button
               onClick={() => {
                 soundEngine.playClick();
@@ -95,7 +95,7 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
               className={`px-3.5 py-1 text-xs font-display font-black uppercase tracking-wider transition-all cursor-pointer ${
                 activeViewMode === 'spotlight'
                   ? 'bg-[#131B27] text-[#4DD9FF] border border-[#4DD9FF] shadow-[0_0_10px_rgba(77,217,255,0.4)]'
-                  : 'text-slate-600 hover:text-[#1A2332]'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-[#1A2332] dark:hover:text-white'
               }`}
             >
               COMBAT SPECS
@@ -108,7 +108,7 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
               className={`px-3.5 py-1 text-xs font-display font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeViewMode === 'customize'
                   ? 'bg-[#131B27] text-[#4DD9FF] border border-[#4DD9FF] shadow-[0_0_10px_rgba(77,217,255,0.4)]'
-                  : 'text-slate-600 hover:text-[#1A2332]'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-[#1A2332] dark:hover:text-white'
               }`}
             >
               <Palette className="w-3.5 h-3.5" />
@@ -118,7 +118,7 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
         </div>
       </div>
 
-      {/* Filter Tabs Bar (Unified FilterTabs) */}
+      {/* Filter Tabs Bar */}
       <div className="relative z-20 mb-6">
         <FilterTabs
           tabs={tabs}
@@ -130,7 +130,7 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
         />
       </div>
 
-      {/* Main Two-Column Split Layout (Light Theme) */}
+      {/* Main Two-Column Split Layout */}
       <div className="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
         {/* Left Column: Hero Spotlight Card */}
         <div className="lg:col-span-5 flex flex-col">
@@ -141,14 +141,14 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
-                className="p-5 sm:p-6 bg-[#E8ECF0] text-[#1A2332] border-2 border-[#CBD5E1] clip-diagonal-dual shadow-[0_16px_36px_rgba(13,20,31,0.15)] flex flex-col gap-4"
+                className="p-5 sm:p-6 bg-[#E8ECF0] dark:bg-[#0E1522] text-[#1A2332] dark:text-white border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-diagonal-dual shadow-[0_16px_36px_rgba(0,0,0,0.3)] flex flex-col gap-4"
               >
                 {/* Spotlight Header */}
-                <div className="border-b border-[#1A2332]/15 pb-3">
-                  <span className="text-[10px] font-tech font-extrabold text-[#0284C7] uppercase tracking-widest block mb-1">
+                <div className="border-b border-[#1A2332]/15 dark:border-white/10 pb-3">
+                  <span className="text-[10px] font-tech font-extrabold text-[#0284C7] dark:text-[#4DD9FF] uppercase tracking-widest block mb-1">
                     // UNIT SPOTLIGHT
                   </span>
-                  <h2 className="text-2xl sm:text-3xl font-black font-display uppercase italic text-[#1A2332] leading-none">
+                  <h2 className="text-2xl sm:text-3xl font-black font-display uppercase italic text-[#1A2332] dark:text-white leading-none">
                     {selectedUnit.name}
                   </h2>
                   <div className="flex items-center gap-2 mt-2">
@@ -163,20 +163,20 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
                     >
                       {(selectedUnit.category || 'SEA').toUpperCase()}
                     </span>
-                    <span className="text-xs font-tech font-bold text-slate-600 uppercase">
+                    <span className="text-xs font-tech font-bold text-slate-600 dark:text-slate-300 uppercase">
                       {selectedUnit.role} • {selectedUnit.designation}
                     </span>
                   </div>
                 </div>
 
                 {/* 3D Holographic Pedestal Viewport */}
-                <div className="relative w-full h-44 bg-[#DFE5EC] border border-[#CBD5E1] clip-chamfer-md flex items-center justify-center overflow-hidden shadow-inner">
+                <div className="relative w-full h-44 bg-[#DFE5EC] dark:bg-[#080D15] border border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-md flex items-center justify-center overflow-hidden shadow-inner">
                   <div className="absolute inset-0 bg-speed-lines opacity-25 pointer-events-none" />
 
                   {/* Rotating Rings & Platform */}
                   <div className="absolute bottom-2 w-48 h-10 flex items-center justify-center pointer-events-none">
-                    <div className="w-44 h-10 rounded-full border border-[#0284C7]/40 transform -rotate-x-70 shadow-sm" />
-                    <div className="absolute w-28 h-6 rounded-full border border-[#0284C7]/60 transform -rotate-x-70" />
+                    <div className="w-44 h-10 rounded-full border border-[#0284C7]/40 dark:border-[#4DD9FF]/40 transform -rotate-x-70 shadow-sm" />
+                    <div className="absolute w-28 h-6 rounded-full border border-[#0284C7]/60 dark:border-[#4DD9FF]/60 transform -rotate-x-70" />
                   </div>
 
                   {/* Unit Centerpiece */}
@@ -190,11 +190,11 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
                 </div>
 
                 {/* Combat Specs Matrix with Color-Coded Progress Bars */}
-                <div className="p-3.5 bg-white border border-[#CBD5E1] clip-chamfer-sm space-y-2.5 shadow-sm">
+                <div className="p-3.5 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-sm space-y-2.5 shadow-sm">
                   {/* Hull Integrity (Green) */}
                   <div className="flex items-center justify-between text-xs font-tech">
-                    <span className="font-bold text-slate-600 w-32 uppercase">HULL INTEGRITY</span>
-                    <div className="flex-1 h-2 bg-[#CBD5E1] rounded-full overflow-hidden mx-3">
+                    <span className="font-bold text-slate-600 dark:text-slate-300 w-32 uppercase">HULL INTEGRITY</span>
+                    <div className="flex-1 h-2 bg-[#CBD5E1] dark:bg-[#1A2536] rounded-full overflow-hidden mx-3">
                       <div
                         className="h-full bg-[#10B981]"
                         style={{ width: `${Math.min(100, (selectedUnit.stats.hullHealth / 400) * 100)}%` }}
@@ -207,22 +207,22 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
 
                   {/* Propulsion Speed (Cyan) */}
                   <div className="flex items-center justify-between text-xs font-tech">
-                    <span className="font-bold text-slate-600 w-32 uppercase">PROPULSION SPEED</span>
-                    <div className="flex-1 h-2 bg-[#CBD5E1] rounded-full overflow-hidden mx-3">
+                    <span className="font-bold text-slate-600 dark:text-slate-300 w-32 uppercase">PROPULSION SPEED</span>
+                    <div className="flex-1 h-2 bg-[#CBD5E1] dark:bg-[#1A2536] rounded-full overflow-hidden mx-3">
                       <div
-                        className="h-full bg-[#0284C7]"
+                        className="h-full bg-[#0284C7] dark:bg-[#4DD9FF]"
                         style={{ width: `${(selectedUnit.stats.mobility / 6) * 100}%` }}
                       />
                     </div>
-                    <span className="font-display font-black text-sm text-[#0284C7] w-16 text-right">
+                    <span className="font-display font-black text-sm text-[#0284C7] dark:text-[#4DD9FF] w-16 text-right">
                       {selectedUnit.stats.mobility} HEX
                     </span>
                   </div>
 
                   {/* Firing Range (Gold) */}
                   <div className="flex items-center justify-between text-xs font-tech">
-                    <span className="font-bold text-slate-600 w-32 uppercase">FIRING RANGE</span>
-                    <div className="flex-1 h-2 bg-[#CBD5E1] rounded-full overflow-hidden mx-3">
+                    <span className="font-bold text-slate-600 dark:text-slate-300 w-32 uppercase">FIRING RANGE</span>
+                    <div className="flex-1 h-2 bg-[#CBD5E1] dark:bg-[#1A2536] rounded-full overflow-hidden mx-3">
                       <div
                         className="h-full bg-[#F59E0B]"
                         style={{ width: `${(selectedUnit.stats.range / 6) * 100}%` }}
@@ -235,8 +235,8 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
 
                   {/* Armament Atk (Red) */}
                   <div className="flex items-center justify-between text-xs font-tech">
-                    <span className="font-bold text-slate-600 w-32 uppercase">ARMAMENT ATK</span>
-                    <div className="flex-1 h-2 bg-[#CBD5E1] rounded-full overflow-hidden mx-3">
+                    <span className="font-bold text-slate-600 dark:text-slate-300 w-32 uppercase">ARMAMENT ATK</span>
+                    <div className="flex-1 h-2 bg-[#CBD5E1] dark:bg-[#1A2536] rounded-full overflow-hidden mx-3">
                       <div
                         className="h-full bg-[#EF4444]"
                         style={{ width: `${selectedUnit.stats.firepower}%` }}
@@ -249,19 +249,19 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
                 </div>
 
                 {/* Tactical Engagement Ability */}
-                <div className="p-3.5 bg-white border border-[#CBD5E1] clip-chamfer-sm shadow-sm">
+                <div className="p-3.5 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-sm shadow-sm">
                   <div className="flex items-center justify-between mb-1">
                     <div className="flex items-center gap-2">
                       <Zap className="w-4 h-4 text-[#F59E0B]" />
-                      <span className="font-display font-black text-sm uppercase text-[#1A2332]">
+                      <span className="font-display font-black text-sm uppercase text-[#1A2332] dark:text-white">
                         {selectedUnit.specialAbility.name}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 bg-[#0284C7]/10 text-[#0284C7] border border-[#0284C7]/40 text-[9px] font-tech font-bold uppercase rounded">
+                    <span className="px-2 py-0.5 bg-[#0284C7]/10 text-[#0284C7] dark:text-[#4DD9FF] border border-[#0284C7]/40 dark:border-[#4DD9FF]/40 text-[9px] font-tech font-bold uppercase rounded">
                       TACTICAL SKILL
                     </span>
                   </div>
-                  <p className="text-xs font-tech text-slate-600 leading-relaxed mt-1">
+                  <p className="text-xs font-tech text-slate-600 dark:text-slate-300 leading-relaxed mt-1">
                     {selectedUnit.specialAbility.desc}
                   </p>
                 </div>
@@ -279,25 +279,25 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
                 </HudButton>
               </motion.div>
             ) : (
-              /* Customization Mode Panel (Light Theme) */
+              /* Customization Mode Panel */
               <motion.div
                 key="customize"
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
-                className="p-5 sm:p-6 bg-[#E8ECF0] text-[#1A2332] border-2 border-[#CBD5E1] clip-diagonal-dual shadow-[0_16px_36px_rgba(13,20,31,0.15)] flex flex-col gap-4"
+                className="p-5 sm:p-6 bg-[#E8ECF0] dark:bg-[#0E1522] text-[#1A2332] dark:text-white border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-diagonal-dual shadow-[0_16px_36px_rgba(0,0,0,0.3)] flex flex-col gap-4"
               >
-                <div className="flex items-center justify-between border-b border-[#1A2332]/15 pb-3">
+                <div className="flex items-center justify-between border-b border-[#1A2332]/15 dark:border-white/10 pb-3">
                   <div>
-                    <h3 className="font-display font-black text-lg uppercase italic text-[#1A2332]">
+                    <h3 className="font-display font-black text-lg uppercase italic text-[#1A2332] dark:text-white">
                       DRYDOCK & CAMOUFLAGE // {activeCustoCategory.toUpperCase()}
                     </h3>
-                    <p className="text-xs font-tech text-slate-600">
+                    <p className="text-xs font-tech text-slate-600 dark:text-slate-300">
                       EQUIP POLYMER CAMOS, CYBER ARENAS & SOUNDTRACKS
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-1.5 bg-[#DFE5EC] p-1 border border-[#CBD5E1] clip-chamfer-sm">
+                  <div className="flex items-center gap-1.5 bg-[#DFE5EC] dark:bg-[#131C2A] p-1 border border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-sm">
                     {(['camo', 'board', 'soundtrack'] as const).map((cat) => (
                       <button
                         key={cat}
@@ -308,7 +308,7 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
                         className={`px-2.5 py-1 text-[10px] font-display font-bold uppercase transition-all cursor-pointer ${
                           activeCustoCategory === cat
                             ? 'bg-[#131B27] text-[#4DD9FF] border border-[#4DD9FF]'
-                            : 'text-slate-600 hover:text-[#1A2332]'
+                            : 'text-slate-600 dark:text-slate-300 hover:text-[#1A2332] dark:hover:text-white'
                         }`}
                       >
                         {cat}
@@ -321,10 +321,10 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
                   {filteredCustoItems.map((item) => (
                     <div
                       key={item.id}
-                      className={`p-3.5 bg-white border clip-chamfer-sm flex items-center justify-between gap-3 shadow-sm ${
+                      className={`p-3.5 bg-white dark:bg-[#131C2A] border clip-chamfer-sm flex items-center justify-between gap-3 shadow-sm ${
                         item.isEquipped
-                          ? 'border-[#0284C7] shadow-[0_0_12px_rgba(2,132,199,0.3)]'
-                          : 'border-[#CBD5E1] hover:border-slate-400'
+                          ? 'border-[#0284C7] dark:border-[#4DD9FF] shadow-[0_0_12px_rgba(77,217,255,0.3)]'
+                          : 'border-[#CBD5E1] dark:border-[#1E2B3E] hover:border-slate-400'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -333,10 +333,10 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
                           style={{ background: item.previewColor }}
                         />
                         <div>
-                          <h4 className="font-display font-bold text-xs uppercase text-[#1A2332]">
+                          <h4 className="font-display font-bold text-xs uppercase text-[#1A2332] dark:text-white">
                             {item.name}
                           </h4>
-                          <p className="text-[11px] font-tech text-slate-500 line-clamp-1">
+                          <p className="text-[11px] font-tech text-slate-500 dark:text-slate-400 line-clamp-1">
                             {item.description}
                           </p>
                         </div>
@@ -346,8 +346,8 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
                         onClick={() => handleEquipItem(item.id, item.type)}
                         className={`px-3 py-1 text-xs font-display font-black uppercase clip-chamfer-sm cursor-pointer shrink-0 transition-all ${
                           item.isEquipped
-                            ? 'bg-[#CBD5E1] text-slate-600 border border-slate-400'
-                            : 'bg-[#0284C7] hover:bg-[#38BDF8] text-white border border-[#0284C7]'
+                            ? 'bg-[#CBD5E1] dark:bg-[#1E2B3E] text-slate-600 dark:text-slate-300 border border-slate-400 dark:border-slate-600'
+                            : 'bg-[#0284C7] dark:bg-[#4DD9FF] hover:bg-[#38BDF8] text-white dark:text-[#060A10] border border-[#0284C7] dark:border-[#4DD9FF]'
                         }`}
                       >
                         {item.isEquipped ? 'ACTIVE' : 'EQUIP'}
@@ -369,13 +369,13 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
           </AnimatePresence>
         </div>
 
-        {/* Right Column: Vessel / Frame Roster Grid (Light Theme) */}
+        {/* Right Column: Vessel / Frame Roster Grid */}
         <div className="lg:col-span-7 flex flex-col gap-3">
-          <div className="flex items-center justify-between pb-2 border-b border-[#CBD5E1]">
-            <span className="font-display font-black text-sm uppercase italic text-[#1A2332] tracking-wider">
+          <div className="flex items-center justify-between pb-2 border-b border-[#CBD5E1] dark:border-[#1E2B3E]">
+            <span className="font-display font-black text-sm uppercase italic text-[#1A2332] dark:text-white tracking-wider">
               // FLEET REGISTRY
             </span>
-            <span className="font-tech font-bold text-xs text-[#0284C7] uppercase tracking-wider">
+            <span className="font-tech font-bold text-xs text-[#0284C7] dark:text-[#4DD9FF] uppercase tracking-wider">
               {filteredUnits.length} VESSELS IN THEATER
             </span>
           </div>
@@ -397,17 +397,17 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
                   }}
                   className={`
                     relative flex flex-col justify-between p-3.5 min-h-[210px] text-left cursor-pointer transition-all duration-200
-                    bg-[#E8ECF0] border-2 clip-diagonal-tr shadow-[0_4px_12px_rgba(13,20,31,0.08)]
+                    bg-[#E8ECF0] dark:bg-[#0E1522] border-2 clip-diagonal-tr shadow-[0_4px_12px_rgba(0,0,0,0.2)]
                     ${
                       isSelected
-                        ? 'border-[#0284C7] shadow-[0_0_20px_rgba(2,132,199,0.35)] bg-white'
-                        : 'border-[#CBD5E1] hover:border-[#0284C7] hover:bg-white'
+                        ? 'border-[#0284C7] dark:border-[#4DD9FF] shadow-[0_0_20px_rgba(77,217,255,0.35)] bg-white dark:bg-[#121A28]'
+                        : 'border-[#CBD5E1] dark:border-[#1E2B3E] hover:border-[#0284C7] dark:hover:border-[#4DD9FF] hover:bg-white dark:hover:bg-[#121A28]'
                     }
                   `}
                 >
                   {/* Selected Active Corner Tag */}
                   {isSelected && (
-                    <div className="absolute top-0 right-0 px-2 py-0.5 bg-[#0284C7] text-white text-[9px] font-display font-black uppercase clip-chamfer-sm shadow-md">
+                    <div className="absolute top-0 right-0 px-2 py-0.5 bg-[#0284C7] dark:bg-[#4DD9FF] text-white dark:text-[#060A10] text-[9px] font-display font-black uppercase clip-chamfer-sm shadow-md">
                       SELECTED
                     </div>
                   )}
@@ -420,24 +420,24 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
                           ? 'border-[#10B981] text-[#10B981] bg-[#10B981]/15'
                           : cat === 'amphibious'
                           ? 'border-[#F59E0B] text-[#F59E0B] bg-[#F59E0B]/15'
-                          : 'border-[#0284C7] text-[#0284C7] bg-[#0284C7]/15'
+                          : 'border-[#0284C7] dark:border-[#4DD9FF] text-[#0284C7] dark:text-[#4DD9FF] bg-[#0284C7]/15'
                       }`}
                     >
                       {cat.toUpperCase()}
                     </span>
-                    <span className="px-2 py-0.5 bg-[#CBD5E1] text-[#1A2332] border border-slate-300 text-[9px] font-tech font-bold uppercase rounded">
+                    <span className="px-2 py-0.5 bg-[#CBD5E1] dark:bg-[#1E2B3E] text-[#1A2332] dark:text-white border border-slate-300 dark:border-slate-700 text-[9px] font-tech font-bold uppercase rounded">
                       {unit.stats.range} RNG
                     </span>
                   </div>
 
                   {/* Center Canvas Stage with Pedestal Ellipse */}
                   <div className="relative flex-1 flex flex-col items-center justify-center my-3">
-                    <div className="absolute bottom-2 w-28 h-6 rounded-full border border-slate-400/40 transform -rotate-x-70 shadow-sm" />
+                    <div className="absolute bottom-2 w-28 h-6 rounded-full border border-slate-400/40 dark:border-slate-600/40 transform -rotate-x-70 shadow-sm" />
                     <div
                       className={`w-14 h-14 rounded-xl border flex items-center justify-center font-display font-black text-xl transition-transform ${
                         isSelected
-                          ? 'border-[#0284C7] text-[#0284C7] bg-white scale-110 shadow-[0_0_12px_rgba(2,132,199,0.3)]'
-                          : 'border-[#CBD5E1] text-slate-600 bg-[#DFE5EC]'
+                          ? 'border-[#0284C7] dark:border-[#4DD9FF] text-[#0284C7] dark:text-[#4DD9FF] bg-white dark:bg-[#182333] scale-110 shadow-[0_0_12px_rgba(77,217,255,0.3)]'
+                          : 'border-[#CBD5E1] dark:border-[#1E2B3E] text-slate-600 dark:text-slate-400 bg-[#DFE5EC] dark:bg-[#131C2A]'
                       }`}
                     >
                       {unit.name.charAt(0)}
@@ -445,16 +445,16 @@ export const FleetScreen: React.FC<FleetScreenProps> = ({ onSelectUnit }) => {
                   </div>
 
                   {/* Bottom Footer Strip */}
-                  <div className="pt-2 border-t border-[#CBD5E1] z-10 flex flex-col gap-0.5">
+                  <div className="pt-2 border-t border-[#CBD5E1] dark:border-[#1E2B3E] z-10 flex flex-col gap-0.5">
                     <h4
                       className={`font-display font-black text-sm uppercase italic truncate ${
-                        isSelected ? 'text-[#0284C7]' : 'text-[#1A2332]'
+                        isSelected ? 'text-[#0284C7] dark:text-[#4DD9FF]' : 'text-[#1A2332] dark:text-white'
                       }`}
                     >
                       {unit.name}
                     </h4>
                     <div className="flex items-center justify-between text-[10px] font-tech">
-                      <span className="text-slate-500 font-bold uppercase truncate max-w-[100px]">
+                      <span className="text-slate-500 dark:text-slate-400 font-bold uppercase truncate max-w-[100px]">
                         {unit.role}
                       </span>
                       <span className="font-display font-black text-[#10B981]">

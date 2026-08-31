@@ -19,9 +19,9 @@
 	import SpeedLinesBackground from '$lib/components/common/SpeedLinesBackground.svelte';
 	import HudButton from '$lib/components/common/HudButton.svelte';
 	import DiamondEmblem from '$lib/components/common/DiamondEmblem.svelte';
+	import HeroSlot from '$lib/components/common/HeroSlot.svelte';
 	import ModeSelectModal from '$lib/components/client/modals/ModeSelectModal.svelte';
 	import MatchmakingModal from '$lib/components/client/modals/MatchmakingModal.svelte';
-	import HeroCharacterViewer from '$lib/components/client/HeroCharacterViewer.svelte';
 	import { PROTOCOLS } from '$lib/data/protocols';
 
 	let { data }: { data: any } = $props();
@@ -29,6 +29,7 @@
 	const stats = $derived(data?.stats);
 	const units = $derived(data?.units ?? []);
 
+	let activeHeroIndex = $state(0);
 	let selectedCommanderId = $state<string>('blitz');
 	const selectedCommander = $derived(
 		PROTOCOLS.find((p) => p.id === selectedCommanderId) || PROTOCOLS[0]
@@ -81,10 +82,6 @@
 	};
 
 	const activeModeInfo = $derived(modeDetails[selectedMode] || modeDetails.ranked);
-
-	const activeCommanderModel = $derived(
-		selectedCommander.modelUrl || '/models/commanders/vale/idle.fbx'
-	);
 </script>
 
 <div
@@ -198,7 +195,7 @@
 			</div>
 		</div>
 
-		<!-- Center Column: 3D Holographic Character & Matchmaking Action Dock -->
+		<!-- Center Column: Character Hero Slot Stage & Matchmaking Action Dock -->
 		<div
 			class="lg:col-span-6 flex flex-col items-center justify-center relative min-h-[380px] sm:min-h-[460px] pointer-events-none"
 		>
@@ -221,7 +218,7 @@
 						<h4
 							class="font-display font-black text-base uppercase text-[#1A2332] dark:text-white group-hover:text-[#0284C7] dark:group-hover:text-[#4DD9FF] transition-colors leading-none mt-0.5"
 						>
-							{selectedCommander.name} // {selectedCommander.category.toUpperCase()}
+							{selectedCommander.commanderName || selectedCommander.name} // {selectedCommander.category.toUpperCase()}
 						</h4>
 					</div>
 
@@ -234,16 +231,13 @@
 				</button>
 			</div>
 
-			<!-- 3D Character Hero Viewer / Hologram Pedestal -->
+			<!-- Character Hero Slot Stage (Aspirant Anime Vector) -->
 			<div
-				class="relative w-full h-[320px] sm:h-[400px] flex items-center justify-center pointer-events-auto"
+				class="relative w-full h-[340px] sm:h-[420px] flex items-center justify-center pointer-events-auto"
 			>
-				<HeroCharacterViewer
-					modelUrl={activeCommanderModel}
-					pedestalGlowColor="#4DD9FF"
-					commanderId={selectedCommander.id}
-					commanderCategory={selectedCommander.category}
-					commanderName={selectedCommander.commanderName || selectedCommander.name}
+				<HeroSlot
+					{activeHeroIndex}
+					onHeroChange={(idx) => (activeHeroIndex = idx)}
 				/>
 			</div>
 

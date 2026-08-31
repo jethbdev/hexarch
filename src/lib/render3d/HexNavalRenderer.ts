@@ -77,10 +77,10 @@ export interface ActiveVisualEffect {
 // World / Axial Coordinate Transformations (Flat-Topped Layout)
 // ---------------------------------------------------------------------------
 
-export const DEFAULT_POLAR_ANGLE = Math.PI * 0.32; // ~57.6° from vertical (32.4° from ground, matching hex-naval-tactics-3d)
-export const DEFAULT_AZIMUTH_ANGLE = 0; // 0° (Front-facing tactical view: Blue on Left, Red on Right)
+export const DEFAULT_POLAR_ANGLE = 43.1 * (Math.PI / 180); // 43.1° tactical pitch angle
+export const DEFAULT_AZIMUTH_ANGLE = 0; // 0° True North orientation
 export const DEFAULT_FOV = 42; // 42° vertical FOV
-export const DEFAULT_CAMERA_DISTANCE = 24; // 24 units
+export const DEFAULT_CAMERA_DISTANCE = 27.0; // 27.0 units (optimal landscape framing for 20x14 board and flank stages)
 
 export function axialToWorld(q: number, r: number, hexRadius = HEX_RADIUS): { x: number; y: number; z: number } {
 	const { col, row } = axialToOffset(q, r);
@@ -224,13 +224,12 @@ export class HexNavalRenderer {
 		this.scene.background = new THREE.Color(0x050b14);
 		this.scene.fog = new THREE.FogExp2(0x050b14, 0.018);
 
-		// 2. Camera (Vertical FOV 42° with vertical centering offset)
+		// 2. Camera (Landscape Tactical Perspective with Clean Centering)
 		const width = Math.max(container.clientWidth, 1);
 		const height = Math.max(container.clientHeight, 1);
 		const aspect = width / height;
 		this.camera = new THREE.PerspectiveCamera(this.fov, aspect, 0.5, 120);
-		const yOffset = Math.round(height * 0.12);
-		this.camera.setViewOffset(width, height, 0, yOffset, width, height);
+		this.camera.clearViewOffset();
 		this.updateCameraPosition();
 		this.notifyCameraChange();
 
@@ -338,16 +337,18 @@ export class HexNavalRenderer {
 	private attachEventListeners(): void {
 		const dom = this.renderer.domElement;
 
-		let totalDragDelta = 0;
-		let isMouseDown = false;
-
 		const onPointerDown = (e: MouseEvent) => {
-			if (e.button === 0 || e.button === 2) {
-				this.isDragging = true;
-				isMouseDown = true;
-				this.dragButton = e.button;
-				totalDragDelta = 0;
-				this.previousMousePosition = { x: e.clientX, y: e.clientY };
+			if (e.button === 0) {
+				// Handle clean click immediately on mouse down for responsiveness
+				this.raycaster.setFromCamera(this.mouse, this.camera);
+				if (this.raycaster.ray.intersectPlane(this.groundPlane, this.planeIntersectPoint)) {
+					const axial = worldToAxial(this.planeIntersectPoint.x, this.planeIntersectPoint.z);
+					if (isCoordInGrid(axial)) {
+						if (this.callbacks.onHexClick) {
+							this.callbacks.onHexClick(axial.q, axial.r);
+						}
+					}
+				}
 			}
 		};
 
@@ -356,85 +357,45 @@ export class HexNavalRenderer {
 			this.mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
 			this.mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
-			if (this.isDragging) {
-				const deltaX = e.clientX - this.previousMousePosition.x;
-				const deltaY = e.clientY - this.previousMousePosition.y;
-				totalDragDelta += Math.hypot(deltaX, deltaY);
-
-				// Rotate azimuth horizontally with Left/Right drag
-				this.targetAzimuthAngle -= deltaX * 0.006;
-
-				// Right-click drag or Shift+drag allows smooth pitch tilt (15° to 85°)
-				if (this.dragButton === 2 || e.shiftKey) {
-					this.targetPolarAngle = THREE.MathUtils.clamp(
-						this.targetPolarAngle + deltaY * 0.004,
-						15 * (Math.PI / 180),
-						85 * (Math.PI / 180)
-					);
-				}
-
-				this.previousMousePosition = { x: e.clientX, y: e.clientY };
-			} else {
-				// Raycast hover only when not dragging
-				this.raycaster.setFromCamera(this.mouse, this.camera);
-				if (this.raycaster.ray.intersectPlane(this.groundPlane, this.planeIntersectPoint)) {
-					const axial = worldToAxial(this.planeIntersectPoint.x, this.planeIntersectPoint.z);
-					if (isCoordInGrid(axial)) {
-						if (!this.hoveredHex || this.hoveredHex.q !== axial.q || this.hoveredHex.r !== axial.r) {
-							this.hoveredHex = axial;
-							if (this.callbacks.onHexHover) {
-								this.callbacks.onHexHover(axial.q, axial.r);
-							}
-							if (this.currentState) {
-								this.updateHighlights(this.currentState);
-							}
+			// Raycast hover update
+			this.raycaster.setFromCamera(this.mouse, this.camera);
+			if (this.raycaster.ray.intersectPlane(this.groundPlane, this.planeIntersectPoint)) {
+				const axial = worldToAxial(this.planeIntersectPoint.x, this.planeIntersectPoint.z);
+				if (isCoordInGrid(axial)) {
+					if (!this.hoveredHex || this.hoveredHex.q !== axial.q || this.hoveredHex.r !== axial.r) {
+						this.hoveredHex = axial;
+						if (this.callbacks.onHexHover) {
+							this.callbacks.onHexHover(axial.q, axial.r);
 						}
-						return;
-					}
-				}
-
-				if (this.hoveredHex !== null) {
-					this.hoveredHex = null;
-					if (this.callbacks.onHexHover) {
-						this.callbacks.onHexHover(-999, -999);
-					}
-					if (this.currentState) {
-						this.updateHighlights(this.currentState);
-					}
-				}
-			}
-		};
-
-		const onPointerUp = (e: MouseEvent) => {
-			if (isMouseDown && this.isDragging) {
-				// If moved less than 5px total, treat as clean click
-				if (totalDragDelta < 5 && e.button === 0) {
-					this.raycaster.setFromCamera(this.mouse, this.camera);
-					if (this.raycaster.ray.intersectPlane(this.groundPlane, this.planeIntersectPoint)) {
-						const axial = worldToAxial(this.planeIntersectPoint.x, this.planeIntersectPoint.z);
-						if (isCoordInGrid(axial)) {
-							if (this.callbacks.onHexClick) {
-								this.callbacks.onHexClick(axial.q, axial.r);
-							}
+						if (this.currentState) {
+							this.updateHighlights(this.currentState);
 						}
 					}
+					return;
 				}
 			}
-			this.isDragging = false;
-			isMouseDown = false;
+
+			if (this.hoveredHex !== null) {
+				this.hoveredHex = null;
+				if (this.callbacks.onHexHover) {
+					this.callbacks.onHexHover(-999, -999);
+				}
+				if (this.currentState) {
+					this.updateHighlights(this.currentState);
+				}
+			}
 		};
 
 		const onWheel = (e: WheelEvent) => {
 			e.preventDefault();
 			const zoomDelta = e.deltaY * 0.015;
-			this.targetCameraDistance = THREE.MathUtils.clamp(this.targetCameraDistance + zoomDelta, 14, 60);
+			this.targetCameraDistance = THREE.MathUtils.clamp(this.targetCameraDistance + zoomDelta, 16, 36);
 		};
 
 		const onContextMenu = (e: MouseEvent) => e.preventDefault();
 
 		dom.addEventListener('mousedown', onPointerDown);
 		window.addEventListener('mousemove', onPointerMove);
-		window.addEventListener('mouseup', onPointerUp);
 		dom.addEventListener('wheel', onWheel, { passive: false });
 		dom.addEventListener('contextmenu', onContextMenu);
 		dom.addEventListener('mouseleave', () => {
@@ -454,8 +415,7 @@ export class HexNavalRenderer {
 			const w = this.container.clientWidth;
 			const h = Math.max(this.container.clientHeight, 1);
 			this.camera.aspect = w / h;
-			const yOffset = Math.round(h * 0.12);
-			this.camera.setViewOffset(w, h, 0, yOffset, w, h);
+			this.camera.clearViewOffset();
 			this.camera.updateProjectionMatrix();
 			this.renderer.setSize(w, h);
 		};
@@ -1963,14 +1923,16 @@ export class HexNavalRenderer {
 		}
 
 		const commanderInfo = PROTOCOLS.find((p) => p.id === protocolId) || (isP1 ? PROTOCOLS[0] : PROTOCOLS[1]);
-		const themeGlow = isP1 ? '#38bdf8' : '#f87171';
+		const themeGlow = commanderInfo.colorHex || (isP1 ? '#38bdf8' : '#ef4444');
+		const accentGlow = commanderInfo.accentHex || themeGlow;
 		const glowColorObj = new THREE.Color(themeGlow);
+		const accentColorObj = new THREE.Color(accentGlow);
 
-		// Opposing Corner Position & Orientation (Generous Clearance from Hex Grid)
-		// Player 1 (User Commander on Left Side) at X = +19.5, Z = +12.5 (facing Northwest towards center)
-		// Player 2 (Opponent Commander on Right Side) at X = -19.5, Z = -12.5 (facing Southeast towards center)
-		targetGroup.position.set(isP1 ? 19.5 : -19.5, -0.22, isP1 ? 12.5 : -12.5);
-		targetGroup.rotation.y = isP1 ? Math.PI * 0.78 : -Math.PI * 0.22;
+		// Diagonal Flank Stage Positioning with Perspective Depth Compensation
+		// P1 (Vale / Left Flank): closer to camera (Z = +4.0), requires X = -17.2 for left screen edge framing
+		// P2 (Rurik / Right Flank): further from camera (Z = -4.0), requires X = +22.8 for equal right screen edge framing
+		targetGroup.position.set(isP1 ? -17.2 : 22.8, -0.22, isP1 ? 4.0 : -4.0);
+		targetGroup.rotation.y = isP1 ? Math.PI * 0.28 : -Math.PI * 0.72;
 
 		// 1. Tier 1: Heavy Armor Outer Plinth
 		const tier1Geo = new THREE.CylinderGeometry(2.0, 2.2, 0.22, 6);
@@ -1986,7 +1948,7 @@ export class HexNavalRenderer {
 
 		const tier1Edges = new THREE.LineSegments(
 			new THREE.EdgesGeometry(tier1Geo),
-			new THREE.LineBasicMaterial({ color: glowColorObj, transparent: true, opacity: 0.85 })
+			new THREE.LineBasicMaterial({ color: glowColorObj, transparent: true, opacity: 0.9 })
 		);
 		tier1Edges.position.y = 0.11;
 		targetGroup.add(tier1Edges);
@@ -2005,7 +1967,7 @@ export class HexNavalRenderer {
 
 		const tier2Edges = new THREE.LineSegments(
 			new THREE.EdgesGeometry(tier2Geo),
-			new THREE.LineBasicMaterial({ color: new THREE.Color(0xfacc15), transparent: true, opacity: 0.8 })
+			new THREE.LineBasicMaterial({ color: accentColorObj, transparent: true, opacity: 0.85 })
 		);
 		tier2Edges.position.y = 0.29;
 		targetGroup.add(tier2Edges);
@@ -2032,22 +1994,19 @@ export class HexNavalRenderer {
 			const pylonGeo = new THREE.BoxGeometry(0.18, 0.16, 0.18);
 			const pylonMesh = new THREE.Mesh(
 				pylonGeo,
-				new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.9 })
+				new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.8 })
 			);
-			pylonMesh.position.set(px, 0.20, pz);
-			pylonMesh.rotation.y = -a;
+			pylonMesh.position.set(px, 0.28, pz);
 			targetGroup.add(pylonMesh);
 
-			const crystalMesh = new THREE.Mesh(
-				new THREE.BoxGeometry(0.09, 0.22, 0.09),
-				new THREE.MeshBasicMaterial({ color: glowColorObj })
-			);
-			crystalMesh.position.set(px, 0.23, pz);
-			crystalMesh.rotation.y = -a;
+			const crystalGeo = new THREE.OctahedronGeometry(0.08, 0);
+			const crystalMat = new THREE.MeshBasicMaterial({ color: glowColorObj });
+			const crystalMesh = new THREE.Mesh(crystalGeo, crystalMat);
+			crystalMesh.position.set(px, 0.42, pz);
 			targetGroup.add(crystalMesh);
 		}
 
-		// 5. Holographic Deck Overlay Canvas
+		// 5. Holographic Floor Grid Decal
 		const deckCanvas = document.createElement('canvas');
 		deckCanvas.width = 256;
 		deckCanvas.height = 256;
@@ -2055,33 +2014,37 @@ export class HexNavalRenderer {
 		if (dCtx) {
 			const cx = 128;
 			const cy = 128;
-			const radGlow = dCtx.createRadialGradient(cx, cy, 10, cx, cy, 120);
-			radGlow.addColorStop(0, `${themeGlow}55`);
-			radGlow.addColorStop(1, 'rgba(0,0,0,0)');
-			dCtx.fillStyle = radGlow;
-			dCtx.beginPath();
-			dCtx.arc(cx, cy, 120, 0, Math.PI * 2);
-			dCtx.fill();
 
-			// Outer Hexagon
 			dCtx.strokeStyle = themeGlow;
 			dCtx.lineWidth = 3;
 			dCtx.beginPath();
 			for (let i = 0; i < 6; i++) {
 				const a = (i * Math.PI) / 3;
-				const x = cx + Math.cos(a) * 115;
-				const y = cy + Math.sin(a) * 115;
+				const x = cx + Math.cos(a) * 105;
+				const y = cy + Math.sin(a) * 105;
 				if (i === 0) dCtx.moveTo(x, y);
 				else dCtx.lineTo(x, y);
 			}
 			dCtx.closePath();
 			dCtx.stroke();
 
-			// Tactical Ticks
-			dCtx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+			dCtx.strokeStyle = accentGlow;
 			dCtx.lineWidth = 1.5;
-			for (let i = 0; i < 18; i++) {
-				const a = (i * Math.PI) / 9;
+			dCtx.beginPath();
+			for (let i = 0; i < 6; i++) {
+				const a = (i * Math.PI) / 3;
+				const x = cx + Math.cos(a) * 72;
+				const y = cy + Math.sin(a) * 72;
+				if (i === 0) dCtx.moveTo(x, y);
+				else dCtx.lineTo(x, y);
+			}
+			dCtx.closePath();
+			dCtx.stroke();
+
+			dCtx.strokeStyle = themeGlow;
+			dCtx.lineWidth = 1;
+			for (let i = 0; i < 6; i++) {
+				const a = (i * Math.PI) / 3;
 				dCtx.beginPath();
 				dCtx.moveTo(cx + Math.cos(a) * 105, cy + Math.sin(a) * 105);
 				dCtx.lineTo(cx + Math.cos(a) * 115, cy + Math.sin(a) * 115);
@@ -2098,27 +2061,20 @@ export class HexNavalRenderer {
 		deckOverlayMesh.position.y = 0.47;
 		targetGroup.add(deckOverlayMesh);
 
-		// 6. Dedicated 3-Point Studio Lighting for Commander
-		// A. Front Key Light (Illuminates face and body)
-		const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
+		// 6. Dedicated 3-Point Studio Lighting for Commander (Clean, natural neutral white)
+		// A. Front Key Light (Illuminates face and body naturally)
+		const keyLight = new THREE.DirectionalLight(0xffffff, isP1 ? 2.2 : 2.8);
 		keyLight.position.set(0, 4.5, 3.5);
 		targetGroup.add(keyLight);
 
-		// B. Upward Floor Glow Light
-		const spotUplight = new THREE.SpotLight(glowColorObj, 3.5, 10, Math.PI / 3, 0.4, 1);
-		spotUplight.position.set(0, 0.5, 0.5);
-		spotUplight.target.position.set(0, 2.0, 0);
-		targetGroup.add(spotUplight);
-		targetGroup.add(spotUplight.target);
-
-		// C. Soft Front Fill
-		const fillLight = new THREE.PointLight(0xffffff, 1.8, 8);
+		// B. Soft Front Fill
+		const fillLight = new THREE.PointLight(0xffffff, isP1 ? 1.2 : 1.6, 8);
 		fillLight.position.set(0, 2.0, 2.2);
 		targetGroup.add(fillLight);
 
-		// D. Dramatic Silhouette Rim Backlight
-		const rimBacklight = new THREE.PointLight(glowColorObj, 4.5, 12);
-		rimBacklight.position.set(0, 2.5, -2.5);
+		// C. Clean Silhouette Rim Backlight
+		const rimBacklight = new THREE.DirectionalLight(0xffffff, isP1 ? 1.5 : 2.0);
+		rimBacklight.position.set(0, 3.0, -2.5);
 		targetGroup.add(rimBacklight);
 
 		// 7. Floating Hologram Commander Label Billboard
@@ -2176,7 +2132,12 @@ export class HexNavalRenderer {
 				const targetHeight = 2.5;
 				const scaleFactor = rawSize.y > 0 ? targetHeight / rawSize.y : 0.02;
 				fbx.scale.setScalar(scaleFactor);
-				fbx.position.set(0, 0.46, 0);
+
+				// Compute bounding box after scaling to align feet directly on dais surface (Y = 0.46)
+				fbx.updateMatrixWorld(true);
+				const scaledBox = new THREE.Box3().setFromObject(fbx);
+				const center = scaledBox.getCenter(new THREE.Vector3());
+				fbx.position.set(-center.x, 0.46 - scaledBox.min.y, -center.z);
 
 				if (fbx.animations && fbx.animations.length > 0) {
 					const mixer = new THREE.AnimationMixer(fbx);
@@ -2257,12 +2218,7 @@ export class HexNavalRenderer {
 	public setFov(newFov: number): void {
 		this.fov = THREE.MathUtils.clamp(newFov, 20, 75);
 		this.camera.fov = this.fov;
-		if (this.container) {
-			const w = this.container.clientWidth;
-			const h = Math.max(this.container.clientHeight, 1);
-			const yOffset = Math.round(h * 0.12);
-			this.camera.setViewOffset(w, h, 0, yOffset, w, h);
-		}
+		this.camera.clearViewOffset();
 		this.camera.updateProjectionMatrix();
 		this.notifyCameraChange();
 	}
@@ -2287,12 +2243,7 @@ export class HexNavalRenderer {
 		this.cameraDistance = DEFAULT_CAMERA_DISTANCE;
 		this.fov = DEFAULT_FOV;
 		this.camera.fov = DEFAULT_FOV;
-		if (this.container) {
-			const w = this.container.clientWidth;
-			const h = Math.max(this.container.clientHeight, 1);
-			const yOffset = Math.round(h * 0.12);
-			this.camera.setViewOffset(w, h, 0, yOffset, w, h);
-		}
+		this.camera.clearViewOffset();
 		this.camera.updateProjectionMatrix();
 		this.cameraTarget.set(0, 0, 0);
 		this.updateCameraPosition();

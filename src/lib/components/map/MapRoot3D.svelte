@@ -14,11 +14,11 @@
 
 	let isConfigOpen = $state(false);
 	let cameraConfig = $state<CameraConfig>({
-		pitchDeg: 57.6,
+		pitchDeg: 43.1,
 		azimuthDeg: 0.0,
 		fov: 42,
-		distance: 24,
-		polarAngle: Math.PI * 0.32,
+		distance: 27,
+		polarAngle: 43.1 * (Math.PI / 180),
 		azimuthAngle: 0
 	});
 

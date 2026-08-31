@@ -173,16 +173,35 @@ export function generateMap(type: MatchType, seed?: string | number): MapState {
   const weights = type === 'sea' ? SEA_WEIGHTS : LAND_WEIGHTS;
 
   const tiles = new Map<string, HexTile>();
+  const processed = new Set<string>();
 
   // -----------------------------------------------------------------------
-  // 1. Full rectangle: one RNG roll per mirrored column pair (same row)
+  // 1. Full rectangle: diagonal point reflection across map center
   // -----------------------------------------------------------------------
   for (let row = 0; row < GRID_ROWS; row++) {
     for (let col = 0; col < GRID_COLS; col++) {
-      const mirrorCol = GRID_COLS - 1 - col;
-      if (col > mirrorCol) continue;
+      const key = `${col},${row}`;
+      if (processed.has(key)) continue;
 
-      const terrain = pickTerrain(rng, weights[getZone(col)]);
+      const mirrorRow = GRID_ROWS - 1 - row;
+      const mirrorCol = GRID_COLS - 1 - col;
+      const mirrorKey = `${mirrorCol},${mirrorRow}`;
+
+      // Diagonal distance factor: normalized distance along SW -> NE diagonal axis
+      // Bottom-Left (P1 Vale) = (col 0, row 13), Top-Right (P2 Rurik) = (col 19, row 0)
+      const diagonalDistP1 = (col / (GRID_COLS - 1)) + ((GRID_ROWS - 1 - row) / (GRID_ROWS - 1)); // 0 at bottom-left, 2 at top-right
+      const distFromCenterDiag = Math.abs(diagonalDistP1 - 1.0); // 0 at center, 1 at corner bases
+
+      let zone: MapZone = 'center';
+      if (distFromCenterDiag > 0.55) {
+        zone = 'base';
+      } else if (distFromCenterDiag > 0.22) {
+        zone = 'mid';
+      } else {
+        zone = 'center';
+      }
+
+      const terrain = pickTerrain(rng, weights[zone]);
       const hexLeft: HexCoord = offsetToAxial(col, row);
       tiles.set(hexKey(hexLeft), {
         q: hexLeft.q,
@@ -190,14 +209,17 @@ export function generateMap(type: MatchType, seed?: string | number): MapState {
         terrain,
         isControlPoint: false,
       });
-      if (mirrorCol !== col) {
-        const hexRight: HexCoord = offsetToAxial(mirrorCol, row);
+      processed.add(key);
+
+      if (mirrorKey !== key) {
+        const hexRight: HexCoord = offsetToAxial(mirrorCol, mirrorRow);
         tiles.set(hexKey(hexRight), {
           q: hexRight.q,
           r: hexRight.r,
           terrain,
           isControlPoint: false,
         });
+        processed.add(mirrorKey);
       }
     }
   }

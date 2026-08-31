@@ -134,34 +134,27 @@
 		renderer.shadowMap.enabled = true;
 		renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-		// 4. Studio Lighting Rig
+		// 4. Studio Lighting Rig (Clean, natural neutral white to preserve authentic model textures)
 		const glowColorObj = new THREE.Color(pedestalGlowColor);
 
-		const ambientLight = new THREE.AmbientLight(0xdbeafe, 1.6);
+		const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
 		scene.add(ambientLight);
 
-		const keyLight = new THREE.DirectionalLight(0xfff7ed, 3.2);
-		keyLight.position.set(2, 3.5, 3);
+		const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+		keyLight.position.set(2, 4, 3.5);
 		keyLight.castShadow = true;
 		keyLight.shadow.mapSize.width = 1024;
 		keyLight.shadow.mapSize.height = 1024;
 		keyLight.shadow.bias = -0.001;
 		scene.add(keyLight);
 
-		// Symmetrical Commander Theme Rim Lights (Left & Right)
-		const leftRim = new THREE.DirectionalLight(glowColorObj, 3.5);
-		leftRim.position.set(-2.5, 2.5, -2);
-		scene.add(leftRim);
+		const fillLight = new THREE.DirectionalLight(0xffffff, 0.8);
+		fillLight.position.set(-2, 2, 2.5);
+		scene.add(fillLight);
 
-		const rightRim = new THREE.DirectionalLight(glowColorObj, 3.5);
-		rightRim.position.set(2.5, 2.5, -2);
-		scene.add(rightRim);
-
-		const floorSpot = new THREE.SpotLight(glowColorObj, 2.8, 5, Math.PI / 3, 0.5, 1);
-		floorSpot.position.set(0, -0.1, 0);
-		floorSpot.target.position.set(0, 0.8, 0);
-		scene.add(floorSpot);
-		scene.add(floorSpot.target);
+		const rimLight = new THREE.DirectionalLight(0xffffff, 0.9);
+		rimLight.position.set(0, 3.5, -3);
+		scene.add(rimLight);
 
 		// 5. Commander-Specific 3D Platform Generation
 		const pedestalGroup = new THREE.Group();
@@ -207,7 +200,7 @@
 
 		const tier2EdgesGeo = new THREE.EdgesGeometry(tier2Geo);
 		const tier2EdgesMat = new THREE.LineBasicMaterial({
-			color: new THREE.Color(0xfacc15),
+			color: glowColorObj,
 			transparent: true,
 			opacity: 0.9
 		});
@@ -377,7 +370,7 @@
 				drawPolygon(dCtx, cx, cy, 230, baseSegments);
 				dCtx.stroke();
 
-				dCtx.strokeStyle = '#facc15';
+				dCtx.strokeStyle = pedestalGlowColor;
 				dCtx.lineWidth = 2.5;
 				drawPolygon(dCtx, cx, cy, 150, baseSegments, Math.PI / baseSegments);
 				dCtx.stroke();
@@ -472,6 +465,12 @@
 				const scaleFactor = rawSize.y > 0 ? targetHeight / rawSize.y : 0.01;
 				fbx.scale.setScalar(scaleFactor);
 
+				// Compute bounding box after scaling to align feet directly on deck (Y = 0.09)
+				fbx.updateMatrixWorld(true);
+				const scaledBox = new THREE.Box3().setFromObject(fbx);
+				const center = scaledBox.getCenter(new THREE.Vector3());
+				fbx.position.set(-center.x, 0.09 - scaledBox.min.y, -center.z);
+
 				// Initialize Animation Mixer if animations exist
 				if (fbx.animations && fbx.animations.length > 0) {
 					mixer = new THREE.AnimationMixer(fbx);
@@ -479,9 +478,6 @@
 					idleAction.play();
 					mixer.update(0.016);
 				}
-
-				// Position model directly standing on top of the deck at Y = 0.09
-				fbx.position.set(0, 0.09, 0);
 
 				scene.add(fbx);
 				isLoading = false;

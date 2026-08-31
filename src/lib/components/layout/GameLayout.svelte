@@ -29,57 +29,53 @@
 <div class="battle-screen">
 	<AmbientBackground />
 
-	<div class="app" class:debug-mode={isDebug}>
-		<!-- ROW 1: HEADERS -->
-		<CommanderBadge
-			side="p1"
-			faction={p1Faction}
-			name={p1Commander.commanderName.toUpperCase()}
-			commander="{p1Commander.name.toUpperCase()} // {p1Commander.heroModifier}"
-			xp="2,450 XP"
-			active={curPlayer === 0}
-		/>
-
-		<TopBar />
-
-		<CommanderBadge
-			side="p2"
-			faction={p2Faction}
-			name={p2Commander.commanderName.toUpperCase()}
-			commander="{p2Commander.name.toUpperCase()} // {p2Commander.heroModifier}"
-			xp="1,800 XP"
-			active={curPlayer === 1}
-		/>
-
-		{#if isDebug}
-			<div class="dev-h panel clip accent-amber">
-				<span class="t">DEV TOOLS</span>
-				<span class="b">DEBUG</span>
-			</div>
-		{/if}
-
-		<!-- ROW 2: MAIN PANELS -->
-		<LeftPanel />
-
-		<div class="map panel clip accent-cyan">
-			<div class="map-frame">
-				<MapRoot3D />
-			</div>
+	{#if isDebug}
+		<!-- Pure Fullscreen 3D Battlefield Canvas in Debug Mode -->
+		<div class="debug-fullscreen-view">
+			<MapRoot3D />
 		</div>
+	{:else}
+		<div class="app">
+			<!-- ROW 1: HEADERS -->
+			<CommanderBadge
+				side="p1"
+				faction={p1Faction}
+				name={p1Commander.commanderName.toUpperCase()}
+				commander="{p1Commander.name.toUpperCase()} // {p1Commander.heroModifier}"
+				xp="2,450 XP"
+				active={curPlayer === 0}
+			/>
 
-		<RightPanel />
+			<TopBar />
 
-		{#if isDebug}
-			<DebugSidebar />
-		{/if}
+			<CommanderBadge
+				side="p2"
+				faction={p2Faction}
+				name={p2Commander.commanderName.toUpperCase()}
+				commander="{p2Commander.name.toUpperCase()} // {p2Commander.heroModifier}"
+				xp="1,800 XP"
+				active={curPlayer === 1}
+			/>
 
-		<!-- ROW 3: BOTTOM DOCKS -->
-		<EndTurnButton />
+			<!-- ROW 2: MAIN PANELS -->
+			<LeftPanel />
 
-		<TerrainLegend />
+			<div class="map panel clip accent-cyan">
+				<div class="map-frame">
+					<MapRoot3D />
+				</div>
+			</div>
 
-		<BottomBar />
-	</div>
+			<RightPanel />
+
+			<!-- ROW 3: BOTTOM DOCKS -->
+			<EndTurnButton />
+
+			<TerrainLegend />
+
+			<BottomBar />
+		</div>
+	{/if}
 </div>
 
 <style>
@@ -89,6 +85,15 @@
 		position: relative;
 		overflow: hidden;
 		background: var(--bg);
+	}
+
+	.debug-fullscreen-view {
+		position: absolute;
+		inset: 0;
+		width: 100vw;
+		height: 100vh;
+		overflow: hidden;
+		z-index: 10;
 	}
 
 	.app {
@@ -106,14 +111,6 @@
 		position: relative;
 		z-index: 1;
 		overflow: hidden;
-	}
-
-	.app.debug-mode {
-		grid-template-columns: 236px 1fr 260px 246px;
-		grid-template-areas:
-			'p1 top p2 dev-h'
-			'fleet map intel dev'
-			'foot legend actions dev';
 	}
 
 	.dev-h {

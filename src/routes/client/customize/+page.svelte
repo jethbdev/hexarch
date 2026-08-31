@@ -1,626 +1,282 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import { UNIT_SKIN_MAP } from '$lib/data/unit-skins';
-	import PageHeader from '$lib/components/client/PageHeader.svelte';
-	import SkinCard from '$lib/components/client/SkinCard.svelte';
-	import StatusDot from '$lib/components/primitives/StatusDot.svelte';
+	import {
+		Palette,
+		Layers,
+		Music,
+		Check,
+		Lock,
+		Sparkles,
+		Play,
+		Volume2,
+		Shield,
+		Eye,
+		Flame,
+		Award
+	} from 'lucide-svelte';
+	import HudButton from '$lib/components/common/HudButton.svelte';
+	import DiamondEmblem from '$lib/components/common/DiamondEmblem.svelte';
+	import SpeedLinesBackground from '$lib/components/common/SpeedLinesBackground.svelte';
 
-	let { data }: { data: any } = $props();
-	const units = $derived(data?.units ?? []);
-	const allSkins = $derived(data?.skins ?? []);
+	let activeTab = $state<'board' | 'camo' | 'banner' | 'soundtrack'>('board');
+	let selectedId = $state<string>('custom-board-1');
+	let isPlayingAudio = $state(false);
 
-	// Group skins by unitId
-	const skinsByUnit = $derived(() => {
-		const map: Record<string, any[]> = {};
-		for (const s of allSkins) {
-			(map[s.unitId] ??= []).push(s);
+	let items = $state([
+		{
+			id: 'custom-board-1',
+			type: 'board',
+			name: 'SANCTUARY GRID 01',
+			description: 'Pristine white ceramic hexagonal grid with glowing teal energy lines.',
+			previewColor: 'linear-gradient(135deg, #1E293B, #0F172A)',
+			isEquipped: true,
+			rarity: 'LEGENDARY'
+		},
+		{
+			id: 'custom-board-2',
+			type: 'board',
+			name: 'CYBER FRONTIER',
+			description: 'Industrial dark carbon hex plate with hazard laser boundaries.',
+			previewColor: 'linear-gradient(135deg, #334155, #1E293B)',
+			isEquipped: false,
+			rarity: 'EPIC'
+		},
+		{
+			id: 'custom-camo-1',
+			type: 'camo',
+			name: 'GLACIER CYAN CAMO',
+			description: 'Matte ceramic polymer finish reflecting sub-zero arctic waters.',
+			previewColor: 'linear-gradient(135deg, #4DD9FF, #0284C7)',
+			isEquipped: true,
+			rarity: 'EPIC'
+		},
+		{
+			id: 'custom-camo-2',
+			type: 'camo',
+			name: 'VOLCANIC OBSIDIAN',
+			description: 'Thermal-resistant heat shielding for deep tectonic ocean rifts.',
+			previewColor: 'linear-gradient(135deg, #EF4444, #7F1D1D)',
+			isEquipped: false,
+			rarity: 'RARE'
+		},
+		{
+			id: 'custom-sound-1',
+			type: 'soundtrack',
+			name: 'NEURAL PULSE THEME',
+			description: 'Hyper-kinetic synthwave score composed for Aspirants skirmishes.',
+			previewColor: 'linear-gradient(135deg, #8B5CF6, #3B82F6)',
+			isEquipped: true,
+			rarity: 'LEGENDARY'
 		}
-		return map;
-	});
+	]);
 
-	const unitsWithSkins = $derived(units.filter((u: any) => skinsByUnit()[u.id]?.length > 0));
-	const defaultUnitId = $derived(unitsWithSkins[0]?.id ?? '');
-	let activeUnitId = $state<string>('');
-	const effectiveUnitId = $derived(activeUnitId || defaultUnitId);
+	const tabs = [
+		{ id: 'board' as const, label: 'HEX BOARD ARENAS', icon: Layers },
+		{ id: 'camo' as const, label: 'HULL CAMO & DECALS', icon: Palette },
+		{ id: 'soundtrack' as const, label: 'BATTLE SOUNDTRACKS', icon: Music }
+	];
 
-	const activeUnit = $derived(
-		units.find((u: any) => u.id === effectiveUnitId) ?? unitsWithSkins[0]
+	const filteredItems = $derived(items.filter((item) => item.type === activeTab));
+	const selectedItem = $derived(
+		items.find((item) => item.id === selectedId) || filteredItems[0] || items[0]
 	);
-	const activeSkins = $derived(skinsByUnit()[effectiveUnitId] ?? []);
 
-	let activeSkinIdx = $state<number>(0);
-	const activeSkin = $derived(activeSkins[activeSkinIdx] ?? activeSkins[0]);
-
-	function selectUnit(id: string) {
-		activeUnitId = id;
-		activeSkinIdx = 0;
+	function handleEquip(targetItem: any) {
+		items = items.map((item) => {
+			if (item.type === targetItem.type) {
+				return { ...item, isEquipped: item.id === targetItem.id };
+			}
+			return item;
+		});
 	}
-
-	function selectSkin(idx: number) {
-		activeSkinIdx = idx;
-	}
-
-	const presets = ['ALPHA FLEET', 'BRAVO SECTOR', 'DELTA TACTICAL', 'OMEGA BLACK OPS'];
-	const unitCount = $derived(unitsWithSkins.length);
-	const ActiveUnitSkin = $derived(activeUnit?.slug ? UNIT_SKIN_MAP[activeUnit.slug] : null);
 </script>
 
-<div class="rivals-cust-page">
-	<!-- Split Canvas Background -->
-	<div class="split-canvas-bg">
-		<div class="canvas-left-mint"></div>
-		<div class="canvas-right-emerald">
-			<div class="emerald-halftone"></div>
+<div
+	class="relative w-full h-full min-h-[calc(100vh-68px)] flex flex-col select-none overflow-x-hidden p-3 sm:p-6 bg-[var(--app-bg)] text-[var(--text-primary)] transition-colors duration-200"
+>
+	<SpeedLinesBackground intensity="light" withParticles={true} />
+
+	<!-- Screen Header -->
+	<div
+		class="relative z-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mb-5"
+	>
+		<div>
+			<div class="flex items-center gap-2">
+				<DiamondEmblem size="sm" variant="cyan" />
+				<h2
+					class="text-xl sm:text-2xl font-black font-display uppercase tracking-wider text-[#1A2332] dark:text-white"
+				>
+					CUSTOMIZATION VAULT // LOADOUT MATRIX
+				</h2>
+			</div>
+			<p
+				class="text-xs font-tech font-bold text-slate-600 dark:text-slate-300 uppercase tracking-widest mt-0.5"
+			>
+				HEX ARENA SKINS, HULL CAMO ALLOYS, BATTLE THEMES & BANNERS
+			</p>
 		</div>
-		<div class="decal-speedline-1"></div>
-		<div class="decal-speedline-2"></div>
+
+		<!-- Tab Group -->
+		<div
+			class="flex flex-wrap items-center gap-1.5 bg-[#E8ECF0] dark:bg-[#0E1522] p-1.5 rounded-full border-2 border-[#CBD5E1] dark:border-[#1E2B3E] shadow-sm max-w-full overflow-x-auto"
+		>
+			{#each tabs as tab}
+				{@const Icon = tab.icon}
+				{@const isActive = activeTab === tab.id}
+				<button
+					onclick={() => {
+						activeTab = tab.id;
+						const first = items.find((i) => i.type === tab.id);
+						if (first) selectedId = first.id;
+					}}
+					class="
+						flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold font-display uppercase tracking-wider transition-all cursor-pointer
+						{isActive
+						? 'bg-[#131B27] text-[#4DD9FF] border border-[#4DD9FF] shadow-[0_0_12px_rgba(77,217,255,0.4)]'
+						: 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}
+					"
+				>
+					<Icon class="w-3.5 h-3.5" />
+					<span>{tab.label}</span>
+				</button>
+			{/each}
+		</div>
 	</div>
 
-	<div class="page-content-stage">
-		<PageHeader title="DRYDOCK // LIVERY & CASINGS" sub="{unitCount} COMBAT HULLS REGISTERED" />
-
-		<div class="cust-layout">
-			<!-- Left Rail: Hull Selector -->
-			<aside class="cust-sidebar">
-				<div class="csb-header">
-					<span class="csb-sec-title">FLEET VESSELS</span>
-					<span class="csb-count">{unitCount}</span>
-				</div>
-				<div class="csb-list">
-					{#each unitsWithSkins as unit (unit.id)}
-						{@const IconComp = UNIT_SKIN_MAP[unit.slug]}
-						<button
-							class="csb-it"
-							class:on={effectiveUnitId === unit.id}
-							onclick={() => selectUnit(unit.id)}
+	<!-- Main 2-Column Split: Showcase Preview + Selection Grid -->
+	<div class="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+		<!-- Left: Big Showcase Preview -->
+		<div class="lg:col-span-6 flex flex-col">
+			{#if selectedItem}
+				<div
+					class="p-6 bg-[#E8ECF0] dark:bg-[#0E1522] text-[#1A2332] dark:text-white border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-diagonal-dual shadow-lg flex flex-col justify-between flex-1"
+				>
+					<div>
+						<div
+							class="border-b border-[#CBD5E1] dark:border-[#1E2B3E] pb-3 mb-4 flex items-center justify-between"
 						>
-							<span class="csb-ico">
-								{#if IconComp}
-									<IconComp size={22} />
-								{/if}
-							</span>
-							<div class="csb-it-text">
-								<span class="csb-lbl">{unit.name}</span>
-								<span class="csb-role">{unit.role}</span>
+							<div>
+								<span
+									class="text-[10px] font-tech font-extrabold text-[#0284C7] dark:text-[#4DD9FF] tracking-widest uppercase block"
+								>
+									// ACTIVE PREVIEW
+								</span>
+								<h3
+									class="text-2xl font-black font-display uppercase italic text-[#1A2332] dark:text-white"
+								>
+									{selectedItem.name}
+								</h3>
 							</div>
-						</button>
-					{/each}
-				</div>
-			</aside>
 
-			<!-- Center Grid: Pattern Matrix -->
-			<section class="cust-main">
-				<div class="main-sec-header">
-					<div class="msh-title-wrap">
-						<span class="msh-tag">// PATTERN CATALOG</span>
-						<h2 class="msh-title">{activeUnit?.name?.toUpperCase() ?? 'VESSEL'} CAMOUFLAGE</h2>
+							{#if selectedItem.isEquipped}
+								<span
+									class="px-2 py-0.5 bg-[#10b981]/20 text-[#10b981] border border-[#10b981] text-xs font-display font-black uppercase rounded"
+								>
+									EQUIPPED
+								</span>
+							{/if}
+						</div>
+
+						<!-- Big Viewport Canvas -->
+						<div
+							class="w-full h-64 rounded-xl border-2 border-[#CBD5E1] dark:border-[#1E2B3E] flex items-center justify-center relative overflow-hidden shadow-inner mb-4"
+							style="background: {selectedItem.previewColor};"
+						>
+							<div class="absolute inset-0 bg-hex-grid opacity-30"></div>
+							<div
+								class="relative z-10 w-24 h-24 bg-[#131B27]/90 border-2 border-[#4DD9FF] rounded-2xl flex items-center justify-center text-[#4DD9FF] shadow-[0_0_30px_rgba(77,217,255,0.4)]"
+							>
+								{#if selectedItem.type === 'board'}
+									<Layers class="w-12 h-12" />
+								{:else if selectedItem.type === 'camo'}
+									<Palette class="w-12 h-12" />
+								{:else}
+									<Music class="w-12 h-12" />
+								{/if}
+							</div>
+						</div>
+
+						<p class="text-xs font-tech text-slate-600 dark:text-slate-300 leading-relaxed">
+							{selectedItem.description}
+						</p>
 					</div>
-					<span class="msh-count">{activeSkins.length} SCHEMES</span>
-				</div>
 
-				<div class="skin-grid">
-					{#each activeSkins as skin, i (i)}
-						<SkinCard
-							{skin}
-							equipped={i === 0}
-							active={activeSkinIdx === i}
-							onclick={() => selectSkin(i)}
-						/>
-					{/each}
-				</div>
-			</section>
-
-			<!-- Right Detail: Drydock Viewport -->
-			<aside class="cust-detail">
-				<div class="det-header">
-					<span class="det-sec-tag">// DRYDOCK TELEMETRY</span>
-					<div class="det-uname">{activeUnit?.name?.toUpperCase() ?? ''}</div>
-					<div class="det-role-tag">{activeUnit?.role?.toUpperCase() ?? ''}</div>
-				</div>
-
-				<!-- Illuminated Radar Pedestal Viewport -->
-				<div class="det-prev">
-					<div class="prev-grid-bg"></div>
-					<div class="prev-pedestal">
-						<div class="ped-ring r1"></div>
-						<div class="ped-ring r2"></div>
-					</div>
-					<div class="prev-unit-wrap">
-						{#if ActiveUnitSkin}
-							<ActiveUnitSkin size={120} />
-						{/if}
-					</div>
-				</div>
-
-				<!-- Pattern Info & CTA -->
-				<div class="det-meta-box">
-					<div class="det-skin-name">{activeSkin?.name ?? 'Standard Issue'}</div>
-					<div class="det-rar rar-{activeSkin?.rarity?.toLowerCase() ?? 'common'}">
-						<span class="rar-dot"></span>
-						{activeSkin?.rarity?.toUpperCase() ?? 'COMMON'} TIER
+					<div class="mt-6 pt-4 border-t border-[#CBD5E1] dark:border-[#1E2B3E]">
+						<HudButton
+							variant="cta"
+							size="lg"
+							glow
+							disabled={selectedItem.isEquipped}
+							onclick={() => handleEquip(selectedItem)}
+							class="w-full"
+						>
+							{selectedItem.isEquipped ? 'CURRENTLY ACTIVE' : 'EQUIP TO PROTOCOL'}
+						</HudButton>
 					</div>
 				</div>
+			{/if}
+		</div>
 
-				<form method="POST" action="?/equip" use:enhance class="equip-form">
-					<input type="hidden" name="unitId" value={activeUnit?.id ?? ''} />
-					<input type="hidden" name="skinId" value={activeSkin?.id ?? ''} />
-					<button class="rivals-equip-cta" type="submit">
-						<span>APPLY TO HULL</span>
-						<span class="equip-arrow">›</span>
-					</button>
-				</form>
+		<!-- Right: Item Selection Grid -->
+		<div class="lg:col-span-6 flex flex-col gap-3">
+			<div
+				class="flex items-center justify-between pb-2 border-b border-[#CBD5E1] dark:border-[#1E2B3E]"
+			>
+				<span
+					class="font-display font-black text-sm uppercase italic text-[#1A2332] dark:text-white"
+				>
+					// VAULT INVENTORY ({filteredItems.length})
+				</span>
+			</div>
 
-				<div class="preset-section">
-					<div class="preset-title">TACTICAL SQUADRON PRESETS</div>
-					<div class="preset-grid">
-						{#each presets as preset (preset)}
-							<button class="preset-btn" onclick={() => console.log('preset', preset)}>
-								{preset}
-							</button>
-						{/each}
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[600px] overflow-y-auto custom-scrollbar pr-1">
+				{#each filteredItems as item (item.id)}
+					{@const isSelected = selectedId === item.id}
+					<div
+						onclick={() => (selectedId = item.id)}
+						class="
+							p-4 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 clip-diagonal-tr cursor-pointer transition-all flex flex-col justify-between gap-3 shadow-sm hover:-translate-y-1
+							{isSelected
+							? 'border-[#0284C7] dark:border-[#4DD9FF] bg-white dark:bg-[#131C2A] shadow-[0_0_15px_rgba(77,217,255,0.3)]'
+							: 'border-[#CBD5E1] dark:border-[#1E2B3E] hover:border-slate-400'}
+						"
+						role="button"
+						tabindex="0"
+						onkeydown={(e) => e.key === 'Enter' && (selectedId = item.id)}
+					>
+						<div class="flex items-center justify-between">
+							<div
+								class="w-8 h-8 rounded-full border border-slate-400"
+								style="background: {item.previewColor};"
+							></div>
+							{#if item.isEquipped}
+								<span
+									class="px-1.5 py-0.2 bg-[#10b981]/20 text-[#10b981] text-[9px] font-display font-black uppercase rounded"
+								>
+									ACTIVE
+								</span>
+							{/if}
+						</div>
+
+						<div>
+							<h4
+								class="font-display font-black text-base uppercase italic text-[#1A2332] dark:text-white leading-tight"
+							>
+								{item.name}
+							</h4>
+							<p class="text-[11px] font-tech text-slate-500 line-clamp-2 mt-1">
+								{item.description}
+							</p>
+						</div>
+
+						<div
+							class="pt-2 border-t border-[#CBD5E1] dark:border-[#1E2B3E] flex items-center justify-between text-xs font-tech font-bold"
+						>
+							<span class="text-[#0284C7] dark:text-[#4DD9FF]">{item.rarity}</span>
+							<span class="text-slate-500">SELECT ›</span>
+						</div>
 					</div>
-				</div>
-			</aside>
+				{/each}
+			</div>
 		</div>
 	</div>
 </div>
-
-<style>
-	.rivals-cust-page {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		height: 100%;
-		overflow: hidden;
-		background: #0c1017;
-	}
-
-	.split-canvas-bg {
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		overflow: hidden;
-		z-index: 0;
-	}
-
-	.canvas-left-mint {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(135deg, #d4e4f0 0%, #e2edf5 50%, #c8dceb 100%);
-		background-image: radial-gradient(rgba(0, 0, 0, 0.15) 1.2px, transparent 1.2px);
-		background-size: 8px 8px;
-		clip-path: polygon(0 0, 68% 0, 56% 100%, 0 100%);
-	}
-
-	.canvas-right-emerald {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(135deg, #38a169 0%, #2f855a 50%, #1e5a3c 100%);
-		clip-path: polygon(68% 0, 100% 0, 100% 100%, 56% 100%);
-	}
-
-	.emerald-halftone {
-		position: absolute;
-		inset: 0;
-		background-image: radial-gradient(rgba(0, 0, 0, 0.18) 1.5px, transparent 1.5px);
-		background-size: 8px 8px;
-		opacity: 0.25;
-	}
-
-	.decal-speedline-1 {
-		position: absolute;
-		top: 96px;
-		left: 40px;
-		width: 16px;
-		height: 32px;
-		background: rgba(15, 23, 42, 0.12);
-		clip-path: polygon(0 0, 100% 50%, 0 100%);
-	}
-
-	.decal-speedline-2 {
-		position: absolute;
-		bottom: 112px;
-		left: 24px;
-		width: 20px;
-		height: 40px;
-		background: rgba(56, 189, 248, 0.8);
-		clip-path: polygon(0 100%, 100% 0, 0 0);
-	}
-
-	.page-content-stage {
-		position: relative;
-		z-index: 10;
-		display: flex;
-		flex-direction: column;
-		height: 100%;
-		min-height: 0;
-	}
-
-	.cust-layout {
-		flex: 1;
-		display: flex;
-		overflow: hidden;
-		height: 100%;
-	}
-
-	/* ── Sidebar ── */
-	.cust-sidebar {
-		width: 230px;
-		border-right: 1px solid #28364a;
-		background: #121824;
-		flex-shrink: 0;
-		display: flex;
-		flex-direction: column;
-		overflow: hidden;
-	}
-
-	.csb-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: 10px 14px;
-		border-bottom: 1px solid #28364a;
-		background: #0d121c;
-	}
-
-	.csb-sec-title {
-		font-family: var(--f-hud);
-		font-size: 11px;
-		font-weight: 900;
-		letter-spacing: 0.08em;
-		color: #94a3b8;
-	}
-
-	.csb-count {
-		font-family: var(--f-hud);
-		font-size: 11px;
-		color: var(--rivals-gold);
-		font-weight: 900;
-	}
-
-	.csb-list {
-		flex: 1;
-		overflow-y: auto;
-		padding: 8px;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-	}
-
-	.csb-it {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		padding: 8px 12px;
-		cursor: pointer;
-		transition: all 0.15s;
-		background: transparent;
-		border: 1px solid transparent;
-		color: #94a3b8;
-		width: 100%;
-		text-align: left;
-		clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
-		transform: skewX(-6deg);
-	}
-
-	.csb-it span, .csb-it div {
-		transform: skewX(6deg);
-	}
-
-	.csb-it:hover {
-		background: #182232;
-		color: #ffffff;
-		border-color: #28364a;
-	}
-
-	.csb-it.on {
-		background: rgba(245, 197, 24, 0.15);
-		border-left: 3px solid var(--rivals-gold);
-		border-color: var(--rivals-gold);
-		color: var(--rivals-gold);
-		box-shadow: 0 0 12px rgba(245, 197, 24, 0.3);
-	}
-
-	.csb-ico {
-		width: 28px;
-		height: 28px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-	}
-
-	.csb-it-text {
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
-	}
-
-	.csb-lbl {
-		font-family: var(--f-hud);
-		font-size: 13px;
-		font-weight: 900;
-		font-style: italic;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.csb-role {
-		font-family: var(--f-hud);
-		font-size: 9px;
-		font-weight: 800;
-		color: #64748b;
-		letter-spacing: 0.06em;
-	}
-
-	/* ── Main Catalog Grid ── */
-	.cust-main {
-		flex: 1;
-		overflow-y: auto;
-		padding: 18px 24px;
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
-
-	.main-sec-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: flex-end;
-		padding-bottom: 8px;
-		border-bottom: 1px solid #28364a;
-	}
-
-	.msh-title-wrap {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-	}
-
-	.msh-tag {
-		font-family: var(--f-hud);
-		font-size: 10px;
-		color: #64748b;
-		letter-spacing: 0.08em;
-		font-weight: 800;
-	}
-
-	.msh-title {
-		font-family: var(--f-hud);
-		font-size: 28px;
-		font-weight: 900;
-		font-style: italic;
-		letter-spacing: 0.05em;
-		color: #ffffff;
-		margin: 0;
-		line-height: 1;
-		transform: skewX(-6deg);
-	}
-
-	.msh-count {
-		font-family: var(--f-hud);
-		font-size: 11px;
-		font-weight: 800;
-		color: var(--rivals-gold);
-	}
-
-	.skin-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-		gap: 14px;
-	}
-
-	/* ── Detail Panel ── */
-	.cust-detail {
-		width: 290px;
-		border-left: 1px solid #28364a;
-		background: #121824;
-		flex-shrink: 0;
-		padding: 16px;
-		overflow-y: auto;
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-	}
-
-	.det-header {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-	}
-
-	.det-sec-tag {
-		font-family: var(--f-hud);
-		font-size: 10px;
-		color: #64748b;
-		letter-spacing: 0.08em;
-		font-weight: 800;
-	}
-
-	.det-uname {
-		font-family: var(--f-hud);
-		font-size: 24px;
-		font-weight: 900;
-		font-style: italic;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		color: #ffffff;
-		line-height: 1;
-		transform: skewX(-4deg);
-	}
-
-	.det-role-tag {
-		font-family: var(--f-hud);
-		font-size: 11px;
-		font-weight: 800;
-		color: #38bdf8;
-		letter-spacing: 0.06em;
-	}
-
-	.det-prev {
-		background:
-			radial-gradient(circle at center, rgba(56, 189, 248, 0.1), transparent 70%),
-			#080c14;
-		border: 1px solid #28364a;
-		height: 170px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		position: relative;
-		overflow: hidden;
-		clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-	}
-
-	.prev-grid-bg {
-		position: absolute;
-		inset: 0;
-		background-image:
-			linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-			linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-		background-size: 16px 16px;
-		pointer-events: none;
-	}
-
-	.prev-pedestal {
-		position: absolute;
-		width: 200px;
-		height: 60px;
-		border-radius: 50%;
-		bottom: 12px;
-		transform: rotateX(74deg);
-		border: 1px solid rgba(245, 197, 24, 0.4);
-		box-shadow: 0 0 20px rgba(245, 197, 24, 0.3);
-		pointer-events: none;
-	}
-
-	.prev-unit-wrap {
-		position: relative;
-		z-index: 5;
-		filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.5));
-	}
-
-	.det-meta-box {
-		padding: 10px 14px;
-		background: #090d14;
-		border: 1px solid #28364a;
-		clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
-		display: flex;
-		flex-direction: column;
-		gap: 3px;
-	}
-
-	.det-skin-name {
-		font-family: var(--f-hud);
-		font-size: 16px;
-		font-weight: 900;
-		font-style: italic;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		color: #ffffff;
-		transform: skewX(-4deg);
-	}
-
-	.det-rar {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		font-family: var(--f-hud);
-		font-size: 10px;
-		font-weight: 800;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-	}
-
-	.rar-dot {
-		width: 6px;
-		height: 6px;
-		border-radius: 50%;
-	}
-
-	.rar-common .rar-dot { background: #94a3b8; }
-	.rar-rare .rar-dot { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
-	.rar-epic .rar-dot { background: #c084fc; box-shadow: 0 0 6px #c084fc; }
-	.rar-legendary .rar-dot { background: var(--rivals-gold); box-shadow: 0 0 6px var(--rivals-gold); }
-
-	.rivals-equip-cta {
-		width: 100%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 8px;
-		padding: 12px;
-		background: linear-gradient(90deg, #facc15, #ca8a04);
-		color: #000000;
-		font-family: var(--f-hud);
-		font-size: 16px;
-		font-weight: 900;
-		font-style: italic;
-		letter-spacing: 0.08em;
-		border: none;
-		cursor: pointer;
-		transform: skewX(-10deg);
-		box-shadow: 0 4px 16px rgba(245, 197, 24, 0.4);
-		transition: all 0.15s ease;
-	}
-
-	.rivals-equip-cta:hover {
-		filter: brightness(1.1);
-		transform: skewX(-10deg) translateY(-2px);
-		box-shadow: 0 6px 20px rgba(245, 197, 24, 0.6);
-	}
-
-	.rivals-equip-cta span {
-		transform: skewX(10deg);
-	}
-
-	.preset-section {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		margin-top: 4px;
-		padding-top: 10px;
-		border-top: 1px solid #28364a;
-	}
-
-	.preset-title {
-		font-family: var(--f-hud);
-		font-size: 11px;
-		font-weight: 900;
-		color: #94a3b8;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-	}
-
-	.preset-grid {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: 6px;
-	}
-
-	.preset-btn {
-		padding: 8px 12px;
-		font-family: var(--f-hud);
-		font-size: 13px;
-		font-weight: 900;
-		font-style: italic;
-		letter-spacing: 0.06em;
-		text-align: left;
-		background: #141c28;
-		border: 1px solid #28364a;
-		color: #e2e8f0;
-		cursor: pointer;
-		transform: skewX(-8deg);
-		transition: all 0.15s ease;
-	}
-
-	.preset-btn:hover {
-		border-color: #38bdf8;
-		background: #1d273a;
-		color: #ffffff;
-	}
-</style>
-
-

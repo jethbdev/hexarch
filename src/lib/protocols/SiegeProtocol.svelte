@@ -25,10 +25,12 @@
 	theme="t-red"
 	protocolId="PROT-04"
 	cardId="HNT-PROT-04"
-	typePill="Offense / AoE"
+	typePill="Offense"
 	rarity={3}
 	authDots={3}
-	name="Siege Protocol"
+	commanderName="Draven"
+	commanderTitle="Bulwark Demolisher"
+	name="Siege Mode"
 	role="Offense / Area of Effect"
 	flavor="Rain fire. Leave nothing standing."
 	{stats}

@@ -86,10 +86,10 @@
 
 <style>
 	.tray-card {
-		width: 76px;
-		height: 98px;
-		background: var(--panel-2);
-		border: 1px solid var(--line-strong);
+		width: 84px;
+		height: 104px;
+		background: #121824;
+		border: 1px solid #28364a;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -97,20 +97,18 @@
 		padding: 6px 4px;
 		cursor: default;
 		position: relative;
-		transition:
-			transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-			box-shadow 0.15s,
-			border-color 0.15s;
+		clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+		transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 		user-select: none;
 		flex-shrink: 0;
 	}
 	.tray-card.cp-card:hover:not(.deployed) {
-		border-color: var(--amber);
-		box-shadow: 0 0 14px rgba(255, 176, 32, 0.4);
+		border-color: var(--rivals-gold);
+		box-shadow: 0 0 14px rgba(245, 197, 24, 0.4);
 	}
 	.tray-card:hover:not(.deployed):not(.cp-card) {
-		border-color: var(--cyan);
-		box-shadow: 0 0 14px rgba(62, 230, 255, 0.35);
+		border-color: #38bdf8;
+		box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
 		transform: translateY(-2px);
 	}
 	.card-skin.skin-draggable {
@@ -127,8 +125,8 @@
 	}
 	.tray-card.dragging {
 		transform: scale(1.08);
-		border-color: var(--cyan);
-		box-shadow: 0 0 20px rgba(62, 230, 255, 0.6);
+		border-color: var(--rivals-gold);
+		box-shadow: 0 0 20px rgba(245, 197, 24, 0.6);
 		cursor: grabbing;
 		opacity: 0.85;
 	}
@@ -141,41 +139,45 @@
 		cursor: default;
 	}
 	.card-skin {
-		width: 40px;
-		height: 40px;
+		width: 44px;
+		height: 44px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		overflow: hidden;
 	}
 	.card-name {
-		font-family: var(--f-head);
-		font-size: 9.5px;
-		font-weight: 700;
-		letter-spacing: 0.5px;
-		color: var(--ink);
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.04em;
+		color: #ffffff;
 		text-align: center;
 		line-height: 1.2;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		max-width: 100%;
+		transform: skewX(-4deg);
 	}
 	.card-stats {
 		display: flex;
-		gap: 3px;
+		gap: 4px;
 	}
 	.stat-chip {
-		font-family: var(--f-mono);
-		font-size: 8px;
-		color: var(--ink-dim);
-		background: rgba(255, 255, 255, 0.05);
-		border: 1px solid var(--line);
-		padding: 1px 4px;
+		font-family: var(--f-hud);
+		font-size: 9px;
+		font-weight: 800;
+		color: #94a3b8;
+		background: #090d14;
+		border: 1px solid #28364a;
+		padding: 1px 5px;
+		transform: skewX(-4deg);
 	}
 	.stat-chip.amber {
-		color: var(--amber);
-		border-color: rgba(255, 176, 32, 0.3);
+		color: var(--rivals-gold);
+		border-color: rgba(245, 197, 24, 0.4);
 	}
 	.placed-overlay {
 		pointer-events: none;
@@ -184,11 +186,13 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		font-family: var(--f-mono);
-		font-size: 9px;
-		letter-spacing: 1px;
-		color: var(--green);
-		background: rgba(8, 9, 11, 0.7);
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.06em;
+		color: #10b981;
+		background: rgba(8, 12, 18, 0.85);
 	}
 </style>
 

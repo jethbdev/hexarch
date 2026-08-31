@@ -32,8 +32,8 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		padding: 7px 0;
-		border-bottom: 1px solid var(--line);
+		padding: 8px 0;
+		border-bottom: 1px solid #28364a;
 	}
 
 	.match-row:last-child {
@@ -41,31 +41,33 @@
 	}
 
 	.match-result {
-		width: 38px;
-		height: 20px;
+		width: 44px;
+		height: 22px;
 		display: grid;
 		place-items: center;
-		font-family: var(--f-mono);
-		font-size: 8.5px;
-		font-weight: 700;
-		letter-spacing: 0.5px;
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.06em;
 		flex-shrink: 0;
+		transform: skewX(-6deg);
 		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
-		background: var(--panel-2);
-		border: 1px solid var(--line);
-		color: var(--ink-dim);
+		background: #090d14;
+		border: 1px solid #28364a;
+		color: #94a3b8;
 	}
 
 	.match-result.w {
-		background: rgba(62, 255, 163, 0.12);
-		border: 1px solid rgba(62, 255, 163, 0.35);
-		color: var(--green);
+		background: rgba(16, 185, 129, 0.15);
+		border: 1px solid rgba(16, 185, 129, 0.4);
+		color: #10b981;
 	}
 
 	.match-result.l {
-		background: rgba(255, 70, 85, 0.12);
-		border: 1px solid rgba(255, 70, 85, 0.35);
-		color: var(--red);
+		background: rgba(239, 68, 68, 0.15);
+		border: 1px solid rgba(239, 68, 68, 0.4);
+		color: #ef4444;
 	}
 
 	.match-info {
@@ -74,46 +76,51 @@
 	}
 
 	.match-map {
-		font-family: var(--f-head);
-		font-size: 11px;
-		font-weight: 700;
-		letter-spacing: 0.5px;
+		font-family: var(--f-hud);
+		font-size: 13px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.04em;
 		line-height: 1.1;
-		color: var(--ink);
+		color: #ffffff;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+		transform: skewX(-4deg);
 	}
 
 	.match-opp {
-		font-family: var(--f-mono);
-		font-size: 8px;
-		color: var(--ink-dim);
+		font-family: var(--f-hud);
+		font-size: 10px;
+		font-weight: 800;
+		color: #64748b;
 		margin-top: 1px;
-		letter-spacing: 0.5px;
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
 	}
 
 	.match-rr {
-		font-family: var(--f-mono);
-		font-size: 10px;
-		font-weight: 600;
+		font-family: var(--f-hud);
+		font-size: 12px;
+		font-weight: 900;
+		font-style: italic;
 		text-align: right;
 		flex-shrink: 0;
 	}
 
 	.match-rr.pos {
-		color: var(--green);
+		color: #10b981;
 	}
 
 	.match-rr.neg {
-		color: var(--red);
+		color: #ef4444;
 	}
 
 	.match-time {
-		font-family: var(--f-mono);
-		font-size: 8px;
-		color: var(--ink-faint);
+		font-family: var(--f-hud);
+		font-size: 10px;
+		font-weight: 800;
+		color: #64748b;
 		flex-shrink: 0;
 		text-align: right;
 		min-width: 36px;

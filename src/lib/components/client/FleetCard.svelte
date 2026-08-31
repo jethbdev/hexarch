@@ -17,7 +17,7 @@
 </script>
 
 <article
-	class="fleet-card panel clip-sm"
+	class="rivals-fleet-card"
 	class:sea={unit.category === 'sea' || unit.category === 'SEA'}
 	class:land={unit.category === 'land' || unit.category === 'LAND'}
 	class:amphibious={unit.category === 'amphibious' || unit.category === 'AMPHIBIOUS'}
@@ -51,8 +51,8 @@
 	<!-- Information Body -->
 	<div class="fleet-info">
 		<div class="fc-title-row">
-			<div class="fc-name">{unit.name}</div>
-			<div class="fc-role">{unit.role}</div>
+			<h4 class="fc-name">{unit.name}</h4>
+			<span class="fc-role">{unit.role}</span>
 		</div>
 
 		<!-- Tactical Stats Grid -->
@@ -88,28 +88,30 @@
 </article>
 
 <style>
-	.fleet-card {
-		background: var(--panel);
-		border: 1px solid var(--line);
+	.rivals-fleet-card {
+		background: #121824;
+		border: 1px solid #28364a;
 		cursor: pointer;
-		transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+		transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 		overflow: hidden;
 		position: relative;
 		display: flex;
 		flex-direction: column;
+		user-select: none;
+		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+		clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
 	}
 
-	.fleet-card:hover {
-		border-color: var(--line-strong);
+	.rivals-fleet-card:hover {
+		border-color: var(--rivals-gold);
 		transform: translateY(-3px);
-		box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 16px rgba(255, 255, 255, 0.05);
+		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 16px rgba(245, 197, 24, 0.25);
 	}
 
-	.fleet-card:focus-visible {
-		outline: 1px solid var(--cyan);
+	.rivals-fleet-card:focus-visible {
+		outline: 2px solid var(--rivals-gold);
 		outline-offset: 2px;
 	}
-
 
 	/* Viewport */
 	.fleet-viewport {
@@ -121,17 +123,17 @@
 		position: relative;
 		overflow: hidden;
 		background:
-			radial-gradient(circle at center, rgba(62, 230, 255, 0.06), transparent 70%),
-			#05080b;
-		border-bottom: 1px solid var(--line);
+			radial-gradient(circle at center, rgba(56, 189, 248, 0.1), transparent 70%),
+			#090d14;
+		border-bottom: 1px solid #28364a;
 	}
 
 	.viewport-grid {
 		position: absolute;
 		inset: 0;
 		background-image:
-			linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-			linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+			linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
 		background-size: 16px 16px;
 		pointer-events: none;
 	}
@@ -143,8 +145,8 @@
 			0deg,
 			transparent,
 			transparent 2px,
-			rgba(0, 0, 0, 0.2) 2px,
-			rgba(0, 0, 0, 0.2) 4px
+			rgba(0, 0, 0, 0.25) 2px,
+			rgba(0, 0, 0, 0.25) 4px
 		);
 		pointer-events: none;
 	}
@@ -153,7 +155,7 @@
 		position: absolute;
 		font-family: var(--f-mono);
 		font-size: 10px;
-		color: rgba(62, 230, 255, 0.35);
+		color: rgba(56, 189, 248, 0.4);
 		line-height: 1;
 		pointer-events: none;
 	}
@@ -165,11 +167,11 @@
 	.unit-graphic {
 		position: relative;
 		z-index: 5;
-		filter: drop-shadow(0 0 14px rgba(62, 230, 255, 0.25));
+		filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.3));
 		transition: transform 0.2s ease;
 	}
-	.fleet-card:hover .unit-graphic {
-		transform: scale(1.05);
+	.rivals-fleet-card:hover .unit-graphic {
+		transform: scale(1.06);
 	}
 
 	.fc-cat-badge {
@@ -177,36 +179,36 @@
 		top: 6px;
 		right: 6px;
 		z-index: 6;
-		font-family: var(--f-mono);
-		font-size: 7.5px;
-		font-weight: 700;
-		letter-spacing: 1px;
-		padding: 2.5px 7px;
-		background: rgba(14, 18, 21, 0.85);
-		border: 1px solid var(--line-strong);
-		color: var(--ink-dim);
-		clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
+		font-family: var(--f-hud);
+		font-size: 10px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.08em;
+		padding: 2px 8px;
+		background: rgba(14, 18, 24, 0.9);
+		border: 1px solid #28364a;
+		color: #94a3b8;
+		transform: skewX(-8deg);
 		transition: all 0.15s ease;
 	}
 
-	.fleet-card.sea .fc-cat-badge {
-		background: rgba(62, 230, 255, 0.12);
-		border-color: rgba(62, 230, 255, 0.35);
-		color: var(--cyan);
+	.rivals-fleet-card.sea .fc-cat-badge {
+		background: rgba(56, 189, 248, 0.15);
+		border-color: rgba(56, 189, 248, 0.4);
+		color: #38bdf8;
 	}
 
-	.fleet-card.land .fc-cat-badge {
-		background: rgba(62, 255, 163, 0.12);
-		border-color: rgba(62, 255, 163, 0.35);
-		color: var(--green);
+	.rivals-fleet-card.land .fc-cat-badge {
+		background: rgba(52, 211, 153, 0.15);
+		border-color: rgba(52, 211, 153, 0.4);
+		color: #34d399;
 	}
 
-	.fleet-card.amphibious .fc-cat-badge {
-		background: rgba(255, 176, 32, 0.12);
-		border-color: rgba(255, 176, 32, 0.35);
-		color: var(--amber);
+	.rivals-fleet-card.amphibious .fc-cat-badge {
+		background: rgba(245, 197, 24, 0.15);
+		border-color: rgba(245, 197, 24, 0.4);
+		color: var(--rivals-gold);
 	}
-
 
 	/* Card Info */
 	.fleet-info {
@@ -224,18 +226,23 @@
 	}
 
 	.fc-name {
-		font-family: var(--f-display);
-		font-size: 18px;
-		letter-spacing: 1px;
-		color: var(--ink);
+		font-family: var(--f-hud);
+		font-size: 20px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.04em;
+		color: #ffffff;
 		line-height: 1;
+		transform: skewX(-6deg);
+		margin: 0;
 	}
 
 	.fc-role {
-		font-family: var(--f-mono);
-		font-size: 8px;
-		color: var(--cyan);
-		letter-spacing: 1px;
+		font-family: var(--f-hud);
+		font-size: 10px;
+		font-weight: 800;
+		color: #38bdf8;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
 
@@ -245,9 +252,8 @@
 		grid-template-columns: repeat(4, 1fr);
 		gap: 4px;
 		padding: 4px 6px;
-		background: var(--panel-2);
-		border: 1px solid var(--line);
-		clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
+		background: #0b0f17;
+		border: 1px solid #232f42;
 	}
 
 	.fc-stat {
@@ -258,16 +264,18 @@
 	}
 
 	.st-lbl {
-		font-family: var(--f-mono);
-		font-size: 6.5px;
-		color: var(--ink-dim);
-		letter-spacing: 0.5px;
+		font-family: var(--f-hud);
+		font-size: 8px;
+		font-weight: 700;
+		color: #64748b;
+		letter-spacing: 0.05em;
 	}
 
 	.st-val {
-		font-family: var(--f-head);
-		font-size: 10.5px;
-		font-weight: 700;
+		font-family: var(--f-hud);
+		font-size: 14px;
+		font-weight: 900;
+		font-style: italic;
 		line-height: 1;
 	}
 
@@ -277,9 +285,8 @@
 		flex-direction: column;
 		gap: 3px;
 		padding: 6px 8px;
-		background: rgba(0, 0, 0, 0.25);
-		border: 1px solid var(--line);
-		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+		background: rgba(0, 0, 0, 0.35);
+		border: 1px solid #232f42;
 	}
 
 	.fc-ability-head {
@@ -289,16 +296,17 @@
 	}
 
 	.ab-icon {
-		font-size: 9px;
-		color: var(--cyan);
+		font-size: 10px;
+		color: var(--rivals-gold);
 	}
 
 	.ab-name {
-		font-family: var(--f-head);
-		font-size: 9.5px;
-		font-weight: 700;
-		color: var(--ink);
-		letter-spacing: 0.5px;
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 900;
+		font-style: italic;
+		color: #ffffff;
+		letter-spacing: 0.05em;
 		text-transform: uppercase;
 		flex: 1;
 		white-space: nowrap;
@@ -307,18 +315,19 @@
 	}
 
 	.ab-type {
-		font-family: var(--f-mono);
-		font-size: 7px;
-		color: var(--cyan);
-		border: 1px solid rgba(62, 230, 255, 0.3);
+		font-family: var(--f-hud);
+		font-size: 9px;
+		font-weight: 800;
+		color: #38bdf8;
+		border: 1px solid rgba(56, 189, 248, 0.4);
 		padding: 0 4px;
-		background: rgba(62, 230, 255, 0.08);
+		background: rgba(56, 189, 248, 0.1);
 	}
 
 	.ab-desc {
 		font-family: var(--f-mono);
-		font-size: 7.5px;
-		color: var(--ink-dim);
+		font-size: 8.5px;
+		color: #94a3b8;
 		line-height: 1.3;
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
@@ -326,10 +335,11 @@
 		overflow: hidden;
 	}
 
-	.hi-cyan { color: var(--cyan); }
-	.hi-green { color: var(--green); }
-	.hi-amber { color: var(--amber); }
-	.hi-red { color: var(--red); }
+	.hi-cyan { color: #38bdf8; }
+	.hi-green { color: #34d399; }
+	.hi-amber { color: var(--rivals-gold); }
+	.hi-red { color: #f87171; }
 </style>
+
 
 

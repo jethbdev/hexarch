@@ -27,7 +27,9 @@
 	typePill="Offense"
 	rarity={2}
 	authDots={2}
-	name="Vanguard Protocol"
+	commanderName="Aurelia"
+	commanderTitle="First Spear Vanguard"
+	name="Vanguard Strike"
 	role="Offense / First Strike"
 	flavor="Who strikes first, strikes hardest."
 	{stats}

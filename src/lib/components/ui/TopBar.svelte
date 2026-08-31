@@ -69,6 +69,8 @@
 		justify-content: space-between;
 		padding: 0 24px;
 		overflow: hidden;
+		background: #121824;
+		border: 1px solid #28364a;
 	}
 
 	.side {
@@ -82,29 +84,32 @@
 	}
 
 	.lbl {
-		font-family: var(--f-mono);
-		font-size: 9px;
-		letter-spacing: 2px;
-		color: var(--ink-faint);
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		color: #64748b;
 		text-transform: uppercase;
 	}
 
 	.val {
-		font-family: var(--f-head);
-		font-weight: 600;
-		font-size: 12.5px;
-		margin-top: 2px;
-		letter-spacing: 0.5px;
+		font-family: var(--f-hud);
+		font-weight: 900;
+		font-style: italic;
+		font-size: 14px;
+		margin-top: 1px;
+		letter-spacing: 0.04em;
+		color: #cbd5e1;
 	}
 
 	.cyan-text {
-		color: var(--cyan);
-		text-shadow: 0 0 8px rgba(62, 230, 255, 0.5);
+		color: #38bdf8;
+		text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
 	}
 
 	.red-text {
-		color: var(--red);
-		text-shadow: 0 0 8px rgba(255, 70, 85, 0.5);
+		color: #ef4444;
+		text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
 	}
 
 	.apts {
@@ -114,25 +119,25 @@
 	}
 
 	.apdot {
-		width: 15px;
-		height: 5px;
-		background: rgba(255, 255, 255, 0.08);
-		clip-path: polygon(3px 0, 100% 0, 100% 100%, 0 100%);
-		transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+		width: 16px;
+		height: 6px;
+		background: rgba(255, 255, 255, 0.1);
+		clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
+		transition: all 0.2s ease;
 	}
 
 	.apdot.on {
-		background: var(--cyan);
-		box-shadow: 0 0 6px rgba(62, 230, 255, 0.55);
+		background: #38bdf8;
+		box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
 	}
 
 	.apdot.on.red {
-		background: rgba(255, 70, 85, 0.15);
+		background: rgba(239, 68, 68, 0.15);
 	}
 
 	.apdot.on.red.on {
-		background: var(--red);
-		box-shadow: 0 0 6px rgba(255, 70, 85, 0.55);
+		background: #ef4444;
+		box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
 	}
 
 	.rnd-center {
@@ -144,30 +149,36 @@
 	}
 
 	.rnd-center .n {
-		font-family: var(--f-display);
-		font-size: 34px;
-		line-height: 0.85;
-		letter-spacing: 3px;
-		color: var(--ink);
-		text-shadow: 0 0 20px rgba(62, 230, 255, 0.25);
+		font-family: var(--f-hud);
+		font-size: 32px;
+		font-weight: 900;
+		font-style: italic;
+		line-height: 0.9;
+		letter-spacing: 0.06em;
+		color: #ffffff;
+		transform: skewX(-6deg);
+		text-shadow: 0 0 20px rgba(245, 197, 24, 0.35);
 	}
 
 	.rnd-center .badge {
-		font-family: var(--f-mono);
-		font-size: 8.5px;
-		letter-spacing: 3px;
-		color: var(--ink-faint);
-		margin: 4px 0;
+		font-family: var(--f-hud);
+		font-size: 10px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.1em;
+		color: #94a3b8;
+		margin: 3px 0;
 		text-transform: uppercase;
 	}
 
 	.rnd-center .timer {
-		font-family: var(--f-display);
+		font-family: var(--f-hud);
 		font-size: 18px;
-		letter-spacing: 1px;
-		color: var(--amber);
-		text-shadow: 0 0 14px rgba(255, 176, 32, 0.5);
-		animation: accentPulse 1s ease-in-out infinite;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.06em;
+		color: var(--rivals-gold);
+		text-shadow: 0 0 14px rgba(245, 197, 24, 0.5);
 		line-height: 1;
 	}
 </style>

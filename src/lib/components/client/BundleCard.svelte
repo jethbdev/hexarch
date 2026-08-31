@@ -15,7 +15,7 @@
 </script>
 
 <div
-	class="bundle-card panel clip-sm accent-cyan"
+	class="rivals-bundle-card"
 	class:ft={bundle.featured}
 	role="button"
 	tabindex="0"
@@ -32,15 +32,15 @@
 		<div class="banner-grid"></div>
 		<span
 			class="bb-text"
-			style="color:{bundle.textColor || 'var(--ink)'};text-shadow:0 0 24px {bundle.textColor || 'var(--ink)'};"
+			style="color:{bundle.textColor || '#ffffff'};text-shadow:0 0 24px {bundle.textColor || '#ffffff'};"
 		>
 			{bundle.name.toUpperCase()}
 		</span>
 	</div>
 
 	<div class="bundle-body">
-		<div class="bname" style="color:{bundle.textColor || 'var(--ink)'};">{bundle.name}</div>
-		<div class="bdesc">{bundle.desc}</div>
+		<h4 class="bname" style="color:{bundle.textColor || '#ffffff'};">{bundle.name}</h4>
+		<p class="bdesc">{bundle.desc}</p>
 
 		<div class="bunits">
 			{#each bundle.units as unitName (unitName)}
@@ -54,36 +54,39 @@
 				<span class="bnew-price">{formatInt(bundle.sale)} CR</span>
 				<span class="bdisc-tag">{bundle.disc}</span>
 			</div>
-			<button class="ghost-btn bview-btn" onclick={handleNavigate}>VIEW ›</button>
+			<button class="bview-btn" onclick={handleNavigate}>VIEW ›</button>
 		</div>
 	</div>
 </div>
 
 <style>
-	.bundle-card {
-		background: var(--panel);
-		border: 1px solid var(--line);
+	.rivals-bundle-card {
+		background: #121824;
+		border: 1px solid #28364a;
 		overflow: hidden;
 		cursor: pointer;
-		transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+		transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 		position: relative;
 		display: flex;
 		flex-direction: column;
+		user-select: none;
+		clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 	}
 
-	.bundle-card:hover {
-		border-color: var(--cyan);
+	.rivals-bundle-card:hover {
+		border-color: #38bdf8;
 		transform: translateY(-3px);
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 16px rgba(62, 230, 255, 0.2);
+		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 16px rgba(56, 189, 248, 0.3);
 	}
 
-	.bundle-card.ft {
-		border-color: rgba(255, 176, 32, 0.35);
+	.rivals-bundle-card.ft {
+		border-color: rgba(245, 197, 24, 0.5);
 	}
 
-	.bundle-card.ft:hover {
-		border-color: var(--amber);
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 16px rgba(255, 176, 32, 0.25);
+	.rivals-bundle-card.ft:hover {
+		border-color: var(--rivals-gold);
+		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(245, 197, 24, 0.4);
 	}
 
 	.ft-badge {
@@ -91,27 +94,27 @@
 		top: 8px;
 		left: 8px;
 		z-index: 5;
-		background: rgba(255, 176, 32, 0.2);
-		border: 1px solid var(--amber);
-		padding: 2px 7px;
-		font-family: var(--f-mono);
-		font-size: 7.5px;
-		font-weight: 700;
-		letter-spacing: 1px;
-		color: var(--amber);
+		background: var(--rivals-gold);
+		padding: 2px 8px;
+		font-family: var(--f-hud);
+		font-size: 10px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.08em;
+		color: #000000;
 		text-transform: uppercase;
-		clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
-		box-shadow: 0 0 8px rgba(255, 176, 32, 0.4);
+		transform: skewX(-8deg);
+		box-shadow: 0 0 10px rgba(245, 197, 24, 0.6);
 	}
 
 	.bundle-banner {
-		height: 90px;
+		height: 95px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		position: relative;
 		overflow: hidden;
-		border-bottom: 1px solid var(--line);
+		border-bottom: 1px solid #28364a;
 	}
 
 	.banner-grid {
@@ -124,13 +127,15 @@
 	}
 
 	.bb-text {
-		font-family: var(--f-display);
-		font-size: 24px;
-		letter-spacing: 2px;
+		font-family: var(--f-hud);
+		font-size: 26px;
+		letter-spacing: 0.04em;
 		font-weight: 900;
+		font-style: italic;
 		text-align: center;
 		position: relative;
 		z-index: 2;
+		transform: skewX(-8deg);
 	}
 
 	.bundle-body {
@@ -142,17 +147,22 @@
 	}
 
 	.bname {
-		font-family: var(--f-display);
-		font-size: 18px;
-		letter-spacing: 1px;
+		font-family: var(--f-hud);
+		font-size: 20px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.04em;
 		line-height: 1;
+		transform: skewX(-6deg);
+		margin: 0;
 	}
 
 	.bdesc {
 		font-family: var(--f-mono);
-		font-size: 8px;
-		color: var(--ink-dim);
+		font-size: 8.5px;
+		color: #94a3b8;
 		line-height: 1.35;
+		margin: 0;
 	}
 
 	.bunits {
@@ -163,13 +173,14 @@
 	}
 
 	.bunit-tag {
-		font-family: var(--f-mono);
-		font-size: 7.5px;
+		font-family: var(--f-hud);
+		font-size: 9px;
+		font-weight: 800;
 		padding: 2px 6px;
-		background: var(--panel-2);
-		border: 1px solid var(--line);
-		color: var(--ink-dim);
-		clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
+		background: #0b0f17;
+		border: 1px solid #232f42;
+		color: #94a3b8;
+		transform: skewX(-6deg);
 	}
 
 	.bprice-row {
@@ -178,7 +189,7 @@
 		justify-content: space-between;
 		margin-top: 6px;
 		padding-top: 8px;
-		border-top: 1px solid var(--line);
+		border-top: 1px solid #232f42;
 	}
 
 	.bprice {
@@ -189,33 +200,50 @@
 
 	.bold-price {
 		font-family: var(--f-mono);
-		font-size: 9px;
-		color: var(--ink-faint);
+		font-size: 10px;
+		color: #64748b;
 		text-decoration: line-through;
 	}
 
 	.bnew-price {
-		font-family: var(--f-display);
-		font-size: 18px;
-		letter-spacing: 1px;
-		color: var(--amber);
+		font-family: var(--f-hud);
+		font-size: 20px;
+		font-weight: 900;
+		font-style: italic;
+		color: var(--rivals-gold);
 	}
 
 	.bdisc-tag {
-		font-family: var(--f-mono);
-		font-size: 7.5px;
-		font-weight: 700;
-		color: var(--red);
-		background: rgba(255, 70, 85, 0.1);
-		border: 1px solid rgba(255, 70, 85, 0.3);
-		padding: 1px 4px;
+		font-family: var(--f-hud);
+		font-size: 9px;
+		font-weight: 900;
+		font-style: italic;
+		color: #ffffff;
+		background: #ef4444;
+		padding: 1px 5px;
+		transform: skewX(-6deg);
 	}
 
 	.bview-btn {
-		font-family: var(--f-mono);
-		font-size: 8.5px;
-		padding: 4px 10px;
-		letter-spacing: 1px;
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 900;
+		font-style: italic;
+		padding: 4px 12px;
+		letter-spacing: 0.08em;
+		background: #1e293b;
+		border: 1px solid #334155;
+		color: #ffffff;
+		cursor: pointer;
+		transform: skewX(-8deg);
+		transition: all 0.15s ease;
+	}
+
+	.bview-btn:hover {
+		background: var(--rivals-gold);
+		color: #000000;
+		border-color: var(--rivals-gold);
 	}
 </style>
+
 

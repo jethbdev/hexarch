@@ -29,71 +29,98 @@
 	});
 </script>
 
-<header class="phdr">
+<header class="rivals-page-header">
 	<div class="phdr-left">
-		<div class="phdr-title">{title}</div>
-		{#if sub}
-			<div class="phdr-sub">{sub}</div>
-		{/if}
+		<!-- Gold chamfered icon box -->
+		<div class="phdr-icon-box">
+			<span class="phdr-icon-glyph">◈</span>
+		</div>
+		<!-- Title + sub stacked -->
+		<div class="phdr-text-col">
+			<h2 class="phdr-title">{title}</h2>
+			{#if sub}
+				<div class="phdr-sub">{sub}</div>
+			{/if}
+		</div>
 	</div>
 
 	{#if backHref}
 		<div class="phdr-right">
-			<button class="tactical-back-btn" onclick={handleBack} title="Return (Esc)">
-				<span class="tbb-arrow">‹</span>
-				<span class="tbb-label">{backLabel ?? 'RETURN'}</span>
-				<span class="tbb-key">ESC</span>
+			<button class="rivals-esc-btn" onclick={handleBack} title="Return (Esc)">
+				<div class="esc-pill">ESC</div>
+				<span class="esc-label">{backLabel ?? 'BACK'}</span>
 			</button>
 		</div>
 	{/if}
 </header>
 
 <style>
-	.phdr {
+	.rivals-page-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0 20px;
-		height: 54px;
+		padding: 0 24px;
+		height: 58px;
 		flex-shrink: 0;
-		background: linear-gradient(180deg, var(--panel), #10161e);
-		border-bottom: 1px solid var(--line);
+		background: #0f1520;
+		border-bottom: 1px solid #1e293b;
 		position: relative;
 		gap: 16px;
-	}
-
-	.phdr::after {
-		content: '';
-		position: absolute;
-		bottom: -1px;
-		left: 0;
-		right: 0;
-		height: 1px;
-		background: linear-gradient(90deg, transparent, rgba(62, 230, 255, 0.4), transparent);
-		pointer-events: none;
+		user-select: none;
 	}
 
 	.phdr-left {
 		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.phdr-icon-box {
+		width: 36px;
+		height: 36px;
+		flex-shrink: 0;
+		background: linear-gradient(135deg, #fbbf24, #ca8a04);
+		clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-shadow: 0 0 15px rgba(245, 197, 24, 0.4);
+	}
+
+	.phdr-icon-glyph {
+		color: #000000;
+		font-size: 18px;
+		font-weight: 900;
+		line-height: 1;
+	}
+
+	.phdr-text-col {
+		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: 1px;
 	}
 
 	.phdr-title {
-		font-family: var(--f-display);
-		font-size: 22px;
-		letter-spacing: 2px;
+		font-family: var(--f-hud);
+		font-size: 24px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.04em;
 		text-transform: uppercase;
-		color: var(--ink);
+		color: #ffffff;
 		line-height: 1;
+		transform: skewX(-6deg);
+		margin: 0;
+		filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
 	}
 
 	.phdr-sub {
 		font-family: var(--f-mono);
-		font-size: 8.5px;
-		color: var(--ink-dim);
-		letter-spacing: 1px;
+		font-size: 10px;
+		color: #22d3ee;
+		letter-spacing: 1.5px;
 		text-transform: uppercase;
+		font-weight: 700;
 	}
 
 	.phdr-right {
@@ -101,69 +128,48 @@
 		align-items: center;
 	}
 
-	.tactical-back-btn {
+	.rivals-esc-btn {
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
-		background: var(--panel-2);
-		border: 1px solid var(--line-strong);
-		padding: 6px 14px;
+		background: transparent;
+		border: none;
+		padding: 4px 10px;
 		cursor: pointer;
-		color: var(--silver);
-		clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
-		transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-		position: relative;
-		overflow: hidden;
-	}
-
-	.tactical-back-btn:hover {
-		background: var(--panel-silver);
-		border-color: var(--cyan);
-		color: var(--ink);
-		box-shadow: 0 0 16px rgba(62, 230, 255, 0.25);
-		transform: translateX(-2px);
-	}
-
-	.tactical-back-btn:active {
-		transform: translateX(0);
-	}
-
-	.tbb-arrow {
-		font-family: var(--f-display);
-		font-size: 16px;
-		line-height: 1;
-		color: var(--cyan);
-		transition: transform 0.18s ease;
-	}
-
-	.tactical-back-btn:hover .tbb-arrow {
-		transform: translateX(-2px);
-	}
-
-	.tbb-label {
-		font-family: var(--f-head);
-		font-size: 11px;
-		font-weight: 700;
-		letter-spacing: 1.5px;
-		text-transform: uppercase;
-	}
-
-	.tbb-key {
-		font-family: var(--f-mono);
-		font-size: 8px;
-		font-weight: 600;
-		color: var(--ink-dim);
-		background: rgba(255, 255, 255, 0.06);
-		border: 1px solid var(--line);
-		padding: 2px 5px;
+		transition: all 0.15s ease;
 		border-radius: 2px;
-		letter-spacing: 0.5px;
 	}
 
-	.tactical-back-btn:hover .tbb-key {
-		border-color: rgba(62, 230, 255, 0.4);
-		color: var(--cyan);
+	.rivals-esc-btn:hover {
+		background: rgba(255, 255, 255, 0.08);
+	}
+
+	.esc-pill {
+		padding: 2px 6px;
+		background: #ffffff;
+		color: #000000;
+		font-family: var(--f-hud);
+		font-weight: 900;
+		font-size: 11px;
+		border-radius: 2px;
+		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+	}
+
+	.esc-label {
+		font-family: var(--f-hud);
+		font-size: 14px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #ffffff;
+		filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+	}
+
+	.rivals-esc-btn:hover .esc-label {
+		color: var(--rivals-gold);
 	}
 </style>
+
 
 

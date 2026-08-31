@@ -33,49 +33,56 @@
 
 <style>
   .ability-card {
-    background: rgba(0,0,0,0.2);
-    border: 1px solid rgba(59,130,246,0.1);
-    border-radius: 3px;
-    padding: 8px 10px;
+    background: #121824;
+    border: 1px solid #28364a;
+    padding: 8px 12px;
     margin-bottom: 6px;
     display: grid;
     grid-template-columns: 28px 1fr auto;
-    gap: 8px;
+    gap: 10px;
     align-items: center;
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
   }
   .ability-ico {
-    width: 28px; height: 28px;
-    border-radius: 3px;
-    background: rgba(59,130,246,0.07);
-    border: 1px solid rgba(59,130,246,0.18);
+    width: 28px;
+    height: 28px;
+    background: #090d14;
+    border: 1px solid #28364a;
     display: grid;
     place-items: center;
+    clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
   }
   .ability-name {
-    font-family: var(--font-title);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    color: var(--text);
+    font-family: var(--f-hud);
+    font-size: 13px;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    transform: skewX(-4deg);
   }
   .ability-desc {
-    font-size: 10px;
-    color: var(--text-muted);
+    font-family: var(--f-mono);
+    font-size: 9px;
+    color: #94a3b8;
     margin-top: 1px;
   }
   .cd-badge {
-    font-family: var(--font-mono);
+    font-family: var(--f-hud);
     font-size: 10px;
-    padding: 3px 6px;
-    border-radius: 2px;
-    border: 1px solid rgba(255,204,68,0.3);
-    background: rgba(255,204,68,0.06);
-    color: var(--gold);
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 0.04em;
+    padding: 2px 8px;
+    border: 1px solid rgba(245, 197, 24, 0.4);
+    background: rgba(245, 197, 24, 0.1);
+    color: var(--rivals-gold);
     white-space: nowrap;
+    transform: skewX(-6deg);
   }
   .cd-badge.ready {
-    border-color: rgba(34,238,136,0.3);
-    background: rgba(34,238,136,0.06);
-    color: var(--green);
+    border-color: rgba(16, 185, 129, 0.4);
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
   }
 </style>

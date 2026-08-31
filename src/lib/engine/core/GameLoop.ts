@@ -10,7 +10,7 @@
  * store — this file never imports Svelte directly.
  */
 
-import type { GameState, GamePhase, MatchType } from '../state/types';
+import type { GameState, GamePhase, MatchType, ProtocolId } from '../state/types';
 import { AP_PER_TURN } from '../state/constants';
 import { getState, setState, resetState } from '../state/gameState.svelte';
 import { tickCooldowns, resetPerRoundFlags } from '../systems/CooldownSystem';
@@ -24,16 +24,23 @@ import { gameEventBus } from './EventBus';
 // Game Lifecycle
 // ---------------------------------------------------------------------------
 
-/** Start a new game with the given match type. Resets all state. */
-export function startGame(matchType: MatchType): void {
+/** Start a new game with the given match type and chosen commanders. Resets all state. */
+export function startGame(
+	matchType: MatchType,
+	p1Protocol: ProtocolId = 'blitz',
+	p2Protocol: ProtocolId = 'rapid_response'
+): void {
 	resetState(matchType);
 
 	setState((s) => {
-		s.turn.phase = 'protocol';
+		s.players[0].protocol = p1Protocol;
+		s.players[1].protocol = p2Protocol;
+		s.turn.phase = 'battle';
 		s.matchResult = null;
+		s.fog = updateFogOfWar(s);
 	});
 
-	gameEventBus.emit('game:phase', { phase: 'protocol' });
+	gameEventBus.emit('game:phase', { phase: 'battle' });
 }
 
 /** Transition from protocol phase to setup phase.

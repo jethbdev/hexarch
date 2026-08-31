@@ -27,6 +27,8 @@
 	typePill="Intel"
 	rarity={1}
 	authDots={1}
+	commanderName="Isolde"
+	commanderTitle="Sensory Array Director"
 	name="Recon Protocol"
 	role="Intel / Vision"
 	flavor="See everything. Be seen by none."

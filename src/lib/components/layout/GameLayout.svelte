@@ -10,7 +10,7 @@
 	import TerrainLegend from '$lib/components/panels/TerrainLegend.svelte';
 	import BottomBar from '$lib/components/panels/BottomBar.svelte';
 	import DebugSidebar from '$lib/components/debug/DebugSidebar.svelte';
-	import ProtocolSelectionOverlay from '$lib/components/overlays/ProtocolSelectionOverlay.svelte';
+	import { PROTOCOLS } from '$lib/data/protocols';
 
 	const gs = getState();
 	const isDebug = $derived(gs.debug.enabled);
@@ -18,19 +18,24 @@
 
 	const p1Faction = $derived(gs.players[0]?.faction ?? 'blue');
 	const p2Faction = $derived(gs.players[1]?.faction ?? 'red');
+
+	const p1ProtocolId = $derived(gs.players[0]?.protocol ?? 'blitz');
+	const p2ProtocolId = $derived(gs.players[1]?.protocol ?? 'rapid_response');
+
+	const p1Commander = $derived(PROTOCOLS.find((p) => p.id === p1ProtocolId) ?? PROTOCOLS[0]);
+	const p2Commander = $derived(PROTOCOLS.find((p) => p.id === p2ProtocolId) ?? PROTOCOLS[1]);
 </script>
 
 <div class="battle-screen">
 	<AmbientBackground />
-	<ProtocolSelectionOverlay />
 
 	<div class="app" class:debug-mode={isDebug}>
 		<!-- ROW 1: HEADERS -->
 		<CommanderBadge
 			side="p1"
 			faction={p1Faction}
-			name={p1Faction === 'blue' ? 'PACIFIC FLEET' : 'IRON FLEET'}
-			commander={p1Faction === 'blue' ? 'CDR. R. HAYES' : 'CDR. V. ORLOV'}
+			name={p1Commander.commanderName.toUpperCase()}
+			commander="{p1Commander.name.toUpperCase()} // {p1Commander.heroModifier}"
 			xp="2,450 XP"
 			active={curPlayer === 0}
 		/>
@@ -40,8 +45,8 @@
 		<CommanderBadge
 			side="p2"
 			faction={p2Faction}
-			name={p2Faction === 'red' ? 'IRON FLEET' : 'PACIFIC FLEET'}
-			commander={p2Faction === 'red' ? 'NORTHERN COMMAND' : 'CDR. R. HAYES'}
+			name={p2Commander.commanderName.toUpperCase()}
+			commander="{p2Commander.name.toUpperCase()} // {p2Commander.heroModifier}"
 			xp="1,800 XP"
 			active={curPlayer === 1}
 		/>
@@ -117,28 +122,33 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 0 16px;
-		background: var(--panel-dev);
-		border: 1px solid rgba(255, 176, 32, 0.2);
+		background: rgba(18, 24, 36, 0.95);
+		border: 1px solid #28364a;
+		clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 		overflow: hidden;
 	}
 
 	.dev-h .t {
-		font-family: var(--f-mono);
-		font-weight: 600;
-		font-size: 10.5px;
-		letter-spacing: 2.5px;
-		color: var(--ink-dim);
+		font-family: var(--f-hud);
+		font-weight: 900;
+		font-style: italic;
+		font-size: 13px;
+		letter-spacing: 0.08em;
+		color: #ffffff;
+		transform: skewX(-4deg);
 	}
 
 	.dev-h .b {
-		font-family: var(--f-mono);
-		font-size: 8.5px;
-		letter-spacing: 1px;
-		background: rgba(255, 176, 32, 0.1);
-		color: var(--amber);
-		border: 1px solid rgba(255, 176, 32, 0.4);
-		padding: 2px 6px;
-		border-radius: 2px;
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.06em;
+		background: rgba(245, 197, 24, 0.18);
+		color: var(--rivals-gold);
+		border: 1px solid var(--rivals-gold);
+		padding: 3px 8px;
+		transform: skewX(-6deg);
 	}
 
 	.map {

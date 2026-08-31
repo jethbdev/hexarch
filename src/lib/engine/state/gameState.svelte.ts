@@ -49,14 +49,14 @@ function createInitialState(matchType: MatchType): GameState {
 			{
 				id: 0,
 				faction: 'blue',
-				protocol: null,
+				protocol: 'blitz',
 				controlPointHex: null,
 				protocolUsedThisRound: false
 			},
 			{
 				id: 1,
 				faction: 'red',
-				protocol: null,
+				protocol: 'rapid_response',
 				controlPointHex: null,
 				protocolUsedThisRound: false
 			}
@@ -65,7 +65,7 @@ function createInitialState(matchType: MatchType): GameState {
 			currentPlayer: 0,
 			ap: AP_PER_TURN,
 			round: 1,
-			phase: 'protocol',
+			phase: 'battle',
 			firstMoveUsed: false,
 			firstOffensiveUsed: false,
 			firstReactionUsed: false

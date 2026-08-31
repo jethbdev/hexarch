@@ -24,10 +24,12 @@
 	theme="t-green"
 	protocolId="PROT-06"
 	cardId="HNT-PROT-06"
-	typePill="Disruption / Intel"
+	typePill="Disruption"
 	rarity={3}
 	authDots={3}
-	name="EW Protocol"
+	commanderName="Nyx"
+	commanderTitle="Neural Jammer & EW Specialist"
+	name="Electronic Warfare"
 	role="Disruption / Intel"
 	flavor="Control the signals. Control the battlefield."
 	{stats}

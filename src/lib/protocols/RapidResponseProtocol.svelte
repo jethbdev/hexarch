@@ -27,6 +27,9 @@
 	typePill="Counterattack"
 	rarity={1}
 	authDots={1}
+	commanderName="Rurik"
+	commanderTitle="Counter-Battery Strategist"
+	portraitUrl="/models/commanders/rurik/portrait.png"
 	name="Rapid Response"
 	role="Counterattack / Reactive"
 	flavor="Meet every strike with twice the force."

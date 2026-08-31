@@ -31,7 +31,9 @@
 	typePill="Stealth"
 	rarity={2}
 	authDots={2}
-	name="Silent Protocol"
+	commanderName="Kade"
+	commanderTitle="Abyssal Phantom"
+	name="Silent Running"
 	role="Stealth / Assassination"
 	flavor="From the deep, death strikes without warning."
 	{stats}

@@ -12,10 +12,11 @@
 <div class="client-layout">
   <TopNav
     playerName={nav?.callsign ?? 'Commander'}
+    playerUid={nav?.userId?.slice(0, 10) ?? '100004135'}
     playerLevel={nav?.level ?? 1}
     playerRank={nav?.rank ?? 'Ensign'}
     xpCurrent={nav?.xpCurrent ?? 0}
-    xpMax={nav?.xpMax ?? 5000}
+    xpMax={nav?.xpMax ?? 1000}
     credits={nav?.credits ?? 0}
     inboxUnread={nav?.inboxUnread ?? 0}
     activePath={$page.url.pathname}

@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
+import { PROTOCOLS } from '$lib/data/protocols';
 import type {
 	HexCoord,
 	GameState,
@@ -126,26 +128,24 @@ export function worldToAxial(worldX: number, worldZ: number, hexRadius = HEX_RAD
 		rz = -rx - ry;
 	}
 
-	const col = rx;
-	const row = rz + Math.floor((rx - (rx & 1)) / 2);
-	return offsetToAxial(col, row);
+	return { q: rx, r: rz };
 }
 
-export function isCoordInGrid(coord: HexCoord): boolean {
+function isCoordInGrid(coord: HexCoord): boolean {
 	const { col, row } = axialToOffset(coord.q, coord.r);
 	return col >= 0 && col < GRID_COLS && row >= 0 && row < GRID_ROWS;
 }
 
 // ---------------------------------------------------------------------------
-// HexNavalRenderer
+// HexNavalRenderer Class
 // ---------------------------------------------------------------------------
 
 export class HexNavalRenderer {
 	private container: HTMLElement;
+	private callbacks: RendererCallbacks;
 	private scene: THREE.Scene;
 	private camera: THREE.PerspectiveCamera;
 	private renderer: THREE.WebGLRenderer;
-	private callbacks: RendererCallbacks;
 
 	// Camera constraints & configuration (True Isometric Default)
 	private azimuthAngle = DEFAULT_AZIMUTH_ANGLE;
@@ -174,6 +174,15 @@ export class HexNavalRenderer {
 	private effectsGroup = new THREE.Group();
 	private floatingTextGroup = new THREE.Group();
 	private animatedObjects: { object: THREE.Object3D; type: string }[] = [];
+
+	// Flank Commander Pedestals & Characters
+	private p1CommanderGroup = new THREE.Group();
+	private p2CommanderGroup = new THREE.Group();
+	private p1Mixer: THREE.AnimationMixer | null = null;
+	private p2Mixer: THREE.AnimationMixer | null = null;
+	private currentP1Protocol: string | null = null;
+	private currentP2Protocol: string | null = null;
+	private fbxLoader = new FBXLoader();
 
 	// Movement animations & Hydrodynamic wake particles
 	private activeMoveAnimations = new Map<string, MoveAnimation>();
@@ -259,6 +268,8 @@ export class HexNavalRenderer {
 		this.scene.add(this.wakeGroup);
 		this.scene.add(this.effectsGroup);
 		this.scene.add(this.floatingTextGroup);
+		this.scene.add(this.p1CommanderGroup);
+		this.scene.add(this.p2CommanderGroup);
 
 		// 7. Event Listeners
 		this.attachEventListeners();
@@ -269,31 +280,31 @@ export class HexNavalRenderer {
 	}
 
 	private setupLighting(): void {
-		const ambientLight = new THREE.HemisphereLight(0x93c5fd, 0x020617, 0.75);
+		const ambientLight = new THREE.HemisphereLight(0xcde3fe, 0x0a1628, 1.25);
 		this.scene.add(ambientLight);
 
-		const dirLight = new THREE.DirectionalLight(0xffffff, 1.4);
-		dirLight.position.set(15, 30, 20);
+		const dirLight = new THREE.DirectionalLight(0xffffff, 1.75);
+		dirLight.position.set(15, 32, 20);
 		dirLight.castShadow = true;
 		dirLight.shadow.mapSize.width = 2048;
 		dirLight.shadow.mapSize.height = 2048;
 		dirLight.shadow.camera.near = 0.5;
 		dirLight.shadow.camera.far = 80;
-		dirLight.shadow.camera.left = -22;
-		dirLight.shadow.camera.right = 22;
-		dirLight.shadow.camera.top = 18;
-		dirLight.shadow.camera.bottom = -18;
+		dirLight.shadow.camera.left = -25;
+		dirLight.shadow.camera.right = 25;
+		dirLight.shadow.camera.top = 22;
+		dirLight.shadow.camera.bottom = -22;
 		dirLight.shadow.bias = -0.0005;
 		this.scene.add(dirLight);
 
-		// Subtle blue battlefield fill light
-		const bluePoint = new THREE.PointLight(0x38bdf8, 0.8, 40);
-		bluePoint.position.set(-15, 8, -5);
+		// Blue battlefield fill light
+		const bluePoint = new THREE.PointLight(0x38bdf8, 1.4, 50);
+		bluePoint.position.set(-18, 12, 10);
 		this.scene.add(bluePoint);
 
-		// Subtle red battlefield opposing light
-		const redPoint = new THREE.PointLight(0xf87171, 0.8, 40);
-		redPoint.position.set(15, 8, 5);
+		// Red battlefield opposing light
+		const redPoint = new THREE.PointLight(0xf87171, 1.4, 50);
+		redPoint.position.set(18, 12, -10);
 		this.scene.add(redPoint);
 
 		// Dynamic Lightning Flash Light for Storms
@@ -536,6 +547,11 @@ export class HexNavalRenderer {
 
 		// 3. Update Highlights & Action Range Decals
 		this.updateHighlights(state);
+
+		// 4. Sync Flank Commander Pedestals
+		const p1Proto = state.players[0]?.protocol || 'blitz';
+		const p2Proto = state.players[1]?.protocol || 'rapid_response';
+		this.updateCommanders(p1Proto, p2Proto);
 	}
 
 	private getTileMaterial(terrain: TerrainType, isLand: boolean): THREE.MeshStandardMaterial {
@@ -1908,8 +1924,279 @@ export class HexNavalRenderer {
 			}
 		}
 
-		// 6. Render Frame
+		// 6. Update Flank Commander Character Animations
+		if (this.p1Mixer) this.p1Mixer.update(delta);
+		if (this.p2Mixer) this.p2Mixer.update(delta);
+
+		// 7. Render Frame
 		this.renderer.render(this.scene, this.camera);
+	}
+
+	// ---------------------------------------------------------------------------
+	// Flank Commander Pedestals
+	// ---------------------------------------------------------------------------
+
+	public updateCommanders(p1Protocol: string, p2Protocol: string): void {
+		if (p1Protocol !== this.currentP1Protocol) {
+			this.currentP1Protocol = p1Protocol;
+			this.buildFlankCommanderDais('p1', p1Protocol);
+		}
+		if (p2Protocol !== this.currentP2Protocol) {
+			this.currentP2Protocol = p2Protocol;
+			this.buildFlankCommanderDais('p2', p2Protocol);
+		}
+	}
+
+	private buildFlankCommanderDais(side: 'p1' | 'p2', protocolId: string): void {
+		const isP1 = side === 'p1';
+		const targetGroup = isP1 ? this.p1CommanderGroup : this.p2CommanderGroup;
+
+		// Clear previous children
+		while (targetGroup.children.length > 0) {
+			const obj = targetGroup.children[0];
+			targetGroup.remove(obj);
+		}
+		if (isP1) {
+			this.p1Mixer = null;
+		} else {
+			this.p2Mixer = null;
+		}
+
+		const commanderInfo = PROTOCOLS.find((p) => p.id === protocolId) || (isP1 ? PROTOCOLS[0] : PROTOCOLS[1]);
+		const themeGlow = isP1 ? '#38bdf8' : '#f87171';
+		const glowColorObj = new THREE.Color(themeGlow);
+
+		// Opposing Corner Position & Orientation (Generous Clearance from Hex Grid)
+		// Player 1 (User Commander on Left Side) at X = +19.5, Z = +12.5 (facing Northwest towards center)
+		// Player 2 (Opponent Commander on Right Side) at X = -19.5, Z = -12.5 (facing Southeast towards center)
+		targetGroup.position.set(isP1 ? 19.5 : -19.5, -0.22, isP1 ? 12.5 : -12.5);
+		targetGroup.rotation.y = isP1 ? Math.PI * 0.78 : -Math.PI * 0.22;
+
+		// 1. Tier 1: Heavy Armor Outer Plinth
+		const tier1Geo = new THREE.CylinderGeometry(2.0, 2.2, 0.22, 6);
+		const tier1Mat = new THREE.MeshStandardMaterial({
+			color: 0x090e18,
+			roughness: 0.45,
+			metalness: 0.85
+		});
+		const tier1Mesh = new THREE.Mesh(tier1Geo, tier1Mat);
+		tier1Mesh.position.y = 0.11;
+		tier1Mesh.receiveShadow = true;
+		targetGroup.add(tier1Mesh);
+
+		const tier1Edges = new THREE.LineSegments(
+			new THREE.EdgesGeometry(tier1Geo),
+			new THREE.LineBasicMaterial({ color: glowColorObj, transparent: true, opacity: 0.85 })
+		);
+		tier1Edges.position.y = 0.11;
+		targetGroup.add(tier1Edges);
+
+		// 2. Tier 2: Raised Mid Deck
+		const tier2Geo = new THREE.CylinderGeometry(1.7, 1.85, 0.18, 6);
+		const tier2Mat = new THREE.MeshStandardMaterial({
+			color: 0x111a28,
+			roughness: 0.35,
+			metalness: 0.75
+		});
+		const tier2Mesh = new THREE.Mesh(tier2Geo, tier2Mat);
+		tier2Mesh.position.y = 0.29;
+		tier2Mesh.receiveShadow = true;
+		targetGroup.add(tier2Mesh);
+
+		const tier2Edges = new THREE.LineSegments(
+			new THREE.EdgesGeometry(tier2Geo),
+			new THREE.LineBasicMaterial({ color: new THREE.Color(0xfacc15), transparent: true, opacity: 0.8 })
+		);
+		tier2Edges.position.y = 0.29;
+		targetGroup.add(tier2Edges);
+
+		// 3. Tier 3: Standing Obsidian Deck
+		const tier3Geo = new THREE.CylinderGeometry(1.45, 1.55, 0.10, 6);
+		const tier3Mat = new THREE.MeshStandardMaterial({
+			color: 0x05080f,
+			roughness: 0.15,
+			metalness: 0.95
+		});
+		const tier3Mesh = new THREE.Mesh(tier3Geo, tier3Mat);
+		tier3Mesh.position.y = 0.41;
+		tier3Mesh.receiveShadow = true;
+		targetGroup.add(tier3Mesh);
+
+		// 4. 6 Corner Power Emitter Nodes
+		for (let i = 0; i < 6; i++) {
+			const a = (i * Math.PI) / 3;
+			const rad = 1.95;
+			const px = Math.cos(a) * rad;
+			const pz = Math.sin(a) * rad;
+
+			const pylonGeo = new THREE.BoxGeometry(0.18, 0.16, 0.18);
+			const pylonMesh = new THREE.Mesh(
+				pylonGeo,
+				new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.9 })
+			);
+			pylonMesh.position.set(px, 0.20, pz);
+			pylonMesh.rotation.y = -a;
+			targetGroup.add(pylonMesh);
+
+			const crystalMesh = new THREE.Mesh(
+				new THREE.BoxGeometry(0.09, 0.22, 0.09),
+				new THREE.MeshBasicMaterial({ color: glowColorObj })
+			);
+			crystalMesh.position.set(px, 0.23, pz);
+			crystalMesh.rotation.y = -a;
+			targetGroup.add(crystalMesh);
+		}
+
+		// 5. Holographic Deck Overlay Canvas
+		const deckCanvas = document.createElement('canvas');
+		deckCanvas.width = 256;
+		deckCanvas.height = 256;
+		const dCtx = deckCanvas.getContext('2d');
+		if (dCtx) {
+			const cx = 128;
+			const cy = 128;
+			const radGlow = dCtx.createRadialGradient(cx, cy, 10, cx, cy, 120);
+			radGlow.addColorStop(0, `${themeGlow}55`);
+			radGlow.addColorStop(1, 'rgba(0,0,0,0)');
+			dCtx.fillStyle = radGlow;
+			dCtx.beginPath();
+			dCtx.arc(cx, cy, 120, 0, Math.PI * 2);
+			dCtx.fill();
+
+			// Outer Hexagon
+			dCtx.strokeStyle = themeGlow;
+			dCtx.lineWidth = 3;
+			dCtx.beginPath();
+			for (let i = 0; i < 6; i++) {
+				const a = (i * Math.PI) / 3;
+				const x = cx + Math.cos(a) * 115;
+				const y = cy + Math.sin(a) * 115;
+				if (i === 0) dCtx.moveTo(x, y);
+				else dCtx.lineTo(x, y);
+			}
+			dCtx.closePath();
+			dCtx.stroke();
+
+			// Tactical Ticks
+			dCtx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+			dCtx.lineWidth = 1.5;
+			for (let i = 0; i < 18; i++) {
+				const a = (i * Math.PI) / 9;
+				dCtx.beginPath();
+				dCtx.moveTo(cx + Math.cos(a) * 105, cy + Math.sin(a) * 105);
+				dCtx.lineTo(cx + Math.cos(a) * 115, cy + Math.sin(a) * 115);
+				dCtx.stroke();
+			}
+		}
+
+		const deckTex = new THREE.CanvasTexture(deckCanvas);
+		const deckOverlayMesh = new THREE.Mesh(
+			new THREE.PlaneGeometry(2.9, 2.9),
+			new THREE.MeshBasicMaterial({ map: deckTex, transparent: true, opacity: 0.95, depthWrite: false })
+		);
+		deckOverlayMesh.rotation.x = -Math.PI / 2;
+		deckOverlayMesh.position.y = 0.47;
+		targetGroup.add(deckOverlayMesh);
+
+		// 6. Dedicated 3-Point Studio Lighting for Commander
+		// A. Front Key Light (Illuminates face and body)
+		const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
+		keyLight.position.set(0, 4.5, 3.5);
+		targetGroup.add(keyLight);
+
+		// B. Upward Floor Glow Light
+		const spotUplight = new THREE.SpotLight(glowColorObj, 3.5, 10, Math.PI / 3, 0.4, 1);
+		spotUplight.position.set(0, 0.5, 0.5);
+		spotUplight.target.position.set(0, 2.0, 0);
+		targetGroup.add(spotUplight);
+		targetGroup.add(spotUplight.target);
+
+		// C. Soft Front Fill
+		const fillLight = new THREE.PointLight(0xffffff, 1.8, 8);
+		fillLight.position.set(0, 2.0, 2.2);
+		targetGroup.add(fillLight);
+
+		// D. Dramatic Silhouette Rim Backlight
+		const rimBacklight = new THREE.PointLight(glowColorObj, 4.5, 12);
+		rimBacklight.position.set(0, 2.5, -2.5);
+		targetGroup.add(rimBacklight);
+
+		// 7. Floating Hologram Commander Label Billboard
+		const labelCanvas = document.createElement('canvas');
+		labelCanvas.width = 256;
+		labelCanvas.height = 64;
+		const lCtx = labelCanvas.getContext('2d');
+		if (lCtx) {
+			lCtx.fillStyle = 'rgba(10, 16, 26, 0.85)';
+			lCtx.fillRect(10, 10, 236, 44);
+			lCtx.strokeStyle = themeGlow;
+			lCtx.lineWidth = 2;
+			lCtx.strokeRect(10, 10, 236, 44);
+
+			lCtx.fillStyle = '#ffffff';
+			lCtx.font = 'bold 16px monospace';
+			lCtx.textAlign = 'center';
+			lCtx.fillText(`CDR. ${commanderInfo.commanderName.toUpperCase()}`, 128, 32);
+
+			lCtx.fillStyle = themeGlow;
+			lCtx.font = '10px monospace';
+			lCtx.fillText(isP1 ? 'PACIFIC FLEET' : 'IRON FLEET', 128, 46);
+		}
+		const labelTex = new THREE.CanvasTexture(labelCanvas);
+		const labelSprite = new THREE.Sprite(
+			new THREE.SpriteMaterial({ map: labelTex, transparent: true })
+		);
+		labelSprite.position.set(0, 3.3, 0);
+		labelSprite.scale.set(3.4, 0.85, 1);
+		targetGroup.add(labelSprite);
+
+		// 8. Load FBX Animated Commander Model
+		const modelUrl = commanderInfo.modelUrl || (isP1 ? '/models/commanders/vale/idle.fbx' : '/models/commanders/rurik/idle.fbx');
+		this.fbxLoader.load(
+			modelUrl,
+			(fbx) => {
+				fbx.traverse((child) => {
+					if ((child as THREE.Mesh).isMesh) {
+						const mesh = child as THREE.Mesh;
+						mesh.castShadow = true;
+						mesh.receiveShadow = true;
+						if (mesh.material) {
+							const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+							mats.forEach((m) => {
+								if (m instanceof THREE.MeshStandardMaterial || m instanceof THREE.MeshPhongMaterial) {
+									m.side = THREE.DoubleSide;
+								}
+							});
+						}
+					}
+				});
+
+				const rawBox = new THREE.Box3().setFromObject(fbx);
+				const rawSize = rawBox.getSize(new THREE.Vector3());
+				const targetHeight = 2.5;
+				const scaleFactor = rawSize.y > 0 ? targetHeight / rawSize.y : 0.02;
+				fbx.scale.setScalar(scaleFactor);
+				fbx.position.set(0, 0.46, 0);
+
+				if (fbx.animations && fbx.animations.length > 0) {
+					const mixer = new THREE.AnimationMixer(fbx);
+					const action = mixer.clipAction(fbx.animations[0]);
+					action.play();
+					mixer.update(0.016);
+					if (isP1) {
+						this.p1Mixer = mixer;
+					} else {
+						this.p2Mixer = mixer;
+					}
+				}
+
+				targetGroup.add(fbx);
+			},
+			undefined,
+			(err) => {
+				console.warn('Failed to load flank commander model:', modelUrl, err);
+			}
+		);
 	}
 
 	// ---------------------------------------------------------------------------

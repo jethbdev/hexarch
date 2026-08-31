@@ -35,21 +35,35 @@
 	}
 </script>
 
-<div class="auth-card panel clip accent-cyan">
-	<div class="auth-card-inner">
-		<!-- Brand shield header -->
-		<div class="login-brand">
-			<div class="shield-wrap">
-				<svg viewBox="0 0 34 34" fill="none" stroke="var(--cyan)" stroke-width="1.5">
-					<path d="M17 2 30 7v9c0 8-5.5 13.5-13 16C9.5 29.5 4 24 4 16V7l13-5z" />
-					<path d="M11 17l4 4 8-8" stroke-linecap="round" stroke-linejoin="round" />
-				</svg>
-			</div>
-			<div>
-				<div class="login-title">COMMAND PROTOCOL</div>
-				<div class="login-sub">TACTICAL NETWORK // AUTHENTICATION REQUIRED</div>
-			</div>
+<div class="rivals-auth-page">
+	<!-- Split Canvas Background -->
+	<div class="split-canvas-bg">
+		<div class="canvas-left-mint"></div>
+		<div class="canvas-right-emerald">
+			<div class="emerald-halftone"></div>
 		</div>
+		<div class="decal-speedline-1"></div>
+		<div class="decal-speedline-2"></div>
+	</div>
+
+	<div class="auth-center-wrap">
+		<div class="rivals-auth-card">
+			<div class="auth-card-inner">
+				<!-- Brand shield header -->
+				<div class="login-brand">
+					<div class="shield-wrap">
+						<svg viewBox="0 0 100 100" class="w-8 h-8 text-white" fill="none">
+							<path
+								d="M18 78L18 22L36 22L62 60L62 22L80 22L80 78L62 78L36 40L36 78L18 78Z"
+								fill="#facc15"
+							/>
+						</svg>
+					</div>
+					<div>
+						<div class="login-title">COMMAND PROTOCOL</div>
+						<div class="login-sub">TACTICAL NETWORK // AUTHENTICATION REQUIRED</div>
+					</div>
+				</div>
 
 		<!-- Tab switcher -->
 		<div class="auth-tabs">
@@ -111,12 +125,12 @@
 				{#if errorMsg}
 					<div class="auth-error">{errorMsg}</div>
 				{/if}
-				<button class="cta-btn auth-submit" type="submit">ACCESS COMMAND BRIDGE</button>
+				<button class="rivals-auth-submit" type="submit">ACCESS COMMAND BRIDGE</button>
 
 				<div class="auth-divider">
 					<span class="auth-divider-txt">OR CONTINUE AS</span>
 				</div>
-				<button class="ghost-btn auth-guest-btn" type="button">GUEST COMMANDER · LIMITED ACCESS</button>
+				<button class="rivals-guest-btn" type="button">GUEST COMMANDER · LIMITED ACCESS</button>
 			</form>
 		{:else}
 			<!-- SIGN UP FORM -->
@@ -216,12 +230,12 @@
 				{#if errorMsg}
 					<div class="auth-error">{errorMsg}</div>
 				{/if}
-				<button class="cta-btn auth-submit" type="submit">ENLIST AS COMMANDER</button>
+				<button class="rivals-auth-submit" type="submit">ENLIST AS COMMANDER</button>
 
 				<div class="auth-divider">
 					<span class="auth-divider-txt">ALREADY ENLISTED?</span>
 				</div>
-				<button class="ghost-btn auth-guest-btn" type="button" onclick={() => switchTab('signin')}>
+				<button class="rivals-guest-btn" type="button" onclick={() => switchTab('signin')}>
 					SIGN IN TO EXISTING ACCOUNT
 				</button>
 			</form>
@@ -238,16 +252,91 @@
 		<span>PING 18ms</span>
 	</div>
 </div>
+</div>
+</div>
 
 <style>
-	.auth-card {
+	.rivals-auth-page {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		height: 100vh;
+		width: 100vw;
+		overflow: hidden;
+		background: #0c1017;
+	}
+
+	.split-canvas-bg {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		overflow: hidden;
+		z-index: 0;
+	}
+
+	.canvas-left-mint {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(135deg, #d4e4f0 0%, #e2edf5 50%, #c8dceb 100%);
+		background-image: radial-gradient(rgba(0, 0, 0, 0.15) 1.2px, transparent 1.2px);
+		background-size: 8px 8px;
+		clip-path: polygon(0 0, 68% 0, 56% 100%, 0 100%);
+	}
+
+	.canvas-right-emerald {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(135deg, #38a169 0%, #2f855a 50%, #1e5a3c 100%);
+		clip-path: polygon(68% 0, 100% 0, 100% 100%, 56% 100%);
+	}
+
+	.emerald-halftone {
+		position: absolute;
+		inset: 0;
+		background-image: radial-gradient(rgba(0, 0, 0, 0.18) 1.5px, transparent 1.5px);
+		background-size: 8px 8px;
+		opacity: 0.25;
+	}
+
+	.decal-speedline-1 {
+		position: absolute;
+		top: 96px;
+		left: 40px;
+		width: 16px;
+		height: 32px;
+		background: rgba(15, 23, 42, 0.12);
+		clip-path: polygon(0 0, 100% 50%, 0 100%);
+	}
+
+	.decal-speedline-2 {
+		position: absolute;
+		bottom: 112px;
+		left: 24px;
+		width: 20px;
+		height: 40px;
+		background: rgba(56, 189, 248, 0.8);
+		clip-path: polygon(0 100%, 100% 0, 0 0);
+	}
+
+	.auth-center-wrap {
+		position: relative;
+		z-index: 10;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 100%;
+		padding: 20px;
+	}
+
+	.rivals-auth-card {
 		width: 100%;
 		max-width: 440px;
-		background: var(--panel);
-		border: 1px solid var(--line);
+		background: rgba(18, 24, 36, 0.96);
+		border: 1px solid #28364a;
 		position: relative;
 		overflow: hidden;
-		box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8);
+		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 20px rgba(56, 189, 248, 0.15);
+		clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
 	}
 
 	.auth-card-inner {
@@ -260,36 +349,36 @@
 		gap: 12px;
 		margin-bottom: 20px;
 		padding-bottom: 16px;
-		border-bottom: 1px solid var(--line);
+		border-bottom: 1px solid #28364a;
 	}
 
 	.shield-wrap {
-		width: 32px;
-		height: 32px;
-		filter: drop-shadow(0 0 8px rgba(62, 230, 255, 0.6));
+		width: 34px;
+		height: 34px;
+		filter: drop-shadow(0 0 10px rgba(245, 197, 24, 0.5));
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
 	}
-	.shield-wrap svg {
-		width: 100%;
-		height: 100%;
-	}
 
 	.login-title {
-		font-family: var(--f-display);
-		font-size: 20px;
-		letter-spacing: 2px;
-		color: var(--ink);
+		font-family: var(--f-hud);
+		font-size: 22px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.05em;
+		color: #ffffff;
 		line-height: 1;
+		transform: skewX(-4deg);
 	}
 
 	.login-sub {
-		font-family: var(--f-mono);
-		font-size: 8px;
-		color: var(--cyan);
-		letter-spacing: 1px;
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 800;
+		color: var(--rivals-gold);
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		margin-top: 3px;
 	}
@@ -297,56 +386,62 @@
 	/* Tab switcher */
 	.auth-tabs {
 		display: flex;
-		gap: 4px;
+		gap: 6px;
 		margin-bottom: 20px;
-		background: var(--panel-2);
-		padding: 3px;
-		border: 1px solid var(--line);
-		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+		background: rgba(14, 18, 26, 0.9);
+		padding: 4px;
+		border: 1px solid #28364a;
 	}
 
 	.auth-tab {
 		flex: 1;
 		padding: 8px;
-		font-family: var(--f-head);
-		font-size: 11px;
-		font-weight: 700;
-		letter-spacing: 1.5px;
+		font-family: var(--f-hud);
+		font-size: 13px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: var(--ink-dim);
+		color: #94a3b8;
 		transition: all 0.15s;
 		text-align: center;
 		cursor: pointer;
-		border: none;
+		border: 1px solid transparent;
 		background: transparent;
+		transform: skewX(-8deg);
 	}
 
 	.auth-tab:hover {
-		color: var(--ink);
+		color: #ffffff;
 	}
 
 	.auth-tab-on {
-		background: rgba(62, 230, 255, 0.12);
-		color: var(--cyan);
-		box-shadow: 0 0 10px rgba(62, 230, 255, 0.2);
+		background: rgba(245, 197, 24, 0.15);
+		border-color: var(--rivals-gold);
+		color: var(--rivals-gold);
+		box-shadow: 0 0 12px rgba(245, 197, 24, 0.3);
 	}
 
 	/* Headline */
 	.auth-headline {
-		font-family: var(--f-display);
-		font-size: 18px;
-		letter-spacing: 1.5px;
+		font-family: var(--f-hud);
+		font-size: 20px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.04em;
 		text-transform: uppercase;
 		line-height: 1.15;
 		margin-bottom: 2px;
-		color: var(--ink);
+		color: #ffffff;
+		transform: skewX(-4deg);
 	}
 
 	.auth-subline {
-		font-family: var(--f-mono);
-		font-size: 8.5px;
-		color: var(--ink-dim);
-		letter-spacing: 1px;
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 800;
+		color: #38bdf8;
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		margin-bottom: 18px;
 	}
@@ -357,11 +452,12 @@
 	}
 
 	.auth-label {
-		font-family: var(--f-mono);
-		font-size: 8px;
-		letter-spacing: 1.5px;
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 900;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: var(--ink-faint);
+		color: #94a3b8;
 		margin-bottom: 4px;
 		display: block;
 	}
@@ -375,33 +471,32 @@
 		left: 11px;
 		top: 50%;
 		transform: translateY(-50%);
-		font-size: 11px;
-		opacity: 0.4;
-		color: var(--cyan);
+		font-size: 12px;
+		color: #38bdf8;
 		pointer-events: none;
 	}
 
 	.auth-input {
 		width: 100%;
-		padding: 9px 12px 9px 32px;
-		background: var(--panel-2);
-		border: 1px solid var(--line-strong);
-		font-family: var(--f-mono);
-		font-size: 11px;
-		color: var(--ink);
-		letter-spacing: 0.5px;
+		padding: 10px 12px 10px 32px;
+		background: #0d131c;
+		border: 1px solid #28364a;
+		font-family: var(--f-hud);
+		font-size: 14px;
+		font-weight: 700;
+		color: #ffffff;
+		letter-spacing: 0.04em;
 		transition: all 0.15s;
 		outline: none;
-		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 	}
 
 	.auth-input::placeholder {
-		color: var(--ink-faint);
+		color: #64748b;
 	}
 
 	.auth-input:focus {
-		border-color: var(--cyan);
-		box-shadow: 0 0 12px rgba(62, 230, 255, 0.25);
+		border-color: #38bdf8;
+		box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
 	}
 
 	/* Strength indicator */
@@ -413,23 +508,15 @@
 
 	.auth-strength-bar {
 		flex: 1;
-		height: 2px;
+		height: 3px;
 		background: rgba(255, 255, 255, 0.08);
 		transition: all 0.3s;
 	}
 
-	.auth-strength-bar.s1 {
-		background: var(--red);
-	}
-	.auth-strength-bar.s2 {
-		background: #ff7820;
-	}
-	.auth-strength-bar.s3 {
-		background: var(--amber);
-	}
-	.auth-strength-bar.s4 {
-		background: var(--green);
-	}
+	.auth-strength-bar.s1 { background: #ef4444; }
+	.auth-strength-bar.s2 { background: #f97316; }
+	.auth-strength-bar.s3 { background: var(--rivals-gold); }
+	.auth-strength-bar.s4 { background: #10b981; }
 
 	/* Checkbox row */
 	.auth-check-row {
@@ -442,8 +529,8 @@
 	.auth-check {
 		width: 14px;
 		height: 14px;
-		border: 1px solid var(--line-strong);
-		background: var(--panel-2);
+		border: 1px solid #28364a;
+		background: #0d131c;
 		cursor: pointer;
 		appearance: none;
 		flex-shrink: 0;
@@ -453,31 +540,33 @@
 	}
 
 	.auth-check:checked {
-		background: rgba(62, 230, 255, 0.2);
-		border-color: var(--cyan);
+		background: rgba(56, 189, 248, 0.2);
+		border-color: #38bdf8;
 	}
 
 	.auth-check:checked::after {
 		content: '✓';
-		font-size: 9px;
-		color: var(--cyan);
+		font-size: 10px;
+		color: #38bdf8;
 	}
 
 	.auth-check-lbl {
-		font-family: var(--f-mono);
-		font-size: 8.5px;
-		color: var(--ink-dim);
-		letter-spacing: 0.5px;
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 800;
+		color: #94a3b8;
+		letter-spacing: 0.04em;
 		cursor: pointer;
 	}
 
 	.auth-forgot {
 		display: block;
 		text-align: right;
-		font-family: var(--f-mono);
-		font-size: 8.5px;
-		color: var(--ink-dim);
-		letter-spacing: 0.5px;
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 800;
+		color: #94a3b8;
+		letter-spacing: 0.04em;
 		margin-bottom: 14px;
 		transition: color 0.13s;
 		background: none;
@@ -488,16 +577,17 @@
 	}
 
 	.auth-forgot:hover {
-		color: var(--cyan);
+		color: #38bdf8;
 	}
 
 	.auth-link {
 		background: none;
 		border: none;
-		color: var(--cyan);
+		color: #38bdf8;
 		cursor: pointer;
 		font-family: inherit;
 		font-size: inherit;
+		font-weight: inherit;
 		padding: 0;
 	}
 
@@ -506,22 +596,38 @@
 	}
 
 	.auth-error {
-		font-family: var(--f-mono);
-		font-size: 10px;
-		color: var(--red);
-		background: rgba(255, 70, 85, 0.1);
-		border: 1px solid rgba(255, 70, 85, 0.3);
+		font-family: var(--f-hud);
+		font-size: 12px;
+		font-weight: 800;
+		color: #ef4444;
+		background: rgba(239, 68, 68, 0.12);
+		border: 1px solid rgba(239, 68, 68, 0.4);
 		padding: 8px 12px;
 		margin-bottom: 12px;
-		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 	}
 
-	.auth-submit {
+	.rivals-auth-submit {
 		width: 100%;
 		padding: 12px;
-		font-size: 16px;
-		letter-spacing: 2px;
+		font-family: var(--f-hud);
+		font-size: 18px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.08em;
+		color: #000000;
+		background: linear-gradient(90deg, #facc15, #ca8a04);
+		border: none;
+		cursor: pointer;
+		transform: skewX(-10deg);
+		box-shadow: 0 4px 16px rgba(245, 197, 24, 0.4);
 		margin-bottom: 14px;
+		transition: all 0.15s ease;
+	}
+
+	.rivals-auth-submit:hover {
+		filter: brightness(1.1);
+		transform: skewX(-10deg) translateY(-2px);
+		box-shadow: 0 6px 20px rgba(245, 197, 24, 0.6);
 	}
 
 	/* Divider */
@@ -537,23 +643,39 @@
 		content: '';
 		flex: 1;
 		height: 1px;
-		background: var(--line);
+		background: #28364a;
 	}
 
 	.auth-divider-txt {
-		font-family: var(--f-mono);
-		font-size: 8px;
-		color: var(--ink-faint);
-		letter-spacing: 1.5px;
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 800;
+		color: #64748b;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		white-space: nowrap;
 	}
 
-	.auth-guest-btn {
+	.rivals-guest-btn {
 		width: 100%;
-		padding: 8px;
-		font-size: 9.5px;
-		letter-spacing: 1px;
+		padding: 10px;
+		font-family: var(--f-hud);
+		font-size: 13px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.06em;
+		color: #cbd5e1;
+		background: #141c28;
+		border: 1px solid #28364a;
+		cursor: pointer;
+		transform: skewX(-8deg);
+		transition: all 0.15s ease;
+	}
+
+	.rivals-guest-btn:hover {
+		border-color: #38bdf8;
+		background: #1d273a;
+		color: #ffffff;
 	}
 
 	/* Status footer */
@@ -563,20 +685,21 @@
 		justify-content: center;
 		gap: 12px;
 		padding: 8px 24px;
-		border-top: 1px solid var(--line);
-		font-family: var(--f-mono);
-		font-size: 8px;
-		color: var(--ink-dim);
-		letter-spacing: 1px;
-		background: rgba(0, 0, 0, 0.3);
+		border-top: 1px solid #28364a;
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 800;
+		color: #94a3b8;
+		letter-spacing: 0.06em;
+		background: rgba(0, 0, 0, 0.4);
 	}
 
 	.auth-status-dot {
-		width: 5px;
-		height: 5px;
-		background: var(--green);
-		box-shadow: 0 0 6px var(--green);
-		animation: pulse 2s infinite;
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: #10b981;
+		box-shadow: 0 0 8px #10b981;
 	}
 
 	.auth-status-sep {

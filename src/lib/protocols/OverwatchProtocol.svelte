@@ -28,6 +28,8 @@
 	typePill="Defense"
 	rarity={1}
 	authDots={1}
+	commanderName="Sable"
+	commanderTitle="Precision Sector Sentinel"
 	name="Overwatch Protocol"
 	role="Defense / Damage Reduction"
 	flavor="Hold the line. Let them break against you."

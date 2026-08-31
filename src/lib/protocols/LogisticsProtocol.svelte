@@ -29,10 +29,12 @@
 	theme="t-gold"
 	protocolId="PROT-08"
 	cardId="HNT-PROT-08"
-	typePill="Utility / Tempo"
+	typePill="Utility"
 	rarity={2}
 	authDots={2}
-	name="Logistics Protocol"
+	commanderName="Petra"
+	commanderTitle="Chief Supply & Tender Marshal"
+	name="Logistics Support"
 	role="Utility / Tempo"
 	flavor="Scouts that linger become targets. Move."
 	{stats}

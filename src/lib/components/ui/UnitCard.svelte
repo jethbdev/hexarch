@@ -80,36 +80,32 @@
 
 <style>
 	.unit-card {
-		background: var(--panel-2);
-		border: 1px solid var(--line);
+		background: #121824;
+		border: 1px solid #28364a;
 		border-left: 3px solid transparent;
 		padding: 8px 10px;
 		margin-bottom: 6px;
 		position: relative;
-		transition:
-			background 0.15s,
-			border-color 0.15s,
-			transform 0.15s,
-			box-shadow 0.15s;
+		transition: all 0.15s ease;
 		cursor: pointer;
 		outline: none;
+		clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
 	}
 	.unit-card:hover,
 	.unit-card:focus-visible {
-		background: #161c20;
-		border-left-color: var(--line-strong);
+		background: #182232;
+		border-color: #38bdf8;
 		transform: translateX(2px);
 	}
 	.unit-card.selected {
-		border-left-color: var(--cyan);
-		background: rgba(62, 230, 255, 0.06);
-		box-shadow:
-			0 0 18px -6px rgba(62, 230, 255, 0.4),
-			inset 0 0 0 1px rgba(62, 230, 255, 0.15);
+		border-color: var(--rivals-gold);
+		border-left: 4px solid var(--rivals-gold);
+		background: rgba(245, 197, 24, 0.12);
+		box-shadow: 0 0 16px rgba(245, 197, 24, 0.35);
 	}
 	.unit-card.dragging {
 		opacity: 0.85;
-		box-shadow: 0 0 18px rgba(62, 230, 255, 0.2);
+		box-shadow: 0 0 18px rgba(56, 189, 248, 0.3);
 	}
 
 	.unit-card-row {
@@ -121,19 +117,20 @@
 
 	.unit-skin-col {
 		flex-shrink: 0;
-		width: 38px;
-		height: 38px;
+		width: 40px;
+		height: 40px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: rgba(0, 0, 0, 0.35);
-		border: 1px solid var(--line);
+		background: #090d14;
+		border: 1px solid #28364a;
 		overflow: hidden;
 		transition: border-color 0.15s;
+		clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 	}
 	.unit-card.selected .unit-skin-col {
-		border-color: rgba(62, 230, 255, 0.3);
-		box-shadow: 0 0 8px rgba(62, 230, 255, 0.2);
+		border-color: var(--rivals-gold);
+		box-shadow: 0 0 8px rgba(245, 197, 24, 0.3);
 	}
 	.unit-skin-col.skin-draggable {
 		cursor: grab;
@@ -151,29 +148,32 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: baseline;
-		margin-bottom: 5px;
+		margin-bottom: 4px;
 		gap: 6px;
 	}
 	.unit-name {
-		font-family: var(--f-head);
-		font-weight: 600;
-		font-size: 11.5px;
-		letter-spacing: 0.6px;
+		font-family: var(--f-hud);
+		font-weight: 900;
+		font-style: italic;
+		font-size: 13px;
+		letter-spacing: 0.04em;
 		text-transform: uppercase;
-		color: var(--ink);
-		line-height: 1.2;
+		color: #ffffff;
+		line-height: 1.1;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
+		transform: skewX(-4deg);
 	}
 	.unit-card.selected .unit-name {
-		color: var(--cyan);
-		text-shadow: 0 0 10px rgba(62, 230, 255, 0.4);
+		color: var(--rivals-gold);
+		text-shadow: 0 0 10px rgba(245, 197, 24, 0.5);
 	}
 	.unit-hp-label {
-		font-family: var(--f-mono);
-		font-size: 9px;
-		color: var(--ink-dim);
+		font-family: var(--f-hud);
+		font-size: 10px;
+		font-weight: 800;
+		color: #94a3b8;
 		flex-shrink: 0;
 	}
 	.unit-tags {
@@ -183,27 +183,30 @@
 		margin-top: 4px;
 	}
 	.tag {
-		font-family: var(--f-mono);
-		font-size: 8px;
-		letter-spacing: 0.3px;
-		padding: 2px 5px;
-		border: 1px solid var(--line);
-		background: rgba(255, 255, 255, 0.02);
-		color: var(--ink-dim);
+		font-family: var(--f-hud);
+		font-size: 9px;
+		font-weight: 800;
+		font-style: italic;
+		letter-spacing: 0.04em;
+		padding: 1px 5px;
+		border: 1px solid #28364a;
+		background: #0b0f17;
+		color: #94a3b8;
+		transform: skewX(-6deg);
 	}
 	.tag.cd {
-		border-color: rgba(255, 176, 32, 0.3);
-		color: var(--amber);
-		background: rgba(255, 176, 32, 0.06);
+		border-color: rgba(245, 197, 24, 0.4);
+		color: var(--rivals-gold);
+		background: rgba(245, 197, 24, 0.1);
 	}
 	.tag.stealth {
-		border-color: rgba(62, 255, 163, 0.3);
-		color: var(--green);
-		background: rgba(62, 255, 163, 0.06);
+		border-color: rgba(16, 185, 129, 0.4);
+		color: #10b981;
+		background: rgba(16, 185, 129, 0.1);
 	}
 	.tag.defend {
-		border-color: rgba(62, 230, 255, 0.3);
-		color: var(--cyan);
-		background: rgba(62, 230, 255, 0.06);
+		border-color: rgba(56, 189, 248, 0.4);
+		color: #38bdf8;
+		background: rgba(56, 189, 248, 0.1);
 	}
 </style>

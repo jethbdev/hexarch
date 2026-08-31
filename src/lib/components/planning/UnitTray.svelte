@@ -75,22 +75,25 @@
 		gap: 2px;
 	}
 	.tray-title {
-		font-family: var(--f-head);
-		font-size: 11px;
-		font-weight: 700;
-		letter-spacing: 1px;
-		color: var(--ink);
+		font-family: var(--f-hud);
+		font-size: 13px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.05em;
+		color: #ffffff;
 		text-transform: uppercase;
+		transform: skewX(-4deg);
 	}
 	.tray-sub {
-		font-family: var(--f-mono);
-		font-size: 8.5px;
-		letter-spacing: 0.5px;
-		color: var(--ink-dim);
+		font-family: var(--f-hud);
+		font-size: 10px;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		color: #94a3b8;
 	}
 	.tray-scroll {
 		display: flex;
-		gap: 6px;
+		gap: 8px;
 		overflow-x: auto;
 		padding: 4px 0;
 	}

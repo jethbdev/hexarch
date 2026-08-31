@@ -18,9 +18,9 @@
 	}
 </script>
 
-<div class="foot panel clip">
-	<button class="end-turn" class:confirm={confirmState} onclick={handleEndTurn}>
-		{confirmState ? 'CONFIRM TURN' : 'END TURN'}
+<div class="foot">
+	<button class="rivals-end-turn" class:confirm={confirmState} onclick={handleEndTurn}>
+		<span class="btn-main-txt">{confirmState ? 'CONFIRM TURN' : 'END TURN'}</span>
 		<small>{confirmState ? 'CLICK AGAIN TO CONFIRM' : 'CONFIRM ACTION'}</small>
 	</button>
 </div>
@@ -32,55 +32,53 @@
 		height: 100%;
 		overflow: hidden;
 	}
-	.end-turn {
+	.rivals-end-turn {
 		flex: 1;
-		background: linear-gradient(100deg, var(--cyan), #22c7e0);
-		color: #041318;
+		background: linear-gradient(90deg, #facc15, #ca8a04);
+		color: #000000;
 		border: none;
-		font-family: var(--f-display);
-		letter-spacing: 2.5px;
-		font-size: 21px;
+		font-family: var(--f-hud);
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.1em;
+		font-size: 22px;
 		cursor: pointer;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 		gap: 2px;
-		transition:
-			filter 0.15s,
-			transform 0.1s;
+		transition: all 0.15s ease;
 		position: relative;
 		overflow: hidden;
-		box-shadow: 0 0 26px -6px rgba(62, 230, 255, 0.6);
+		box-shadow: 0 4px 20px rgba(245, 197, 24, 0.4);
+		clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 	}
-	.end-turn:hover {
-		filter: brightness(1.12);
+	.rivals-end-turn:hover {
+		filter: brightness(1.1);
+		transform: scale(1.01);
+		box-shadow: 0 6px 24px rgba(245, 197, 24, 0.6);
 	}
-	.end-turn:active {
-		transform: scale(0.99);
+	.rivals-end-turn:active {
+		transform: scale(0.98);
 	}
-	.end-turn::after {
-		content: '';
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		left: -50%;
-		width: 30%;
-		background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent);
-		transform: skewX(-20deg);
-		animation: ctaSheen 3s ease-in-out infinite;
+	.btn-main-txt {
+		transform: skewX(-6deg);
 	}
-	.end-turn small {
-		font-family: var(--f-mono);
-		font-size: 8.5px;
-		font-weight: 600;
-		letter-spacing: 1.5px;
-		opacity: 0.75;
+	.rivals-end-turn small {
+		font-family: var(--f-hud);
+		font-size: 10px;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		opacity: 0.85;
 		text-transform: uppercase;
+		transform: skewX(-4deg);
 	}
-	.end-turn.confirm {
-		background: linear-gradient(100deg, var(--amber), #e09915);
-		box-shadow: 0 0 26px -6px rgba(255, 176, 32, 0.6);
+	.rivals-end-turn.confirm {
+		background: linear-gradient(90deg, #ef4444, #b91c1c);
+		color: #ffffff;
+		box-shadow: 0 4px 20px rgba(239, 68, 68, 0.5);
 	}
 </style>
+
 

@@ -31,6 +31,8 @@
 	typePill="Defense"
 	rarity={3}
 	authDots={3}
+	commanderName="Brann"
+	commanderTitle="Iron Bastion Warlord"
 	name="Fortress Protocol"
 	role="Defense / Control Point"
 	flavor="Every wall holds once. Make it count."

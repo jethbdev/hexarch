@@ -89,6 +89,10 @@ export interface SettingsRow {
 	on?: boolean;
 	val?: string | number;
 	options?: string[];
+	opts?: string[];
+	min?: number;
+	max?: number;
+	keybind?: string;
 }
 
 export interface SettingsNavGroup {

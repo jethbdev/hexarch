@@ -47,9 +47,12 @@
 		height: 100%;
 		display: flex;
 		align-items: center;
-		gap: 12px;
+		gap: 14px;
 		padding: 0 16px;
 		overflow: hidden;
+		background: #121824;
+		border: 1px solid #28364a;
+		transition: all 0.2s ease;
 	}
 	.cmd-badge.p1 {
 		grid-area: p1;
@@ -62,18 +65,22 @@
 	.cmd-badge.p2 .cmd-info {
 		order: -1;
 	}
+	.cmd-badge.is-active {
+		border-color: var(--rivals-gold);
+		box-shadow: 0 0 20px rgba(245, 197, 24, 0.35);
+	}
 	.shield {
-		width: 34px;
-		height: 34px;
+		width: 36px;
+		height: 36px;
 		flex: none;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		opacity: 0.9;
-		filter: drop-shadow(0 0 6px rgba(62, 230, 255, 0.4));
+		opacity: 0.95;
+		filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.5));
 	}
 	.cmd-badge.p2 .shield {
-		filter: drop-shadow(0 0 6px rgba(255, 70, 85, 0.4));
+		filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.5));
 	}
 	.shield svg {
 		width: 100%;
@@ -83,38 +90,43 @@
 		min-width: 0;
 	}
 	.cmd-name {
-		font-family: var(--f-display);
-		font-size: 21px;
-		line-height: 0.9;
-		letter-spacing: 1.5px;
+		font-family: var(--f-hud);
+		font-size: 22px;
+		font-weight: 900;
+		font-style: italic;
+		line-height: 1;
+		letter-spacing: 0.04em;
 		text-transform: uppercase;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
+		color: #ffffff;
+		transform: skewX(-4deg);
 	}
 	.cmd-name.cyan {
-		color: var(--ink);
-		text-shadow: 0 0 12px rgba(62, 230, 255, 0.3);
+		text-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
 	}
 	.cmd-name.red {
-		color: var(--ink);
-		text-shadow: 0 0 12px rgba(255, 70, 85, 0.3);
+		text-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
 	}
 	.cmd-sub {
-		font-family: var(--f-mono);
-		font-size: 9px;
-		letter-spacing: 1.2px;
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 800;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: var(--ink-dim);
-		margin-top: 4px;
+		color: #94a3b8;
+		margin-top: 3px;
 		white-space: nowrap;
 	}
 	.cmd-xp {
-		font-family: var(--f-mono);
-		font-size: 10px;
-		letter-spacing: 0.5px;
-		color: var(--amber);
-		margin-top: 3px;
+		font-family: var(--f-hud);
+		font-size: 12px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.06em;
+		color: var(--rivals-gold);
+		margin-top: 2px;
 	}
 	.cmd-xp i {
 		font-style: normal;

@@ -4,6 +4,10 @@ import { PROTOCOL_NAMES, PROTOCOL_DESCRIPTIONS } from '$lib/engine/state/constan
 export interface ProtocolInfo {
   id: ProtocolId;
   name: string;
+  commanderName: string;
+  commanderTitle: string;
+  portraitUrl?: string;
+  modelUrl?: string;
   description: string;
   category: string;
   theme: string;
@@ -23,6 +27,10 @@ export const PROTOCOLS: ProtocolInfo[] = [
   {
     id: 'blitz',
     name: PROTOCOL_NAMES.blitz,
+    commanderName: 'Vale',
+    commanderTitle: 'Apex Fleet Interceptor',
+    portraitUrl: '/models/commanders/vale/portrait.png',
+    modelUrl: '/models/commanders/vale/idle.fbx',
     description: PROTOCOL_DESCRIPTIONS.blitz,
     category: 'mobility',
     theme: 't-blue',
@@ -44,6 +52,8 @@ export const PROTOCOLS: ProtocolInfo[] = [
   {
     id: 'fortress',
     name: PROTOCOL_NAMES.fortress,
+    commanderName: 'Brann',
+    commanderTitle: 'Iron Bastion Warlord',
     description: PROTOCOL_DESCRIPTIONS.fortress,
     category: 'defense',
     theme: 't-gold',
@@ -65,6 +75,8 @@ export const PROTOCOLS: ProtocolInfo[] = [
   {
     id: 'recon_protocol',
     name: PROTOCOL_NAMES.recon_protocol,
+    commanderName: 'Isolde',
+    commanderTitle: 'Sensory Array Director',
     description: PROTOCOL_DESCRIPTIONS.recon_protocol,
     category: 'intel',
     theme: 't-cyan',
@@ -86,6 +98,8 @@ export const PROTOCOLS: ProtocolInfo[] = [
   {
     id: 'siege',
     name: PROTOCOL_NAMES.siege,
+    commanderName: 'Draven',
+    commanderTitle: 'Bulwark Demolisher',
     description: PROTOCOL_DESCRIPTIONS.siege,
     category: 'offense',
     theme: 't-red',
@@ -107,6 +121,8 @@ export const PROTOCOLS: ProtocolInfo[] = [
   {
     id: 'silent',
     name: PROTOCOL_NAMES.silent,
+    commanderName: 'Kade',
+    commanderTitle: 'Abyssal Phantom',
     description: PROTOCOL_DESCRIPTIONS.silent,
     category: 'stealth',
     theme: 't-purple',
@@ -128,6 +144,8 @@ export const PROTOCOLS: ProtocolInfo[] = [
   {
     id: 'electronic_warfare',
     name: PROTOCOL_NAMES.electronic_warfare,
+    commanderName: 'Nyx',
+    commanderTitle: 'Neural Jammer & EW Specialist',
     description: PROTOCOL_DESCRIPTIONS.electronic_warfare,
     category: 'disruption',
     theme: 't-green',
@@ -149,6 +167,10 @@ export const PROTOCOLS: ProtocolInfo[] = [
   {
     id: 'rapid_response',
     name: PROTOCOL_NAMES.rapid_response,
+    commanderName: 'Rurik',
+    commanderTitle: 'Counter-Battery Strategist',
+    portraitUrl: '/models/commanders/rurik/portrait.png',
+    modelUrl: '/models/commanders/rurik/idle.fbx',
     description: PROTOCOL_DESCRIPTIONS.rapid_response,
     category: 'counterattack',
     theme: 't-orange',
@@ -170,6 +192,8 @@ export const PROTOCOLS: ProtocolInfo[] = [
   {
     id: 'logistics',
     name: PROTOCOL_NAMES.logistics,
+    commanderName: 'Petra',
+    commanderTitle: 'Chief Supply & Tender Marshal',
     description: PROTOCOL_DESCRIPTIONS.logistics,
     category: 'utility',
     theme: 't-gold',
@@ -191,6 +215,8 @@ export const PROTOCOLS: ProtocolInfo[] = [
   {
     id: 'overwatch',
     name: PROTOCOL_NAMES.overwatch,
+    commanderName: 'Sable',
+    commanderTitle: 'Precision Sector Sentinel',
     description: PROTOCOL_DESCRIPTIONS.overwatch,
     category: 'defense',
     theme: 't-rose',
@@ -212,6 +238,8 @@ export const PROTOCOLS: ProtocolInfo[] = [
   {
     id: 'vanguard',
     name: PROTOCOL_NAMES.vanguard,
+    commanderName: 'Aurelia',
+    commanderTitle: 'First Spear Vanguard',
     description: PROTOCOL_DESCRIPTIONS.vanguard,
     category: 'offense',
     theme: 't-amber',
@@ -232,6 +260,8 @@ export const PROTOCOLS: ProtocolInfo[] = [
   }
 ];
 
+export const COMMANDERS = PROTOCOLS;
+
 export const PROTOCOL_CATEGORIES = [
   { key: 'all', label: 'ALL' },
   { key: 'mobility', label: 'MOBILITY' },
@@ -243,4 +273,8 @@ export const PROTOCOL_CATEGORIES = [
   { key: 'counterattack', label: 'COUNTER' },
   { key: 'utility', label: 'UTILITY' }
 ];
+
+export function getCommanderById(id: string): ProtocolInfo | undefined {
+  return PROTOCOLS.find((p) => p.id === id || p.commanderName.toLowerCase() === id.toLowerCase());
+}
 

@@ -71,9 +71,13 @@ export class GameEngine {
 	// Game Lifecycle
 	// -----------------------------------------------------------------------
 
-	/** Start a new game with the given match type. Resets all state. */
-	startGame(matchType: MatchType): void {
-		loopStartGame(matchType);
+	/** Start a new game with the given match type and commanders. Resets all state. */
+	startGame(
+		matchType: MatchType,
+		p1Protocol: ProtocolId = 'blitz',
+		p2Protocol: ProtocolId = 'rapid_response'
+	): void {
+		loopStartGame(matchType, p1Protocol, p2Protocol);
 	}
 
 	/** Transition from protocol phase to setup phase. Both players must have selected a protocol. */
@@ -310,8 +314,13 @@ export const gameEngine = new GameEngine();
 // ---------------------------------------------------------------------------
 
 /** Convenience function to initialize a match from route pages. */
-export function initializeMatch(opts: { type: MatchType; debug?: boolean }): void {
-	gameEngine.startGame(opts.type);
+export function initializeMatch(opts: {
+	type: MatchType;
+	debug?: boolean;
+	p1Protocol?: ProtocolId;
+	p2Protocol?: ProtocolId;
+}): void {
+	gameEngine.startGame(opts.type, opts.p1Protocol, opts.p2Protocol);
 	const state = getState();
 	if (opts.debug) {
 		state.debug.enabled = true;

@@ -32,6 +32,7 @@ export async function getPlayerWithNav(userId: string) {
   });
 
   return {
+    userId,
     callsign: profile.callsign,
     level: profile.level,
     rank: profile.rankTier?.name ?? 'Ensign',
@@ -40,6 +41,7 @@ export async function getPlayerWithNav(userId: string) {
     credits: profile.credits,
     inboxUnread: unreadCount,
     region: profile.region,
+    rr: profile.rr,
   };
 }
 

@@ -8,49 +8,58 @@
 	let { tabs, active, onchange }: Props = $props();
 </script>
 
-<div class="ftabs">
+<div class="rivals-ftabs">
 	{#each tabs as tab (tab.key)}
 		<button
-			class="ftab"
+			class="rivals-ftab"
 			class:on={active === tab.key}
 			onclick={() => onchange(tab.key)}
 		>
-			{tab.label}
+			<span class="tab-label">{tab.label}</span>
 		</button>
 	{/each}
 </div>
 
 <style>
-	.ftabs {
+	.rivals-ftabs {
 		display: flex;
 		gap: 6px;
+		user-select: none;
 	}
 
-	.ftab {
-		padding: 4px 14px;
-		border: 1px solid var(--line-strong);
-		font-family: var(--f-head);
-		font-size: 10px;
-		font-weight: 600;
-		letter-spacing: 1px;
+	.rivals-ftab {
+		padding: 5px 14px;
+		border: 1px solid #28364a;
+		font-family: var(--f-hud);
+		font-size: 13px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
-		color: var(--ink-dim);
-		transition: all 0.15s;
-		background: var(--panel-2);
+		color: #94a3b8;
+		transition: all 0.15s ease;
+		background: #141c28;
 		cursor: pointer;
-		clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+		transform: skewX(-12deg);
 	}
 
-	.ftab:hover {
-		border-color: var(--cyan);
-		color: var(--ink);
+	.tab-label {
+		display: inline-block;
+		transform: skewX(12deg);
 	}
 
-	.ftab.on {
-		border-color: var(--cyan);
-		background: rgba(62, 230, 255, 0.12);
-		color: var(--cyan);
-		box-shadow: 0 0 12px rgba(62, 230, 255, 0.2);
+	.rivals-ftab:hover {
+		border-color: #38bdf8;
+		color: #ffffff;
+		background: #1a2536;
+	}
+
+	.rivals-ftab.on {
+		border-color: var(--rivals-gold);
+		background: rgba(245, 197, 24, 0.15);
+		color: var(--rivals-gold);
+		box-shadow: 0 0 12px rgba(245, 197, 24, 0.25);
 	}
 </style>
+
 

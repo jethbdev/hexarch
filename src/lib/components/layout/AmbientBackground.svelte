@@ -72,15 +72,15 @@
 		z-index: 0;
 		pointer-events: none;
 		overflow: hidden;
-		background: radial-gradient(circle at 50% 30%, #131a24 0%, #0d131a 100%);
+		background: #0c1017;
 	}
 
 	.titanium-depth {
 		position: absolute;
 		inset: 0;
 		background:
-			radial-gradient(ellipse 70% 50% at 50% 50%, rgba(30, 43, 58, 0.4) 0%, transparent 80%),
-			linear-gradient(180deg, rgba(197, 209, 220, 0.03) 0%, transparent 30%, rgba(0, 0, 0, 0.25) 100%);
+			radial-gradient(ellipse 70% 50% at 50% 50%, rgba(18, 24, 36, 0.6) 0%, transparent 80%),
+			linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 30%, rgba(0, 0, 0, 0.4) 100%);
 	}
 
 	.hex-svg {

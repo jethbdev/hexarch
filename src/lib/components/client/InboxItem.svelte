@@ -44,25 +44,30 @@
 		display: flex;
 		flex-direction: column;
 		padding: 12px 14px;
-		border: none;
-		border-bottom: 1px solid var(--line);
-		border-left: 2px solid transparent;
+		border: 1px solid #28364a;
+		border-left: 3px solid transparent;
 		cursor: pointer;
-		transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-		background: none;
+		transition: all 0.15s ease;
+		background: #121824;
 		width: 100%;
 		text-align: left;
 		color: inherit;
 		gap: 3px;
+		margin-bottom: 6px;
+		clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
 	}
 
 	.ix-item:hover {
-		background: var(--panel-2);
+		background: #182232;
+		border-color: #38bdf8;
+		transform: translateX(2px);
 	}
 
 	.ix-item.on {
-		background: rgba(62, 230, 255, 0.08);
-		border-left-color: var(--cyan);
+		background: rgba(245, 197, 24, 0.12);
+		border-color: var(--rivals-gold);
+		border-left-color: var(--rivals-gold);
+		box-shadow: 0 0 16px rgba(245, 197, 24, 0.25);
 	}
 
 	.ix-top-row {
@@ -73,20 +78,21 @@
 	}
 
 	.ix-sender-badge {
-		font-family: var(--f-mono);
-		font-size: 7.5px;
-		font-weight: 700;
-		letter-spacing: 1px;
+		font-family: var(--f-hud);
+		font-size: 10px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.06em;
 	}
 
-	.ix-sender-badge.sys { color: var(--cyan); }
-	.ix-sender-badge.shop { color: var(--amber); }
-	.ix-sender-badge.social { color: var(--purple); }
+	.ix-sender-badge.sys { color: #38bdf8; }
+	.ix-sender-badge.shop { color: var(--rivals-gold); }
+	.ix-sender-badge.social { color: #c084fc; }
 
 	.ix-time {
 		font-family: var(--f-mono);
-		font-size: 8px;
-		color: var(--ink-faint);
+		font-size: 8.5px;
+		color: #64748b;
 	}
 
 	.ix-sender-name {
@@ -97,11 +103,13 @@
 	}
 
 	.sender-label {
-		font-family: var(--f-head);
-		font-size: 11.5px;
-		font-weight: 700;
-		letter-spacing: 0.5px;
-		color: var(--ink);
+		font-family: var(--f-hud);
+		font-size: 14px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.04em;
+		color: #ffffff;
+		transform: skewX(-4deg);
 	}
 
 	.unread-pip {
@@ -109,18 +117,19 @@
 	}
 
 	.ix-subject {
-		font-family: var(--f-mono);
-		font-size: 9px;
-		color: var(--ink-dim);
+		font-family: var(--f-hud);
+		font-size: 12px;
+		font-weight: 700;
+		color: #94a3b8;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		max-width: 240px;
+		max-width: 260px;
 	}
 
 	.ix-item.unread .ix-subject {
-		color: var(--ink);
-		font-weight: 600;
+		color: #ffffff;
+		font-weight: 800;
 	}
 </style>
 

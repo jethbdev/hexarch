@@ -70,23 +70,28 @@
 	}
 
 	.phase-label {
-		font-family: var(--f-display);
-		font-size: 14px;
-		letter-spacing: 1.5px;
-		color: var(--ink);
+		font-family: var(--f-hud);
+		font-size: 16px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.06em;
+		color: #ffffff;
 		text-transform: uppercase;
+		transform: skewX(-4deg);
 	}
 
 	.phase-sub {
-		font-family: var(--f-mono);
-		font-size: 9px;
-		letter-spacing: 0.5px;
-		color: var(--ink-dim);
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		color: #94a3b8;
 	}
 
 	.faction-tag {
-		font-weight: 700;
-		letter-spacing: 1px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.06em;
 	}
 
 	.header-right {
@@ -101,9 +106,17 @@
 	}
 
 	.deploy-done-btn {
-		padding: 6px 14px;
-		font-size: 13px;
-		letter-spacing: 1.5px;
+		padding: 8px 18px;
+		font-family: var(--f-hud);
+		font-size: 14px;
+		font-weight: 900;
+		font-style: italic;
+		letter-spacing: 0.08em;
+		background: linear-gradient(90deg, #facc15, #ca8a04);
+		color: #000000;
+		border: none;
+		transform: skewX(-8deg);
+		box-shadow: 0 4px 14px rgba(245, 197, 24, 0.4);
 	}
 </style>
 

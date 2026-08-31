@@ -17,9 +17,9 @@ export const RANK_TIERS: RankTierInfo[] = [
 		name: 'Ensign',
 		minRR: 0,
 		maxRR: 299,
-		colorHex: '#94a3b8',
+		colorHex: '#14b8a6',
 		description: 'Standard naval recruit clearance. Focuses on core command tactics and fleet navigation.',
-		rewards: 'Standard Issue Hull Decals',
+		rewards: 'Seafoam Vector Hull Decals',
 		clearance: 'INITIATE CLEARANCE'
 	},
 	{
@@ -28,7 +28,7 @@ export const RANK_TIERS: RankTierInfo[] = [
 		name: 'Lieutenant',
 		minRR: 300,
 		maxRR: 699,
-		colorHex: '#38bdf8',
+		colorHex: '#3b82f6',
 		description: 'Proven field officer capable of coordinating fast skirmishers and reconnaissance wings.',
 		rewards: 'Cobalt Camouflage Pattern',
 		clearance: 'OPERATIONAL CLEARANCE'
@@ -39,9 +39,9 @@ export const RANK_TIERS: RankTierInfo[] = [
 		name: 'Commander',
 		minRR: 700,
 		maxRR: 1099,
-		colorHex: '#06b6d4',
+		colorHex: '#6366f1',
 		description: 'Experienced tactician with mastery over specialized vessel abilities and area denial.',
-		rewards: 'Cyan Vector Gun Barrel Trim',
+		rewards: 'Twilight Indigo Barrel Trim',
 		clearance: 'TACTICAL COMMAND'
 	},
 	{
@@ -50,9 +50,9 @@ export const RANK_TIERS: RankTierInfo[] = [
 		name: 'Captain',
 		minRR: 1100,
 		maxRR: 1499,
-		colorHex: '#22c55e',
+		colorHex: '#a855f7',
 		description: 'Elite capital ship captain capable of turning the tide in high-stakes naval engagements.',
-		rewards: 'Emerald Titanium Hull Plating',
+		rewards: 'Amethyst Titanium Hull Plating',
 		clearance: 'FLEET SUPERVISORY'
 	},
 	{
@@ -61,9 +61,9 @@ export const RANK_TIERS: RankTierInfo[] = [
 		name: 'Commodore',
 		minRR: 1500,
 		maxRR: 1899,
-		colorHex: '#a855f7',
+		colorHex: '#f43f5e',
 		description: 'Flotilla leader with deep strategic insight across multi-theatre warfare.',
-		rewards: 'Royal Amethyst Crest & Sound FX',
+		rewards: 'Rose Magenta Crest & Sound FX',
 		clearance: 'ADMIRALTY STAFF'
 	},
 	{
@@ -72,7 +72,7 @@ export const RANK_TIERS: RankTierInfo[] = [
 		name: 'Admiral',
 		minRR: 1900,
 		maxRR: 2299,
-		colorHex: '#eab308',
+		colorHex: '#f59e0b',
 		description: 'Master naval strategist commanding entire theatre battle groups.',
 		rewards: 'Golden Command Aura & Title',
 		clearance: 'HIGH COMMAND'
@@ -85,7 +85,7 @@ export const RANK_TIERS: RankTierInfo[] = [
 		maxRR: 2699,
 		colorHex: '#ef4444',
 		description: 'Top-tier apex warlord responsible for strategic theatre hegemony.',
-		rewards: 'Ruby Crimson Nova Banner',
+		rewards: 'Blazing Crimson Nova Banner',
 		clearance: 'SUPREME THEATRE COMMAND'
 	},
 	{
@@ -94,9 +94,9 @@ export const RANK_TIERS: RankTierInfo[] = [
 		name: 'Grand Admiral',
 		minRR: 2700,
 		maxRR: 9999,
-		colorHex: '#f97316',
+		colorHex: '#c084fc',
 		description: 'Pinnacle fleet sovereign. Restricted exclusively to the top global commanders.',
-		rewards: 'Solar Imperial Wings & Animated Holo-Avatar',
+		rewards: 'Prismatic Celestial Wings & Animated Holo-Avatar',
 		clearance: 'GLOBAL FLEET SOVEREIGN'
 	}
 ];

@@ -1,261 +1,726 @@
 <script lang="ts">
 	interface Props {
-		rank?: string;
+		rank?: string | number;
+		tierNumber?: number;
 		size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 		glow?: boolean;
+		animated?: boolean;
 		class?: string;
 	}
 
 	let {
 		rank = 'Ensign',
+		tierNumber,
 		size = 'md',
 		glow = true,
+		animated = true,
 		class: className = ''
 	}: Props = $props();
 
-	const normalizedRank = $derived(
-		rank ? rank.toLowerCase().replace(/[\s_-]+/g, '') : 'ensign'
-	);
+	// Unique ID per component instance to prevent SVG gradient collisions
+	const uid = 'rk-' + Math.random().toString(36).slice(2, 8);
 
-	const rankMeta: Record<string, { color: string; bg: string; title: string; tier: number }> = {
-		ensign: { color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.12)', title: 'Ensign', tier: 1 },
-		lieutenant: { color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.12)', title: 'Lieutenant', tier: 2 },
-		commander: { color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.12)', title: 'Commander', tier: 3 },
-		captain: { color: '#22c55e', bg: 'rgba(34, 197, 94, 0.12)', title: 'Captain', tier: 4 },
-		commodore: { color: '#a855f7', bg: 'rgba(168, 85, 247, 0.12)', title: 'Commodore', tier: 5 },
-		admiral: { color: '#eab308', bg: 'rgba(234, 179, 8, 0.12)', title: 'Admiral', tier: 6 },
-		fleetadmiral: { color: '#ef4444', bg: 'rgba(239, 68, 68, 0.12)', title: 'Fleet Admiral', tier: 7 },
-		grandadmiral: { color: '#f97316', bg: 'rgba(249, 115, 22, 0.15)', title: 'Grand Admiral', tier: 8 }
-	};
+	const resolvedTier = $derived.by(() => {
+		if (typeof tierNumber === 'number' && tierNumber >= 1 && tierNumber <= 8) {
+			return tierNumber;
+		}
+		if (typeof rank === 'number' && rank >= 1 && rank <= 8) {
+			return rank;
+		}
+		const str = String(rank || 'ensign').toLowerCase().replace(/[\s_-]+/g, '');
+		if (str.includes('grand')) return 8;
+		if (str.includes('fleet')) return 7;
+		if (str.includes('admiral')) return 6;
+		if (str.includes('commodore')) return 5;
+		if (str.includes('captain')) return 4;
+		if (str.includes('commander')) return 3;
+		if (str.includes('lieutenant') || str.includes('lt')) return 2;
+		if (str.includes('ensign')) return 1;
+		
+		const num = parseInt(str, 10);
+		if (!isNaN(num) && num >= 1 && num <= 8) return num;
+		return 1;
+	});
 
-	const meta = $derived(rankMeta[normalizedRank] ?? rankMeta.ensign);
+	const degreeTicks = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240, 255, 270, 285, 300, 315, 330, 345];
+	const runeDegrees = [0, 45, 90, 135, 180, 225, 270, 315];
+	const quadrantDegrees = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5];
 </script>
 
 <div
-	class="rank-icon-wrapper size-{size} {className}"
+	class="rank-insignia-root size-{size} {className}"
 	class:has-glow={glow}
-	style="--rank-col: {meta.color}; --rank-bg: {meta.bg};"
-	title="{meta.title} (Tier {meta.tier})"
+	data-tier={resolvedTier}
 >
-	<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="rank-svg">
-		<defs>
-			<!-- ── Perfectly Symmetrical Specular Gradients ── -->
-			<!-- Tier 1: Ensign (Steel) -->
-			<linearGradient id="rk-t1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fafc" /><stop offset="40%" stop-color="#cbd5e1" /><stop offset="100%" stop-color="#64748b" /></linearGradient>
-			
-			<!-- Tier 2: Lieutenant (Sky Blue) -->
-			<linearGradient id="rk-t2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe" /><stop offset="40%" stop-color="#38bdf8" /><stop offset="100%" stop-color="#0369a1" /></linearGradient>
+	{#if resolvedTier === 1}
+		<!-- ── TIER 01: ENSIGN (Luminous Mint Teal Cadet Chevron with Seafoam Core) ── -->
+		<svg viewBox="-8 -8 116 116" class="rank-insignia-svg drop-shadow-ensign" fill="none">
+			<defs>
+				<linearGradient id="{uid}-ensign-teal" x1="0%" y1="0%" x2="100%" y2="100%">
+					<stop offset="0%" stop-color="#5eead4" />
+					<stop offset="50%" stop-color="#14b8a6" />
+					<stop offset="100%" stop-color="#0f766e" />
+				</linearGradient>
+				<linearGradient id="{uid}-ensign-core" x1="0%" y1="0%" x2="0%" y2="100%">
+					<stop offset="0%" stop-color="#f0fdfa" />
+					<stop offset="100%" stop-color="#0d9488" />
+				</linearGradient>
+			</defs>
+			<!-- Outer Armor Frame -->
+			<polygon points="50,18 84,44 84,58 50,40 16,58 16,44" fill="url(#{uid}-ensign-teal)" stroke="#042f2e" stroke-width="2.5" />
+			<polygon points="50,38 80,60 80,74 50,56 20,74 20,60" fill="url(#{uid}-ensign-teal)" stroke="#042f2e" stroke-width="2" opacity="0.85" />
+			<!-- Initiate Core Diamond -->
+			<polygon points="50,46 62,58 50,70 38,58" fill="url(#{uid}-ensign-core)" stroke="#ccfbf1" stroke-width="2" />
+			<!-- Center Anchor Dot -->
+			<circle cx="50" cy="58" r="3.5" fill="#042f2e" />
+		</svg>
 
-			<!-- Tier 3: Commander (Cyan) -->
-			<linearGradient id="rk-t3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ccfbf1" /><stop offset="40%" stop-color="#06b6d4" /><stop offset="100%" stop-color="#0e7490" /></linearGradient>
+	{:else if resolvedTier === 2}
+		<!-- ── TIER 02: LIEUTENANT (Cobalt Double Vanguard Chevrons with Kinetic Blades) ── -->
+		<svg viewBox="-8 -8 116 116" class="rank-insignia-svg drop-shadow-lt" fill="none">
+			<defs>
+				<linearGradient id="{uid}-lt-cobalt" x1="0%" y1="0%" x2="100%" y2="100%">
+					<stop offset="0%" stop-color="#93c5fd" />
+					<stop offset="40%" stop-color="#3b82f6" />
+					<stop offset="100%" stop-color="#1e3a8a" />
+				</linearGradient>
+				<linearGradient id="{uid}-lt-cyan-glow" x1="0%" y1="0%" x2="0%" y2="100%">
+					<stop offset="0%" stop-color="#bfdbfe" />
+					<stop offset="100%" stop-color="#1d4ed8" />
+				</linearGradient>
+			</defs>
+			<!-- Background Kinetic Slash Wings -->
+			<polygon points="12,45 28,32 34,48 18,60" fill="#1d4ed8" opacity="0.7" />
+			<polygon points="88,45 72,32 66,48 82,60" fill="#1d4ed8" opacity="0.7" />
+			<!-- Upper Chevron -->
+			<polygon points="50,14 86,40 86,54 50,30 14,54 14,40" fill="url(#{uid}-lt-cobalt)" stroke="#1e40af" stroke-width="2.5" />
+			<!-- Lower Chevron -->
+			<polygon points="50,36 82,60 82,74 50,52 18,74 18,60" fill="url(#{uid}-lt-cobalt)" stroke="#1e40af" stroke-width="2.5" />
+			<!-- Inner Core Cross-Blade -->
+			<polygon points="50,42 58,54 50,78 42,54" fill="url(#{uid}-lt-cyan-glow)" stroke="#dbeafe" stroke-width="1.5" />
+			<circle cx="50" cy="54" r="4" fill="#ffffff" />
+		</svg>
 
-			<!-- Tier 4: Captain (Emerald & Gold) -->
-			<linearGradient id="rk-t4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dcfce7" /><stop offset="40%" stop-color="#22c55e" /><stop offset="100%" stop-color="#15803d" /></linearGradient>
-			<linearGradient id="rk-t4-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="50%" stop-color="#fef08a" /><stop offset="100%" stop-color="#ca8a04" /></linearGradient>
+	{:else if resolvedTier === 3}
+		<!-- ── TIER 03: COMMANDER (Twilight Indigo Triple Tech Shield with Tactical Reticle) ── -->
+		<svg viewBox="-8 -8 116 116" class="rank-insignia-svg drop-shadow-cdr" fill="none">
+			<defs>
+				<linearGradient id="{uid}-cdr-indigo" x1="0%" y1="0%" x2="100%" y2="100%">
+					<stop offset="0%" stop-color="#c7d2fe" />
+					<stop offset="45%" stop-color="#6366f1" />
+					<stop offset="100%" stop-color="#3730a3" />
+				</linearGradient>
+			</defs>
+			<!-- Hex Shield Backing -->
+			<polygon points="50,10 88,28 88,68 50,92 12,68 12,28" stroke="#4f46e5" stroke-width="3" fill="#1e1b4b" fill-opacity="0.6" />
+			<!-- Top Chevron -->
+			<polygon points="50,16 80,36 80,48 50,30 20,48 20,36" fill="url(#{uid}-cdr-indigo)" stroke="#3730a3" stroke-width="2" />
+			<!-- Mid Chevron -->
+			<polygon points="50,34 76,52 76,64 50,48 24,64 24,52" fill="url(#{uid}-cdr-indigo)" stroke="#3730a3" stroke-width="2" />
+			<!-- Bottom Chevron -->
+			<polygon points="50,52 72,68 72,78 50,64 28,78 28,68" fill="url(#{uid}-cdr-indigo)" stroke="#3730a3" stroke-width="2" />
+			<!-- Center Tactical Crosshair -->
+			<circle cx="50" cy="50" r="10" stroke="#e0e7ff" stroke-width="2" stroke-dasharray="14 4" fill="#4338ca" fill-opacity="0.6" />
+			<line x1="50" y1="36" x2="50" y2="64" stroke="#ffffff" stroke-width="2" />
+			<line x1="36" y1="50" x2="64" y2="50" stroke="#ffffff" stroke-width="2" />
+			<circle cx="50" cy="50" r="3" fill="#ffffff" />
+		</svg>
 
-			<!-- Tier 5: Commodore (Royal Amethyst) -->
-			<linearGradient id="rk-t5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f3e8ff" /><stop offset="40%" stop-color="#a855f7" /><stop offset="100%" stop-color="#6b21a8" /></linearGradient>
+	{:else if resolvedTier === 4}
+		<!-- ── TIER 04: CAPTAIN (Royal Amethyst 4-Point Star Crest with Armored Winglets) ── -->
+		<svg viewBox="-8 -8 116 116" class="rank-insignia-svg drop-shadow-capt" fill="none">
+			<defs>
+				<linearGradient id="{uid}-capt-purple" x1="0%" y1="0%" x2="100%" y2="100%">
+					<stop offset="0%" stop-color="#f3e8ff" />
+					<stop offset="40%" stop-color="#a855f7" />
+					<stop offset="100%" stop-color="#581c87" />
+				</linearGradient>
+			</defs>
+			<!-- Side Angular Winglets -->
+			<polygon points="10,48 30,26 36,46 16,68" fill="url(#{uid}-capt-purple)" stroke="#6b21a8" stroke-width="2" />
+			<polygon points="90,48 70,26 64,46 84,68" fill="url(#{uid}-capt-purple)" stroke="#6b21a8" stroke-width="2" />
+			<!-- Lower Crest Shield -->
+			<polygon points="50,30 76,52 50,86 24,52" fill="#3b0764" stroke="#c084fc" stroke-width="2.5" />
+			<!-- 4-Point Star Core -->
+			<polygon points="50,14 59,38 86,47 59,56 50,80 41,56 14,47 41,38" fill="url(#{uid}-capt-purple)" stroke="#fae8ff" stroke-width="2" />
+			<!-- Inner Jewel -->
+			<circle cx="50" cy="47" r="6" fill="#faf5ff" stroke="#6b21a8" stroke-width="2" />
+			<polygon points="50,43 54,47 50,51 46,47" fill="#9333ea" />
+		</svg>
 
-			<!-- Tier 6: Admiral (Golden Amber) -->
-			<linearGradient id="rk-t6" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffbeb" /><stop offset="40%" stop-color="#eab308" /><stop offset="100%" stop-color="#a16207" /></linearGradient>
+	{:else if resolvedTier === 5}
+		<!-- ── TIER 05: COMMODORE (Rose Magenta Crystal Flotilla Star with Tier Wings) ── -->
+		<svg viewBox="-8 -8 116 116" class="rank-insignia-svg drop-shadow-cdre" fill="none">
+			<defs>
+				<linearGradient id="{uid}-cdre-magenta" x1="0%" y1="0%" x2="100%" y2="100%">
+					<stop offset="0%" stop-color="#fbcfe8" />
+					<stop offset="40%" stop-color="#f43f5e" />
+					<stop offset="100%" stop-color="#881337" />
+				</linearGradient>
+			</defs>
+			<!-- Flotilla Swept Wing Plates -->
+			<polygon points="8,38 32,18 42,34 18,64" fill="url(#{uid}-cdre-magenta)" stroke="#9f1239" stroke-width="2" />
+			<polygon points="92,38 68,18 58,34 82,64" fill="url(#{uid}-cdre-magenta)" stroke="#9f1239" stroke-width="2" />
+			<!-- Lower Diamond Guard -->
+			<polygon points="50,22 80,50 50,88 20,50" fill="#4c0519" stroke="#fb7185" stroke-width="2.5" />
+			<!-- 6-Point Rose Magenta Star -->
+			<polygon points="50,12 60,34 84,38 66,54 72,78 50,64 28,78 34,54 16,38 40,34" fill="url(#{uid}-cdre-magenta)" stroke="#ffe4e6" stroke-width="2.5" />
+			<!-- Center Core Crystal -->
+			<polygon points="50,38 60,50 50,62 40,50" fill="#fff1f2" stroke="#f43f5e" stroke-width="2" />
+			<circle cx="50" cy="50" r="3.5" fill="#9f1239" />
+		</svg>
 
-			<!-- Tier 7: Fleet Admiral (Ruby Crimson) -->
-			<linearGradient id="rk-t7" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fee2e2" /><stop offset="40%" stop-color="#ef4444" /><stop offset="100%" stop-color="#991b1b" /></linearGradient>
+	{:else if resolvedTier === 6}
+		<!-- ── TIER 06: ADMIRAL (Imperial Golden Laurel Cradle with Solar Admiralty Medallion) ── -->
+		<svg viewBox="-8 -8 116 116" class="rank-insignia-svg drop-shadow-adm" fill="none">
+			<defs>
+				<linearGradient id="{uid}-adm-pure-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+					<stop offset="0%" stop-color="#ffffff" />
+					<stop offset="25%" stop-color="#fef08a" />
+					<stop offset="55%" stop-color="#facc15" />
+					<stop offset="85%" stop-color="#d97706" />
+					<stop offset="100%" stop-color="#78350f" />
+				</linearGradient>
+				<linearGradient id="{uid}-adm-solar" x1="0%" y1="0%" x2="0%" y2="100%">
+					<stop offset="0%" stop-color="#fef9c3" />
+					<stop offset="45%" stop-color="#f59e0b" />
+					<stop offset="100%" stop-color="#92400e" />
+				</linearGradient>
+				<linearGradient id="{uid}-adm-disc" x1="0%" y1="0%" x2="100%" y2="100%">
+					<stop offset="0%" stop-color="#2a1a04" />
+					<stop offset="50%" stop-color="#180f02" />
+					<stop offset="100%" stop-color="#0a0601" />
+				</linearGradient>
+			</defs>
 
-			<!-- Tier 8: Grand Admiral (Solar Platinum & Gold) -->
-			<linearGradient id="rk-t8" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="35%" stop-color="#fbbf24" /><stop offset="100%" stop-color="#ea580c" /></linearGradient>
-			<linearGradient id="rk-t8-crown" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#fbbf24" /></linearGradient>
-		</defs>
+			<!-- 1. Upward-Sweeping Imperial Gold Laurel Armor Wings (Left & Right Cradle) -->
+			<!-- Left Armored Laurel Wings -->
+			<polygon points="10,22 20,12 28,26 22,44 32,60 20,68 12,48" fill="url(#{uid}-adm-pure-gold)" stroke="#78350f" stroke-width="1.8" />
+			<polygon points="18,48 26,38 34,50 30,64 42,74 34,82 22,70" fill="url(#{uid}-adm-solar)" stroke="#78350f" stroke-width="1.5" />
 
-		{#if normalizedRank === 'ensign'}
-			<!-- ── TIER 1: ENSIGN (1 Chevron Arrow Stripe + Pip) ── -->
+			<!-- Right Armored Laurel Wings -->
+			<polygon points="90,22 80,12 72,26 78,44 68,60 80,68 88,48" fill="url(#{uid}-adm-pure-gold)" stroke="#78350f" stroke-width="1.8" />
+			<polygon points="82,48 74,38 66,50 70,64 58,74 66,82 78,70" fill="url(#{uid}-adm-solar)" stroke="#78350f" stroke-width="1.5" />
+
+			<!-- Bottom Golden Laurel Anchor Clasp -->
+			<polygon points="50,78 62,88 50,96 38,88" fill="url(#{uid}-adm-pure-gold)" stroke="#78350f" stroke-width="2" />
+			<circle cx="50" cy="87" r="2.5" fill="#180f02" />
+
+			<!-- 2. Central Solar Admiralty Disc & Hex Shield -->
+			<polygon
+				points="50,14 74,24 82,48 74,72 50,82 26,72 18,48 26,24"
+				fill="url(#{uid}-adm-disc)"
+				stroke="url(#{uid}-adm-pure-gold)"
+				stroke-width="2.5"
+			/>
+			<!-- Inner Concentric Dial Ring -->
+			<circle
+				cx="50"
+				cy="48"
+				r="26"
+				stroke="#f59e0b"
+				stroke-width="1"
+				stroke-dasharray="4 2 1 2"
+				opacity="0.8"
+			/>
+
+			<!-- 3. Grand 8-Point Navigational Solar Star with Subtle Command Aura Breathing -->
 			<g>
-				<polygon points="32,6 52,17 52,39 32,57 12,39 12,17" fill="rgba(148, 163, 184, 0.08)" stroke="#64748b" stroke-width="1.5" />
-				<!-- Symmetrical Chevron Arrow -->
-				<polygon points="32,15 48,25 48,34 32,24 16,34 16,25" fill="url(#rk-t1)" stroke="#cbd5e1" stroke-width="0.75" />
-				<!-- Tactical Core Pip -->
-				<polygon points="32,40 37,45 32,50 27,45" fill="url(#rk-t1)" stroke="#64748b" stroke-width="1" />
-				<circle cx="32" cy="45" r="1.5" fill="#38bdf8" />
+				{#if animated}
+					<animate
+						attributeName="opacity"
+						values="0.88; 1; 0.88"
+						dur="3.4s"
+						repeatCount="indefinite"
+					/>
+				{/if}
+				<!-- Primary 8-Point Starburst -->
+				<polygon
+					points="50,18 55,38 72,34 60,46 76,54 58,58 60,76 48,64 38,76 42,58 24,54 40,46 28,34 45,38"
+					fill="url(#{uid}-adm-pure-gold)"
+					stroke="#fffbeb"
+					stroke-width="1.8"
+				/>
+				<!-- Inner 4-Point Beveled Compass Diamond -->
+				<polygon
+					points="50,28 62,48 50,68 38,48"
+					fill="url(#{uid}-adm-solar)"
+					stroke="#fef08a"
+					stroke-width="1.5"
+				/>
 			</g>
 
-		{:else if normalizedRank === 'lieutenant'}
-			<!-- ── TIER 2: LIEUTENANT (2 Chevron Arrow Stripes + Nexus) ── -->
+			<!-- 4. Radiant Command Nexus Core & Tactical Gleam -->
 			<g>
-				<polygon points="32,5 54,16 54,41 32,59 10,41 10,16" fill="rgba(56, 189, 248, 0.08)" stroke="#0284c7" stroke-width="1.5" />
-				<!-- 1st Chevron Arrow -->
-				<polygon points="32,12 48,22 48,30 32,20 16,30 16,22" fill="url(#rk-t2)" stroke="#bae6fd" stroke-width="0.75" />
-				<!-- 2nd Chevron Arrow -->
-				<polygon points="32,24 48,34 48,42 32,32 16,42 16,34" fill="url(#rk-t2)" stroke="#bae6fd" stroke-width="0.75" />
-				<!-- Diamond Nexus Core -->
-				<polygon points="32,38 37,43 32,48 27,43" fill="#ffffff" stroke="#38bdf8" stroke-width="1" />
-				<circle cx="32" cy="43" r="1.5" fill="#0284c7" />
+				<circle cx="50" cy="48" r="8" fill="#ffffff" stroke="#d97706" stroke-width="2.5">
+					{#if animated}
+						<animate
+							attributeName="r"
+							values="7.6; 8.5; 7.6"
+							dur="3.4s"
+							repeatCount="indefinite"
+						/>
+						<animate
+							attributeName="stroke-width"
+							values="2.2; 3; 2.2"
+							dur="3.4s"
+							repeatCount="indefinite"
+						/>
+					{/if}
+				</circle>
+				<!-- Inner Amber Star Pip -->
+				<polygon points="50,43 53,48 50,53 47,48" fill="#b45309" />
+				<!-- Cardinal Tactical Laser Glints -->
+				<line x1="50" y1="36" x2="50" y2="60" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+				<line x1="38" y1="48" x2="62" y2="48" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+			</g>
+		</svg>
+
+	{:else if resolvedTier === 7}
+		<!-- ── TIER 07: FLEET ADMIRAL (Ruby Crimson Hyper-Nova Crest with Dual-Tiered Armor Blades) ── -->
+		<svg viewBox="-8 -8 116 116" class="rank-insignia-svg drop-shadow-fadm" fill="none">
+			<defs>
+				<linearGradient id="{uid}-fadm-crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+					<stop offset="0%" stop-color="#ffffff" />
+					<stop offset="20%" stop-color="#fecdd3" />
+					<stop offset="45%" stop-color="#ef4444" />
+					<stop offset="80%" stop-color="#991b1b" />
+					<stop offset="100%" stop-color="#450a0a" />
+				</linearGradient>
+				<linearGradient id="{uid}-fadm-ruby-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+					<stop offset="0%" stop-color="#fda4af" />
+					<stop offset="40%" stop-color="#e11d48" />
+					<stop offset="100%" stop-color="#881337" />
+				</linearGradient>
+			</defs>
+
+			<!-- 1. 4 Orbital Kinetic Spikes with Tactical Breathing -->
+			<g>
+				{#if animated}
+					<animate
+						attributeName="opacity"
+						values="0.82; 1; 0.82"
+						dur="2.4s"
+						repeatCount="indefinite"
+					/>
+				{/if}
+				<polygon points="50,2 57,18 50,14 43,18" fill="#ef4444" stroke="#ffffff" stroke-width="1" />
+				<polygon points="98,50 82,57 86,50 82,43" fill="#ef4444" stroke="#ffffff" stroke-width="1" />
+				<polygon points="50,98 43,82 50,86 57,82" fill="#ef4444" stroke="#ffffff" stroke-width="1" />
+				<polygon points="2,50 18,43 14,50 18,57" fill="#ef4444" stroke="#ffffff" stroke-width="1" />
 			</g>
 
-		{:else if normalizedRank === 'commander'}
-			<!-- ── TIER 3: COMMANDER (3 Chevron Arrow Stripes - Final Chevron Tier) ── -->
+			<!-- 2. Dual-Tiered Upper & Lower Hyper-Nova Swept Armor Blades -->
+			<polygon points="6,34 34,14 44,38 16,68" fill="url(#{uid}-fadm-crimson)" stroke="#7f1d1d" stroke-width="1.8" />
+			<polygon points="94,34 66,14 56,38 84,68" fill="url(#{uid}-fadm-crimson)" stroke="#7f1d1d" stroke-width="1.8" />
+			<polygon points="12,58 34,42 42,62 20,82" fill="url(#{uid}-fadm-ruby-sheen)" stroke="#450a0a" stroke-width="1.5" />
+			<polygon points="88,58 66,42 58,62 80,82" fill="url(#{uid}-fadm-ruby-sheen)" stroke="#450a0a" stroke-width="1.5" />
+
+			<!-- 3. Imperial Obsidian-Ruby Heavy Aegis Shield -->
+			<polygon
+				points="50,14 78,28 72,74 50,94 28,74 22,28"
+				fill="#180308"
+				stroke="url(#{uid}-fadm-crimson)"
+				stroke-width="3"
+			/>
+			<polygon
+				points="50,22 70,34 66,70 50,86 34,70 30,34"
+				fill="#320610"
+				stroke="#f87171"
+				stroke-width="1.5"
+			/>
+
+			<!-- 4. Multi-Blade Hyper-Nova Starburst with Tactical Ruby Nova Pulse -->
 			<g>
-				<polygon points="32,4 56,16 56,43 32,60 8,43 8,16" fill="rgba(6, 182, 212, 0.08)" stroke="#0891b2" stroke-width="1.5" />
-				<!-- 1st Chevron Arrow -->
-				<polygon points="32,10 48,20 48,27 32,17 16,27 16,20" fill="url(#rk-t3)" stroke="#a5f3fc" stroke-width="0.75" />
-				<!-- 2nd Chevron Arrow -->
-				<polygon points="32,20 48,30 48,37 32,27 16,37 16,30" fill="url(#rk-t3)" stroke="#a5f3fc" stroke-width="0.75" />
-				<!-- 3rd Chevron Arrow -->
-				<polygon points="32,30 48,40 48,47 32,37 16,47 16,40" fill="url(#rk-t3)" stroke="#a5f3fc" stroke-width="0.75" />
-				<!-- Commander Core Pip -->
-				<polygon points="32,42 36,46 32,50 28,46" fill="#ffffff" filter="drop-shadow(0 0 4px #22d3ee)" />
+				{#if animated}
+					<animate
+						attributeName="opacity"
+						values="0.86; 1; 0.86"
+						dur="2.4s"
+						repeatCount="indefinite"
+					/>
+				{/if}
+				<!-- Outer Multi-Blade Nova Star -->
+				<polygon
+					points="50,16 56,34 78,26 64,42 82,50 64,58 78,74 56,66 50,84 44,66 22,74 36,58 18,50 36,42 22,26 44,34"
+					fill="url(#{uid}-fadm-crimson)"
+					stroke="#fee2e2"
+					stroke-width="1.8"
+				/>
+				<!-- Inner 4-Point Ruby Diamond Cross -->
+				<polygon
+					points="50,28 64,50 50,72 36,50"
+					fill="url(#{uid}-fadm-ruby-sheen)"
+					stroke="#fca5a5"
+					stroke-width="1.5"
+				/>
 			</g>
 
-		{:else if normalizedRank === 'captain'}
-			<!-- ── TIER 4: CAPTAIN (Crossed Naval Anchors & Captain's Star - NO ARROWS) ── -->
+			<!-- 5. Radiant White-Hot Core Diamond & Tactical Laser Crosshairs -->
 			<g>
-				<polygon points="32,4 58,16 58,48 32,60 6,48 6,16" fill="rgba(34, 197, 94, 0.1)" stroke="#16a34a" stroke-width="1.5" />
-				<circle cx="32" cy="32" r="22" stroke="url(#rk-t4)" stroke-width="1.5" stroke-dasharray="4 2" opacity="0.5" />
+				<!-- White-Hot Core Diamond Jewel -->
+				<polygon
+					points="50,38 60,50 50,62 40,50"
+					fill="#ffffff"
+					stroke="#dc2626"
+					stroke-width="2.5"
+				>
+					{#if animated}
+						<animate
+							attributeName="stroke-width"
+							values="2.2; 3.2; 2.2"
+							dur="2.4s"
+							repeatCount="indefinite"
+						/>
+					{/if}
+				</polygon>
+				<!-- Inner Ruby Core -->
+				<polygon points="50,44 54,50 50,56 46,50" fill="#991b1b" />
+				<!-- Cardinal Tactical Laser Glints -->
+				<line x1="50" y1="34" x2="50" y2="66" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+				<line x1="34" y1="50" x2="66" y2="50" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+			</g>
+		</svg>
 
-				<!-- Symmetrical Diagonal Crossed Heavy Anchors -->
-				<line x1="16" y1="16" x2="48" y2="48" stroke="url(#rk-t4)" stroke-width="3.5" stroke-linecap="round" />
-				<line x1="48" y1="16" x2="16" y2="48" stroke="url(#rk-t4)" stroke-width="3.5" stroke-linecap="round" />
-				
-				<!-- Anchor Flukes -->
-				<path d="M12 40 C14 52, 26 52, 28 44" stroke="url(#rk-t4)" stroke-width="2.5" stroke-linecap="round" fill="none" />
-				<path d="M52 40 C50 52, 38 52, 36 44" stroke="url(#rk-t4)" stroke-width="2.5" stroke-linecap="round" fill="none" />
-				
-				<!-- Anchor Stock Rings -->
-				<circle cx="16" cy="16" r="3.5" stroke="url(#rk-t4-gold)" stroke-width="2" fill="none" />
-				<circle cx="48" cy="16" r="3.5" stroke="url(#rk-t4-gold)" stroke-width="2" fill="none" />
+	{:else}
+		<!-- ── TIER 08: GRAND ADMIRAL (Supreme Sovereign Crest in Prismatic Crystal Diamond) ── -->
+		<svg viewBox="-8 -8 116 116" class="rank-insignia-svg drop-shadow-gadm" fill="none">
+			<defs>
+				<!-- Luminous Celestial Diamond / Opalescent Lilac Gradient -->
+				<linearGradient id="{uid}-gadm-diamond" x1="0%" y1="0%" x2="100%" y2="100%">
+					<stop offset="0%" stop-color="#ffffff" />
+					<stop offset="25%" stop-color="#ede9fe" />
+					<stop offset="55%" stop-color="#c4b5fd" />
+					<stop offset="85%" stop-color="#818cf8" />
+					<stop offset="100%" stop-color="#4f46e5" />
+				</linearGradient>
 
-				<!-- Central Radiant 4-Point Captain's Star -->
-				<polygon points="32,16 36,27 48,27 38,34 42,45 32,38 22,45 26,34 16,27 28,27" fill="#ffffff" stroke="#22c55e" stroke-width="1" filter="drop-shadow(0 0 6px #4ade80)" />
-				<circle cx="32" cy="32" r="3" fill="#15803d" />
-				<circle cx="32" cy="32" r="1.5" fill="#86efac" />
+				<!-- Prismatic Ice Violet Gradient -->
+				<linearGradient id="{uid}-gadm-prismatic" x1="0%" y1="0%" x2="0%" y2="100%">
+					<stop offset="0%" stop-color="#f5f3ff" />
+					<stop offset="35%" stop-color="#d8b4fe" />
+					<stop offset="70%" stop-color="#a855f7" />
+					<stop offset="100%" stop-color="#3b0764" />
+				</linearGradient>
+
+				<!-- Crystal Shimmer Core Gradient -->
+				<linearGradient id="{uid}-gadm-prism-core" x1="0%" y1="0%" x2="100%" y2="100%">
+					<stop offset="0%" stop-color="#ffffff" />
+					<stop offset="30%" stop-color="#cffafe" />
+					<stop offset="65%" stop-color="#fbcfe8" />
+					<stop offset="100%" stop-color="#c4b5fd" />
+				</linearGradient>
+
+				<!-- Wing Sheen Diamond Highlight -->
+				<linearGradient id="{uid}-gadm-wing-sheen" x1="0%" y1="100%" x2="100%" y2="0%">
+					<stop offset="0%" stop-color="#4f46e5" />
+					<stop offset="35%" stop-color="#a78bfa" />
+					<stop offset="70%" stop-color="#ffffff" />
+					<stop offset="100%" stop-color="#c4b5fd" />
+				</linearGradient>
+			</defs>
+
+			<!-- 1. Celestial Astrolabe Dial (Outer & Inner concentric rings) with hardware SMIL rotation -->
+			<g>
+				{#if animated}
+					<animateTransform
+						attributeName="transform"
+						type="rotate"
+						from="0 50 50"
+						to="360 50 50"
+						dur="32s"
+						repeatCount="indefinite"
+					/>
+				{/if}
+				<!-- Outer Astrolabe Ring -->
+				<circle
+					cx="50"
+					cy="50"
+					r="46"
+					stroke="url(#{uid}-gadm-diamond)"
+					stroke-width="1.4"
+					stroke-dasharray="2 4"
+					opacity="0.95"
+				/>
+				<circle
+					cx="50"
+					cy="50"
+					r="43"
+					stroke="#e0e7ff"
+					stroke-width="0.9"
+					stroke-dasharray="12 4 2 4"
+					opacity="0.8"
+				/>
+				<!-- Radial Degree Ticks -->
+				{#each degreeTicks as deg}
+					<line
+						x1="50"
+						y1={deg % 90 === 0 ? '3' : deg % 45 === 0 ? '5' : '7'}
+						x2="50"
+						y2="9"
+						stroke={deg % 90 === 0 ? '#ffffff' : deg % 45 === 0 ? '#e0e7ff' : '#818cf8'}
+						stroke-width={deg % 90 === 0 ? '1.5' : '0.8'}
+						transform="rotate({deg} 50 50)"
+						opacity="0.9"
+					/>
+				{/each}
+				<!-- Orbital Rune Diamonds -->
+				{#each runeDegrees as deg}
+					<g transform="rotate({deg} 50 50)">
+						<polygon points="50,4 52,6.5 50,9 48,6.5" fill="#ffffff" stroke="#a855f7" stroke-width="0.6" />
+						<circle cx="50" cy="6.5" r="0.7" fill="#38bdf8" />
+					</g>
+				{/each}
 			</g>
 
-		{:else if normalizedRank === 'commodore'}
-			<!-- ── TIER 5: COMMODORE (1 Large Commodore Star & Fortified Amethyst Shield - NO ARROWS) ── -->
+			<!-- Inner Concentric Glyphic Ring with counter rotation -->
 			<g>
-				<!-- Symmetrical Fortified Fortress Shield -->
-				<polygon points="32,4 56,14 54,46 32,60 10,46 8,14" fill="rgba(168, 85, 247, 0.12)" stroke="#a855f7" stroke-width="1.5" />
-				
-				<!-- Inner Inset Shield Plate -->
-				<polygon points="32,10 48,18 46,42 32,53 18,42 16,18" fill="#1b0c30" stroke="url(#rk-t5)" stroke-width="1.5" />
-
-				<!-- Solitary Symmetrical 5-Point Commodore Star -->
-				<polygon points="32,14 37,25 49,25 39.5,33 43,45 32,37 21,45 24.5,33 15,25 27,25" fill="url(#rk-t5)" stroke="#ffffff" stroke-width="1" filter="drop-shadow(0 0 8px #c084fc)" />
-				<!-- Inner Crystalline Star Facets -->
-				<polygon points="32,21 35,27 43,27 36.5,32 39,40 32,35 25,40 27.5,32 21,27 29,27" fill="#ffffff" />
-				<circle cx="32" cy="31" r="2.5" fill="#6b21a8" />
-				<circle cx="32" cy="31" r="1" fill="#ffffff" />
+				{#if animated}
+					<animateTransform
+						attributeName="transform"
+						type="rotate"
+						from="360 50 50"
+						to="0 50 50"
+						dur="18s"
+						repeatCount="indefinite"
+					/>
+				{/if}
+				<circle
+					cx="50"
+					cy="50"
+					r="38"
+					stroke="#c084fc"
+					stroke-width="1.2"
+					stroke-dasharray="6 3 1 3"
+					opacity="0.85"
+				/>
+				<circle
+					cx="50"
+					cy="50"
+					r="35"
+					stroke="#e0e7ff"
+					stroke-width="0.8"
+					stroke-dasharray="1 5"
+					opacity="0.7"
+				/>
+				<!-- Inner Quadrant Rune Marks -->
+				{#each quadrantDegrees as deg}
+					<circle
+						cx="50"
+						cy="14"
+						r="1.2"
+						fill="#ffffff"
+						stroke="#6366f1"
+						stroke-width="0.5"
+						transform="rotate({deg} 50 50)"
+					/>
+				{/each}
 			</g>
 
-		{:else if normalizedRank === 'admiral'}
-			<!-- ── TIER 6: ADMIRAL (Dual Golden Stars & Golden Admiralty Starburst - NO ARROWS) ── -->
-			<g>
-				<!-- Symmetrical Concentric Admiralty Reticle -->
-				<circle cx="32" cy="32" r="26" stroke="url(#rk-t6)" stroke-width="1.5" stroke-dasharray="6 3" opacity="0.6" />
-				<circle cx="32" cy="32" r="20" fill="rgba(234, 179, 8, 0.08)" stroke="url(#rk-t6)" stroke-width="1" />
+			<!-- 2. Sweeping Prismatic Diamond Laurel Wings (Left & Right) -->
+			<path
+				d="M4 38 C2 16, 26 6, 44 4 L40 14 C26 16, 14 26, 16 48 Z"
+				fill="url(#{uid}-gadm-wing-sheen)"
+				stroke="#312e81"
+				stroke-width="1.5"
+			/>
+			<path
+				d="M96 38 C98 16, 74 6, 56 4 L60 14 C74 16, 86 26, 84 48 Z"
+				fill="url(#{uid}-gadm-wing-sheen)"
+				stroke="#312e81"
+				stroke-width="1.5"
+			/>
 
-				<!-- Main 8-Point Golden Admiral Starburst -->
-				<polygon points="32,10 36,22 48,16 42,28 54,32 42,36 48,48 36,42 32,54 28,42 16,48 22,36 10,32 22,28 16,16 28,22" fill="url(#rk-t6)" stroke="#ffffff" stroke-width="1" filter="drop-shadow(0 0 8px #facc15)" />
+			<!-- 3. Mid Hyper-Blades (Layered Crystal Diamond & Violet) -->
+			<polygon points="6,46 30,24 38,42 16,72" fill="url(#{uid}-gadm-prismatic)" stroke="#e0e7ff" stroke-width="1.5" />
+			<polygon points="94,46 70,24 62,42 84,72" fill="url(#{uid}-gadm-prismatic)" stroke="#e0e7ff" stroke-width="1.5" />
 
-				<!-- 2 Symmetrical Command Stars (Left & Right Pair) -->
-				<!-- Left Star -->
-				<polygon points="17,29 18.5,31.5 21.5,31.5 19,33.5 20,36.5 17,34.5 14,36.5 15,33.5 12.5,31.5 15.5,31.5" fill="#ffffff" filter="drop-shadow(0 0 3px #fef08a)" />
-				<!-- Right Star -->
-				<polygon points="47,29 48.5,31.5 51.5,31.5 49,33.5 50,36.5 47,34.5 44,36.5 45,33.5 42.5,31.5 45.5,31.5" fill="#ffffff" filter="drop-shadow(0 0 3px #fef08a)" />
+			<!-- 4. Inner Sovereign Vanguard Blades -->
+			<polygon points="14,64 34,44 42,66 22,86" fill="url(#{uid}-gadm-diamond)" stroke="#312e81" stroke-width="1.5" />
+			<polygon points="86,64 66,44 58,66 78,86" fill="url(#{uid}-gadm-diamond)" stroke="#312e81" stroke-width="1.5" />
 
-				<!-- Golden Command Core Nexus -->
-				<circle cx="32" cy="32" r="7" fill="#451a03" stroke="#ffffff" stroke-width="1.5" />
-				<polygon points="32,27 34,31 38,32 34,33 32,37 30,33 26,32 30,31" fill="#fef08a" />
-			</g>
+			<!-- 5. Center Aegis Shield Base in Obsidian Diamond -->
+			<polygon
+				points="50,14 78,28 72,74 50,96 28,74 22,28"
+				fill="#0f0728"
+				stroke="url(#{uid}-gadm-diamond)"
+				stroke-width="3.5"
+			/>
+			<polygon
+				points="50,20 72,32 68,70 50,88 32,70 28,32"
+				fill="#1e1040"
+				stroke="#a855f7"
+				stroke-width="1.5"
+			/>
 
-		{:else if normalizedRank === 'fleetadmiral'}
-			<!-- ── TIER 7: FLEET ADMIRAL (Crossed War Sabres & 4-Star Ruby Nova - NO ARROWS) ── -->
-			<g>
-				<!-- Symmetrical Predatory Warframe Chassis -->
-				<polygon points="32,4 58,14 54,48 32,60 10,48 6,14" fill="rgba(239, 68, 68, 0.12)" stroke="#ef4444" stroke-width="1.5" />
+			<!-- 6. Supreme Apex Crown Crest atop Shield -->
+			<polygon
+				points="50,6 55,16 63,10 60,20 70,18 64,26 36,26 30,18 40,20 37,10 45,16"
+				fill="url(#{uid}-gadm-diamond)"
+				stroke="#ffffff"
+				stroke-width="1.5"
+			/>
+			<!-- Crown Gemstones -->
+			<circle cx="50" cy="12" r="2" fill="#ffffff" stroke="#c084fc" stroke-width="0.8" />
+			<circle cx="37" cy="14" r="1.5" fill="#38bdf8" />
+			<circle cx="63" cy="14" r="1.5" fill="#38bdf8" />
 
-				<!-- Symmetrical Crossed Battle Sabres -->
-				<line x1="16" y1="16" x2="48" y2="48" stroke="#fecaca" stroke-width="2.5" stroke-linecap="round" />
-				<line x1="48" y1="16" x2="16" y2="48" stroke="#fecaca" stroke-width="2.5" stroke-linecap="round" />
+			<!-- 7. Imperial 12-Point Radiant Solar Star in Pure Diamond -->
+			<polygon
+				points="50,16 55,30 68,22 62,36 78,36 67,46 82,56 68,58 72,74 58,68 50,84 42,68 28,74 32,58 18,56 33,46 22,36 38,36 32,22 45,30"
+				fill="url(#{uid}-gadm-diamond)"
+				stroke="#ffffff"
+				stroke-width="2"
+			/>
 
-				<!-- 4 Symmetrical Cardinal Fleet Stars -->
-				<!-- Top Star -->
-				<polygon points="32,8 34,13 39,13 35,16 36.5,21 32,18 27.5,21 29,16 25,13 30,13" fill="#ffffff" filter="drop-shadow(0 0 4px #ef4444)" />
-				<!-- Bottom Star -->
-				<polygon points="32,43 34,48 39,48 35,51 36.5,56 32,53 27.5,56 29,51 25,48 30,48" fill="#ffffff" filter="drop-shadow(0 0 4px #ef4444)" />
-				<!-- Left Star -->
-				<polygon points="14,26 16,31 21,31 17,34 18.5,39 14,36 9.5,39 11,34 7,31 12,31" fill="#ffffff" filter="drop-shadow(0 0 4px #ef4444)" />
-				<!-- Right Star -->
-				<polygon points="50,26 52,31 57,31 53,34 54.5,39 50,36 45.5,39 47,34 43,31 48,31" fill="#ffffff" filter="drop-shadow(0 0 4px #ef4444)" />
+			<!-- 8. Inner 8-Point Prismatic Core Star -->
+			<polygon
+				points="50,26 56,40 70,40 59,50 64,64 50,56 36,64 41,50 30,40 44,40"
+				fill="url(#{uid}-gadm-prismatic)"
+				stroke="#ede9fe"
+				stroke-width="1.5"
+			/>
 
-				<!-- Central High-Intensity White-Hot Ruby Nova Core -->
-				<polygon points="32,22 35.5,28 42,26 38,32 44,37 36.5,36 35.5,43 32,38 28.5,43 27.5,36 20,37 26,32 22,26 28.5,28" fill="url(#rk-t7)" stroke="#ffffff" stroke-width="1" filter="drop-shadow(0 0 8px #f87171)" />
-				<circle cx="32" cy="32" r="3.5" fill="#ffffff" />
-				<circle cx="32" cy="32" r="2" fill="#ef4444" />
-			</g>
+			<!-- 9. Central Radiant Diamond Heart & Prismatic Sovereign Jewel -->
+			<polygon
+				points="50,34 64,50 50,66 36,50"
+				fill="url(#{uid}-gadm-prism-core)"
+				stroke="#ffffff"
+				stroke-width="2.5"
+			/>
+			<!-- Inner Diamond Core Point -->
+			<polygon
+				points="50,40 58,50 50,60 42,50"
+				fill="#c084fc"
+				stroke="#ffffff"
+				stroke-width="1.5"
+			/>
+			<!-- Center Core Gleam Point -->
+			<circle cx="50" cy="50" r="3.5" fill="#ffffff" />
+			<!-- 10. Subtle Floating Micro-Diamond Motes (Delicate Starlight Sparkles) -->
+			{#if animated}
+				<!-- Particle 1: Top-Right Micro Sparkle -->
+				<g style="filter: drop-shadow(0 0 3px rgba(196, 181, 253, 0.6));">
+					<animate attributeName="opacity" values="0; 0.6; 0" dur="3.2s" repeatCount="indefinite" />
+					<animateTransform attributeName="transform" type="translate" values="0 0; 1 -2; 0 0" dur="3.2s" repeatCount="indefinite" />
+					<polygon points="82,14 83.5,15.5 82,17 80.5,15.5" fill="#ffffff" />
+					<line x1="82" y1="12.5" x2="82" y2="18.5" stroke="#ffffff" stroke-width="0.5" stroke-linecap="round" opacity="0.8" />
+					<line x1="79" y1="15.5" x2="85" y2="15.5" stroke="#ffffff" stroke-width="0.5" stroke-linecap="round" opacity="0.8" />
+				</g>
 
-		{:else}
-			<!-- ── TIER 8: GRAND ADMIRAL (Imperial Solar Eagle & 5-Star Celestial Crown - NO ARROWS) ── -->
-			<g>
-				<!-- Symmetrical Swept Imperial Solar Eagle Wings Frame -->
-				<path d="M32 16 C12 8, 2 22, 2 38 C14 42, 24 36, 32 50 C40 36, 50 42, 62 38 C62 22, 52 8, 32 16 Z" fill="rgba(249, 115, 22, 0.15)" stroke="url(#rk-t8)" stroke-width="1.5" />
-				
-				<!-- Symmetrical Layered Golden Eagle Wing Feathers -->
-				<path d="M8 26 C18 28, 26 32, 30 42" stroke="url(#rk-t8)" stroke-width="2" fill="none" />
-				<path d="M56 26 C46 28, 38 32, 34 42" stroke="url(#rk-t8)" stroke-width="2" fill="none" />
+				<!-- Particle 2: Far-Right Micro Shard -->
+				<g style="filter: drop-shadow(0 0 3px rgba(56, 189, 248, 0.6));">
+					<animate attributeName="opacity" values="0; 0.55; 0" dur="3.8s" begin="0.9s" repeatCount="indefinite" />
+					<animateTransform attributeName="transform" type="translate" values="0 0; 2 2; 0 0" dur="3.8s" repeatCount="indefinite" />
+					<polygon points="96,48 97.2,49.5 96,51 94.8,49.5" fill="#ffffff" />
+					<line x1="96" y1="47" x2="96" y2="52" stroke="#38bdf8" stroke-width="0.4" stroke-linecap="round" opacity="0.7" />
+					<line x1="93.5" y1="49.5" x2="98.5" y2="49.5" stroke="#38bdf8" stroke-width="0.4" stroke-linecap="round" opacity="0.7" />
+				</g>
 
-				<!-- Top Symmetrical Imperial 5-Star Crown Arc -->
-				<!-- Star 1 (Far Left) -->
-				<polygon points="12,12 13.5,15 17,15 14,17 15,20 12,18 9,20 10,17 7,15 10.5,15" fill="url(#rk-t8-crown)" />
-				<!-- Star 2 -->
-				<polygon points="22,7 23.5,10 27,10 24,12 25,15 22,13 19,15 20,12 17,10 20.5,10" fill="url(#rk-t8-crown)" />
-				<!-- Star 3 (Apex Center) -->
-				<polygon points="32,2 34.5,7 40,7 35.5,10 37.5,15 32,12 26.5,15 28.5,10 24,7 29.5,7" fill="#ffffff" filter="drop-shadow(0 0 6px #fde047)" />
-				<!-- Star 4 -->
-				<polygon points="42,7 43.5,10 47,10 44,12 45,15 42,13 39,15 40,12 37,10 40.5,10" fill="url(#rk-t8-crown)" />
-				<!-- Star 5 (Far Right) -->
-				<polygon points="52,12 53.5,15 57,15 54,17 55,20 52,18 49,20 50,17 47,15 50.5,15" fill="url(#rk-t8-crown)" />
+				<!-- Particle 3: Bottom-Right Micro Diamond -->
+				<g style="filter: drop-shadow(0 0 3px rgba(244, 114, 182, 0.5));">
+					<animate attributeName="opacity" values="0; 0.5; 0" dur="2.9s" begin="1.5s" repeatCount="indefinite" />
+					<animateTransform attributeName="transform" type="translate" values="0 0; -1 2; 0 0" dur="2.9s" repeatCount="indefinite" />
+					<polygon points="84,80 85.2,81.5 84,83 82.8,81.5" fill="#ffffff" />
+					<line x1="84" y1="79" x2="84" y2="84" stroke="#f472b6" stroke-width="0.4" stroke-linecap="round" opacity="0.7" />
+					<line x1="81.5" y1="81.5" x2="86.5" y2="81.5" stroke="#f472b6" stroke-width="0.4" stroke-linecap="round" opacity="0.7" />
+				</g>
 
-				<!-- Central Radiant Sovereign Solar Starburst Core -->
-				<polygon points="32,20 35.5,27 44,24 39.5,31 47,38 38,37 37,46 32,39 27,46 26,37 17,38 24.5,31 20,24 28.5,27" fill="url(#rk-t8)" stroke="#ffffff" stroke-width="1.2" filter="drop-shadow(0 0 10px #fbbf24)" />
-				
-				<!-- Blinding White Solar Nexus Center -->
-				<polygon points="32,25 34.5,30 39,31 35.5,34 36.5,38 32,35.5 27.5,38 28.5,34 25,31 29.5,30" fill="#ffffff" />
-				<circle cx="32" cy="33" r="2.5" fill="#ea580c" />
-				<circle cx="32" cy="33" r="1" fill="#ffffff" />
-			</g>
-		{/if}
-	</svg>
+				<!-- Particle 4: Bottom-Left Micro Diamond -->
+				<g style="filter: drop-shadow(0 0 3px rgba(196, 181, 253, 0.6));">
+					<animate attributeName="opacity" values="0; 0.6; 0" dur="3.5s" begin="0.4s" repeatCount="indefinite" />
+					<animateTransform attributeName="transform" type="translate" values="0 0; -2 -2; 0 0" dur="3.5s" repeatCount="indefinite" />
+					<polygon points="16,80 17.5,81.5 16,83 14.5,81.5" fill="#ffffff" />
+					<line x1="16" y1="78.5" x2="16" y2="84.5" stroke="#c084fc" stroke-width="0.5" stroke-linecap="round" opacity="0.8" />
+					<line x1="13" y1="81.5" x2="19" y2="81.5" stroke="#c084fc" stroke-width="0.5" stroke-linecap="round" opacity="0.8" />
+				</g>
+
+				<!-- Particle 5: Far-Left Micro Shard -->
+				<g style="filter: drop-shadow(0 0 3px rgba(56, 189, 248, 0.6));">
+					<animate attributeName="opacity" values="0; 0.55; 0" dur="3.1s" begin="2.1s" repeatCount="indefinite" />
+					<animateTransform attributeName="transform" type="translate" values="0 0; -2 1; 0 0" dur="3.1s" repeatCount="indefinite" />
+					<polygon points="4,48 5.2,49.5 4,51 2.8,49.5" fill="#ffffff" />
+					<line x1="4" y1="47" x2="4" y2="52" stroke="#38bdf8" stroke-width="0.4" stroke-linecap="round" opacity="0.7" />
+					<line x1="1.5" y1="49.5" x2="6.5" y2="49.5" stroke="#38bdf8" stroke-width="0.4" stroke-linecap="round" opacity="0.7" />
+				</g>
+
+				<!-- Particle 6: Top-Left Micro Sparkle -->
+				<g style="filter: drop-shadow(0 0 3px rgba(196, 181, 253, 0.6));">
+					<animate attributeName="opacity" values="0; 0.6; 0" dur="4.0s" begin="1.2s" repeatCount="indefinite" />
+					<animateTransform attributeName="transform" type="translate" values="0 0; -1 -2; 0 0" dur="4.0s" repeatCount="indefinite" />
+					<polygon points="18,14 19.5,15.5 18,17 16.5,15.5" fill="#ffffff" />
+					<line x1="18" y1="12.5" x2="18" y2="18.5" stroke="#ffffff" stroke-width="0.5" stroke-linecap="round" opacity="0.8" />
+					<line x1="15" y1="15.5" x2="21" y2="15.5" stroke="#ffffff" stroke-width="0.5" stroke-linecap="round" opacity="0.8" />
+				</g>
+
+				<!-- Particle 7: Apex Crown Gentle Glint -->
+				<g style="filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.7));">
+					<animate attributeName="opacity" values="0; 0.65; 0" dur="2.6s" begin="0.6s" repeatCount="indefinite" />
+					<animateTransform attributeName="transform" type="translate" values="0 0; 0 -2; 0 0" dur="2.6s" repeatCount="indefinite" />
+					<polygon points="50,-1 51.5,0.5 50,2 48.5,0.5" fill="#ffffff" />
+					<line x1="50" y1="-3" x2="50" y2="4" stroke="#ffffff" stroke-width="0.5" stroke-linecap="round" opacity="0.9" />
+					<line x1="46.5" y1="0.5" x2="53.5" y2="0.5" stroke="#ffffff" stroke-width="0.5" stroke-linecap="round" opacity="0.9" />
+				</g>
+			{/if}
+		</svg>
+	{/if}
 </div>
 
 <style>
-	.rank-icon-wrapper {
+	.rank-insignia-root {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		position: relative;
-	}
-
-	.rank-svg {
-		width: 100%;
-		height: 100%;
-		display: block;
-		filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
-		transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
-	}
-
-	.has-glow .rank-svg {
-		filter: drop-shadow(0 0 8px var(--rank-col)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
-	}
-
-	.rank-icon-wrapper:hover .rank-svg {
-		transform: scale(1.08);
+		user-select: none;
+		overflow: visible;
 	}
 
 	/* Sizing Hierarchy */
-	.size-xs { width: 16px; height: 16px; }
-	.size-sm { width: 22px; height: 22px; }
-	.size-md { width: 32px; height: 32px; }
-	.size-lg { width: 48px; height: 48px; }
-	.size-xl { width: 72px; height: 72px; }
+	.size-xs { width: 20px; height: 20px; }
+	.size-sm { width: 28px; height: 28px; }
+	.size-md { width: 44px; height: 44px; }
+	.size-lg { width: 84px; height: 84px; }
+	.size-xl { width: 124px; height: 124px; }
+
+	.rank-insignia-svg {
+		width: 100%;
+		height: 100%;
+		display: block;
+		overflow: visible;
+	}
+
+	/* Exact Drop Shadows matching new spectrum progression */
+	.drop-shadow-ensign {
+		filter: drop-shadow(0 4px 12px rgba(20, 184, 166, 0.5));
+	}
+
+	.drop-shadow-lt {
+		filter: drop-shadow(0 4px 14px rgba(59, 130, 246, 0.55));
+	}
+
+	.drop-shadow-cdr {
+		filter: drop-shadow(0 4px 16px rgba(99, 102, 241, 0.6));
+	}
+
+	.drop-shadow-capt {
+		filter: drop-shadow(0 4px 18px rgba(168, 85, 247, 0.65));
+	}
+
+	.drop-shadow-cdre {
+		filter: drop-shadow(0 4px 20px rgba(244, 63, 94, 0.7));
+	}
+
+	.drop-shadow-adm {
+		filter: drop-shadow(0 4px 22px rgba(245, 158, 11, 0.75));
+	}
+
+	.drop-shadow-fadm {
+		filter: drop-shadow(0 4px 26px rgba(239, 68, 68, 0.85));
+	}
+
+	.drop-shadow-gadm {
+		filter: drop-shadow(0 0 34px rgba(196, 181, 253, 0.95)) drop-shadow(0 0 12px rgba(255, 255, 255, 0.9));
+	}
 </style>

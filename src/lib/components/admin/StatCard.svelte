@@ -10,32 +10,32 @@
   let { icon, value, label, delta, deltaPositive = true, variant = 'default' }: Props = $props();
 
   const borderColors: Record<string, string> = {
-    default: 'rgba(59, 130, 246, 0.2)',
-    red: 'rgba(255, 51, 85, 0.2)',
-    gold: 'rgba(255, 204, 68, 0.2)',
-    green: 'rgba(34, 238, 136, 0.2)',
-    purple: 'rgba(168, 85, 247, 0.2)',
+    default: 'rgba(56, 189, 248, 0.3)',
+    red: 'rgba(239, 68, 68, 0.4)',
+    gold: 'rgba(245, 197, 24, 0.4)',
+    green: 'rgba(16, 185, 129, 0.4)',
+    purple: 'rgba(168, 85, 247, 0.4)',
   };
 
   const glowColors: Record<string, string> = {
-    default: 'rgba(59, 130, 246, 0.45)',
-    red: 'rgba(255, 51, 85, 0.45)',
-    gold: 'rgba(255, 204, 68, 0.45)',
-    green: 'rgba(34, 238, 136, 0.45)',
-    purple: 'rgba(168, 85, 247, 0.45)',
+    default: 'rgba(56, 189, 248, 0.6)',
+    red: 'rgba(239, 68, 68, 0.6)',
+    gold: 'rgba(245, 197, 24, 0.6)',
+    green: 'rgba(16, 185, 129, 0.6)',
+    purple: 'rgba(168, 85, 247, 0.6)',
   };
 
   const valueColors: Record<string, string> = {
-    default: 'var(--primary)',
-    red: 'var(--red)',
-    gold: 'var(--gold)',
-    green: 'var(--green)',
-    purple: 'var(--purple)',
+    default: '#38bdf8',
+    red: '#ef4444',
+    gold: 'var(--rivals-gold)',
+    green: '#10b981',
+    purple: '#c084fc',
   };
 </script>
 
 <div
-  class="stat-card"
+  class="rivals-stat-card"
   style:border-color={borderColors[variant]}
 >
   <div class="sc-glow" style:background="linear-gradient(90deg, transparent, {glowColors[variant]}, transparent)"></div>
@@ -50,13 +50,20 @@
 </div>
 
 <style>
-  .stat-card {
-    padding: 14px 16px;
-    background: linear-gradient(160deg, #0a1e30, #050e1c, #030a14);
-    border: 1px solid rgba(59, 130, 246, 0.2);
-    border-radius: 4px;
+  .rivals-stat-card {
+    padding: 14px 18px;
+    background: rgba(18, 24, 36, 0.95);
+    border: 1px solid #28364a;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
     position: relative;
     overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .rivals-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
   }
 
   .sc-glow {
@@ -65,41 +72,45 @@
     left: 0;
     right: 0;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.45), transparent);
     pointer-events: none;
   }
 
   .sc-icon {
     font-size: 18px;
-    margin-bottom: 8px;
-    opacity: 0.8;
+    margin-bottom: 6px;
+    opacity: 0.9;
   }
 
   .sc-val {
-    font-family: var(--font-title);
+    font-family: var(--f-hud);
     font-size: 26px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 0.04em;
     line-height: 1;
+    transform: skewX(-4deg);
   }
 
   .sc-label {
-    font-family: var(--font-mono);
-    font-size: 8px;
-    color: var(--text-dim);
-    letter-spacing: 0.15em;
+    font-family: var(--f-hud);
+    font-size: 11px;
+    font-weight: 800;
+    color: #94a3b8;
+    letter-spacing: 0.08em;
     margin-top: 4px;
     text-transform: uppercase;
   }
 
   .sc-delta {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    color: var(--green);
+    font-family: var(--f-hud);
+    font-size: 11px;
+    font-weight: 800;
+    color: #10b981;
     margin-top: 2px;
   }
 
   .sc-delta.neg {
-    color: var(--red);
+    color: #ef4444;
   }
 </style>
+

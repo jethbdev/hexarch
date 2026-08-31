@@ -28,7 +28,10 @@
 	typePill="Mobility"
 	rarity={2}
 	authDots={2}
-	name="Blitz Protocol"
+	commanderName="Vale"
+	commanderTitle="Apex Fleet Interceptor"
+	portraitUrl="/models/commanders/vale/portrait.png"
+	name="Blitz Doctrine"
 	role="Mobility / Early Game"
 	flavor="Strike fast. The initiative belongs to those who seize it."
 	{stats}

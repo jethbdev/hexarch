@@ -57,57 +57,63 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		margin-bottom: 4px;
+		margin-bottom: 6px;
 	}
 
 	.proto-player-label {
-		font-size: 9px;
-		letter-spacing: 0.1em;
-		color: var(--text-dim);
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		color: #94a3b8;
 		min-width: 48px;
 		text-transform: uppercase;
 	}
 
 	.proto-select {
 		flex: 1;
-		font-family: var(--font-mono);
-		font-size: 9px;
-		letter-spacing: 0.06em;
-		padding: 3px 6px;
-		background: rgba(10, 30, 48, 0.8);
-		border: 1px solid rgba(59, 130, 246, 0.2);
-		border-radius: 2px;
-		color: var(--text);
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		padding: 4px 8px;
+		background: #090d14;
+		border: 1px solid #28364a;
+		color: #ffffff;
 		cursor: pointer;
+		transform: skewX(-6deg);
 		transition: border-color 0.12s;
 	}
 
 	.proto-select:hover {
-		border-color: rgba(59, 130, 246, 0.45);
+		border-color: #38bdf8;
 	}
 
 	.proto-select:focus {
 		outline: none;
-		border-color: var(--primary);
-		box-shadow: 0 0 4px rgba(59, 130, 246, 0.2);
+		border-color: var(--rivals-gold);
+		box-shadow: 0 0 8px rgba(245, 197, 24, 0.4);
 	}
 
 	.proto-select option {
-		background: #0a1e30;
-		color: var(--text);
+		background: #121824;
+		color: #ffffff;
 	}
 
 	.proto-status {
-		font-family: var(--font-mono);
-		font-size: 9px;
-		letter-spacing: 0.1em;
-		color: var(--text-dim);
+		font-family: var(--f-hud);
+		font-size: 11px;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		color: #64748b;
 		text-align: center;
 		margin-top: 4px;
 		padding: 3px 0;
 	}
 
 	.proto-status.ready {
-		color: rgba(34, 238, 136, 0.8);
+		color: #10b981;
+		font-weight: 900;
+		font-style: italic;
 	}
 </style>

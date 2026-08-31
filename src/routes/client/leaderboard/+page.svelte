@@ -115,13 +115,54 @@
 		}
 	];
 
-	const leaderboard = $derived(
-		data?.leaderboard && data.leaderboard.length > 0 ? data.leaderboard : defaultLeaderboard
-	);
+	function normalizeTier(tierName: string | undefined): RankTierKey {
+		if (!tierName) return 'initiate';
+		const lower = tierName.toLowerCase();
+		if (lower.includes('apex')) return 'apex';
+		if (lower.includes('sovereign')) return 'sovereign';
+		if (lower.includes('ascendant')) return 'ascendant';
+		if (lower.includes('archon')) return 'archon';
+		if (lower.includes('sentinel')) return 'sentinel';
+		if (lower.includes('striker')) return 'striker';
+		if (lower.includes('vanguard')) return 'vanguard';
+		return 'initiate';
+	}
+
+	const leaderboard = $derived.by(() => {
+		const raw =
+			data?.leaderboard && data.leaderboard.length > 0 ? data.leaderboard : defaultLeaderboard;
+		return raw.map((item: any, idx: number) => {
+			const ratingVal =
+				typeof item.rating === 'number'
+					? item.rating
+					: typeof item.rr === 'number'
+						? item.rr
+						: 0;
+			const winRateStr =
+				typeof item.winRate === 'string'
+					? item.winRate
+					: typeof item.winRate === 'number'
+						? `${item.winRate.toFixed(1)}%`
+						: '65.0%';
+			return {
+				rank: item.rank ?? idx + 1,
+				name: item.name || item.callsign || 'Commander',
+				rating: ratingVal,
+				tier: normalizeTier(item.tier),
+				winRate: winRateStr,
+				matches:
+					item.matches ??
+					(item.wins != null && item.losses != null ? item.wins + item.losses : 100),
+				isCurrentUser: item.isCurrentUser ?? (data?.userId ? item.userId === data.userId : false)
+			};
+		});
+	});
 
 	const top3 = $derived(leaderboard.slice(0, 3));
-	const podiumOrder = $derived([top3[1] || top3[0], top3[0], top3[2] || top3[0]]);
-	const currentUser = $derived(leaderboard.find((e: any) => e.isCurrentUser) || leaderboard[1]);
+	const podiumOrder = $derived([top3[1] || top3[0], top3[0] || top3[1], top3[2] || top3[0]]);
+	const currentUser = $derived(
+		leaderboard.find((e: any) => e.isCurrentUser) || leaderboard[0] || defaultLeaderboard[1]
+	);
 
 	const myRR = 3385;
 

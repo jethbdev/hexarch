@@ -329,6 +329,7 @@
 						</div>
 						<button
 							onclick={() => (isMuted = !isMuted)}
+							aria-label="Toggle Mute All Audio"
 							class="w-12 h-6 rounded-full p-0.5 transition-colors cursor-pointer {isMuted
 								? 'bg-[#0284C7] dark:bg-[#4DD9FF]'
 								: 'bg-slate-300 dark:bg-slate-700'}"

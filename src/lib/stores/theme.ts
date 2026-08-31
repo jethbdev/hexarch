@@ -11,14 +11,12 @@ export const theme = writable<Theme>(initialTheme);
 
 if (browser) {
 	theme.subscribe((val) => {
-		localStorage.setItem('hexarch_theme', val);
-		if (val === 'dark') {
-			document.documentElement.classList.add('dark');
-			document.documentElement.setAttribute('data-theme', 'dark');
-		} else {
-			document.documentElement.classList.remove('dark');
-			document.documentElement.setAttribute('data-theme', 'light');
-		}
+		try {
+			localStorage.setItem('hexarch_theme', val);
+			document.documentElement.classList.remove('dark', 'light');
+			document.documentElement.classList.add(val);
+			document.documentElement.setAttribute('data-theme', val);
+		} catch (e) {}
 	});
 }
 

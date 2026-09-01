@@ -43,74 +43,90 @@
 	const defaultLeaderboard = [
 		{
 			rank: 1,
-			name: 'AETHER_VALKYRIE',
+			playerName: 'AETHER_VALKYRIE',
+			favoriteCommander: 'Valkyrie // Seraph',
 			rating: 3840,
-			tier: 'apex' as RankTierKey,
-			winRate: '78.4%',
-			matches: 342,
+			tier: 'Apex',
+			winRate: 78.4,
+			wins: 268,
+			losses: 74,
 			isCurrentUser: false
 		},
 		{
 			rank: 2,
-			name: 'NEXUS_COMMANDER',
+			playerName: 'KIRIN_07',
+			favoriteCommander: 'Kassandra // Aegis',
 			rating: 3385,
-			tier: 'sovereign' as RankTierKey,
-			winRate: '74.2%',
-			matches: 289,
+			tier: 'Sovereign',
+			winRate: 68.4,
+			wins: 265,
+			losses: 123,
 			isCurrentUser: true
 		},
 		{
 			rank: 3,
-			name: 'SOLAR_SERAPH',
+			playerName: 'SOLAR_SERAPH',
+			favoriteCommander: 'Aurelia // Vanguard',
 			rating: 3120,
-			tier: 'ascendant' as RankTierKey,
-			winRate: '69.8%',
-			matches: 260,
+			tier: 'Ascendant',
+			winRate: 69.8,
+			wins: 182,
+			losses: 78,
 			isCurrentUser: false
 		},
 		{
 			rank: 4,
-			name: 'CRIMSON_ARCHON',
+			playerName: 'CRIMSON_ARCHON',
+			favoriteCommander: 'Rurik // Juggernaut',
 			rating: 2890,
-			tier: 'archon' as RankTierKey,
-			winRate: '66.5%',
-			matches: 245,
+			tier: 'Archon',
+			winRate: 66.5,
+			wins: 163,
+			losses: 82,
 			isCurrentUser: false
 		},
 		{
 			rank: 5,
-			name: 'VOID_SENTINEL',
+			playerName: 'VOID_SENTINEL',
+			favoriteCommander: 'Nyx // Phantom',
 			rating: 2450,
-			tier: 'sentinel' as RankTierKey,
-			winRate: '64.1%',
-			matches: 210,
+			tier: 'Sentinel',
+			winRate: 64.1,
+			wins: 135,
+			losses: 75,
 			isCurrentUser: false
 		},
 		{
 			rank: 6,
-			name: 'KINETIC_STRIKER',
+			playerName: 'KINETIC_STRIKER',
+			favoriteCommander: 'Ren // Velocity',
 			rating: 1980,
-			tier: 'striker' as RankTierKey,
-			winRate: '61.4%',
-			matches: 180,
+			tier: 'Striker',
+			winRate: 61.4,
+			wins: 110,
+			losses: 70,
 			isCurrentUser: false
 		},
 		{
 			rank: 7,
-			name: 'AERO_VANGUARD',
+			playerName: 'AERO_VANGUARD',
+			favoriteCommander: 'Draven // Artillery',
 			rating: 1420,
-			tier: 'vanguard' as RankTierKey,
-			winRate: '58.9%',
-			matches: 155,
+			tier: 'Vanguard',
+			winRate: 58.9,
+			wins: 91,
+			losses: 64,
 			isCurrentUser: false
 		},
 		{
 			rank: 8,
-			name: 'NEURAL_INITIATE',
+			playerName: 'NEURAL_INITIATE',
+			favoriteCommander: 'Isolde // Tempest',
 			rating: 850,
-			tier: 'initiate' as RankTierKey,
-			winRate: '52.0%',
-			matches: 90,
+			tier: 'Initiate',
+			winRate: 52.0,
+			wins: 47,
+			losses: 43,
 			isCurrentUser: false
 		}
 	];
@@ -138,22 +154,23 @@
 					: typeof item.rr === 'number'
 						? item.rr
 						: 0;
-			const winRateStr =
-				typeof item.winRate === 'string'
+			const winRateNum =
+				typeof item.winRate === 'number'
 					? item.winRate
-					: typeof item.winRate === 'number'
-						? `${item.winRate.toFixed(1)}%`
-						: '65.0%';
+					: typeof item.winRate === 'string'
+						? parseFloat(item.winRate) || 65.0
+						: 65.0;
 			return {
 				rank: item.rank ?? idx + 1,
-				name: item.name || item.callsign || 'Commander',
+				playerName: item.playerName || item.name || item.callsign || `COMMANDER_0${idx + 1}`,
+				favoriteCommander: item.favoriteCommander || 'Kassandra // Aegis',
 				rating: ratingVal,
-				tier: normalizeTier(item.tier),
-				winRate: winRateStr,
-				matches:
-					item.matches ??
-					(item.wins != null && item.losses != null ? item.wins + item.losses : 100),
-				isCurrentUser: item.isCurrentUser ?? (data?.userId ? item.userId === data.userId : false)
+				tier: item.tier || 'Sentinel',
+				tierKey: normalizeTier(item.tier),
+				winRate: winRateNum,
+				wins: item.wins ?? 100,
+				losses: item.losses ?? 50,
+				isCurrentUser: item.isCurrentUser ?? (data?.userId ? item.userId === data.userId : idx === 1)
 			};
 		});
 	});
@@ -164,33 +181,30 @@
 			const nextRank = res.length + 1;
 			const fallback = defaultLeaderboard.find((d) => d.rank === nextRank) || {
 				rank: nextRank,
-				name: `COMMANDER_0${nextRank}`,
+				playerName: `COMMANDER_0${nextRank}`,
+				favoriteCommander: 'Kassandra // Aegis',
 				rating: 3000 - nextRank * 200,
-				tier: (nextRank === 1
-					? 'apex'
-					: nextRank === 2
-						? 'sovereign'
-						: 'ascendant') as RankTierKey,
-				winRate: '65.0%',
-				matches: 100,
+				tier: nextRank === 1 ? 'Apex' : nextRank === 2 ? 'Sovereign' : 'Ascendant',
+				winRate: 65.0,
+				wins: 100,
+				losses: 50,
 				isCurrentUser: false
 			};
-			res.push(fallback);
+			res.push({
+				...fallback,
+				tierKey: normalizeTier(fallback.tier)
+			});
 		}
 		return res;
 	});
 
-	const podiumOrder = $derived([
-		top3[1] || defaultLeaderboard[1],
-		top3[0] || defaultLeaderboard[0],
-		top3[2] || defaultLeaderboard[2]
-	]);
+	const podiumOrder = $derived([top3[1] || top3[0], top3[0] || top3[1], top3[2] || top3[0]]);
 
 	const currentUser = $derived(
-		leaderboard.find((e: any) => e.isCurrentUser) || leaderboard[0] || defaultLeaderboard[1]
+		leaderboard.find((e: any) => e.isCurrentUser) || leaderboard[1] || defaultLeaderboard[1]
 	);
 
-	const myRR = 3385;
+	const myRR = $derived(currentUser?.rating || 3385);
 
 	const RANK_TIERS_MATRIX: Array<{
 		id: string;
@@ -215,8 +229,7 @@
 			maxRR: 499,
 			colorHex: '#2DD4BF',
 			clearance: 'NEURAL SYNC 20% // SIMULATOR CALIBRATOR',
-			description:
-				'Entry-level pilot calibrating neural link and awakening the baseline core shard.',
+			description: 'Entry-level pilot calibrating neural link and awakening the baseline core shard.',
 			rewards: 'Recruit Core Emblem & 100 Nanites'
 		},
 		{
@@ -229,8 +242,7 @@
 			maxRR: 999,
 			colorHex: '#38BDF8',
 			clearance: 'NEURAL SYNC 40% // FRONTLINE BLADE',
-			description:
-				'Frontline operative with awakened twin aero wings for high-velocity hex maneuvers.',
+			description: 'Frontline operative with awakened twin aero wings for high-velocity hex maneuvers.',
 			rewards: 'Vanguard Blade Plate & 250 Nanites'
 		},
 		{
@@ -241,11 +253,10 @@
 			rankKey: 'striker',
 			minRR: 1000,
 			maxRR: 1499,
-			colorHex: '#818CF8',
-			clearance: 'NEURAL SYNC 55% // SUPERSONIC STRIKER',
-			description:
-				'High-mobility tactical ace utilizing triple delta blade wings with pulse laser arrays.',
-			rewards: 'Striker Indigo Frame & 500 Nanites'
+			colorHex: '#6366F1',
+			clearance: 'NEURAL SYNC 60% // SUPERSONIC PILOT',
+			description: 'High-tempo strike pilot commanding triple supersonic blade wings and pulse lasers.',
+			rewards: 'Striker Rail Skin & 500 Nanites'
 		},
 		{
 			id: 'sentinel',
@@ -255,11 +266,10 @@
 			rankKey: 'sentinel',
 			minRR: 1500,
 			maxRR: 1999,
-			colorHex: '#C084FC',
-			clearance: 'NEURAL SYNC 70% // AEGIS DEFENDER',
-			description:
-				'Fortified fleet commander wielding a 4-winged quantum diamond barrier shield.',
-			rewards: 'Sentinel Barrier Badge & 750 Nanites'
+			colorHex: '#A855F7',
+			clearance: 'NEURAL SYNC 75% // FORTRESS AEGIS',
+			description: 'Master of heavy area dominance deploying 4-winged fortified diamond shield matrices.',
+			rewards: 'Aegis Barrier Board & 800 Nanites'
 		},
 		{
 			id: 'archon',
@@ -269,11 +279,10 @@
 			rankKey: 'archon',
 			minRR: 2000,
 			maxRR: 2499,
-			colorHex: '#FB7185',
-			clearance: 'NEURAL SYNC 85% // HIGH COMMAND CORONA',
-			description:
-				'Crowned battlefield commander surrounded by a rose diadem halo and dual swept wings.',
-			rewards: 'Archon Diadem Livery & 1,000 Nanites'
+			colorHex: '#F43F5E',
+			clearance: 'NEURAL SYNC 85% // WARGROUP STRATEGIST',
+			description: 'Crowned combat director commanding grand swept archon wings and orbital halo discs.',
+			rewards: 'Archon Diadem Aura & 1,200 Nanites'
 		},
 		{
 			id: 'ascendant',
@@ -284,10 +293,9 @@
 			minRR: 2500,
 			maxRR: 2999,
 			colorHex: '#FACC15',
-			clearance: 'NEURAL SYNC 95% // SOLAR SERAPH',
-			description:
-				'Radiant 4-winged Seraph commander channels solar orbital rings for total battlefield dominion.',
-			rewards: 'Solar Seraph Golden Crest & 1,500 Nanites'
+			clearance: 'NEURAL SYNC 95% // SOLAR OVERCLOCK',
+			description: 'Radiant 4-winged Seraph directing theater maneuvers with glowing solar halo energy.',
+			rewards: 'Solar Seraph Helm & 1,800 Nanites'
 		},
 		{
 			id: 'sovereign',
@@ -298,36 +306,62 @@
 			minRR: 3000,
 			maxRR: 3499,
 			colorHex: '#EF4444',
-			clearance: 'NEURAL SYNC 99% // SUPREME OVERLORD',
-			description:
-				'Grand 6-winged Crimson Nova Archon with dual orbital crowns and overwhelming firepower.',
-			rewards: 'Sovereign Crimson Nova Frame & 2,500 Nanites'
+			clearance: 'NEURAL SYNC 99% // HIGH COUNCIL PARAGON',
+			description: 'Pinnacle high-tier paragon commanding grand 6-winged Crimson Nova archon wings.',
+			rewards: 'Crimson Nova Matrix & 2,500 Nanites'
 		},
 		{
 			id: 'apex',
 			tier: 8,
 			name: 'Apex',
-			wingStructure: '8-Wing Archon Singularity',
+			wingStructure: '8-Wing Celestial Archon',
 			rankKey: 'apex',
 			minRR: 3500,
-			maxRR: 5000,
-			colorHex: '#FDE047',
-			clearance: 'TRANSCENDENCE 100% // CELESTIAL IMMORTAL',
-			description:
-				'Transcendent 8-winged celestial deity with floating octagram starburst and cosmic aura.',
-			rewards: 'Apex Singularity Livery, Holo-Wings & 5,000 Nanites'
+			maxRR: 9999,
+			colorHex: '#F59E0B',
+			clearance: 'NEURAL SINGULARITY // TOP 0.1% GLOBAL',
+			description: 'The supreme highest singularity. 8-winged celestial archon commanding infinite resonance.',
+			rewards: 'Apex Singularity Frame & 5,000 Nanites'
 		}
 	];
+
+	const currentTier = $derived(
+		RANK_TIERS_MATRIX.find((t) => myRR >= t.minRR && myRR <= t.maxRR) || RANK_TIERS_MATRIX[6]
+	);
+	const nextTier = $derived(
+		RANK_TIERS_MATRIX[RANK_TIERS_MATRIX.indexOf(currentTier) + 1] || null
+	);
+	const rrToNext = $derived(nextTier ? Math.max(0, nextTier.minRR - myRR) : 0);
+	const currentProgress = $derived(
+		nextTier
+			? Math.min(
+					100,
+					Math.max(0, ((myRR - currentTier.minRR) / (nextTier.minRR - currentTier.minRR)) * 100)
+				)
+			: 100
+	);
+
+	const filteredEntries = $derived(
+		leaderboard.filter(
+			(e) =>
+				e.playerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+				e.favoriteCommander.toLowerCase().includes(searchQuery.toLowerCase())
+		)
+	);
 </script>
 
+<svelte:head>
+	<title>HEXARCH // COMPETITIVE PROTOCOL</title>
+</svelte:head>
+
 <div
-	class="relative w-full h-full min-h-[calc(100vh-68px)] flex flex-col select-none overflow-x-hidden p-3 sm:p-6 bg-[var(--app-bg)] text-[var(--text-primary)] transition-colors duration-200"
+	class="relative w-full h-full min-h-[calc(100vh-64px)] flex flex-col select-none overflow-x-hidden p-3 sm:p-6 bg-[var(--app-bg)] text-[var(--text-primary)] transition-colors duration-200"
 >
 	<SpeedLinesBackground intensity="light" withParticles={true} />
 
-	<!-- Page Header -->
+	<!-- Screen Header -->
 	<div
-		class="relative z-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mb-4"
+		class="relative z-20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4"
 	>
 		<div>
 			<div class="flex items-center gap-2">
@@ -335,401 +369,534 @@
 				<h2
 					class="text-xl sm:text-2xl font-black font-display uppercase italic tracking-wider text-[#1A2332] dark:text-white"
 				>
-					COMPETITIVE PROTOCOL // LEADERBOARD
+					COMPETITIVE PROTOCOL
 				</h2>
 			</div>
 			<p
 				class="text-xs font-tech font-bold text-slate-600 dark:text-slate-300 uppercase tracking-widest mt-0.5"
 			>
-				SEASON 04 TACTICAL STANDINGS & RANK ROADMAP
+				SEASON 04 // STANDINGS & TIER CLASSIFICATION
 			</p>
 		</div>
 
-		<!-- Sub-Nav Tab Group -->
+		<!-- Sub-Nav Filter Tabs -->
 		<FilterTabs
 			{tabs}
 			active={activeTab}
-			onchange={(k) => (activeTab = k as 'leaderboard' | 'tiers')}
+			onChange={(k) => (activeTab = k as 'leaderboard' | 'tiers')}
+			size="sm"
 		/>
 	</div>
 
+	<!-- TAB 1: Global Leaderboard & Top 3 Podium -->
 	{#if activeTab === 'leaderboard'}
-		<!-- TAB 1: GLOBAL LEADERBOARD & PODIUM -->
-		<div class="relative z-20 flex-1 flex flex-col gap-6">
-			<!-- Top 3 Podium Stage -->
-			<div
-				class="p-5 sm:p-6 bg-[#E8ECF0] dark:bg-[#0E1522] text-[#1A2332] dark:text-white border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-diagonal-dual shadow-lg"
-			>
-				<div class="text-center mb-6">
+		<div class="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+			<!-- Main Left Stage: Podium + Table -->
+			<div class="lg:col-span-8 flex flex-col gap-4">
+				<!-- Holographic Top 3 Podium -->
+				<div
+					class="p-4 sm:p-6 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-diagonal-tr shadow-md flex flex-col gap-3"
+				>
 					<span
-						class="text-[10px] font-tech font-bold text-[#0284C7] dark:text-[#4DD9FF] uppercase tracking-widest block"
+						class="font-tech text-xs font-black text-[#0284C7] dark:text-[#4DD9FF] uppercase tracking-wider"
 					>
-						// SECTOR 07 CHAMPIONS
+						// TOP FLEET ACES
 					</span>
-					<h3
-						class="text-2xl sm:text-3xl font-black font-display uppercase italic text-[#1A2332] dark:text-white"
-					>
-						TOP FLIGHT COMMANDERS
-					</h3>
-				</div>
 
-				<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 items-end max-w-4xl mx-auto">
-					{#each podiumOrder as player, idx (`podium-${player.rank}-${idx}`)}
-						{@const isGold = player.rank === 1}
-						{@const isSilver = player.rank === 2}
-						{@const isBronze = player.rank === 3}
+					<div class="flex items-end justify-center gap-4 sm:gap-8 pt-4 pb-2">
+						{#each podiumOrder as entry, idx (`podium-${entry?.rank}-${idx}`)}
+							{@const isFirst = idx === 1}
+							{@const isSecond = idx === 0}
+							{@const rankNum = isFirst ? 1 : isSecond ? 2 : 3}
+							{@const height = isFirst ? 'h-36' : isSecond ? 'h-28' : 'h-24'}
+							{@const borderColor = isFirst
+								? 'border-[#4DD9FF]'
+								: isSecond
+									? 'border-[#CBD5E1] dark:border-[#26374F]'
+									: 'border-[#CD7F32]'}
+							{@const rankColor = isFirst
+								? 'text-[#0284C7] dark:text-[#4DD9FF]'
+								: isSecond
+									? 'text-slate-600 dark:text-slate-300'
+									: 'text-[#CD7F32]'}
 
-						<div
-							class="flex flex-col items-center {isGold
-								? 'order-1 sm:order-2 -mt-4'
-								: isSilver
-									? 'order-2 sm:order-1'
-									: 'order-3'}"
-						>
-							<div class="mb-2 drop-shadow-[0_0_20px_rgba(245,158,11,0.5)]">
-								<RankIcon rank={player.tier} size={isGold ? 'xl' : 'lg'} />
-							</div>
-
-							<span
-								class="px-2 py-0.5 text-xs font-display font-black uppercase rounded {isGold
-									? 'bg-amber-400 text-black shadow-[0_0_10px_#F59E0B]'
-									: isSilver
-										? 'bg-slate-300 text-black'
-										: 'bg-amber-700 text-white'}"
-							>
-								#{player.rank}
-							</span>
-
-							<h4
-								class="font-display font-black text-base uppercase text-[#1A2332] dark:text-white mt-1.5 truncate max-w-[180px]"
-							>
-								{player.name}
-							</h4>
-							<span
-								class="font-tech font-bold text-xs text-[#0284C7] dark:text-[#4DD9FF]"
-							>
-								{player.rating.toLocaleString()} RR
-							</span>
-
-							<!-- Pedestal Block -->
 							<div
-								class="w-full bg-white dark:bg-[#131C2A] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-diagonal-tr mt-3 flex items-center justify-center {isGold
-									? 'h-24 sm:h-28 border-[#F59E0B]'
-									: isSilver
-										? 'h-18 sm:h-20 border-slate-400'
-										: 'h-14 sm:h-16 border-amber-700'}"
+								class="flex flex-col items-center gap-1.5 min-w-[80px] sm:min-w-[110px]"
 							>
-								<span
-									class="font-display font-black text-2xl sm:text-3xl text-slate-400 dark:text-slate-600"
-								>
-									{player.rank}
-								</span>
-							</div>
-						</div>
-					{/each}
-				</div>
-			</div>
-
-			<!-- Standings Table & Your Standing Deck -->
-			<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-				<!-- Leaderboard Table -->
-				<div class="lg:col-span-8 flex flex-col gap-2">
-					<div
-						class="flex items-center justify-between px-4 py-2 bg-[#DFE5EC] dark:bg-[#0A0F18] border border-[#CBD5E1] dark:border-[#1E2B3E] text-xs font-tech font-bold text-slate-600 dark:text-slate-400 uppercase"
-					>
-						<span class="w-12">RANK</span>
-						<span class="flex-1">COMMANDER</span>
-						<span class="w-28 text-center">TIER</span>
-						<span class="w-20 text-center">WIN%</span>
-						<span class="w-24 text-right">RATING</span>
-					</div>
-
-					<div class="space-y-2">
-						{#each leaderboard as row, rowIdx (`row-${row.rank}-${rowIdx}`)}
-							<div
-								class="flex items-center justify-between px-4 py-3 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 clip-chamfer-sm transition-all {row.isCurrentUser
-									? 'border-[#0284C7] dark:border-[#4DD9FF] bg-white dark:bg-[#131C2A] shadow-[0_0_15px_rgba(77,217,255,0.3)] scale-[1.01]'
-									: 'border-[#CBD5E1] dark:border-[#1E2B3E] hover:border-slate-400'}"
-							>
-								<span
-									class="w-12 font-display font-black text-base {row.rank <= 3
-										? 'text-[#F59E0B]'
-										: 'text-slate-500'}"
-								>
-									#{row.rank}
-								</span>
-
-								<div class="flex-1 flex items-center gap-2">
-									<span
-										class="font-display font-black text-sm uppercase text-[#1A2332] dark:text-white"
-									>
-										{row.name}
-									</span>
-									{#if row.isCurrentUser}
-										<span
-											class="px-1.5 py-0.2 bg-[#0284C7] dark:bg-[#4DD9FF] text-white dark:text-[#060A10] text-[9px] font-display font-black uppercase rounded"
-										>
-											YOU
-										</span>
-									{/if}
+								<div class="relative mb-1">
+									<RankIcon
+										rank={isFirst ? 'apex' : isSecond ? 'sovereign' : 'ascendant'}
+										size={isFirst ? 'lg' : 'md'}
+									/>
 								</div>
 
-								<div class="w-28 flex items-center justify-center gap-1.5">
-									<RankIcon rank={row.tier} size="xs" />
-									<span
-										class="text-xs font-display font-black uppercase text-[#1A2332] dark:text-white"
-									>
-										{row.tier}
+								<h4
+									class="font-display font-black text-xs sm:text-sm uppercase italic text-[#1A2332] dark:text-white truncate max-w-[100px] text-center"
+								>
+									{entry?.playerName}
+								</h4>
+								<span
+									class="font-tech text-[10px] font-bold text-[#0284C7] dark:text-[#4DD9FF]"
+								>
+									{entry?.rating?.toLocaleString()} RR
+								</span>
+
+								<!-- Podium Pedestal Block -->
+								<div
+									class="w-full {height} {borderColor} border-t-2 border-x-2 bg-gradient-to-b from-white dark:from-[#131C2A] to-[#DFE5EC] dark:to-[#0A0F18] flex items-center justify-center clip-chamfer-sm shadow-sm"
+								>
+									<span class="font-display font-black text-xl sm:text-2xl {rankColor}">
+										#{rankNum}
 									</span>
 								</div>
-
-								<span class="w-20 text-center font-tech font-bold text-xs text-slate-500">
-									{row.winRate}
-								</span>
-
-								<span
-									class="w-24 text-right font-display font-black text-base text-[#0284C7] dark:text-[#4DD9FF]"
-								>
-									{row.rating.toLocaleString()} RR
-								</span>
 							</div>
 						{/each}
 					</div>
 				</div>
 
-				<!-- Right Standing Deck -->
-				<div class="lg:col-span-4 flex flex-col gap-4">
-					<!-- Your Standing Card -->
-					<div
-						class="p-5 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#0284C7] dark:border-[#4DD9FF] clip-diagonal-tr shadow-md text-[#1A2332] dark:text-white"
+				<!-- Leaderboard Table -->
+				<div
+					class="bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-md shadow-md overflow-x-auto"
+				>
+					<table class="w-full text-left border-collapse min-w-[620px]">
+						<thead>
+							<tr
+								class="bg-[#DFE5EC] dark:bg-[#141D2B] text-slate-600 dark:text-slate-300 border-b-2 border-[#CBD5E1] dark:border-[#1E2B3E] text-[10px] font-tech font-extrabold uppercase tracking-wider"
+							>
+								<th class="py-3 px-4 w-16 text-center">RANK</th>
+								<th class="py-3 px-4">COMMANDER CALLSIGN</th>
+								<th class="py-3 px-4">TIER</th>
+								<th class="py-3 px-4 text-center">WIN%</th>
+								<th class="py-3 px-4 text-right">RATING (RR)</th>
+							</tr>
+						</thead>
+						<tbody
+							class="divide-y divide-[#CBD5E1] dark:divide-[#1E2B3E] text-xs font-tech"
+						>
+							{#each filteredEntries as entry, rowIdx (`row-${entry.rank}-${rowIdx}`)}
+								{@const isUser = entry.isCurrentUser}
+								<tr
+									class="transition-colors {isUser
+										? 'bg-[#0284C7]/20 font-bold border-l-4 border-l-[#0284C7] dark:border-l-[#4DD9FF]'
+										: 'hover:bg-white dark:hover:bg-[#152030]'}"
+								>
+									<td class="py-3 px-4 text-center">
+										<span
+											class="inline-flex items-center justify-center w-6 h-6 rounded font-display font-black text-xs {entry.rank ===
+											1
+												? 'bg-[#0284C7] dark:bg-[#4DD9FF] text-white dark:text-[#060A10] shadow-sm'
+												: entry.rank === 2
+													? 'bg-[#CBD5E1] dark:bg-[#2B3B52] text-black dark:text-white'
+													: entry.rank === 3
+														? 'bg-[#CD7F32] text-white'
+														: 'bg-[#131B27] text-white'}"
+										>
+											{entry.rank}
+										</span>
+									</td>
+
+									<td class="py-3 px-4">
+										<div class="flex items-center gap-2">
+											<span
+												class="font-display font-bold text-sm uppercase text-[#1A2332] dark:text-white"
+											>
+												{entry.playerName}
+											</span>
+											{#if isUser}
+												<span
+													class="px-1.5 py-0.2 bg-[#131B27] text-[#4DD9FF] text-[8px] font-bold rounded"
+												>
+													YOU
+												</span>
+											{/if}
+										</div>
+									</td>
+
+									<td class="py-3 px-4">
+										<div class="flex items-center gap-1.5">
+											<RankIcon
+												rank={entry.tierKey || 'sentinel'}
+												size="xs"
+											/>
+											<span
+												class="font-display font-bold text-xs uppercase text-[#0284C7] dark:text-[#4DD9FF]"
+											>
+												{entry.tier}
+											</span>
+										</div>
+									</td>
+
+									<td class="py-3 px-4 text-center font-bold text-[#10B981]">
+										{entry.winRate}%
+									</td>
+
+									<td
+										class="py-3 px-4 text-right font-display font-black text-sm text-[#1A2332] dark:text-white"
+									>
+										{entry.rating?.toLocaleString()} RR
+									</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<!-- Right Sidebar: Your Standing + Season Stats + Gap to Top 5 -->
+			<div class="lg:col-span-4 flex flex-col gap-4">
+				<!-- Your Standing Card -->
+				<div
+					class="p-5 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-md shadow-md text-center flex flex-col items-center gap-2"
+				>
+					<span
+						class="font-tech text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase"
 					>
-						<span
-							class="text-[10px] font-tech font-bold text-[#0284C7] dark:text-[#4DD9FF] uppercase tracking-wider block"
-						>
-							// PERSONAL STANDING
-						</span>
-						<h3
-							class="text-xl font-black font-display uppercase italic text-[#1A2332] dark:text-white mt-0.5"
-						>
-							YOUR PILOT DOSSIER
-						</h3>
+						YOUR STANDING
+					</span>
 
-						<div class="flex items-center gap-4 my-4">
-							<div class="drop-shadow-[0_0_15px_rgba(77,217,255,0.5)]">
-								<RankIcon rank={currentUser.tier} size="lg" />
-							</div>
-							<div>
-								<span
-									class="text-[10px] font-tech text-slate-500 uppercase font-bold block"
-								>
-									GLOBAL RANK #{currentUser.rank}
-								</span>
-								<h4
-									class="font-display font-black text-2xl text-[#1A2332] dark:text-white uppercase leading-none"
-								>
-									{currentUser.tier.toUpperCase()}
-								</h4>
-								<span
-									class="font-display font-black text-lg text-[#0284C7] dark:text-[#4DD9FF] mt-1 block"
-								>
-									{currentUser.rating.toLocaleString()} RR
-								</span>
-							</div>
-						</div>
-
-						<button
-							onclick={() => (activeTab = 'tiers')}
-							class="w-full py-2 px-3 bg-white dark:bg-[#131C2A] hover:bg-[#DFE5EC] dark:hover:bg-[#182333] border border-[#CBD5E1] dark:border-[#1E2B3E] hover:border-[#0284C7] dark:hover:border-[#4DD9FF] text-[#1A2332] dark:text-white flex items-center justify-between text-xs font-display font-black uppercase tracking-wider cursor-pointer transition-all clip-chamfer-sm shadow-sm"
-						>
-							<span>VIEW RANK TIERS & REWARDS</span>
-							<span class="text-[#0284C7] dark:text-[#4DD9FF]">›</span>
-						</button>
+					<div class="my-1">
+						<RankIcon rank="sovereign" size="xl" />
 					</div>
 
-					<!-- Season Telemetry Stats Card -->
 					<div
-						class="p-5 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-diagonal-dual shadow-md"
+						class="font-display font-black text-4xl uppercase italic text-[#0284C7] dark:text-[#4DD9FF] leading-none"
 					>
+						#{currentUser?.rank || 2}
+					</div>
+
+					<span
+						class="font-display font-black text-xs uppercase tracking-wider text-[#1A2332] dark:text-white"
+					>
+						SOVEREIGN // GLOBAL RANK
+					</span>
+
+					<div class="mt-1">
 						<span
-							class="text-[10px] font-tech font-bold text-slate-500 uppercase tracking-wider block"
+							class="font-display font-black text-2xl text-[#1A2332] dark:text-white"
 						>
-							// SEASON 04 TELEMETRY
+							{myRR.toLocaleString()} RR
 						</span>
-						<h3
-							class="text-lg font-black font-display uppercase italic text-[#1A2332] dark:text-white mb-3"
+						<span
+							class="block text-[9px] font-tech text-slate-500 dark:text-slate-400 uppercase"
 						>
-							COMBAT EFFICIENCY
-						</h3>
+							RANK RATING
+						</span>
+					</div>
 
-						<div class="grid grid-cols-2 gap-3">
-							<div
-								class="p-2.5 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-sm"
-							>
-								<span class="text-[9px] font-tech font-bold text-slate-500 uppercase block"
-									>TOTAL MATCHES</span
-								>
-								<span
-									class="font-display font-black text-base text-[#1A2332] dark:text-white"
-									>{currentUser.matches}</span
-								>
-							</div>
+					<button
+						onclick={() => (activeTab = 'tiers')}
+						class="w-full mt-3 py-2 bg-white dark:bg-[#131C2A] hover:bg-[#DFE5EC] dark:hover:bg-[#182333] text-[#0284C7] dark:text-[#4DD9FF] border-2 border-[#CBD5E1] dark:border-[#26374F] hover:border-[#0284C7] dark:hover:border-[#4DD9FF] text-xs font-display font-black uppercase tracking-wider clip-chamfer-sm transition-all cursor-pointer shadow-sm"
+					>
+						◈ VIEW RANK TIERS & RR MATRIX ›
+					</button>
+				</div>
 
-							<div
-								class="p-2.5 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-sm"
+				<!-- Season Telemetry Card -->
+				<div
+					class="p-4 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-sm shadow-md"
+				>
+					<span
+						class="font-display font-black text-xs uppercase text-[#1A2332] dark:text-white block mb-2"
+					>
+						SEASON TELEMETRY
+					</span>
+
+					<div class="grid grid-cols-2 gap-2">
+						<div
+							class="p-2.5 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded text-center"
+						>
+							<span class="text-base font-display font-black text-[#10B981]"
+								>{currentUser?.wins || 265}</span
 							>
-								<span class="text-[9px] font-tech font-bold text-slate-500 uppercase block"
-									>WIN RATE</span
-								>
-								<span class="font-display font-black text-base text-[#10B981]"
-									>{currentUser.winRate}</span
-								>
-							</div>
+							<span
+								class="block text-[9px] font-tech text-slate-500 dark:text-slate-400 uppercase mt-0.5"
+								>WINS</span
+							>
+						</div>
+						<div
+							class="p-2.5 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded text-center"
+						>
+							<span class="text-base font-display font-black text-[#EF4444]"
+								>{currentUser?.losses || 123}</span
+							>
+							<span
+								class="block text-[9px] font-tech text-slate-500 dark:text-slate-400 uppercase mt-0.5"
+								>LOSSES</span
+							>
+						</div>
+						<div
+							class="p-2.5 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded text-center"
+						>
+							<span
+								class="text-base font-display font-black text-[#0284C7] dark:text-[#4DD9FF]"
+								>{currentUser?.winRate || 68.4}%</span
+							>
+							<span
+								class="block text-[9px] font-tech text-slate-500 dark:text-slate-400 uppercase mt-0.5"
+								>WIN RATE</span
+							>
+						</div>
+						<div
+							class="p-2.5 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded text-center"
+						>
+							<span class="text-base font-display font-black text-[#8B5CF6]"
+								>TIER 07</span
+							>
+							<span
+								class="block text-[9px] font-tech text-slate-500 dark:text-slate-400 uppercase mt-0.5"
+								>RANK TIER</span
+							>
+						</div>
+					</div>
+				</div>
+
+				<!-- Distance to Top 5 -->
+				<div
+					class="p-4 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#CBD5E1] dark:border-[#1E2B3E] clip-chamfer-sm shadow-md"
+				>
+					<span
+						class="font-display font-black text-xs uppercase text-[#1A2332] dark:text-white block mb-2"
+					>
+						DISTANCE TO LEADERBOARD #1
+					</span>
+					<div class="space-y-1.5 text-xs font-tech">
+						<div
+							class="p-2 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded flex items-center justify-between"
+						>
+							<span class="font-bold text-[#1A2332] dark:text-white"
+								>#1 AETHER_VALKYRIE</span
+							>
+							<span class="font-bold text-[#EF4444]">−455 RR GAP</span>
+						</div>
+						<div
+							class="p-2 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded flex items-center justify-between"
+						>
+							<span class="font-bold text-[#1A2332] dark:text-white"
+								>#3 SOLAR_SERAPH</span
+							>
+							<span class="font-bold text-[#10B981]">+265 RR AHEAD</span>
 						</div>
 					</div>
 				</div>
 			</div>
 		</div>
 	{:else}
-		<!-- TAB 2: RANK TIERS & RR ROADMAP TRACK -->
-		<div class="relative z-20 flex-1 flex flex-col gap-6">
-			<!-- Current Rank Progress Banner -->
+		<!-- TAB 2: RANK TIERS & RR MATRIX (1-Line Horizontal Scrollable Roadmap Track) -->
+		<div class="relative z-20 flex flex-col gap-5 flex-1">
+			<!-- Top Player Tier Progression Header Banner -->
 			<div
-				class="p-5 sm:p-6 bg-[#E8ECF0] dark:bg-[#0E1522] text-[#1A2332] dark:text-white border-2 border-[#4DD9FF] clip-diagonal-dual shadow-[0_0_30px_rgba(77,217,255,0.3)]"
+				class="p-5 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 border-[#0284C7] dark:border-[#4DD9FF] clip-diagonal-dual shadow-md flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6"
 			>
-				<div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-					<div class="flex items-center gap-4">
-						<div class="drop-shadow-[0_0_20px_rgba(77,217,255,0.6)]">
-							<RankIcon rank="sovereign" size="lg" />
-						</div>
-						<div>
+				<div class="flex items-center gap-4">
+					<div class="relative">
+						<RankIcon rank="sovereign" size="lg" />
+					</div>
+					<div>
+						<span
+							class="font-tech text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase"
+						>
+							CURRENT COMPETITIVE RANK
+						</span>
+						<h3
+							class="font-display font-black text-2xl uppercase italic text-[#1A2332] dark:text-white"
+						>
+							{currentTier.name.toUpperCase()}
+							<span class="text-sm text-slate-500 dark:text-slate-400 font-bold"
+								>// TIER 0{currentTier.tier} ({currentTier.wingStructure})</span
+							>
+						</h3>
+						<p
+							class="font-tech text-xs text-[#0284C7] dark:text-[#4DD9FF] font-bold uppercase mt-0.5"
+						>
+							{currentTier.clearance}
+						</p>
+					</div>
+				</div>
+
+				<div class="flex flex-col gap-2 min-w-[300px] w-full lg:w-auto">
+					<div class="flex items-center justify-between text-xs font-tech">
+						<div class="flex flex-col">
 							<span
-								class="text-[10px] font-tech font-bold text-[#0284C7] dark:text-[#4DD9FF] uppercase tracking-widest block"
+								class="font-display font-black text-xl text-[#1A2332] dark:text-white"
+								>{myRR.toLocaleString()} RR</span
 							>
-								CURRENT COMPETITIVE STATUS
-							</span>
-							<h3
-								class="text-2xl sm:text-3xl font-black font-display uppercase italic text-[#1A2332] dark:text-white leading-none mt-0.5"
+							<span
+								class="text-[9px] text-slate-500 dark:text-slate-400 uppercase"
+								>CURRENT RR</span
 							>
-								SOVEREIGN // 3,385 RR
-							</h3>
-							<p class="text-xs font-tech text-slate-600 dark:text-slate-300 mt-1">
-								115 RR REQUIRED TO TRANSCEND TO APEX
-							</p>
+						</div>
+
+						<div class="text-right">
+							{#if nextTier}
+								<span
+									class="font-tech font-bold text-[#0284C7] dark:text-[#4DD9FF] block uppercase"
+								>
+									NEXT: {nextTier.name.toUpperCase()} ({nextTier.wingStructure})
+								</span>
+								<span class="text-[10px] text-slate-500 dark:text-slate-400 block">
+									Requires {nextTier.minRR} RR ({rrToNext} RR remaining)
+								</span>
+							{:else}
+								<span
+									class="font-display font-black text-sm text-[#0284C7] dark:text-[#4DD9FF] uppercase"
+								>
+									PINNACLE TIER ACHIEVED
+								</span>
+							{/if}
 						</div>
 					</div>
 
-					<div class="w-full sm:w-64">
+					<!-- Progress Bar -->
+					<div
+						class="w-full h-2.5 bg-[#CBD5E1] dark:bg-[#1E2B3E] rounded-full overflow-hidden"
+					>
 						<div
-							class="flex items-center justify-between text-[10px] font-tech font-bold text-slate-500 mb-1"
-						>
-							<span>SOVEREIGN (3,000)</span>
-							<span>APEX (3,500)</span>
-						</div>
-						<div
-							class="w-full h-3 bg-[#CBD5E1] dark:bg-[#1A2536] rounded-full overflow-hidden border border-slate-300 dark:border-slate-700"
-						>
-							<div
-								class="h-full bg-gradient-to-r from-[#EF4444] to-[#FDE047] rounded-full shadow-[0_0_10px_#FDE047]"
-								style="width: 77%;"
-							></div>
-						</div>
+							class="h-full bg-[#0284C7] dark:bg-[#4DD9FF] rounded-full transition-all duration-300"
+							style="width: {currentProgress}%;"
+						></div>
 					</div>
 				</div>
 			</div>
 
-			<!-- 8-Tier Horizontal Scrollable Track -->
-			<div class="relative flex flex-col gap-3">
-				<div class="flex items-center justify-between">
+			<!-- Track Header & Controls -->
+			<div
+				class="flex items-center justify-between border-b-2 border-[#CBD5E1] dark:border-[#1E2B3E] pb-2"
+			>
+				<div>
 					<span
-						class="font-display font-black text-sm uppercase italic text-[#1A2332] dark:text-white"
+						class="font-tech text-xs font-black text-[#0284C7] dark:text-[#4DD9FF] uppercase tracking-wider block"
 					>
-						// NEURAL HALO & SERAPH WING PROGRESSION (8 TIERS)
+						// COMPETITIVE RANK ROADMAP
 					</span>
-					<div class="flex items-center gap-2">
-						<button
-							onclick={() => scrollTrack(-300)}
-							class="p-1.5 bg-[#E8ECF0] dark:bg-[#0E1522] border border-[#CBD5E1] dark:border-[#1E2B3E] hover:border-[#0284C7] dark:hover:border-[#4DD9FF] rounded cursor-pointer"
-						>
-							<ChevronLeft class="w-4 h-4" />
-						</button>
-						<button
-							onclick={() => scrollTrack(300)}
-							class="p-1.5 bg-[#E8ECF0] dark:bg-[#0E1522] border border-[#CBD5E1] dark:border-[#1E2B3E] hover:border-[#0284C7] dark:hover:border-[#4DD9FF] rounded cursor-pointer"
-						>
-							<ChevronRight class="w-4 h-4" />
-						</button>
-					</div>
+					<span
+						class="font-display font-bold text-xs text-slate-600 dark:text-slate-300 uppercase"
+					>
+						NEURAL WING ROADMAP: TIER 01 SINGLE PRISM → TIER 08 CELESTIAL ARCHON SINGULARITY
+					</span>
 				</div>
 
-				<div
-					bind:this={trackElement}
-					class="flex items-stretch gap-4 overflow-x-auto pb-2 scrollbar-none scroll-smooth"
-				>
-					{#each RANK_TIERS_MATRIX as tier (tier.id)}
-						{@const isCurrent = tier.id === 'sovereign'}
-						{@const isUnlocked = myRR >= tier.minRR}
+				<div class="flex items-center gap-2">
+					<button
+						onclick={() => scrollTrack(-360)}
+						title="Scroll Left"
+						class="w-8 h-8 rounded bg-white dark:bg-[#131C2A] hover:bg-[#DFE5EC] dark:hover:bg-[#182333] border border-[#CBD5E1] dark:border-[#26374F] text-[#1A2332] dark:text-white font-black flex items-center justify-center cursor-pointer transition-colors shadow-sm"
+					>
+						‹
+					</button>
+					<button
+						onclick={() => scrollTrack(360)}
+						title="Scroll Right"
+						class="w-8 h-8 rounded bg-white dark:bg-[#131C2A] hover:bg-[#DFE5EC] dark:hover:bg-[#182333] border border-[#CBD5E1] dark:border-[#26374F] text-[#1A2332] dark:text-white font-black flex items-center justify-center cursor-pointer transition-colors shadow-sm"
+					>
+						›
+					</button>
+				</div>
+			</div>
 
+			<!-- 8-Tier Horizontal Scrollable Roadmap Track -->
+			<div
+				bind:this={trackElement}
+				class="flex-1 flex gap-4 overflow-x-auto pb-4 scrollbar-none scroll-smooth items-stretch"
+			>
+				{#each RANK_TIERS_MATRIX as tier (tier.id)}
+					{@const isCurrent = currentTier.id === tier.id}
+					{@const isAchieved = myRR >= tier.minRR && !isCurrent}
+
+					<div
+						class="
+							w-80 shrink-0 p-5 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 clip-diagonal-tr shadow-md flex flex-col justify-between min-h-[500px] transition-all
+							{isCurrent
+							? 'border-[#0284C7] dark:border-[#4DD9FF] bg-white dark:bg-[#121A28] shadow-[0_0_24px_rgba(77,217,255,0.35)]'
+							: isAchieved
+								? 'border-[#10B981]'
+								: 'border-[#CBD5E1] dark:border-[#1E2B3E]'}
+						"
+					>
+						<div class="flex flex-col flex-1">
+							<!-- Tier Number & Status Pill -->
+							<div class="flex items-center justify-between mb-2">
+								<span
+									class="font-mono text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+								>
+									TIER 0{tier.tier}
+								</span>
+								{#if isCurrent}
+									<span
+										class="px-2 py-0.5 bg-[#0284C7] dark:bg-[#4DD9FF] text-white dark:text-[#060A10] text-[9px] font-display font-black uppercase rounded shadow-sm"
+									>
+										◈ CURRENT RANK
+									</span>
+								{:else if isAchieved}
+									<span
+										class="px-2 py-0.5 bg-[#10B981] text-white text-[9px] font-display font-black uppercase rounded shadow-sm"
+									>
+										✓ ACHIEVED
+									</span>
+								{:else}
+									<span
+										class="px-2 py-0.5 bg-[#CBD5E1] dark:bg-[#1E2B3E] text-slate-600 dark:text-slate-400 text-[9px] font-tech font-bold uppercase rounded"
+									>
+										🔒 +{tier.minRR - myRR} RR
+									</span>
+								{/if}
+							</div>
+
+							<!-- Large Emblem Showcase -->
+							<div class="flex flex-col items-center justify-center my-auto py-3">
+								<div class="mb-3 transition-transform hover:scale-105">
+									<RankIcon rank={tier.rankKey} size="xl" />
+								</div>
+								<h4
+									class="font-display font-black text-xl uppercase italic tracking-wide text-center"
+									style="color: {tier.colorHex};"
+								>
+									{tier.name}
+								</h4>
+								<span
+									class="text-[11px] font-tech font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mt-0.5"
+								>
+									{tier.wingStructure}
+								</span>
+								<div
+									class="px-3.5 py-1 bg-white dark:bg-[#131C2A] border border-[#CBD5E1] dark:border-[#1E2B3E] rounded text-xs font-tech font-black text-[#1A2332] dark:text-white mt-2 shadow-sm"
+								>
+									{tier.minRR} – {tier.maxRR === 9999 ? 'MAX' : tier.maxRR} RR
+								</div>
+							</div>
+
+							<p
+								class="text-xs font-tech text-slate-600 dark:text-slate-300 mt-2 leading-relaxed text-center"
+							>
+								{tier.description}
+							</p>
+						</div>
+
+						<!-- Rewards Footer -->
 						<div
-							class="
-								min-w-[280px] max-w-[280px] p-5 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 clip-diagonal-tr shadow-md flex flex-col justify-between
-								{isCurrent
-								? 'border-[#0284C7] dark:border-[#4DD9FF] bg-white dark:bg-[#131C2A] shadow-[0_0_20px_rgba(77,217,255,0.4)] scale-[1.02]'
-								: isUnlocked
-									? 'border-[#CBD5E1] dark:border-[#1E2B3E]'
-									: 'border-slate-300 dark:border-slate-800 opacity-75'}
-							"
+							class="mt-4 pt-3.5 border-t border-[#CBD5E1] dark:border-[#1E2B3E] space-y-1.5 text-xs font-tech bg-white/50 dark:bg-[#070B12]/60 -mx-5 -mb-5 p-4 rounded-b"
 						>
 							<div>
-								<div class="flex items-center justify-between mb-3">
-									<span
-										class="px-2 py-0.5 text-[9px] font-display font-black uppercase rounded"
-										style="background-color: {tier.colorHex}20; color: {tier.colorHex}; border: 1px solid {tier.colorHex};"
-									>
-										TIER {tier.tier}
-									</span>
-									<span
-										class="text-xs font-display font-black"
-										style="color: {tier.colorHex};"
-									>
-										{tier.minRR} - {tier.maxRR} RR
-									</span>
-								</div>
-
-								<!-- Rank Centerpiece -->
-								<div class="flex flex-col items-center justify-center my-4">
-									<div class="drop-shadow-[0_0_20px_rgba(0,0,0,0.5)]">
-										<RankIcon rank={tier.rankKey} size="xl" />
-									</div>
-									<h4
-										class="font-display font-black text-xl uppercase italic text-[#1A2332] dark:text-white mt-3"
-									>
-										{tier.name}
-									</h4>
-									<span
-										class="text-[10px] font-tech font-bold uppercase text-slate-500 dark:text-slate-400"
-									>
-										{tier.wingStructure}
-									</span>
-								</div>
-
-								<p
-									class="text-xs font-tech text-slate-600 dark:text-slate-300 leading-relaxed mt-2"
+								<span
+									class="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase block tracking-wider"
+									>SEASON REWARD</span
 								>
-									{tier.description}
-								</p>
+								<span class="font-bold text-[#1A2332] dark:text-white block truncate"
+									>{tier.rewards}</span
+								>
 							</div>
-
-							<div
-								class="mt-4 pt-3 border-t border-[#CBD5E1] dark:border-[#1E2B3E] flex flex-col gap-1 text-[10px] font-tech font-bold"
-							>
-								<span class="text-slate-500 uppercase">SEASON CLEARANCE REWARD:</span>
-								<span style="color: {tier.colorHex};" class="uppercase">
-									{tier.rewards}
-								</span>
+							<div>
+								<span
+									class="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase block tracking-wider"
+									>CLEARANCE</span
+								>
+								<span
+									class="text-[10px] text-[#0284C7] dark:text-[#4DD9FF] font-bold truncate block"
+									>{tier.clearance}</span
+								>
 							</div>
 						</div>
-					{/each}
-				</div>
+					</div>
+				{/each}
 			</div>
 		</div>
 	{/if}

@@ -472,4 +472,4 @@ NEGATIVE PROMPT: Mobile Legends, The Aspirants, copied character, copied Image 1
 
 *Generation order: Zephyra (Image 1) first, establishing the visual style. All 9 remaining characters should reference Zephyra's generated output as the style anchor — attach the actual generated Zephyra image (not just this text prompt) when generating Images 2–10 for best style consistency.*
 
-*Companion file: see `unit_design_bible.md` for the mecha/vehicle unit roster (note: unit roster may need revisiting to match this new orthographic A-pose character-sheet direction if visual consistency between commanders and units matters going forward).*
+*Companion file: see [`docs/unit_design_bible.md`](./unit_design_bible.md) for the mecha/vehicle unit roster (v6 pure vehicle and weapon-platform architecture).*

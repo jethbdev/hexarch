@@ -373,4 +373,4 @@ Using the [Aegis/Void] control point design as a strict structural reference, re
 ## 8. Summary Notes & Companion Links
 - **Zero Animal / Humanoid Drift**: All 11 classes are verified pure vehicles and stationary platforms.
 - **Easy SVG / CSS / WebGL Animation**: All combat actions are built from 1D/2D translations, rotations, scale pulses, and particle emissions.
-- **Companion File**: See [`units/commander_character_designs.md`](./commander_character_designs.md) for commander anime character art sheets.
+- **Companion File**: See [`docs/commander_character_designs.md`](./commander_character_designs.md) for commander anime character art sheets.

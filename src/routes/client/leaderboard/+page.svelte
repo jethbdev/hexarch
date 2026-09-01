@@ -158,8 +158,34 @@
 		});
 	});
 
-	const top3 = $derived(leaderboard.slice(0, 3));
-	const podiumOrder = $derived([top3[1] || top3[0], top3[0] || top3[1], top3[2] || top3[0]]);
+	const top3 = $derived.by(() => {
+		const res = [...leaderboard.slice(0, 3)];
+		while (res.length < 3) {
+			const nextRank = res.length + 1;
+			const fallback = defaultLeaderboard.find((d) => d.rank === nextRank) || {
+				rank: nextRank,
+				name: `COMMANDER_0${nextRank}`,
+				rating: 3000 - nextRank * 200,
+				tier: (nextRank === 1
+					? 'apex'
+					: nextRank === 2
+						? 'sovereign'
+						: 'ascendant') as RankTierKey,
+				winRate: '65.0%',
+				matches: 100,
+				isCurrentUser: false
+			};
+			res.push(fallback);
+		}
+		return res;
+	});
+
+	const podiumOrder = $derived([
+		top3[1] || defaultLeaderboard[1],
+		top3[0] || defaultLeaderboard[0],
+		top3[2] || defaultLeaderboard[2]
+	]);
+
 	const currentUser = $derived(
 		leaderboard.find((e: any) => e.isCurrentUser) || leaderboard[0] || defaultLeaderboard[1]
 	);
@@ -348,7 +374,7 @@
 				</div>
 
 				<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 items-end max-w-4xl mx-auto">
-					{#each podiumOrder as player, idx (player.rank)}
+					{#each podiumOrder as player, idx (`podium-${player.rank}-${idx}`)}
 						{@const isGold = player.rank === 1}
 						{@const isSilver = player.rank === 2}
 						{@const isBronze = player.rank === 3}
@@ -419,7 +445,7 @@
 					</div>
 
 					<div class="space-y-2">
-						{#each leaderboard as row (row.rank)}
+						{#each leaderboard as row, rowIdx (`row-${row.rank}-${rowIdx}`)}
 							<div
 								class="flex items-center justify-between px-4 py-3 bg-[#E8ECF0] dark:bg-[#0E1522] border-2 clip-chamfer-sm transition-all {row.isCurrentUser
 									? 'border-[#0284C7] dark:border-[#4DD9FF] bg-white dark:bg-[#131C2A] shadow-[0_0_15px_rgba(77,217,255,0.3)] scale-[1.01]'

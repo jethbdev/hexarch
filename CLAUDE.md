@@ -4,8 +4,7 @@ For comprehensive architecture, design tokens, component specifications, and Sve
 
 ## Quick Cheatsheet:
 - **Install**: `bun install`
-- **Build**: `bun run build`
-- **Check**: `bun run check`
+- **Check / Verify (DO NOT RUN BUILD)**: `bun run check`
 - **Dev**: `bun run dev`
 - **Component Primitives**: `$lib/components/common/` (`HeroSlot`, `RankIcon`, `HudButton`, `DiamondEmblem`, `FilterTabs`)
 - **Theme Store**: `$lib/stores/theme.ts` (`toggleTheme()`, `$theme`)

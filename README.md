@@ -27,22 +27,19 @@ npm install
 
 # Setup Prisma database
 npx prisma generate
-npx prisma db push
+bun x prisma db push
 
 # Start development server
-npm run dev
+bun run dev
 ```
 
-### Build & Verification
+### Verification
 ```bash
-# Type check Svelte components
-npm run check
+# Type check Svelte & TypeScript (fast verification)
+bun run check
 
-# Build production bundle
-npm run build
-
-# Preview production build
-npm run preview
+# Preview production build (optional)
+bun run preview
 ```
 
 ---

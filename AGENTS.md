@@ -133,13 +133,10 @@ bun install
 # Start local development server
 bun run dev
 
-# Run TypeScript & SvelteKit type checks
+# Run TypeScript & SvelteKit type checks (PRIMARY VERIFICATION COMMAND)
 bun run check
 
-# Build production bundle (Must pass cleanly before completing tasks)
-bun run build
-
-# Preview production build locally
+# Preview production build locally (if needed)
 bun run preview
 ```
 
@@ -147,7 +144,7 @@ bun run preview
 
 ## 6. Golden Rules for AI Agents
 
-1. **Always Verify Builds**: Run `npm run build` to ensure 0 TypeScript or SvelteKit compilation errors before declaring any task complete.
+1. **Strictly Verify via Typecheck, DO NOT Run Build**: AI agents must **STRICTLY NOT** run `bun run build` / `npm run build` to verify tasks. Instead, always run `bun run check` (`svelte-check`) to verify TypeScript and Svelte template syntax quickly without triggering full bundler builds.
 2. **Never Break Runes Syntax**: Always use `$state`, `$derived`, `$props`, `$effect`. Never use `$:` or export let.
 3. **Maintain 1:1 Design Parity with `ui-v2`**: When adjusting any screen or component in `src/routes/client/*`, cross-reference `ui-v2/src/components/screens/*` to preserve visual hierarchy, padding, typography, chamfers, and badges.
 4. **Preserve Documentation Integrity**: Update `docs/` and `AGENTS.md` whenever adding new architecture modules, unit types, or commander doctrines.

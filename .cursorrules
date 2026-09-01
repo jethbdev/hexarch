@@ -4,4 +4,4 @@
 - Use Svelte 5 Runes ($state, $derived, $props, $effect).
 - Ensure all screens match the Aspirants Cyber-Seraph Anime aesthetic from `ui-v2/` 1:1.
 - Support dual themes (Cyber Dark Mecha / Light Silver Slate).
-- Verify with `npm run build` before completing edits.
+- STRICTLY DO NOT run build to verify tasks. Always use `bun run check` (typecheck) before completing edits.

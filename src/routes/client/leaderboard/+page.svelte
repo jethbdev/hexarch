@@ -663,7 +663,7 @@
 
 				<div
 					bind:this={trackElement}
-					class="flex items-stretch gap-4 overflow-x-auto pb-4 custom-scrollbar"
+					class="flex items-stretch gap-4 overflow-x-auto pb-2 scrollbar-none scroll-smooth"
 				>
 					{#each RANK_TIERS_MATRIX as tier (tier.id)}
 						{@const isCurrent = tier.id === 'sovereign'}

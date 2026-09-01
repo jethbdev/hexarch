@@ -127,17 +127,20 @@ Always write **Svelte 5 Runes**; do not use legacy Svelte 3/4 reactivity (`let c
 ## 5. Development & Verification Commands
 
 ```bash
+# Install dependencies
+bun install
+
 # Start local development server
-npm run dev
+bun run dev
 
 # Run TypeScript & SvelteKit type checks
-npm run check
+bun run check
 
 # Build production bundle (Must pass cleanly before completing tasks)
-npm run build
+bun run build
 
 # Preview production build locally
-npm run preview
+bun run preview
 ```
 
 ---

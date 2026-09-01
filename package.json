@@ -14,7 +14,7 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"prisma:seed": "bun prisma/seed.ts",
-		"export:3d": "tsx scripts/export3d.ts"
+		"export:3d": "bun scripts/export3d.ts"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.0.4",

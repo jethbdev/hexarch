@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 
 	interface Props {
+		type?: 'button' | 'submit' | 'reset';
 		variant?: 'cta' | 'primary' | 'secondary' | 'ghost' | 'icon' | 'outline';
 		size?: 'sm' | 'md' | 'lg' | 'xl';
 		glow?: boolean;
@@ -19,6 +20,7 @@
 	}
 
 	let {
+		type = 'button',
 		variant = 'primary',
 		size = 'md',
 		glow = false,
@@ -103,6 +105,7 @@
 
 <button
 	{id}
+	{type}
 	onclick={handleClick}
 	{disabled}
 	class="

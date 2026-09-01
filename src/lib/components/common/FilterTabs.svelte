@@ -13,6 +13,7 @@
 		variant?: 'light' | 'dark';
 		class?: string;
 		onchange?: (key: T) => void;
+		onChange?: (key: T) => void;
 	}
 
 	let {
@@ -21,11 +22,13 @@
 		size = 'md',
 		variant = 'light',
 		class: className = '',
-		onchange
+		onchange,
+		onChange
 	}: Props = $props();
 
 	function handleSelect(key: any) {
 		if (onchange) onchange(key);
+		if (onChange) onChange(key);
 	}
 
 	const sizeClasses = {

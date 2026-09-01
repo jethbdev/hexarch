@@ -343,7 +343,7 @@
 
 	const filteredEntries = $derived(
 		leaderboard.filter(
-			(e) =>
+			(e: any) =>
 				e.playerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
 				e.favoriteCommander.toLowerCase().includes(searchQuery.toLowerCase())
 		)

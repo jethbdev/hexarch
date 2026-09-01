@@ -1,42 +1,52 @@
-# sv
+# HEXARCH // Tactical Hex-Grid Mecha Skirmish
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+**HEXARCH** is a turn-based tactical sci-fi battleframe strategy game built with **SvelteKit 2**, **Svelte 5 (Runes)**, **Three.js**, and **Tailwind CSS v4**, rendered with an **Aspirants Cyber-Seraph Anime** visual aesthetic.
 
-## Creating a project
+---
 
-If you're seeing this, you've probably already done this step. Congrats!
+## ⚡ Key Features
 
-```sh
-# create a new project
-npx sv create my-app
-```
+- **Isometric 3D Hex Battlefield**: Real-time WebGL isometric combat rendering with elevation, line of fire, fog of war, and tactical weapon salvos.
+- **Aspirants Anime Visual Identity**: Cyber-seraph anime characters, chamfered mecha geometry, neon laser blades, and speedlines.
+- **8-Tier Competitive Rank Matrix**: Neural wing progression roadmap spanning *Initiate*, *Vanguard*, *Striker*, *Sentinel*, *Archon*, *Ascendant*, *Sovereign*, and *Apex*.
+- **Commander Protocols & Armory**: 10+ strategic commander doctrines with unique passive traits, active protocols, and fleet synergies.
+- **Dual-Theme Engine**: Seamless switching between **Cyber Dark Mecha** (`#070B12`) and **Light Silver Slate** (`#CBD5E1`).
+- **Mission Control Admin**: Real-time server telemetry, bot difficulty tuning, economy balance, and match moderation.
 
-To recreate this project with the same configuration:
+---
 
-```sh
-# recreate this project
-bun x sv@0.15.3 create --template minimal --types ts --add prettier eslint --install bun hexarch
-```
+## 🚀 Getting Started
 
-## Developing
+### Prerequisites
+- Node.js >= 18.x or Bun >= 1.1.x
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+### Installation
+```bash
+# Install dependencies
+npm install
 
-```sh
+# Setup Prisma database
+npx prisma generate
+npx prisma db push
+
+# Start development server
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+### Build & Verification
+```bash
+# Type check Svelte components
+npm run check
 
-To create a production version of your app:
-
-```sh
+# Build production bundle
 npm run build
+
+# Preview production build
+npm run preview
 ```
 
-You can preview the production build with `npm run preview`.
+---
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+## 🤖 AI Development Guidelines
+
+For AI agents, LLM assistants, and contributors, detailed conventions and architectural guidelines are documented in **[`AGENTS.md`](./AGENTS.md)**.

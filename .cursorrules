@@ -1,0 +1,7 @@
+# Hexarch Cursor Rules
+# Follow all standards defined in AGENTS.md
+
+- Use Svelte 5 Runes ($state, $derived, $props, $effect).
+- Ensure all screens match the Aspirants Cyber-Seraph Anime aesthetic from `ui-v2/` 1:1.
+- Support dual themes (Cyber Dark Mecha / Light Silver Slate).
+- Verify with `npm run build` before completing edits.

@@ -30,17 +30,6 @@
 			desc: 'Standard naval fleet camouflage and military markings.'
 		});
 
-		if (unitType && hasSkin(unitType, 'blue', 'benin_bronze')) {
-			list.push({
-				id: 'benin_bronze',
-				name: 'Benin Bronze',
-				rarity: 'epic',
-				icon: '🛡️',
-				unitId: unit?.id,
-				desc: 'Amber bronze hull plating with traditional cast motifs.'
-			});
-		}
-
 		for (const s of dbSkins) {
 			if (!list.some((existing) => existing.id === s.id || existing.name === s.name)) {
 				list.push(s);
@@ -56,7 +45,7 @@
 	const displaySkinComponent = $derived.by(() => {
 		if (!unit) return undefined;
 		const skinId = activeSkin?.id ?? 'default';
-		if (unitType && (skinId === 'benin_bronze' || skinId === 'default')) {
+		if (unitType && skinId === 'default') {
 			return resolveSkin(unitType, 'blue', skinId);
 		}
 		return UNIT_SKIN_MAP[unit.slug];

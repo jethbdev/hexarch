@@ -1,6 +1,0 @@
-{
-  "name": "Aspirant Futuristic HUD System",
-  "description": "Mobile game HUD and UI system combining Aspirants anime dynamic diagonal layout with Palworld Futuristic Structure silver, white, navy, and cyan-teal palette.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

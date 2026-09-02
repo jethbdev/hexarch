@@ -18,7 +18,7 @@ import type {
 	MatchType,
 	ProtocolId
 } from '../state/types';
-import { MAX_UNITS_PER_PLAYER, MATCH_UNIT_TYPES, buildDefaultDebugSkinPreferences } from '../state/constants';
+import { MAX_UNITS_PER_PLAYER, MATCH_UNIT_TYPES, ALL_BATTLEFRAME_UNIT_TYPES, buildDefaultDebugSkinPreferences } from '../state/constants';
 import { getState, setState } from '../state/gameState.svelte';
 import { gameEventBus } from './EventBus';
 import { startBattle } from './GameLoop';
@@ -170,13 +170,13 @@ export function dispatchEndTurn(): CommandResult {
 export function dispatchSelectProtocol(playerId: number, protocol: ProtocolId): CommandResult {
 	const state = getState();
 
-	// Validate: must be in protocol phase
-	if (state.turn.phase !== 'protocol') {
+	// Validate: must be in setup phase or debug
+	if (state.turn.phase !== 'setup' && !state.debug.enabled) {
 		gameEventBus.emit('command:rejected', {
 			command: { type: 'SELECT_PROTOCOL', playerId, protocol },
-			reason: 'Protocol can only be selected during protocol phase'
+			reason: 'Protocol can only be selected during setup phase'
 		});
-		return { success: false, reason: 'Protocol can only be selected during protocol phase' };
+		return { success: false, reason: 'Protocol can only be selected during setup phase' };
 	}
 
 	// Validate: player ID must be valid
@@ -213,8 +213,8 @@ export function dispatchDeployUnit(
 ): CommandResult {
 	const state = getState();
 
-	// Validate: must be in setup phase
-	if (state.turn.phase !== 'setup') {
+	// Validate: must be in setup phase (or debug enabled)
+	if (state.turn.phase !== 'setup' && !state.debug.enabled) {
 		const command: GameCommand = { type: 'DEPLOY_UNIT', unitType, hex, playerId };
 		gameEventBus.emit('command:rejected', {
 			command,
@@ -231,7 +231,7 @@ export function dispatchDeployUnit(
 	}
 
 	// Validate: unit type is valid for the match type
-	const validTypes = MATCH_UNIT_TYPES[state.map.type];
+	const validTypes = MATCH_UNIT_TYPES[state.map.type] ?? ALL_BATTLEFRAME_UNIT_TYPES;
 	if (!validTypes.includes(unitType)) {
 		const command: GameCommand = { type: 'DEPLOY_UNIT', unitType, hex, playerId };
 		gameEventBus.emit('command:rejected', {
@@ -253,7 +253,7 @@ export function dispatchDeployUnit(
 		return { success: false, reason: 'Hex is out of bounds' };
 	}
 
-	if (!isInPlayerDeploymentZone(hex, playerId)) {
+	if (!state.debug.enabled && !isInPlayerDeploymentZone(hex, playerId)) {
 		const command: GameCommand = { type: 'DEPLOY_UNIT', unitType, hex, playerId };
 		gameEventBus.emit('command:rejected', {
 			command,

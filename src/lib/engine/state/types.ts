@@ -19,8 +19,8 @@ export interface HexCoord {
 // Enums / Unions
 // ---------------------------------------------------------------------------
 
-/** Match flow: protocol pick → deploy / map prep → combat → end screen. */
-export type GamePhase = 'protocol' | 'setup' | 'battle' | 'end';
+/** Match flow: deploy / map prep → combat → end screen. */
+export type GamePhase = 'setup' | 'battle' | 'end';
 
 export type MatchType = 'sea' | 'land';
 
@@ -209,6 +209,8 @@ export interface UIState {
 	attackableHexes: Set<string>;
 	scannable: boolean;
 	pendingAction: { type: 'move' | 'attack' | 'ability' | 'scan'; unitId: string } | null;
+	/** Selected tactical perspective player (0 = Player 1/Aegis, 1 = Player 2/Void). Mirrors camera 180° for Player 2. */
+	perspectivePlayer?: 0 | 1 | null;
 	/** While > 0, `UnitLayer` is animating a unit move/settle — hide range/selection map chrome. */
 	mapMoveAnimationDepth: number;
 }
@@ -234,13 +236,17 @@ export interface DebugState {
 	showPaths: boolean;
 	showVision: boolean;
 	showCenter: boolean;
+	timerPaused?: boolean;
+	highlightedBase?: 'p1' | 'p2' | 'both' | null;
 	/**
 	 * Preferred skin pack per player and unit (or `control_point`), e.g. `"0:destroyer"`.
+
 	 * Used for tray previews, drag-deploy, and debug spawn. Values are always packs that
 	 * actually define that unit (see {@link normalizeSkinPack}).
 	 */
 	skinPreferenceByPlayerUnit: Record<string, string>;
 }
+
 
 // ---------------------------------------------------------------------------
 // Tutorial State

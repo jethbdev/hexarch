@@ -1,198 +1,201 @@
 <script lang="ts">
-	import { getState } from '$lib/engine/state/gameState.svelte';
-	import AmbientBackground from '$lib/components/layout/AmbientBackground.svelte';
-	import CommanderBadge from '$lib/components/ui/CommanderBadge.svelte';
-	import TopBar from '$lib/components/ui/TopBar.svelte';
-	import LeftPanel from '$lib/components/panels/LeftPanel.svelte';
-	import RightPanel from '$lib/components/panels/RightPanel.svelte';
+	import { onMount, onDestroy } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { getState, setState } from '$lib/engine/state/gameState.svelte';
+	import { dispatch } from '$lib/engine/core/CommandDispatcher';
+	import { getMovableHexes } from '$lib/engine/units/UnitMovement';
+	import { getAttackableHexes } from '$lib/engine/units/UnitCombat';
 	import MapRoot3D from '$lib/components/map/MapRoot3D.svelte';
-	import EndTurnButton from '$lib/components/ui/EndTurnButton.svelte';
-	import TerrainLegend from '$lib/components/panels/TerrainLegend.svelte';
-	import BottomBar from '$lib/components/panels/BottomBar.svelte';
-	import DebugSidebar from '$lib/components/debug/DebugSidebar.svelte';
-	import { PROTOCOLS } from '$lib/data/protocols';
+	import TacticalTopHud from '$lib/components/game/TacticalTopHud.svelte';
+	import TacticalUnitDossier from '$lib/components/game/TacticalUnitDossier.svelte';
+	import TacticalCommandHud from '$lib/components/game/TacticalCommandHud.svelte';
+	import TacticalCombatLog from '$lib/components/game/TacticalCombatLog.svelte';
+	import MatchOutcomeModal from '$lib/components/game/MatchOutcomeModal.svelte';
+	import TacticalDevPanel from '$lib/components/debug/TacticalDevPanel.svelte';
+
 
 	const gs = getState();
-	const isDebug = $derived(gs.debug.enabled);
-	const curPlayer = $derived(gs.turn.currentPlayer);
+	let roundSeconds = $state(45);
+	let isSettingsOpen = $state(false);
+	let timerInterval: ReturnType<typeof setInterval> | null = null;
 
-	const p1Faction = $derived(gs.players[0]?.faction ?? 'blue');
-	const p2Faction = $derived(gs.players[1]?.faction ?? 'red');
+	const curTurn = $derived(gs.turn.round);
+	const matchResult = $derived(gs.matchResult);
+	const isTimerPaused = $derived(gs.debug.timerPaused ?? true);
 
-	const p1ProtocolId = $derived(gs.players[0]?.protocol ?? 'blitz');
-	const p2ProtocolId = $derived(gs.players[1]?.protocol ?? 'rapid_response');
 
-	const p1Commander = $derived(PROTOCOLS.find((p) => p.id === p1ProtocolId) ?? PROTOCOLS[0]);
-	const p2Commander = $derived(PROTOCOLS.find((p) => p.id === p2ProtocolId) ?? PROTOCOLS[1]);
+	// Turn countdown timer
+	onMount(() => {
+		timerInterval = setInterval(() => {
+			if (gs.matchResult || isTimerPaused) return;
+			if (roundSeconds <= 1) {
+				handleEndTurn();
+				roundSeconds = 45;
+			} else {
+				roundSeconds -= 1;
+			}
+		}, 1000);
+	});
+
+
+	onDestroy(() => {
+		if (timerInterval) clearInterval(timerInterval);
+	});
+
+	$effect(() => {
+		// Reset timer whenever turn round changes
+		if (curTurn) {
+			roundSeconds = 45;
+		}
+	});
+
+	function handleEndTurn() {
+		dispatch({ type: 'END_TURN' });
+		roundSeconds = 45;
+	}
+
+	function handleConcede() {
+		setState((s) => {
+			s.matchResult = { winnerId: 1, condition: 'elimination' };
+		});
+	}
+
+
+	// Keyboard shortcuts for tactical actions
+	function handleKeyDown(e: KeyboardEvent) {
+		if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+
+		const selectedUnitId = gs.ui.selectedUnit;
+		const selectedUnit = selectedUnitId ? gs.units.find((u) => u.id === selectedUnitId) : null;
+		const isOwn = selectedUnit && selectedUnit.playerId === gs.turn.currentPlayer;
+
+		if (e.key === 'Escape') {
+			setState((s) => {
+				s.ui.selectedUnit = null;
+				s.ui.selectedHex = null;
+				s.ui.pendingAction = null;
+				s.ui.movableHexes = new Set();
+				s.ui.attackableHexes = new Set();
+			});
+			return;
+		}
+
+		if (e.key === ' ' || e.code === 'Space') {
+			e.preventDefault();
+			handleEndTurn();
+			return;
+		}
+
+		if (!selectedUnit || !isOwn || gs.turn.phase !== 'battle') return;
+
+		if (e.key === 'm' || e.key === 'M') {
+			if (gs.turn.ap >= 1 && !selectedUnit.hasMoved) {
+				const movable = getMovableHexes(getState(), selectedUnit.id);
+				setState((s) => {
+					s.ui.pendingAction = { type: 'move', unitId: selectedUnit.id };
+					s.ui.movableHexes = movable;
+					s.ui.attackableHexes = new Set();
+				});
+			}
+		} else if (e.key === 'a' || e.key === 'A') {
+			if (gs.turn.ap >= 1 && !selectedUnit.hasActed) {
+				const attackable = getAttackableHexes(getState(), selectedUnit.id);
+				setState((s) => {
+					s.ui.pendingAction = { type: 'attack', unitId: selectedUnit.id };
+					s.ui.attackableHexes = attackable;
+					s.ui.movableHexes = new Set();
+				});
+			}
+		} else if (e.key === 'd' || e.key === 'D') {
+			if (gs.turn.ap >= 1 && !selectedUnit.isDefending && !selectedUnit.hasActed) {
+				dispatch({ type: 'DEFEND', unitId: selectedUnit.id });
+			}
+		} else if (e.key === 'e' || e.key === 'E') {
+			if (selectedUnit.abilityName && gs.turn.ap >= selectedUnit.abilityCost && selectedUnit.currentCooldown === 0) {
+				setState((s) => {
+					s.ui.pendingAction = { type: 'ability', unitId: selectedUnit.id };
+					s.ui.movableHexes = new Set();
+					s.ui.attackableHexes = new Set();
+				});
+			}
+		} else if (e.key === 's' || e.key === 'S') {
+			if (gs.turn.ap >= 1 && !selectedUnit.hasActed) {
+				dispatch({ type: 'SCAN', unitId: selectedUnit.id });
+			}
+		}
+	}
 </script>
 
-<div class="battle-screen">
-	<AmbientBackground />
+<svelte:window onkeydown={handleKeyDown} />
 
-	{#if isDebug}
-		<!-- Pure Fullscreen 3D Battlefield Canvas in Debug Mode -->
-		<div class="debug-fullscreen-view">
-			<MapRoot3D />
-		</div>
-	{:else}
-		<div class="app">
-			<!-- ROW 1: HEADERS -->
-			<CommanderBadge
-				side="p1"
-				faction={p1Faction}
-				name={p1Commander.commanderName.toUpperCase()}
-				commander="{p1Commander.name.toUpperCase()} // {p1Commander.heroModifier}"
-				xp="2,450 XP"
-				active={curPlayer === 0}
-			/>
+<div class="battlefield-viewport">
+	<!-- FULLSCREEN 3D WEBGL BATTLEFIELD CANVAS -->
+	<div class="battlefield-canvas-layer">
+		<MapRoot3D />
+	</div>
 
-			<TopBar />
+	<!-- TACTICAL CYBER-SERAPH HUD OVERLAY LAYER -->
+	<div class="hud-overlay-layer">
+		<!-- Top Telemetry & Status HUD Bar -->
+		<TacticalTopHud
+			{roundSeconds}
+			onConcede={handleConcede}
+			onSettings={() => (isSettingsOpen = !isSettingsOpen)}
+		/>
 
-			<CommanderBadge
-				side="p2"
-				faction={p2Faction}
-				name={p2Commander.commanderName.toUpperCase()}
-				commander="{p2Commander.name.toUpperCase()} // {p2Commander.heroModifier}"
-				xp="1,800 XP"
-				active={curPlayer === 1}
-			/>
+		<!-- Left Flank Unit Telemetry Dossier -->
+		<TacticalUnitDossier />
 
-			<!-- ROW 2: MAIN PANELS -->
-			<LeftPanel />
+		<!-- Right Flank Live Combat Telemetry Feed -->
+		<TacticalCombatLog />
 
-			<div class="map panel clip accent-cyan">
-				<div class="map-frame">
-					<MapRoot3D />
-				</div>
-			</div>
+		<!-- Bottom Action Command Matrix & AP Pool -->
+		<TacticalCommandHud
+			{roundSeconds}
+			onEndTurn={handleEndTurn}
+		/>
 
-			<RightPanel />
+		<!-- Tactical Dev Studio Panel -->
+		{#if gs.debug.enabled}
+			<TacticalDevPanel />
+		{/if}
+	</div>
 
-			<!-- ROW 3: BOTTOM DOCKS -->
-			<EndTurnButton />
 
-			<TerrainLegend />
-
-			<BottomBar />
-		</div>
+	<!-- VICTORY / DEFEAT MODAL OVERLAY -->
+	{#if matchResult}
+		<MatchOutcomeModal
+			winnerId={matchResult.winnerId}
+			reason={matchResult.condition === 'capture' ? 'Strategic control zone secured' : 'Hostile battleframes eliminated'}
+			onReturn={() => goto('/client')}
+		/>
 	{/if}
+
 </div>
 
 <style>
-	.battle-screen {
+	.battlefield-viewport {
 		width: 100vw;
 		height: 100vh;
 		position: relative;
 		overflow: hidden;
-		background: var(--bg);
+		background: #070b12;
 	}
 
-	.debug-fullscreen-view {
+	.battlefield-canvas-layer {
 		position: absolute;
 		inset: 0;
-		width: 100vw;
-		height: 100vh;
-		overflow: hidden;
-		z-index: 10;
-	}
-
-	.app {
-		display: grid;
-		height: 100vh;
-		width: 100vw;
-		grid-template-columns: 236px 1fr 260px;
-		grid-template-rows: 82px minmax(0, 1fr) 78px;
-		grid-template-areas:
-			'p1 top p2'
-			'fleet map intel'
-			'foot legend actions';
-		gap: 8px;
-		padding: 8px;
-		position: relative;
-		z-index: 1;
-		overflow: hidden;
-	}
-
-	.dev-h {
-		grid-area: dev-h;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 0 16px;
-		background: rgba(18, 24, 36, 0.95);
-		border: 1px solid #28364a;
-		clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-		overflow: hidden;
-	}
-
-	.dev-h .t {
-		font-family: var(--f-hud);
-		font-weight: 900;
-		font-style: italic;
-		font-size: 13px;
-		letter-spacing: 0.08em;
-		color: #ffffff;
-		transform: skewX(-4deg);
-	}
-
-	.dev-h .b {
-		font-family: var(--f-hud);
-		font-size: 11px;
-		font-weight: 900;
-		font-style: italic;
-		letter-spacing: 0.06em;
-		background: rgba(245, 197, 24, 0.18);
-		color: var(--rivals-gold);
-		border: 1px solid var(--rivals-gold);
-		padding: 3px 8px;
-		transform: skewX(-6deg);
-	}
-
-	.map {
-		grid-area: map;
-		position: relative;
-		overflow: hidden;
-		min-height: 0;
-		height: 100%;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.map-frame {
-		position: relative;
 		width: 100%;
 		height: 100%;
-		overflow: hidden;
+		z-index: 0;
 	}
 
-	/* Scanline texture */
-	.map-frame::before {
-		content: '';
+	.hud-overlay-layer {
 		position: absolute;
 		inset: 0;
-		background: repeating-linear-gradient(
-			0deg,
-			transparent,
-			transparent 2px,
-			rgba(0, 0, 0, 0.08) 2px,
-			rgba(0, 0, 0, 0.08) 4px
-		);
+		width: 100%;
+		height: 100%;
+		z-index: 10;
 		pointer-events: none;
-		z-index: 2;
-	}
-
-	/* Vignette */
-	.map-frame::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: radial-gradient(
-			ellipse 85% 80% at center,
-			transparent 50%,
-			rgba(0, 0, 0, 0.5) 100%
-		);
-		pointer-events: none;
-		z-index: 3;
 	}
 </style>
-

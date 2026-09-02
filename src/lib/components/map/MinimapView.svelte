@@ -61,9 +61,6 @@
 
 	function getFogState(tile: HexTile): FogState {
 		const { phase, player, visible, explored } = fogCtx;
-		if (phase === 'protocol') {
-			return 'visible';
-		}
 		if (phase === 'setup') {
 			return isInPlayerDeploymentZone({ q: tile.q, r: tile.r }, player) ? 'visible' : 'gray';
 		}

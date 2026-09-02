@@ -68,7 +68,7 @@
 </script>
 
 <svelte:head>
-	<title>Dashboard — HNT Admin</title>
+	<title>HEXARCH // MISSION CONTROL</title>
 </svelte:head>
 
 <AdminPageHeader

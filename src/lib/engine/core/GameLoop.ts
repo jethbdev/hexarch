@@ -35,12 +35,12 @@ export function startGame(
 	setState((s) => {
 		s.players[0].protocol = p1Protocol;
 		s.players[1].protocol = p2Protocol;
-		s.turn.phase = 'battle';
+		s.turn.phase = 'setup';
 		s.matchResult = null;
 		s.fog = updateFogOfWar(s);
 	});
 
-	gameEventBus.emit('game:phase', { phase: 'battle' });
+	gameEventBus.emit('game:phase', { phase: 'setup' });
 }
 
 /** Transition from protocol phase to setup phase.

@@ -36,9 +36,6 @@
 
 	function getFogState(tile: HexTile): FogState {
 		const { phase, player, visible, explored } = fogCtx;
-		if (phase === 'protocol') {
-			return 'visible';
-		}
 		if (phase === 'setup') {
 			// Full-map terrain legibility: band is full brightness; elsewhere use gray (not black).
 			return isInPlayerDeploymentZone({ q: tile.q, r: tile.r }, player) ? 'visible' : 'gray';

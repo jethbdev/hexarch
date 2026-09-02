@@ -13,10 +13,14 @@ import type { MatchType, ProtocolId, TerrainType, UnitType } from './types';
 // ---------------------------------------------------------------------------
 
 /** Number of hex columns (flat-top orientation). */
-export const GRID_COLS = 20;
+export const GRID_COLS = 18;
 
 /** Number of hex rows. */
-export const GRID_ROWS = 14;
+export const GRID_ROWS = 13;
+
+/** Total connected playable tiles on the 18x13 Space Hub arena. */
+export const TOTAL_TILES = 224;
+
 
 /** Hex radius in pixels (map scale; larger = bigger battlefield on screen). */
 export const HEX_RADIUS = 40;
@@ -321,16 +325,32 @@ export const SIEGE_AOE_TYPES: UnitType[] = ['battleship', 'artillery', 'flame_ta
 export const EW_COOLDOWN_TYPES: UnitType[] = ['hacker_ship', 'land_hacker'];
 
 // ---------------------------------------------------------------------------
-// Match Configuration
-// ---------------------------------------------------------------------------
+export const ALL_BATTLEFRAME_UNIT_TYPES: UnitType[] = [
+	'tank',
+	'artillery',
+	'anti_air',
+	'recon',
+	'submarine',
+	'land_hacker',
+	'hovercraft',
+	'mine_layer',
+	'flame_tank',
+	'destroyer',
+	'combat_drone',
+	'battleship',
+	'carrier',
+	'corvette',
+	'hacker_ship',
+	'dreadnought'
+];
 
 /** Max units per player. */
 export const MAX_UNITS_PER_PLAYER = 7;
 
 /** Which unit types are valid for a given match type. */
 export const MATCH_UNIT_TYPES: Record<MatchType, UnitType[]> = {
-	sea: SEA_UNIT_TYPES,
-	land: LAND_UNIT_TYPES
+	sea: ALL_BATTLEFRAME_UNIT_TYPES,
+	land: ALL_BATTLEFRAME_UNIT_TYPES
 };
 
 /** Default debug skin prefs: every match unit + control point per player → `default`. */
@@ -353,17 +373,18 @@ export function buildDefaultDebugSkinPreferences(mapType: MatchType): Record<str
 /** Blue player (player 0) starts on left columns. */
 export const BLUE_START_COLUMNS = [0, 1, 2, 3, 4];
 
-/** Red player (player 1) starts on right columns. */
-export const RED_START_COLUMNS = [15, 16, 17, 18, 19];
+/** Red player (player 1) starts on right columns (mirrored 5 columns). */
+export const RED_START_COLUMNS = [13, 14, 15, 16, 17];
 
 /** Column index for blue control point. */
 export const BLUE_CONTROL_POINT_COL = 1;
 
 /** Column index for red control point. */
-export const RED_CONTROL_POINT_COL = 18;
+export const RED_CONTROL_POINT_COL = 16;
 
-/** Center column for UI overlays (`floor(GRID_COLS / 2)` when the grid is even width). */
-export const CENTER_COL = 10;
+/** Center column for UI overlays (`floor(GRID_COLS / 2)`). */
+export const CENTER_COL = 9;
+
 
 // ---------------------------------------------------------------------------
 // UUID Prefixes (for debugging)
@@ -388,8 +409,11 @@ export const DEFAULT_DEBUG = {
 	showFog: true,
 	showPaths: false,
 	showVision: false,
-	showCenter: false
+	showCenter: false,
+	timerPaused: true
 };
+
+
 
 export const DEFAULT_TUTORIAL = {
 	active: false,

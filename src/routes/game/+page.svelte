@@ -18,7 +18,7 @@
 </script>
 
 <svelte:head>
-  <title>Hex Naval Tactics — Battle</title>
+  <title>HEXARCH // ACTIVE BATTLEFIELD</title>
 </svelte:head>
 
 <GameLayout />

@@ -592,20 +592,21 @@ export function animReactionTab(ctx: AnimationContext): void {
 				animShockwaveHtml(svg, target.x - 10, target.y, '#ffcc44', 0);
 				animSparksHtml(svg, target.x - 10, target.y, '#ffcc44', 10, 0);
 				animFloatTextHtml(svg, target.x, target.y, 'REACTS!', '#ffcc44', 80);
-				shake(enemyG);
+				shake(enemyG ?? undefined);
 				animFloatTextHtml(svg, target.x, target.y - 18, '-' + dmgStr, '#ff3355', 200);
 			} else if (sea) {
 				fireNavalMissile(svg, ux + 18, uy, target.x - 12, target.y, '#ffcc44', 0, () => {
 					animFloatTextHtml(svg, target.x, target.y - 12, '-' + dmgStr, '#ff3355', 80);
-					shake(enemyG);
+					shake(enemyG ?? undefined);
 				});
 			} else {
 				animArcShell(svg, ux + 18, uy, target.x - 12, target.y, '#ffcc44', '#ff7722', 0, () => {
 					animFloatTextHtml(svg, target.x, target.y - 12, '-' + dmgStr, '#ff3355', 80);
-					shake(enemyG);
+					shake(enemyG ?? undefined);
 				});
 			}
 		});
+
 
 		// 4. Rapid Response hint
 		after(1350, () => {

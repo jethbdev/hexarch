@@ -1,5 +1,28 @@
 import * as THREE from 'three';
 import type { Faction, TerrainType, UnitType } from '$lib/engine/state/types';
+import { buildAegisVanguardVehicle } from './units/aegis/vanguardVehicle';
+import { buildAegisBreakerVehicle } from './units/aegis/breakerVehicle';
+import { buildAegisMarksmanVehicle } from './units/aegis/marksmanVehicle';
+import { buildAegisScoutVehicle } from './units/aegis/scoutVehicle';
+import { buildAegisPhantomStealth } from './units/aegis/phantomStealth';
+import { buildAegisJammerPlatform } from './units/aegis/jammerPlatform';
+import { buildAegisMedicSupport } from './units/aegis/medicSupport';
+import { buildAegisSentinelPylon } from './units/aegis/sentinelPylon';
+import { buildAegisVindicatorAssault } from './units/aegis/vindicatorAssault';
+import { buildAegisSkirmisherJet } from './units/aegis/skirmisherJet';
+import { buildAegisSwarmDrone } from './units/aegis/swarmDrone';
+
+import { buildVoidVanguardCrawler } from './units/void/vanguardCrawler';
+import { buildVoidBreakerDestroyer } from './units/void/breakerDestroyer';
+import { buildVoidMarksmanHover } from './units/void/marksmanHover';
+import { buildVoidScoutSkimmer } from './units/void/scoutSkimmer';
+import { buildVoidPhantomAssassin } from './units/void/phantomAssassin';
+import { buildVoidJammerDisruptor } from './units/void/jammerDisruptor';
+import { buildVoidMedicSalvager } from './units/void/medicSalvager';
+import { buildVoidSentinelFortress } from './units/void/sentinelFortress';
+import { buildVoidVindicatorBattering } from './units/void/vindicatorBattering';
+import { buildVoidSkirmisherInterceptor } from './units/void/skirmisherInterceptor';
+import { buildVoidSwarmSkimmer } from './units/void/swarmSkimmer';
 
 export const HEX_RADIUS = 1.0;
 export const HEX_HEIGHT = 1.5 * HEX_RADIUS;
@@ -1196,11 +1219,121 @@ function getToonMap(): THREE.CanvasTexture {
 // ---------------------------------------------------------------------------
 
 export function createUnitMesh(type: UnitType, playerId: number): THREE.Group {
+	const isPlayer0 = playerId === 0;
+	let modelInstance: { root: THREE.Group } | null = null;
+
+	if (isPlayer0) {
+		// Aegis Alliance
+		switch (type) {
+			case 'tank':
+				modelInstance = buildAegisVanguardVehicle();
+				break;
+			case 'artillery':
+			case 'battleship':
+			case 'dreadnought':
+				modelInstance = buildAegisBreakerVehicle();
+				break;
+			case 'anti_air':
+				modelInstance = buildAegisMarksmanVehicle();
+				break;
+			case 'recon':
+			case 'corvette':
+				modelInstance = buildAegisScoutVehicle();
+				break;
+			case 'submarine':
+				modelInstance = buildAegisPhantomStealth();
+				break;
+			case 'land_hacker':
+			case 'hacker_ship':
+				modelInstance = buildAegisJammerPlatform();
+				break;
+			case 'hovercraft':
+			case 'marine_squad':
+				modelInstance = buildAegisMedicSupport();
+				break;
+			case 'mine_layer':
+				modelInstance = buildAegisSentinelPylon();
+				break;
+			case 'flame_tank':
+				modelInstance = buildAegisVindicatorAssault();
+				break;
+			case 'destroyer':
+				modelInstance = buildAegisSkirmisherJet();
+				break;
+			case 'combat_drone':
+			case 'carrier':
+			default:
+				modelInstance = buildAegisSwarmDrone();
+				break;
+		}
+	} else {
+		// Void Dominion
+		switch (type) {
+			case 'tank':
+				modelInstance = buildVoidVanguardCrawler();
+				break;
+			case 'artillery':
+			case 'battleship':
+			case 'dreadnought':
+				modelInstance = buildVoidBreakerDestroyer();
+				break;
+			case 'anti_air':
+				modelInstance = buildVoidMarksmanHover();
+				break;
+			case 'recon':
+			case 'corvette':
+				modelInstance = buildVoidScoutSkimmer();
+				break;
+			case 'submarine':
+				modelInstance = buildVoidPhantomAssassin();
+				break;
+			case 'land_hacker':
+			case 'hacker_ship':
+				modelInstance = buildVoidJammerDisruptor();
+				break;
+			case 'hovercraft':
+			case 'marine_squad':
+				modelInstance = buildVoidMedicSalvager();
+				break;
+			case 'mine_layer':
+				modelInstance = buildVoidSentinelFortress();
+				break;
+			case 'flame_tank':
+				modelInstance = buildVoidVindicatorBattering();
+				break;
+			case 'destroyer':
+				modelInstance = buildVoidSkirmisherInterceptor();
+				break;
+			case 'combat_drone':
+			case 'carrier':
+			default:
+				modelInstance = buildVoidSwarmSkimmer();
+				break;
+		}
+	}
+
+	if (modelInstance) {
+		const unitGroup = modelInstance.root;
+		// Measure unscaled geometry bounding box to fit inside hex tile
+		const bbox = new THREE.Box3().setFromObject(unitGroup);
+		const size = new THREE.Vector3();
+		bbox.getSize(size);
+		const maxDim = Math.max(size.x, size.z);
+
+		// Target maximum footprint inside 1.0 hex radius is ~1.15 units (comfortably within 1.73 diameter)
+		const targetFootprint = 1.15;
+		const scale = maxDim > 0 ? Math.min(0.22, targetFootprint / maxDim) : 0.20;
+
+		unitGroup.scale.set(scale, scale, scale);
+		// Default resting heading: Blue fleet looks East (+X), Red fleet looks West (-X)
+		unitGroup.rotation.y = playerId === 0 ? Math.PI / 2 : -Math.PI / 2;
+		return unitGroup;
+	}
+
 	const group = new THREE.Group();
 	const toonMap = getToonMap();
 
 	// Comic-Style Saturated & High-Contrast Palettes (Blue Hero Faction vs Crimson Red Faction)
-	const isPlayer0 = playerId === 0;
 	const hullColor = isPlayer0 ? 0x0284c7 : 0xdc2626; // Saturated Comic Blue vs Crimson Red
 	const hullLightColor = isPlayer0 ? 0x38bdf8 : 0xf87171; // Upper Deck Highlight Plate
 	const darkMetal = 0x0b1320; // Deep Comic Inked Hull & Underbody
@@ -2276,6 +2409,7 @@ export function createUnitMesh(type: UnitType, playerId: number): THREE.Group {
 	}
 
 	// Default facing: Player 0 faces East (+X), Player 1 faces West (-X)
+	group.scale.set(0.75, 0.75, 0.75);
 	group.rotation.y = playerId === 0 ? Math.PI / 2 : -Math.PI / 2;
 
 	return group;

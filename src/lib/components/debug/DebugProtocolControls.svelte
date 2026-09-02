@@ -43,9 +43,7 @@
 		</div>
 	{/each}
 
-	{#if state.turn.phase === 'protocol'}
-		<button class="debug-btn accent" onclick={forceSetup}> ▶ SETUP </button>
-	{:else if state.players[0].protocol && state.players[1].protocol}
+	{#if state.players[0].protocol && state.players[1].protocol}
 		<div class="proto-status ready">✓ BOTH SET</div>
 	{:else}
 		<div class="proto-status">—</div>

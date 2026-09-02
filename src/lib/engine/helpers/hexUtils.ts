@@ -350,38 +350,169 @@ export function mirrorHexes(hexes: HexCoord[], cols: number = GRID_COLS): HexCoo
 export const BLUE_DEPLOYMENT_COLS = BLUE_START_COLUMNS;
 export const RED_DEPLOYMENT_COLS = RED_START_COLUMNS;
 
+export interface BaseTileCoord {
+	row: number;
+	col: number;
+	band: 1 | 2 | 3 | 4 | 5;
+	isShard?: boolean;
+}
+
+/**
+ * Player 1 Base Tiles (exact coordinates)
+ */
+export const P1_BASE_TILES: BaseTileCoord[] = [
+	// r12 c1-5
+	{ row: 12, col: 1, band: 1 },
+	{ row: 12, col: 2, band: 2, isShard: true },
+	{ row: 12, col: 3, band: 3 },
+	{ row: 12, col: 4, band: 4 },
+	{ row: 12, col: 5, band: 5 },
+	// r11 c0-4
+	{ row: 11, col: 0, band: 1 },
+	{ row: 11, col: 1, band: 2 },
+	{ row: 11, col: 2, band: 3 },
+	{ row: 11, col: 3, band: 4, isShard: true },
+	{ row: 11, col: 4, band: 5 },
+	// r10 c0-4
+	{ row: 10, col: 0, band: 1 },
+	{ row: 10, col: 1, band: 2 },
+	{ row: 10, col: 2, band: 3 },
+	{ row: 10, col: 3, band: 4 },
+	{ row: 10, col: 4, band: 5 },
+	// r9 c0-3
+	{ row: 9, col: 0, band: 2 },
+	{ row: 9, col: 1, band: 3, isShard: true },
+	{ row: 9, col: 2, band: 4 },
+	{ row: 9, col: 3, band: 5 },
+	// r8 c0-3
+	{ row: 8, col: 0, band: 2 },
+	{ row: 8, col: 1, band: 3 },
+	{ row: 8, col: 2, band: 4 },
+	{ row: 8, col: 3, band: 5 },
+	// r7 c0-2
+	{ row: 7, col: 0, band: 3, isShard: true },
+	{ row: 7, col: 1, band: 4 },
+	{ row: 7, col: 2, band: 5 },
+	// r6 c0-2
+	{ row: 6, col: 0, band: 3 },
+	{ row: 6, col: 1, band: 4 },
+	{ row: 6, col: 2, band: 5 },
+	// r5 c0-1
+	{ row: 5, col: 0, band: 4 },
+	{ row: 5, col: 1, band: 5, isShard: true },
+	// r4 c0-1
+	{ row: 4, col: 0, band: 4 },
+	{ row: 4, col: 1, band: 5 },
+	// r3 c0
+	{ row: 3, col: 0, band: 5 },
+	// r2 c0
+	{ row: 2, col: 0, band: 5 }
+];
+
+/**
+ * Player 2 Base Tiles (exact coordinates)
+ */
+export const P2_BASE_TILES: BaseTileCoord[] = [
+	// r10 c17
+	{ row: 10, col: 17, band: 5 },
+	// r9 c16
+	{ row: 9, col: 16, band: 5 },
+	// r8 c16-17
+	{ row: 8, col: 16, band: 5 },
+	{ row: 8, col: 17, band: 4 },
+	// r7 c15-16
+	{ row: 7, col: 15, band: 5 },
+	{ row: 7, col: 16, band: 4, isShard: true },
+
+	// r6 c15-17
+	{ row: 6, col: 15, band: 5 },
+	{ row: 6, col: 16, band: 4 },
+	{ row: 6, col: 17, band: 3 },
+	// r5 c14-16
+	{ row: 5, col: 14, band: 5, isShard: true },
+	{ row: 5, col: 15, band: 4 },
+	{ row: 5, col: 16, band: 3 },
+	// r4 c14-17
+	{ row: 4, col: 14, band: 5 },
+	{ row: 4, col: 15, band: 4 },
+	{ row: 4, col: 16, band: 3 },
+	{ row: 4, col: 17, band: 2 },
+	// r3 c13-16
+	{ row: 3, col: 13, band: 5 },
+	{ row: 3, col: 14, band: 4, isShard: true },
+	{ row: 3, col: 15, band: 3 },
+	{ row: 3, col: 16, band: 2 },
+	// r2 c13-17
+	{ row: 2, col: 13, band: 5 },
+	{ row: 2, col: 14, band: 4 },
+	{ row: 2, col: 15, band: 3 },
+	{ row: 2, col: 16, band: 2 },
+	{ row: 2, col: 17, band: 1 },
+	// r1 c12-16
+	{ row: 1, col: 12, band: 5, isShard: true },
+	{ row: 1, col: 13, band: 4 },
+	{ row: 1, col: 14, band: 3 },
+	{ row: 1, col: 15, band: 2 },
+	{ row: 1, col: 16, band: 1 },
+	// r0 c12-16
+	{ row: 0, col: 12, band: 5 },
+	{ row: 0, col: 13, band: 4 },
+	{ row: 0, col: 14, band: 3 },
+	{ row: 0, col: 15, band: 2, isShard: true },
+	{ row: 0, col: 16, band: 1 }
+];
+
+
+
+const p1BaseLookup = new Map<string, { band: number; isShard: boolean }>();
+P1_BASE_TILES.forEach((t) => p1BaseLookup.set(`${t.row}_${t.col}`, { band: t.band, isShard: !!t.isShard }));
+
+const p2BaseLookup = new Map<string, { band: number; isShard: boolean }>();
+P2_BASE_TILES.forEach((t) => p2BaseLookup.set(`${t.row}_${t.col}`, { band: t.band, isShard: !!t.isShard }));
+
+export function isP1BaseTile(row: number, col: number): boolean {
+	return p1BaseLookup.has(`${row}_${col}`);
+}
+
+export function isP1DeployableTile(row: number, col: number): boolean {
+	const info = p1BaseLookup.get(`${row}_${col}`);
+	return !!info && !info.isShard;
+}
+
+export function isP2BaseTile(row: number, col: number): boolean {
+	return p2BaseLookup.has(`${row}_${col}`);
+}
+
+export function isP2DeployableTile(row: number, col: number): boolean {
+	const info = p2BaseLookup.get(`${row}_${col}`);
+	return !!info && !info.isShard;
+}
+
 /** Check if a hex is in the blue deployment zone (left side). */
 export function isBlueDeploymentZone(hex: HexCoord): boolean {
 	const offset = axialToOffset(hex.q, hex.r);
-	return BLUE_DEPLOYMENT_COLS.includes(offset.col);
+	return isP1DeployableTile(offset.row, offset.col);
 }
 
 /** Check if a hex is in the red deployment zone (right side). */
 export function isRedDeploymentZone(hex: HexCoord): boolean {
 	const offset = axialToOffset(hex.q, hex.r);
-	return RED_DEPLOYMENT_COLS.includes(offset.col);
+	return isP2DeployableTile(offset.row, offset.col);
 }
 
 /** Get all deployment hexes for a given player (0 = blue, 1 = red). */
-export function deploymentHexes(playerId: number, rows: number = GRID_ROWS): HexCoord[] {
-	const zoneCols = playerId === 0 ? BLUE_DEPLOYMENT_COLS : RED_DEPLOYMENT_COLS;
-	const result: HexCoord[] = [];
-	for (const col of zoneCols) {
-		for (let row = 0; row < rows; row++) {
-			result.push(offsetToAxial(col, row));
-		}
-	}
-	return result;
+export function deploymentHexes(playerId: number): HexCoord[] {
+	const tiles = playerId === 0 ? P1_BASE_TILES : P2_BASE_TILES;
+	return tiles.filter((t) => !t.isShard).map((t) => offsetToAxial(t.col, t.row));
 }
 
 /** Deployment band used for setup / `DEPLOY_UNIT` (offset columns from {@link axialToOffset}). */
 export function isInPlayerDeploymentZone(hex: HexCoord, playerId: number): boolean {
 	if (!isInBounds(hex)) return false;
 	const { col, row } = axialToOffset(hex.q, hex.r);
-	if (row < 0 || row >= GRID_ROWS) return false;
-	const zoneCols = playerId === 0 ? BLUE_START_COLUMNS : RED_START_COLUMNS;
-	return zoneCols.includes(col);
+	return playerId === 0 ? isP1DeployableTile(row, col) : isP2DeployableTile(row, col);
 }
+
 
 // ---------------------------------------------------------------------------
 // Coordinate Clamping

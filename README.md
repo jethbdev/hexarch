@@ -44,6 +44,15 @@ bun run preview
 
 ---
 
+## 📚 Documentation & Design Bibles
+
+- **[`docs/game-manual.md`](./docs/game-manual.md)**: Game Overview, Tactical Mechanics, Protocols & Turn Structure.
+- **[`docs/unit-design-bible.md`](./docs/unit-design-bible.md)**: 11 Unit Classes × 2 Factions (Aegis / Void) Pure Vehicle & Combat Kinematics Spec (v6).
+- **[`docs/commander-design-bible.md`](./docs/commander-design-bible.md)**: 10 Original Sci-Fi Commander Character Designs (v4).
+
+---
+
 ## 🤖 AI Development Guidelines
 
 For AI agents, LLM assistants, and contributors, detailed conventions and architectural guidelines are documented in **[`AGENTS.md`](./AGENTS.md)**.
+

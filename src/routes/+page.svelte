@@ -7,7 +7,7 @@
 </script>
 
 <svelte:head>
-	<title>HEXARCH // ASPIRANTS CYBER-MECHA LAUNCHER</title>
+	<title>HEXARCH // OVERDRIVE</title>
 </svelte:head>
 
 <div
@@ -28,7 +28,7 @@
 				<span
 					class="font-tech text-[10px] font-bold text-[#0284C7] dark:text-[#4DD9FF] uppercase tracking-widest block"
 				>
-					ASPIRANTS COMBAT LAUNCHER V2.0
+					OVERDRIVE EDITION // V3.0
 				</span>
 			</div>
 		</div>
@@ -52,14 +52,14 @@
 			<span
 				class="font-tech text-xs font-black text-[#0284C7] dark:text-[#4DD9FF] uppercase tracking-widest"
 			>
-				// NEURAL TACTICAL PROTOCOL
+				// PRISMATIC OVERDRIVE PROTOCOL
 			</span>
 		</div>
 
 		<h2
 			class="text-4xl sm:text-6xl font-black font-display uppercase italic tracking-tight text-[#1A2332] dark:text-white leading-none"
 		>
-			ASPIRANT COMBAT
+			HEXARCH <span class="text-[#0284C7] dark:text-[#4DD9FF]">//</span> OVERDRIVE
 		</h2>
 		<p
 			class="font-tech text-sm sm:text-base text-slate-600 dark:text-slate-300 uppercase tracking-wider mt-2 max-w-lg"

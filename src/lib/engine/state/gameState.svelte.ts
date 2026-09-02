@@ -65,7 +65,7 @@ function createInitialState(matchType: MatchType): GameState {
 			currentPlayer: 0,
 			ap: AP_PER_TURN,
 			round: 1,
-			phase: 'battle',
+			phase: 'setup',
 			firstMoveUsed: false,
 			firstOffensiveUsed: false,
 			firstReactionUsed: false
@@ -80,6 +80,7 @@ function createInitialState(matchType: MatchType): GameState {
 			attackableHexes: new Set<string>(),
 			scannable: false,
 			pendingAction: null as { type: 'move' | 'attack' | 'ability' | 'scan'; unitId: string } | null,
+			perspectivePlayer: null,
 			mapMoveAnimationDepth: 0
 		},
 		camera: { ...DEFAULT_CAMERA },

@@ -9,10 +9,12 @@
 
 	const state = getState();
 	state.debug.enabled = true;
+	state.debug.timerPaused = true;
 </script>
 
+
 <svelte:head>
-	<title>Command Protocol — Tactical Debug</title>
+	<title>HEXARCH // TACTICAL DEV STUDIO</title>
 </svelte:head>
 
 <GameLayout />

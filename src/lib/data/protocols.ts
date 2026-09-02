@@ -17,11 +17,15 @@ export interface ProtocolInfo {
   effect: string;
   flavor: string;
   intensity: string;
-  intensityPct: number;
+  intensityPct?: number;
+  colorHex?: string;
+  accentHex?: string;
   synergies: Array<{ name: string; role: string; desc: string }>;
   draftTip: string;
+
   simType: 'movement_boost' | 'defense_shield' | 'radar_sweep' | 'siege_strike' | 'stealth_ambush' | 'ew_disrupt' | 'counter_strike' | 'logistics_repair' | 'overwatch_zone' | 'vanguard_crit';
 }
+
 
 export const PROTOCOLS: ProtocolInfo[] = [
   {

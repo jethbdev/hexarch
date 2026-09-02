@@ -21,7 +21,7 @@
 	const protocols = PROTOCOL_IDS as ProtocolId[];
 
 	const currentPlayer = $derived(gs.turn.currentPlayer);
-	const phase = $derived(gs.turn.phase);
+	const phase = $derived<string>(gs.turn.phase);
 	const player0Protocol = $derived(gs.players[0]?.protocol);
 	const player1Protocol = $derived(gs.players[1]?.protocol);
 	const currentProtocol = $derived(gs.players[currentPlayer]?.protocol ?? null);

@@ -11,21 +11,24 @@ import type {
 	TerrainType
 } from '$lib/engine/state/types';
 import { GRID_COLS, GRID_ROWS } from '$lib/engine/state/constants';
-import { hexKey, axialToOffset, offsetToAxial } from '$lib/engine/map/HexMath';
+import { hexKey, axialToOffset, offsetToAxial, parseHexKey } from '$lib/engine/map/HexMath';
+import { isP1DeployableTile, isP2DeployableTile } from '$lib/engine/helpers/hexUtils';
+import {
+	buildAspirantsSpacePlatform,
+	type AspirantsPlatformComponents
+} from './spaceHub/aspirantsPlatformGeometry';
+import { createFogShroudMaterial } from './spaceHub/fogShroudMaterial';
+
 import { getTerrainPalette } from '$lib/engine/map/terrainPalette';
 import {
-	HEX_RADIUS,
-	SQRT3,
 	createControlPointBeacon,
-	createCurrentMesh,
-	createHighTerrainGeometry,
-	createIslandGeometry,
-	createStormMesh,
 	createUnitMesh,
-	hexBaseGeometry,
-	pseudoRandom,
-	createProceduralHexTexture
+	createProceduralHexTexture,
+	pseudoRandom
 } from './meshFactory';
+
+
+
 
 export interface CameraConfig {
 	pitchDeg: number;
@@ -80,60 +83,82 @@ export interface ActiveVisualEffect {
 export const DEFAULT_POLAR_ANGLE = 43.1 * (Math.PI / 180); // 43.1° tactical pitch angle
 export const DEFAULT_AZIMUTH_ANGLE = 0; // 0° True North orientation
 export const DEFAULT_FOV = 42; // 42° vertical FOV
-export const DEFAULT_CAMERA_DISTANCE = 27.0; // 27.0 units (optimal landscape framing for 20x14 board and flank stages)
+export const DEFAULT_CAMERA_DISTANCE = 34.0; // 34.0 units (locked tactical POV)
 
-export function axialToWorld(q: number, r: number, hexRadius = HEX_RADIUS): { x: number; y: number; z: number } {
-	const { col, row } = axialToOffset(q, r);
-	const hexHeight = SQRT3 * hexRadius;
-	const x = col * 1.5 * hexRadius;
-	const z = row * hexHeight + (col & 1 ? hexHeight / 2 : 0);
 
-	// Center the 20x14 grid
-	const centerX = ((GRID_COLS - 1) * 1.5 * hexRadius) / 2;
-	const centerZ = ((GRID_ROWS - 1) * hexHeight + hexHeight / 4) / 2;
-
-	return {
-		x: x - centerX,
-		y: 0,
-		z: z - centerZ
-	};
+export function createHexOutlineGeometry(radius: number): THREE.BufferGeometry {
+	const points: THREE.Vector3[] = [];
+	for (let i = 0; i <= 6; i++) {
+		const a = (i * Math.PI) / 3;
+		// Matches CylinderGeometry vertex layout: sin(a), cos(a)
+		points.push(new THREE.Vector3(radius * Math.sin(a), 0, radius * Math.cos(a)));
+	}
+	return new THREE.BufferGeometry().setFromPoints(points);
 }
 
-export function worldToAxial(worldX: number, worldZ: number, hexRadius = HEX_RADIUS): HexCoord {
-	const hexHeight = SQRT3 * hexRadius;
-	const centerX = ((GRID_COLS - 1) * 1.5 * hexRadius) / 2;
-	const centerZ = ((GRID_ROWS - 1) * hexHeight + hexHeight / 4) / 2;
+export function offsetToWorld(col: number, row: number): { x: number; y: number; z: number } {
+	const hexRadius = 0.85;
+	const stepX = hexRadius * Math.sqrt(3) * 0.985;
+	const stepZ = hexRadius * 1.5 * 0.985;
+	const startX = -((GRID_COLS - 1) * stepX) / 2;
+	const startZ = -((GRID_ROWS - 1) * stepZ) / 2;
 
-	const px = worldX + centerX;
-	const pz = worldZ + centerZ;
+	const xOffset = row % 2 === 1 ? stepX / 2 : 0;
+	const x = startX + col * stepX + xOffset;
+	const z = startZ + row * stepZ;
+	const y = 0.79;
 
-	// Invert flat-top hex coordinate calculations matching HexMath.ts
-	const qFrac = ((2 / 3) * px) / hexRadius;
-	const rFrac = ((-1 / 3 * px) + ((SQRT3 / 3) * pz)) / hexRadius;
-	const yFrac = -qFrac - rFrac;
+	return { x, y, z };
+}
 
-	let rx = Math.round(qFrac);
-	let rz = Math.round(rFrac);
-	let ry = Math.round(yFrac);
+export function axialToWorld(q: number, r: number): { x: number; y: number; z: number } {
+	const { col, row } = axialToOffset(q, r);
+	return offsetToWorld(col, row);
+}
 
-	const xDiff = Math.abs(rx - qFrac);
-	const yDiff = Math.abs(ry - yFrac);
-	const zDiff = Math.abs(rz - rFrac);
+export function worldToAxial(worldX: number, worldZ: number): HexCoord {
+	const hexRadius = 0.85;
+	const stepX = hexRadius * Math.sqrt(3) * 0.985;
+	const stepZ = hexRadius * 1.5 * 0.985;
+	const startX = -((GRID_COLS - 1) * stepX) / 2;
+	const startZ = -((GRID_ROWS - 1) * stepZ) / 2;
 
-	if (xDiff > yDiff && xDiff > zDiff) {
-		rx = -ry - rz;
-	} else if (yDiff > zDiff) {
-		ry = -rx - rz;
-	} else {
-		rz = -rx - ry;
+	const approxRow = Math.round((worldZ - startZ) / stepZ);
+	let bestCol = 0;
+	let bestRow = 0;
+	let bestDistSq = Infinity;
+
+	for (let dr = -1; dr <= 1; dr++) {
+		const r = approxRow + dr;
+		if (r < 0 || r >= GRID_ROWS) continue;
+		const xOffset = r % 2 === 1 ? stepX / 2 : 0;
+		const approxCol = Math.round((worldX - startX - xOffset) / stepX);
+		for (let dc = -1; dc <= 1; dc++) {
+			const c = approxCol + dc;
+			if (c < 0 || c >= GRID_COLS) continue;
+			const tileX = startX + c * stepX + xOffset;
+			const tileZ = startZ + r * stepZ;
+			const distSq = (worldX - tileX) ** 2 + (worldZ - tileZ) ** 2;
+			if (distSq < bestDistSq) {
+				bestDistSq = distSq;
+				bestCol = c;
+				bestRow = r;
+			}
+		}
 	}
 
-	return { q: rx, r: rz };
+	return offsetToAxial(bestCol, bestRow);
 }
 
 function isCoordInGrid(coord: HexCoord): boolean {
 	const { col, row } = axialToOffset(coord.q, coord.r);
-	return col >= 0 && col < GRID_COLS && row >= 0 && row < GRID_ROWS;
+	if (col < 0 || col >= GRID_COLS || row < 0 || row >= GRID_ROWS) return false;
+	const isCornerCut =
+		(row === 0 && (col === 0 || col === GRID_COLS - 1)) ||
+		(row === GRID_ROWS - 1 && (col === 0 || col === GRID_COLS - 1)) ||
+		(row === 1 && (col === 0 || col === GRID_COLS - 1)) ||
+		(row === GRID_ROWS - 2 && (col === 0 || col === GRID_COLS - 1));
+	return !isCornerCut;
 }
 
 // ---------------------------------------------------------------------------
@@ -158,14 +183,18 @@ export class HexNavalRenderer {
 	private isDragging = false;
 	private dragButton = 0;
 	private previousMousePosition = { x: 0, y: 0 };
-	private cameraTarget = new THREE.Vector3(0, 0, 0);
+	private cameraTarget = new THREE.Vector3(-2.2, 0, 0);
+	private targetCameraTarget = new THREE.Vector3(-2.2, 0, 0);
+	private currentPerspectivePlayer: 0 | 1 = 0;
 
-	// Raycasting & Interaction
+
+	// Raycasting & Interaction (aligned with top surface of Space Hub deck: Y = 0.79)
 	private raycaster = new THREE.Raycaster();
 	private mouse = new THREE.Vector2();
-	private groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+	private groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.79);
 	private planeIntersectPoint = new THREE.Vector3();
 	private hoveredHex: HexCoord | null = null;
+
 
 	// Scene object registries
 	private tileMeshes = new Map<string, THREE.Group>();
@@ -215,14 +244,26 @@ export class HexNavalRenderer {
 	private isLightningActive = false;
 	private lightningEndTime = 0;
 
+	// 1:1 Space Hub Arena Platform & Starfield
+	private spacePlatform!: AspirantsPlatformComponents;
+	private starfieldParticles: THREE.Points | null = null;
+	private tileLabelsGroup = new THREE.Group();
+	private fogShroudMesh: THREE.Mesh | null = null;
+	private fogShroudMaterial: THREE.ShaderMaterial | null = null;
+	private visibilityCanvas: HTMLCanvasElement | null = null;
+	private visibilityTexture: THREE.CanvasTexture | null = null;
+
 	constructor(container: HTMLElement, callbacks: RendererCallbacks = {}) {
 		this.container = container;
 		this.callbacks = callbacks;
 
-		// 1. Scene
+		// 1. Scene & Space Hub Cosmic Background
 		this.scene = new THREE.Scene();
-		this.scene.background = new THREE.Color(0x050b14);
-		this.scene.fog = new THREE.FogExp2(0x050b14, 0.018);
+		const bgTextureLoader = new THREE.TextureLoader();
+		bgTextureLoader.load('/gemini-image-2.jpg', (tex) => {
+			tex.colorSpace = THREE.SRGBColorSpace;
+			this.scene.background = tex;
+		});
 
 		// 2. Camera (Landscape Tactical Perspective with Clean Centering)
 		const width = Math.max(container.clientWidth, 1);
@@ -259,14 +300,23 @@ export class HexNavalRenderer {
 			opacity: 0.18
 		});
 
-		// 5. Lighting
+		// 5. Lighting & Celestial Starfield
 		this.setupLighting();
+		this.setupStarfield();
+
+		// 5.5 Space Hub Arena Platform (1:1 AAA Mecha Hex Platform)
+		this.spacePlatform = buildAspirantsSpacePlatform();
+		this.scene.add(this.spacePlatform.rootGroup);
+		this.setupTileLabels();
+		this.setupFogShroud();
 
 		// 6. Layer Groups
 		this.scene.add(this.highlightGroup);
 		this.scene.add(this.wakeGroup);
 		this.scene.add(this.effectsGroup);
 		this.scene.add(this.floatingTextGroup);
+		this.scene.add(this.tileLabelsGroup);
+
 		this.scene.add(this.p1CommanderGroup);
 		this.scene.add(this.p2CommanderGroup);
 
@@ -279,10 +329,10 @@ export class HexNavalRenderer {
 	}
 
 	private setupLighting(): void {
-		const ambientLight = new THREE.HemisphereLight(0xcde3fe, 0x0a1628, 1.25);
+		const ambientLight = new THREE.HemisphereLight(0xcde3fe, 0x0a1628, 1.35);
 		this.scene.add(ambientLight);
 
-		const dirLight = new THREE.DirectionalLight(0xffffff, 1.75);
+		const dirLight = new THREE.DirectionalLight(0xffffff, 2.2);
 		dirLight.position.set(15, 32, 20);
 		dirLight.castShadow = true;
 		dirLight.shadow.mapSize.width = 2048;
@@ -312,19 +362,64 @@ export class HexNavalRenderer {
 		this.scene.add(this.lightningLight);
 	}
 
-	private setupOceanPlane(): void {
-		const oceanGeo = new THREE.PlaneGeometry(250, 250);
-		oceanGeo.rotateX(-Math.PI / 2);
-		const oceanMat = new THREE.MeshStandardMaterial({
-			color: 0x040e1a,
-			roughness: 0.1,
-			metalness: 0.9
+	private setupStarfield(): void {
+		// Shadow Receiver Ground Plane
+		const shadowPlaneGeo = new THREE.PlaneGeometry(80, 80);
+		const shadowPlaneMat = new THREE.ShadowMaterial({ opacity: 0.28 });
+		const shadowPlane = new THREE.Mesh(shadowPlaneGeo, shadowPlaneMat);
+		shadowPlane.rotation.x = -Math.PI / 2;
+		shadowPlane.position.y = -3.35;
+		shadowPlane.receiveShadow = true;
+		this.scene.add(shadowPlane);
+
+		// Dynamic Twinkling Celestial Starfield & Anime Stardust Particles
+		const starCount = 380;
+		const starGeo = new THREE.BufferGeometry();
+		const starPositions = new Float32Array(starCount * 3);
+		const starColors = new Float32Array(starCount * 3);
+
+		const starPalette = [
+			new THREE.Color('#ffffff'), // Diamond white
+			new THREE.Color('#e0f2fe'), // Soft stellar blue
+			new THREE.Color('#93c5fd'), // Cyan blue
+			new THREE.Color('#fef08a'), // Warm gold
+			new THREE.Color('#fbcfe8')  // Soft rose violet
+		];
+
+		for (let i = 0; i < starCount; i++) {
+			if (i < 260) {
+				// Deep Sky Stars (upper dome void)
+				starPositions[i * 3] = (Math.random() - 0.5) * 110;
+				starPositions[i * 3 + 1] = Math.random() * 32 + 6;
+				starPositions[i * 3 + 2] = -Math.random() * 45 - 10;
+			} else {
+				// Close Floating Stardust / Motes
+				starPositions[i * 3] = (Math.random() - 0.5) * 48;
+				starPositions[i * 3 + 1] = Math.random() * 18 - 2;
+				starPositions[i * 3 + 2] = (Math.random() - 0.5) * 48;
+			}
+
+			const col = starPalette[i % starPalette.length];
+			starColors[i * 3] = col.r;
+			starColors[i * 3 + 1] = col.g;
+			starColors[i * 3 + 2] = col.b;
+		}
+
+		starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+		starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+
+		const starMat = new THREE.PointsMaterial({
+			size: 0.18,
+			vertexColors: true,
+			transparent: true,
+			opacity: 0.9,
+			blending: THREE.AdditiveBlending,
+			depthWrite: false
 		});
-		const ocean = new THREE.Mesh(oceanGeo, oceanMat);
-		ocean.position.y = -0.22;
-		ocean.receiveShadow = true;
-		this.scene.add(ocean);
+		this.starfieldParticles = new THREE.Points(starGeo, starMat);
+		this.scene.add(this.starfieldParticles);
 	}
+
 
 	private updateCameraPosition(): void {
 		const x = this.cameraTarget.x + this.cameraDistance * Math.sin(this.polarAngle) * Math.sin(this.azimuthAngle);
@@ -388,9 +483,8 @@ export class HexNavalRenderer {
 
 		const onWheel = (e: WheelEvent) => {
 			e.preventDefault();
-			const zoomDelta = e.deltaY * 0.015;
-			this.targetCameraDistance = THREE.MathUtils.clamp(this.targetCameraDistance + zoomDelta, 16, 36);
 		};
+
 
 		const onContextMenu = (e: MouseEvent) => e.preventDefault();
 
@@ -430,6 +524,15 @@ export class HexNavalRenderer {
 		this.currentState = state;
 		const isLand = state.map.type === 'land';
 
+		// Sync Player Perspective (mirrors map 180° for Player 2 / Void Dominion)
+		const perspective =
+			state.ui.perspectivePlayer !== undefined && state.ui.perspectivePlayer !== null
+				? state.ui.perspectivePlayer
+				: (state.turn.currentPlayer as 0 | 1);
+		if (perspective !== this.currentPerspectivePlayer) {
+			this.setPlayerPerspective(perspective);
+		}
+
 		// 1. Sync Map Tiles
 		const currentTileKeys = new Set<string>();
 		state.map.tiles.forEach((tile, key) => {
@@ -455,17 +558,21 @@ export class HexNavalRenderer {
 			currentUnitIds.add(unit.id);
 			const key = hexKey(unit.hex.q, unit.hex.r);
 			const isVisible =
-				state.turn.phase === 'setup'
+				state.debug.showFog === false
+					? true
+					: state.turn.phase === 'setup'
 					? unit.playerId === activePlayer
 					: unit.playerId === activePlayer ||
-					  (fog.visible[activePlayer].has(key) && !unit.isStealthed);
+					  (Boolean(fog.visible[activePlayer]?.has(key)) && !unit.isStealthed);
+
 
 			let unitGroup = this.unitMeshes.get(unit.id);
 			if (!unitGroup) {
 				unitGroup = createUnitMesh(unit.type, unit.playerId);
 				unitGroup.name = `unit_${unit.id}`;
 				// Default resting heading: Blue fleet looks East (+X), Red fleet looks West (-X)
-				unitGroup.rotation.y = unit.playerId === 'blue' || unit.playerId === 0 ? Math.PI / 2 : -Math.PI / 2;
+				unitGroup.rotation.y = unit.playerId === 0 ? Math.PI / 2 : -Math.PI / 2;
+
 				this.scene.add(unitGroup);
 				this.unitMeshes.set(unit.id, unitGroup);
 				const worldPos = axialToWorld(unit.hex.q, unit.hex.r);
@@ -538,39 +645,8 @@ export class HexNavalRenderer {
 	private createTileMesh(tile: HexTile, isLand: boolean): THREE.Group {
 		const group = new THREE.Group();
 		const worldPos = axialToWorld(tile.q, tile.r);
-		group.position.set(worldPos.x, 0, worldPos.z);
+		group.position.set(worldPos.x, 0.79, worldPos.z);
 		group.userData = { q: tile.q, r: tile.r };
-
-		// Base Hex Prism with textured 2D palette face
-		const baseMat = this.getTileMaterial(tile.terrain, isLand);
-		const base = new THREE.Mesh(hexBaseGeometry, baseMat);
-		base.receiveShadow = true;
-		base.name = 'baseHex';
-		group.add(base);
-
-		// Seed for procedural variations
-		const { col, row } = axialToOffset(tile.q, tile.r);
-		const seed = col * 31 + row * 17;
-
-		if (tile.terrain === 'island') {
-			const island = createIslandGeometry(seed, isLand);
-			island.name = 'islandFeature';
-			group.add(island);
-		} else if (tile.terrain === 'high_terrain') {
-			const cliffs = createHighTerrainGeometry(seed);
-			cliffs.name = 'cliffFeature';
-			group.add(cliffs);
-		} else if (tile.terrain === 'storm') {
-			const storm = createStormMesh();
-			storm.name = 'stormMeshRoot';
-			this.animatedObjects.push({ object: storm, type: 'STORM' });
-			group.add(storm);
-		} else if (tile.terrain === 'current') {
-			const current = createCurrentMesh();
-			current.name = 'currentFeature';
-			this.animatedObjects.push({ object: current, type: 'CURRENT' });
-			group.add(current);
-		}
 
 		if (tile.isControlPoint) {
 			const beacon = createControlPointBeacon(tile.controlPointOwner);
@@ -578,20 +654,6 @@ export class HexNavalRenderer {
 			this.animatedObjects.push({ object: beacon, type: 'BEACON' });
 			group.add(beacon);
 		}
-
-		// Dark Shroud Hex (for Fog of War)
-		const shroudMesh = new THREE.Mesh(hexBaseGeometry, this.darkFogMaterial);
-		shroudMesh.name = 'shroud';
-		shroudMesh.position.y = 0.002;
-		shroudMesh.visible = false;
-		group.add(shroudMesh);
-
-		// Hex Wireframe Edges on top
-		const edges = new THREE.EdgesGeometry(hexBaseGeometry);
-		const line = new THREE.LineSegments(edges, this.hexEdgeMaterial);
-		line.position.y = 0.004;
-		line.renderOrder = 1;
-		group.add(line);
 
 		return group;
 	}
@@ -601,9 +663,8 @@ export class HexNavalRenderer {
 		const key = hexKey(tile.q, tile.r);
 		const { col } = axialToOffset(tile.q, tile.r);
 
-		// In protocol / setup phase, show the active player's territory
-		const isInitialPhase = state.turn.phase === 'protocol' || state.turn.phase === 'setup';
-		const isPlayerTerritory = isInitialPhase ? (activePlayer === 0 ? col < 10 : col >= 10) : false;
+		const isInitialPhase = state.turn.phase === 'setup';
+		const isPlayerTerritory = isInitialPhase ? (activePlayer === 0 ? col < 9 : col >= 9) : false;
 
 		const isVisible =
 			isPlayerTerritory ||
@@ -613,38 +674,9 @@ export class HexNavalRenderer {
 			isVisible ||
 			(state.fog.explored[activePlayer]?.has(key) ?? false);
 
-		const shroud = tileGroup.getObjectByName('shroud');
-		const island = tileGroup.getObjectByName('islandFeature');
-		const cliff = tileGroup.getObjectByName('cliffFeature');
-		const storm = tileGroup.getObjectByName('stormFeature');
-		const current = tileGroup.getObjectByName('currentFeature');
 		const beacon = tileGroup.getObjectByName('controlBeacon');
-
-		if (isVisible) {
-			tileGroup.visible = true;
-			if (shroud) shroud.visible = false;
-			if (island) island.visible = true;
-			if (cliff) cliff.visible = true;
-			if (storm) storm.visible = true;
-			if (current) current.visible = true;
-			if (beacon) beacon.visible = true;
-		} else if (isExplored) {
-			tileGroup.visible = true;
-			if (shroud) shroud.visible = false;
-			if (island) island.visible = true;
-			if (cliff) cliff.visible = true;
-			if (storm) storm.visible = true;
-			if (current) current.visible = true;
-			if (beacon) beacon.visible = true;
-		} else {
-			// Black fog: shroud covers water and features, but dark base hex and glowing edges remain visible!
-			tileGroup.visible = true;
-			if (shroud) shroud.visible = true;
-			if (island) island.visible = false;
-			if (cliff) cliff.visible = false;
-			if (storm) storm.visible = false;
-			if (current) current.visible = false;
-			if (beacon) beacon.visible = false;
+		if (beacon) {
+			beacon.visible = isVisible || isExplored;
 		}
 	}
 
@@ -655,144 +687,192 @@ export class HexNavalRenderer {
 			this.highlightGroup.remove(obj);
 		}
 
+		this.setTileLabelsVisible(state.debug.showCoords ?? false);
+
+		const activePlayer = state.turn.currentPlayer;
+		const fogEnabled = state.debug.showFog !== false;
+		if (this.fogShroudMaterial) {
+			this.fogShroudMaterial.uniforms.uEnabled.value = fogEnabled;
+		}
+
+		// 0. Fog of War Visibility Mask & Base Floor Shading
+		if (this.visibilityCanvas && this.visibilityTexture) {
+			const ctx = this.visibilityCanvas.getContext('2d');
+			if (ctx) {
+				if (!fogEnabled) {
+					ctx.fillStyle = '#ffffff';
+					ctx.fillRect(0, 0, 18, 13);
+					if (this.spacePlatform?.validTilePositions) {
+						this.spacePlatform.validTilePositions.forEach((pos) => {
+							this.spacePlatform.setTileStateByIndex(pos.index, 'default');
+						});
+					}
+				} else {
+					ctx.fillStyle = '#000000';
+					ctx.fillRect(0, 0, 18, 13);
+
+					state.map.tiles.forEach((tile) => {
+						const key = hexKey(tile.q, tile.r);
+						const { col, row } = axialToOffset(tile.q, tile.r);
+						const isVis = state.fog.visible[activePlayer]?.has(key) ?? false;
+						const isExp = state.fog.explored[activePlayer]?.has(key) ?? false;
+
+						if (isVis) {
+							ctx.fillStyle = '#ffffff';
+							ctx.fillRect(col, row, 1, 1);
+							this.spacePlatform?.setTileState(row, col, 'default');
+						} else if (isExp) {
+							ctx.fillStyle = '#808080';
+							ctx.fillRect(col, row, 1, 1);
+							this.spacePlatform?.setTileState(row, col, 'explored');
+						} else {
+							this.spacePlatform?.setTileState(row, col, 'unexplored');
+						}
+					});
+				}
+				this.visibilityTexture.needsUpdate = true;
+			}
+		}
+
 		const { selectedHex, movableHexes, attackableHexes, hoveredHex } = state.ui;
 
-		// 0. Deployment Zone (during SETUP phase)
-		if (state.turn.phase === 'setup') {
-			const activePlayer = state.turn.currentPlayer;
-			const isDeployZone = (col: number) => (activePlayer === 0 ? col >= 0 && col <= 4 : col >= 15 && col <= 19);
+		// 0.5 Base Sector & Deployment Zone Highlighting
+		const highlightedBase = state.debug.highlightedBase;
+		const isSetup = state.turn.phase === 'setup';
 
-			const zoneMat = new THREE.MeshBasicMaterial({
-				color: activePlayer === 0 ? 0x3b82f6 : 0xef4444,
+		const showP1 = highlightedBase !== undefined && highlightedBase !== null
+
+			? (highlightedBase === 'p1' || highlightedBase === 'both')
+			: (isSetup && activePlayer === 0);
+
+		const showP2 = highlightedBase !== undefined && highlightedBase !== null
+			? (highlightedBase === 'p2' || highlightedBase === 'both')
+			: (isSetup && activePlayer === 1);
+
+
+		if (showP1 || showP2) {
+			const p1Mat = new THREE.LineBasicMaterial({
+
+				color: 0x38bdf8,
+				linewidth: 2,
 				transparent: true,
-				opacity: 0.5,
-				side: THREE.DoubleSide
+				opacity: 0.85
 			});
-			const zoneRingGeo = new THREE.RingGeometry(HEX_RADIUS * 0.78, HEX_RADIUS * 0.92, 6);
-			zoneRingGeo.rotateX(-Math.PI / 2);
+			const p2Mat = new THREE.LineBasicMaterial({
+				color: 0xef4444,
+				linewidth: 2,
+				transparent: true,
+				opacity: 0.85
+			});
+			const hexOutlineGeo = createHexOutlineGeometry(0.85 * 0.94);
 
 			state.map.tiles.forEach((tile) => {
-				const { col } = axialToOffset(tile.q, tile.r);
-				if (isDeployZone(col) && tile.terrain !== 'island' && tile.terrain !== 'high_terrain') {
+				const { col, row } = axialToOffset(tile.q, tile.r);
+
+				if (showP1 && isP1DeployableTile(row, col) && tile.terrain !== 'island' && tile.terrain !== 'high_terrain') {
 					const pos = axialToWorld(tile.q, tile.r);
-					const zoneMesh = new THREE.Mesh(zoneRingGeo, zoneMat);
-					zoneMesh.position.set(pos.x, 0.14, pos.z);
-					this.highlightGroup.add(zoneMesh);
+					const zoneLine = new THREE.Line(hexOutlineGeo, p1Mat);
+					zoneLine.position.set(pos.x, 0.81, pos.z);
+					this.highlightGroup.add(zoneLine);
+					this.spacePlatform?.setTileState(row, col, 'p1_base');
+				} else if (showP2 && isP2DeployableTile(row, col) && tile.terrain !== 'island' && tile.terrain !== 'high_terrain') {
+					const pos = axialToWorld(tile.q, tile.r);
+					const zoneLine = new THREE.Line(hexOutlineGeo, p2Mat);
+					zoneLine.position.set(pos.x, 0.81, pos.z);
+					this.highlightGroup.add(zoneLine);
+					this.spacePlatform?.setTileState(row, col, 'p2_base');
 				}
 			});
 		}
 
-		// 1. Movable Hexes (Cyan/Blue Rings & Fill)
+
+
+
+		// 1. Movable Hexes (Cyan/Green Glowing Outline)
 		if (movableHexes && movableHexes.size > 0) {
-			const moveMat = new THREE.MeshBasicMaterial({
+			const moveMat = new THREE.LineBasicMaterial({
 				color: 0x38bdf8,
+				linewidth: 2,
 				transparent: true,
-				opacity: 0.65,
-				side: THREE.DoubleSide
+				opacity: 0.9
 			});
-			const fillMat = new THREE.MeshBasicMaterial({
-				color: 0x38bdf8,
-				transparent: true,
-				opacity: 0.18,
-				side: THREE.DoubleSide
-			});
-			const ringGeo = new THREE.RingGeometry(HEX_RADIUS * 0.68, HEX_RADIUS * 0.88, 6);
-			ringGeo.rotateX(-Math.PI / 2);
-			const fillGeo = new THREE.CircleGeometry(HEX_RADIUS * 0.68, 6);
-			fillGeo.rotateX(-Math.PI / 2);
+			const moveHexGeo = createHexOutlineGeometry(0.85 * 0.94);
 
 			movableHexes.forEach((key) => {
 				const [q, r] = key.split(',').map(Number);
 				const pos = axialToWorld(q, r);
+				const { col, row } = axialToOffset(q, r);
 
-				const ring = new THREE.Mesh(ringGeo, moveMat);
-				ring.position.set(pos.x, 0.05, pos.z);
-				this.highlightGroup.add(ring);
+				const line = new THREE.Line(moveHexGeo, moveMat);
+				line.position.set(pos.x, 0.81, pos.z);
+				this.highlightGroup.add(line);
 
-				const fill = new THREE.Mesh(fillGeo, fillMat);
-				fill.position.set(pos.x, 0.04, pos.z);
-				this.highlightGroup.add(fill);
+				this.spacePlatform?.setTileState(row, col, 'valid_move');
 			});
 		}
 
-		// 2. Attackable Hexes (Crimson/Red Rings & Danger Fill)
+		// 2. Attackable Hexes (Crimson Threat Outline)
 		if (attackableHexes && attackableHexes.size > 0) {
-			const attackMat = new THREE.MeshBasicMaterial({
+			const attackMat = new THREE.LineBasicMaterial({
 				color: 0xf43f5e,
+				linewidth: 2,
 				transparent: true,
-				opacity: 0.8,
-				side: THREE.DoubleSide
+				opacity: 0.95
 			});
-			const fillMat = new THREE.MeshBasicMaterial({
-				color: 0xf43f5e,
-				transparent: true,
-				opacity: 0.25,
-				side: THREE.DoubleSide
-			});
-			const dangerGeo = new THREE.RingGeometry(HEX_RADIUS * 0.68, HEX_RADIUS * 0.88, 6);
-			dangerGeo.rotateX(-Math.PI / 2);
-			const fillGeo = new THREE.CircleGeometry(HEX_RADIUS * 0.68, 6);
-			fillGeo.rotateX(-Math.PI / 2);
+			const attackHexGeo = createHexOutlineGeometry(0.85 * 0.94);
 
 			attackableHexes.forEach((key) => {
 				const [q, r] = key.split(',').map(Number);
 				const pos = axialToWorld(q, r);
+				const { col, row } = axialToOffset(q, r);
 
-				const ring = new THREE.Mesh(dangerGeo, attackMat);
-				ring.position.set(pos.x, 0.06, pos.z);
-				this.highlightGroup.add(ring);
+				const line = new THREE.Line(attackHexGeo, attackMat);
+				line.position.set(pos.x, 0.81, pos.z);
+				this.highlightGroup.add(line);
 
-				const fill = new THREE.Mesh(fillGeo, fillMat);
-				fill.position.set(pos.x, 0.05, pos.z);
-				this.highlightGroup.add(fill);
+				this.spacePlatform?.setTileState(row, col, 'valid_attack');
 			});
 		}
 
-		// 3. Selected Hex Ring (Gold)
+		// 3. Selected Hex Ring (Solar Gold Outline)
 		if (selectedHex) {
 			const selPos = axialToWorld(selectedHex.q, selectedHex.r);
-			const selMat = new THREE.MeshBasicMaterial({
+			const { col, row } = axialToOffset(selectedHex.q, selectedHex.r);
+			const selMat = new THREE.LineBasicMaterial({
 				color: 0xfacc15,
+				linewidth: 2,
 				transparent: true,
-				opacity: 0.95,
-				side: THREE.DoubleSide
+				opacity: 1.0
 			});
-			const selRingGeo = new THREE.RingGeometry(HEX_RADIUS * 0.78, HEX_RADIUS * 0.94, 6);
-			selRingGeo.rotateX(-Math.PI / 2);
-			const selRing = new THREE.Mesh(selRingGeo, selMat);
-			selRing.position.set(selPos.x, 0.07, selPos.z);
-			this.highlightGroup.add(selRing);
+			const selLine = new THREE.Line(createHexOutlineGeometry(0.85 * 0.94), selMat);
+			selLine.position.set(selPos.x, 0.815, selPos.z);
+			this.highlightGroup.add(selLine);
+
+			this.spacePlatform?.setTileState(row, col, 'selected');
 		}
 
-		// 4. Hovered Hex Reticle (Cyan Hexagon Outline + Subtle Inner Glow)
+		// 4. Hovered Hex Reticle (Electric Cyan Outline + Space Hub Matrix Seam)
 		const activeHover = this.hoveredHex || (hoveredHex && isCoordInGrid(hoveredHex) ? hoveredHex : null);
 		if (activeHover && isCoordInGrid(activeHover)) {
 			const hovPos = axialToWorld(activeHover.q, activeHover.r);
-			const hovRingMat = new THREE.MeshBasicMaterial({
-				color: 0x38bdf8,
+			const { col, row } = axialToOffset(activeHover.q, activeHover.r);
+			const hovMat = new THREE.LineBasicMaterial({
+				color: 0x4dd9ff,
+				linewidth: 2,
 				transparent: true,
-				opacity: 0.95,
-				side: THREE.DoubleSide
+				opacity: 0.95
 			});
-			const hovRingGeo = new THREE.RingGeometry(HEX_RADIUS * 0.86, HEX_RADIUS * 0.98, 6);
-			hovRingGeo.rotateX(-Math.PI / 2);
-			const hovRing = new THREE.Mesh(hovRingGeo, hovRingMat);
-			hovRing.position.set(hovPos.x, 0.08, hovPos.z);
-			this.highlightGroup.add(hovRing);
+			const hovLine = new THREE.Line(createHexOutlineGeometry(0.85 * 0.94), hovMat);
+			hovLine.position.set(hovPos.x, 0.82, hovPos.z);
+			this.highlightGroup.add(hovLine);
 
-			const hovFillMat = new THREE.MeshBasicMaterial({
-				color: 0x38bdf8,
-				transparent: true,
-				opacity: 0.22,
-				side: THREE.DoubleSide
-			});
-			const hovFillGeo = new THREE.CircleGeometry(HEX_RADIUS * 0.86, 6);
-			hovFillGeo.rotateX(-Math.PI / 2);
-			const hovFill = new THREE.Mesh(hovFillGeo, hovFillMat);
-			hovFill.position.set(hovPos.x, 0.07, hovPos.z);
-			this.highlightGroup.add(hovFill);
+			if (!selectedHex || selectedHex.q !== activeHover.q || selectedHex.r !== activeHover.r) {
+				this.spacePlatform?.setTileState(row, col, 'hover');
+			}
 		}
 	}
+
+
 
 	// ---------------------------------------------------------------------------
 	// Public Visual Effect & Animation Methods
@@ -1236,7 +1316,8 @@ export class HexNavalRenderer {
 		effectGroup.add(drone);
 
 		// Holographic Scanning Laser Cone projecting down to the ground
-		const scanConeGeo = new THREE.ConeGeometry(HEX_RADIUS * 1.8, 3.2, 16, 1, true);
+		const scanConeGeo = new THREE.ConeGeometry(0.85 * 1.8, 3.2, 16, 1, true);
+
 		const scanConeMat = new THREE.MeshBasicMaterial({
 			color: 0x10b981,
 			transparent: true,
@@ -1621,14 +1702,35 @@ export class HexNavalRenderer {
 		const delta = this.clock.getDelta();
 		const elapsed = this.clock.getElapsedTime();
 
+		// 0. Update 1:1 Space Hub Platform animations & glowing pulses
+		this.spacePlatform?.updatePulse(elapsed, 1.0, 1.0);
+
+		// 0.2. Dynamic Volumetric Fog Shroud drift
+		if (this.fogShroudMaterial) {
+			this.fogShroudMaterial.uniforms.uTime.value = elapsed;
+		}
+
+		// 0.5. Dynamic Celestial Starfield & Anime Stardust Twinkle
+		if (this.starfieldParticles) {
+
+			const positions = this.starfieldParticles.geometry.attributes.position.array as Float32Array;
+			for (let i = 0; i < positions.length / 3; i++) {
+				positions[i * 3 + 1] += Math.sin(elapsed * 0.5 + i * 0.7) * 0.0025;
+			}
+			this.starfieldParticles.geometry.attributes.position.needsUpdate = true;
+		}
+
+
 		// 1. Smooth Camera Damping
 		const prevAzimuth = this.azimuthAngle;
 		const prevDistance = this.cameraDistance;
 		const prevPolar = this.polarAngle;
 
+
 		this.azimuthAngle = THREE.MathUtils.lerp(this.azimuthAngle, this.targetAzimuthAngle, 0.12);
 		this.cameraDistance = THREE.MathUtils.lerp(this.cameraDistance, this.targetCameraDistance, 0.12);
 		this.polarAngle = THREE.MathUtils.lerp(this.polarAngle, this.targetPolarAngle, 0.12);
+		this.cameraTarget.lerp(this.targetCameraTarget, 0.12);
 		this.updateCameraPosition();
 
 		if (
@@ -1908,6 +2010,7 @@ export class HexNavalRenderer {
 	}
 
 	private buildFlankCommanderDais(side: 'p1' | 'p2', protocolId: string): void {
+
 		const isP1 = side === 'p1';
 		const targetGroup = isP1 ? this.p1CommanderGroup : this.p2CommanderGroup;
 
@@ -1925,159 +2028,53 @@ export class HexNavalRenderer {
 		const commanderInfo = PROTOCOLS.find((p) => p.id === protocolId) || (isP1 ? PROTOCOLS[0] : PROTOCOLS[1]);
 		const themeGlow = commanderInfo.colorHex || (isP1 ? '#38bdf8' : '#ef4444');
 		const accentGlow = commanderInfo.accentHex || themeGlow;
-		const glowColorObj = new THREE.Color(themeGlow);
-		const accentColorObj = new THREE.Color(accentGlow);
 
-		// Diagonal Flank Stage Positioning with Perspective Depth Compensation
-		// P1 (Vale / Left Flank): closer to camera (Z = +4.0), requires X = -17.2 for left screen edge framing
-		// P2 (Rurik / Right Flank): further from camera (Z = -4.0), requires X = +22.8 for equal right screen edge framing
-		targetGroup.position.set(isP1 ? -17.2 : 22.8, -0.22, isP1 ? 4.0 : -4.0);
-		targetGroup.rotation.y = isP1 ? Math.PI * 0.28 : -Math.PI * 0.72;
+		// 1:1 Space Hub Commander Satellite Pod Positioning
+		// P1 (Bottom-Left / Front-Left Pod): x = -18.45, y = 0.85, z = 6.2
+		// P2 (Top-Right / Rear-Right Pod): x = 18.45, y = 0.85, z = -6.2
+		targetGroup.position.set(isP1 ? -18.45 : 18.45, 0.85, isP1 ? 6.2 : -6.2);
+		targetGroup.rotation.y = isP1 ? Math.PI * 0.32 : -Math.PI * 0.68;
 
-		// 1. Tier 1: Heavy Armor Outer Plinth
-		const tier1Geo = new THREE.CylinderGeometry(2.0, 2.2, 0.22, 6);
-		const tier1Mat = new THREE.MeshStandardMaterial({
-			color: 0x090e18,
-			roughness: 0.45,
-			metalness: 0.85
-		});
-		const tier1Mesh = new THREE.Mesh(tier1Geo, tier1Mat);
-		tier1Mesh.position.y = 0.11;
-		tier1Mesh.receiveShadow = true;
-		targetGroup.add(tier1Mesh);
-
-		const tier1Edges = new THREE.LineSegments(
-			new THREE.EdgesGeometry(tier1Geo),
-			new THREE.LineBasicMaterial({ color: glowColorObj, transparent: true, opacity: 0.9 })
-		);
-		tier1Edges.position.y = 0.11;
-		targetGroup.add(tier1Edges);
-
-		// 2. Tier 2: Raised Mid Deck
-		const tier2Geo = new THREE.CylinderGeometry(1.7, 1.85, 0.18, 6);
-		const tier2Mat = new THREE.MeshStandardMaterial({
-			color: 0x111a28,
-			roughness: 0.35,
-			metalness: 0.75
-		});
-		const tier2Mesh = new THREE.Mesh(tier2Geo, tier2Mat);
-		tier2Mesh.position.y = 0.29;
-		tier2Mesh.receiveShadow = true;
-		targetGroup.add(tier2Mesh);
-
-		const tier2Edges = new THREE.LineSegments(
-			new THREE.EdgesGeometry(tier2Geo),
-			new THREE.LineBasicMaterial({ color: accentColorObj, transparent: true, opacity: 0.85 })
-		);
-		tier2Edges.position.y = 0.29;
-		targetGroup.add(tier2Edges);
-
-		// 3. Tier 3: Standing Obsidian Deck
-		const tier3Geo = new THREE.CylinderGeometry(1.45, 1.55, 0.10, 6);
-		const tier3Mat = new THREE.MeshStandardMaterial({
-			color: 0x05080f,
-			roughness: 0.15,
-			metalness: 0.95
-		});
-		const tier3Mesh = new THREE.Mesh(tier3Geo, tier3Mat);
-		tier3Mesh.position.y = 0.41;
-		tier3Mesh.receiveShadow = true;
-		targetGroup.add(tier3Mesh);
-
-		// 4. 6 Corner Power Emitter Nodes
-		for (let i = 0; i < 6; i++) {
-			const a = (i * Math.PI) / 3;
-			const rad = 1.95;
-			const px = Math.cos(a) * rad;
-			const pz = Math.sin(a) * rad;
-
-			const pylonGeo = new THREE.BoxGeometry(0.18, 0.16, 0.18);
-			const pylonMesh = new THREE.Mesh(
-				pylonGeo,
-				new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.8 })
-			);
-			pylonMesh.position.set(px, 0.28, pz);
-			targetGroup.add(pylonMesh);
-
-			const crystalGeo = new THREE.OctahedronGeometry(0.08, 0);
-			const crystalMat = new THREE.MeshBasicMaterial({ color: glowColorObj });
-			const crystalMesh = new THREE.Mesh(crystalGeo, crystalMat);
-			crystalMesh.position.set(px, 0.42, pz);
-			targetGroup.add(crystalMesh);
-		}
-
-		// 5. Holographic Floor Grid Decal
-		const deckCanvas = document.createElement('canvas');
-		deckCanvas.width = 256;
-		deckCanvas.height = 256;
-		const dCtx = deckCanvas.getContext('2d');
-		if (dCtx) {
-			const cx = 128;
-			const cy = 128;
-
-			dCtx.strokeStyle = themeGlow;
-			dCtx.lineWidth = 3;
-			dCtx.beginPath();
-			for (let i = 0; i < 6; i++) {
-				const a = (i * Math.PI) / 3;
-				const x = cx + Math.cos(a) * 105;
-				const y = cy + Math.sin(a) * 105;
-				if (i === 0) dCtx.moveTo(x, y);
-				else dCtx.lineTo(x, y);
-			}
-			dCtx.closePath();
-			dCtx.stroke();
-
-			dCtx.strokeStyle = accentGlow;
-			dCtx.lineWidth = 1.5;
-			dCtx.beginPath();
-			for (let i = 0; i < 6; i++) {
-				const a = (i * Math.PI) / 3;
-				const x = cx + Math.cos(a) * 72;
-				const y = cy + Math.sin(a) * 72;
-				if (i === 0) dCtx.moveTo(x, y);
-				else dCtx.lineTo(x, y);
-			}
-			dCtx.closePath();
-			dCtx.stroke();
-
-			dCtx.strokeStyle = themeGlow;
-			dCtx.lineWidth = 1;
-			for (let i = 0; i < 6; i++) {
-				const a = (i * Math.PI) / 3;
-				dCtx.beginPath();
-				dCtx.moveTo(cx + Math.cos(a) * 105, cy + Math.sin(a) * 105);
-				dCtx.lineTo(cx + Math.cos(a) * 115, cy + Math.sin(a) * 115);
-				dCtx.stroke();
-			}
-		}
-
-		const deckTex = new THREE.CanvasTexture(deckCanvas);
-		const deckOverlayMesh = new THREE.Mesh(
-			new THREE.PlaneGeometry(2.9, 2.9),
-			new THREE.MeshBasicMaterial({ map: deckTex, transparent: true, opacity: 0.95, depthWrite: false })
-		);
-		deckOverlayMesh.rotation.x = -Math.PI / 2;
-		deckOverlayMesh.position.y = 0.47;
-		targetGroup.add(deckOverlayMesh);
-
-		// 6. Dedicated 3-Point Studio Lighting for Commander (Clean, natural neutral white)
-		// A. Front Key Light (Illuminates face and body naturally)
-		const keyLight = new THREE.DirectionalLight(0xffffff, isP1 ? 2.2 : 2.8);
+		// Dedicated 3-Point Studio Lighting for Commander Character
+		const keyLight = new THREE.DirectionalLight(0xffffff, isP1 ? 2.4 : 2.8);
 		keyLight.position.set(0, 4.5, 3.5);
 		targetGroup.add(keyLight);
 
-		// B. Soft Front Fill
 		const fillLight = new THREE.PointLight(0xffffff, isP1 ? 1.2 : 1.6, 8);
 		fillLight.position.set(0, 2.0, 2.2);
 		targetGroup.add(fillLight);
 
-		// C. Clean Silhouette Rim Backlight
-		const rimBacklight = new THREE.DirectionalLight(0xffffff, isP1 ? 1.5 : 2.0);
+		const rimBacklight = new THREE.DirectionalLight(0xffffff, isP1 ? 1.6 : 2.0);
 		rimBacklight.position.set(0, 3.0, -2.5);
 		targetGroup.add(rimBacklight);
 
-		// 7. Floating Hologram Commander Label Billboard
+		// Glowing Base HQ Summoning Ring on Pod Platform
+		const ringGeom = new THREE.CylinderGeometry(1.85, 1.85, 0.04, 32);
+		const ringMat = new THREE.MeshStandardMaterial({
+			color: new THREE.Color(themeGlow),
+			emissive: new THREE.Color(themeGlow),
+			emissiveIntensity: 2.2,
+			transparent: true,
+			opacity: 0.85
+		});
+		const summonRing = new THREE.Mesh(ringGeom, ringMat);
+		summonRing.position.set(0, 0.02, 0);
+		targetGroup.add(summonRing);
+
+		// Translucent Vertical Hologram Energy Beacon
+		const beaconGeom = new THREE.CylinderGeometry(1.85, 1.85, 3.2, 32, 1, true);
+		const beaconMat = new THREE.MeshBasicMaterial({
+			color: new THREE.Color(themeGlow),
+			transparent: true,
+			opacity: 0.16,
+			side: THREE.DoubleSide,
+			depthWrite: false
+		});
+		const beaconMesh = new THREE.Mesh(beaconGeom, beaconMat);
+		beaconMesh.position.set(0, 1.6, 0);
+		targetGroup.add(beaconMesh);
+
+		// Floating Hologram Commander Label Billboard
 		const labelCanvas = document.createElement('canvas');
 		labelCanvas.width = 256;
 		labelCanvas.height = 64;
@@ -2096,17 +2093,18 @@ export class HexNavalRenderer {
 
 			lCtx.fillStyle = themeGlow;
 			lCtx.font = '10px monospace';
-			lCtx.fillText(isP1 ? 'PACIFIC FLEET' : 'IRON FLEET', 128, 46);
+			lCtx.fillText(isP1 ? 'PLAYER 1 HQ BASE' : 'PLAYER 2 HQ BASE', 128, 46);
 		}
+
 		const labelTex = new THREE.CanvasTexture(labelCanvas);
 		const labelSprite = new THREE.Sprite(
 			new THREE.SpriteMaterial({ map: labelTex, transparent: true })
 		);
-		labelSprite.position.set(0, 3.3, 0);
+		labelSprite.position.set(0, 2.8, 0);
 		labelSprite.scale.set(3.4, 0.85, 1);
 		targetGroup.add(labelSprite);
 
-		// 8. Load FBX Animated Commander Model
+		// Load FBX Animated Commander Model
 		const modelUrl = commanderInfo.modelUrl || (isP1 ? '/models/commanders/vale/idle.fbx' : '/models/commanders/rurik/idle.fbx');
 		this.fbxLoader.load(
 			modelUrl,
@@ -2129,15 +2127,15 @@ export class HexNavalRenderer {
 
 				const rawBox = new THREE.Box3().setFromObject(fbx);
 				const rawSize = rawBox.getSize(new THREE.Vector3());
-				const targetHeight = 2.5;
+				const targetHeight = 2.4;
 				const scaleFactor = rawSize.y > 0 ? targetHeight / rawSize.y : 0.02;
 				fbx.scale.setScalar(scaleFactor);
 
-				// Compute bounding box after scaling to align feet directly on dais surface (Y = 0.46)
+				// Compute bounding box after scaling to align feet directly on satellite pod summoning circle (Y = 0)
 				fbx.updateMatrixWorld(true);
 				const scaledBox = new THREE.Box3().setFromObject(fbx);
 				const center = scaledBox.getCenter(new THREE.Vector3());
-				fbx.position.set(-center.x, 0.46 - scaledBox.min.y, -center.z);
+				fbx.position.set(-center.x, -scaledBox.min.y, -center.z);
 
 				if (fbx.animations && fbx.animations.length > 0) {
 					const mixer = new THREE.AnimationMixer(fbx);
@@ -2161,6 +2159,7 @@ export class HexNavalRenderer {
 	}
 
 	// ---------------------------------------------------------------------------
+
 	// Camera Control & Telemetry Methods
 	// ---------------------------------------------------------------------------
 
@@ -2235,8 +2234,30 @@ export class HexNavalRenderer {
 		this.notifyCameraChange();
 	}
 
+	public setPlayerPerspective(playerId: 0 | 1): void {
+		this.currentPerspectivePlayer = playerId;
+		if (playerId === 1) {
+			// Player 2 / Void Dominion perspective: 180° rotation mirrors arena perspective
+			this.targetAzimuthAngle = Math.PI;
+			this.targetCameraTarget.set(2.2, 0, 0);
+		} else {
+			// Player 1 / Aegis Alliance perspective: 0° True North orientation
+			this.targetAzimuthAngle = DEFAULT_AZIMUTH_ANGLE;
+			this.targetCameraTarget.set(-2.2, 0, 0);
+		}
+		this.notifyCameraChange();
+	}
+
 	public resetCamera(): void {
-		this.targetAzimuthAngle = DEFAULT_AZIMUTH_ANGLE;
+		if (this.currentPerspectivePlayer === 1) {
+			this.targetAzimuthAngle = Math.PI;
+			this.targetCameraTarget.set(2.2, 0, 0);
+			this.cameraTarget.set(2.2, 0, 0);
+		} else {
+			this.targetAzimuthAngle = DEFAULT_AZIMUTH_ANGLE;
+			this.targetCameraTarget.set(-2.2, 0, 0);
+			this.cameraTarget.set(-2.2, 0, 0);
+		}
 		this.polarAngle = DEFAULT_POLAR_ANGLE;
 		this.targetPolarAngle = DEFAULT_POLAR_ANGLE;
 		this.targetCameraDistance = DEFAULT_CAMERA_DISTANCE;
@@ -2245,9 +2266,116 @@ export class HexNavalRenderer {
 		this.camera.fov = DEFAULT_FOV;
 		this.camera.clearViewOffset();
 		this.camera.updateProjectionMatrix();
-		this.cameraTarget.set(0, 0, 0);
 		this.updateCameraPosition();
+
 		this.notifyCameraChange();
+	}
+
+	public setupTileLabels(): void {
+		if (!this.spacePlatform?.validTilePositions) return;
+
+		while (this.tileLabelsGroup.children.length > 0) {
+			const child = this.tileLabelsGroup.children[0];
+			this.tileLabelsGroup.remove(child);
+			if (child instanceof THREE.Sprite) {
+				if (child.material.map) child.material.map.dispose();
+				child.material.dispose();
+			}
+		}
+
+		this.spacePlatform.validTilePositions.forEach((pos) => {
+			const canvas = document.createElement('canvas');
+			canvas.width = 128;
+			canvas.height = 64;
+			const ctx = canvas.getContext('2d');
+			if (!ctx) return;
+
+			// Chamfered dark pill background
+			ctx.fillStyle = 'rgba(7, 11, 18, 0.88)';
+			ctx.beginPath();
+			ctx.roundRect(8, 8, 112, 48, 8);
+			ctx.fill();
+
+			// High-tech cyber neon border
+			ctx.strokeStyle = '#4dd9ff';
+			ctx.lineWidth = 2.5;
+			ctx.stroke();
+
+			// Coordinate text
+			ctx.fillStyle = '#ffffff';
+			ctx.font = 'bold 22px monospace';
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
+			ctx.fillText(`R${pos.row} C${pos.col}`, 64, 32);
+
+			const texture = new THREE.CanvasTexture(canvas);
+			texture.minFilter = THREE.LinearFilter;
+			const spriteMat = new THREE.SpriteMaterial({
+				map: texture,
+				transparent: true,
+				depthTest: false
+			});
+			const sprite = new THREE.Sprite(spriteMat);
+			sprite.position.set(pos.x, 0.98, pos.z);
+			sprite.scale.set(1.2, 0.6, 1);
+			this.tileLabelsGroup.add(sprite);
+		});
+	}
+
+	public setTileLabelsVisible(visible: boolean): void {
+		this.tileLabelsGroup.visible = visible;
+	}
+
+	public setupFogShroud(): void {
+		if (!this.spacePlatform?.validTilePositions) return;
+
+		// 1. Create 18x13 dynamic visibility canvas
+		this.visibilityCanvas = document.createElement('canvas');
+		this.visibilityCanvas.width = 18;
+		this.visibilityCanvas.height = 13;
+		const ctx = this.visibilityCanvas.getContext('2d');
+		if (ctx) {
+			ctx.fillStyle = '#ffffff';
+			ctx.fillRect(0, 0, 18, 13);
+		}
+
+		this.visibilityTexture = new THREE.CanvasTexture(this.visibilityCanvas);
+		this.visibilityTexture.minFilter = THREE.LinearFilter;
+		this.visibilityTexture.magFilter = THREE.LinearFilter;
+		this.visibilityTexture.generateMipmaps = false;
+
+		// 2. Compute bounding box of the arena in world units
+		let minX = Infinity;
+		let maxX = -Infinity;
+		let minZ = Infinity;
+		let maxZ = -Infinity;
+
+		this.spacePlatform.validTilePositions.forEach((pos) => {
+			minX = Math.min(minX, pos.x - 0.85);
+			maxX = Math.max(maxX, pos.x + 0.85);
+			minZ = Math.min(minZ, pos.z - 0.85);
+			maxZ = Math.max(maxZ, pos.z + 0.85);
+		});
+
+		const width = maxX - minX;
+		const depth = maxZ - minZ;
+
+		// 3. Create fog shroud material & mesh
+		this.fogShroudMaterial = createFogShroudMaterial({ minX, minZ, width, depth });
+		this.fogShroudMaterial.uniforms.uVisibilityMap.value = this.visibilityTexture;
+
+		const geom = new THREE.PlaneGeometry(width + 2.0, depth + 2.0);
+		this.fogShroudMesh = new THREE.Mesh(geom, this.fogShroudMaterial);
+		this.fogShroudMesh.position.set(minX + width / 2, 0.94, minZ + depth / 2);
+		this.fogShroudMesh.rotation.x = -Math.PI / 2;
+		this.fogShroudMesh.renderOrder = 10;
+		this.scene.add(this.fogShroudMesh);
+	}
+
+	public setFogVisible(visible: boolean): void {
+		if (this.fogShroudMaterial) {
+			this.fogShroudMaterial.uniforms.uEnabled.value = visible;
+		}
 	}
 
 	public destroy(): void {
@@ -2263,9 +2391,28 @@ export class HexNavalRenderer {
 			mat.dispose();
 		});
 		this.materialCache.clear();
+		if (this.spacePlatform) {
+			this.spacePlatform.dispose();
+		}
+		if (this.starfieldParticles) {
+			this.starfieldParticles.geometry.dispose();
+			(this.starfieldParticles.material as THREE.Material).dispose();
+		}
+		if (this.visibilityTexture) {
+			this.visibilityTexture.dispose();
+		}
+		if (this.fogShroudMaterial) {
+			this.fogShroudMaterial.dispose();
+		}
+		if (this.fogShroudMesh) {
+			this.fogShroudMesh.geometry.dispose();
+		}
+
 		this.renderer.dispose();
 		if (this.renderer.domElement.parentElement) {
 			this.renderer.domElement.parentElement.removeChild(this.renderer.domElement);
 		}
 	}
+
 }
+

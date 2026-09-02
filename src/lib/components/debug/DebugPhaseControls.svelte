@@ -5,7 +5,7 @@
 	import { completeSetupToBattle } from '$lib/components/planning/planningUtils';
 
 	const state = getState();
-	const phases: GamePhase[] = ['protocol', 'setup', 'battle', 'end'];
+	const phases: GamePhase[] = ['setup', 'battle', 'end'];
 
 	function forcePhase(phase: GamePhase) {
 		dispatch({ type: 'FORCE_PHASE', phase });

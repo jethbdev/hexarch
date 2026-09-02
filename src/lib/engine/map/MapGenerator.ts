@@ -168,59 +168,41 @@ function pickTerrain(rng: () => number, weights: TerrainWeight[]): TerrainType {
  *               string (hashed via FNV-1a), a number, or `undefined` (uses
  *               `Date.now()` for a random map each call).
  */
-export function generateMap(type: MatchType, seed?: string | number): MapState {
-  const rng = mulberry32(resolveSeed(seed));
-  const weights = type === 'sea' ? SEA_WEIGHTS : LAND_WEIGHTS;
+import { FIXED_CRYSTAL_SHARDS } from '../../render3d/spaceHub/crystalObstacleGeometry';
+import { FIXED_ENERGY_VORTICES } from '../../render3d/spaceHub/gravityVortexGeometry';
 
+/**
+ * Generate a complete map state matching docs/game-manual.md 1:1.
+ *
+ * @param type  `'sea'` or `'land'`
+ * @param seed  Optional seed
+ */
+export function generateMap(type: MatchType, _seed?: string | number): MapState {
   const tiles = new Map<string, HexTile>();
-  const processed = new Set<string>();
 
-  // -----------------------------------------------------------------------
-  // 1. Full rectangle: diagonal point reflection across map center
-  // -----------------------------------------------------------------------
+  const shardSet = new Set(FIXED_CRYSTAL_SHARDS.map((s) => `${s.row}_${s.col}`));
+  const vortexSet = new Set(FIXED_ENERGY_VORTICES.map((v) => `${v.row}_${v.col}`));
+
   for (let row = 0; row < GRID_ROWS; row++) {
     for (let col = 0; col < GRID_COLS; col++) {
-      const key = `${col},${row}`;
-      if (processed.has(key)) continue;
+      const hex: HexCoord = offsetToAxial(col, row);
+      const isShard = shardSet.has(`${row}_${col}`);
+      const isVortex = vortexSet.has(`${row}_${col}`);
+      const isCenterSpire = row === 6 && (col === 8 || col === 9);
 
-      const mirrorRow = GRID_ROWS - 1 - row;
-      const mirrorCol = GRID_COLS - 1 - col;
-      const mirrorKey = `${mirrorCol},${mirrorRow}`;
-
-      // Diagonal distance factor: normalized distance along SW -> NE diagonal axis
-      // Bottom-Left (P1 Vale) = (col 0, row 13), Top-Right (P2 Rurik) = (col 19, row 0)
-      const diagonalDistP1 = (col / (GRID_COLS - 1)) + ((GRID_ROWS - 1 - row) / (GRID_ROWS - 1)); // 0 at bottom-left, 2 at top-right
-      const distFromCenterDiag = Math.abs(diagonalDistP1 - 1.0); // 0 at center, 1 at corner bases
-
-      let zone: MapZone = 'center';
-      if (distFromCenterDiag > 0.55) {
-        zone = 'base';
-      } else if (distFromCenterDiag > 0.22) {
-        zone = 'mid';
-      } else {
-        zone = 'center';
+      let terrain: TerrainType = 'open';
+      if (isShard) {
+        terrain = 'island'; // Impassable cover
+      } else if (isVortex) {
+        terrain = 'storm'; // Gravity vortex hazard
       }
 
-      const terrain = pickTerrain(rng, weights[zone]);
-      const hexLeft: HexCoord = offsetToAxial(col, row);
-      tiles.set(hexKey(hexLeft), {
-        q: hexLeft.q,
-        r: hexLeft.r,
+      tiles.set(hexKey(hex), {
+        q: hex.q,
+        r: hex.r,
         terrain,
-        isControlPoint: false,
+        isControlPoint: isCenterSpire,
       });
-      processed.add(key);
-
-      if (mirrorKey !== key) {
-        const hexRight: HexCoord = offsetToAxial(mirrorCol, mirrorRow);
-        tiles.set(hexKey(hexRight), {
-          q: hexRight.q,
-          r: hexRight.r,
-          terrain,
-          isControlPoint: false,
-        });
-        processed.add(mirrorKey);
-      }
     }
   }
 
@@ -232,6 +214,7 @@ export function generateMap(type: MatchType, seed?: string | number): MapState {
     type,
   };
 }
+
 
 /**
  * Create an empty map with all tiles set to `'open'` terrain.
